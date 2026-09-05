@@ -32,6 +32,17 @@ export function loader({ request }: Route.LoaderArgs) {
   };
 }
 
+/**
+ * (farklı dilde/temada tamamen farklı HTML üretiliyor), ama `Vary: Cookie`
+ * olmadan bir CDN veya paylaşımlı proxy yanıtı yalnızca URL'e göre
+ * önbelleğe alır — ilk ziyaretçinin dili/teması herkese servis edilir.
+ * Hiçbir alt route kendi `headers()` fonksiyonunu tanımlamadığı için bu,
+ * React Router'ın miras mekanizmasıyla (bkz. `getDocumentHeadersImpl`)
+ * tüm rotalara aktarılır.
+ */
+export function headers(_: Route.HeadersArgs) {
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   // Hata sınırında loader verisi olmayabilir; varsayılana düşeriz.
   const data = useRouteLoaderData<typeof loader>("root");
