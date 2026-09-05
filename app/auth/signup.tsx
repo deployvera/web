@@ -10,6 +10,9 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 
+/** Kullanıcı henüz bir paket seçmek istemediğinde kullanılan işaret değer. */
+const NO_PLAN = "";
+
 export default function Signup() {
   const { t, pick, lang } = usePreferences();
   const navigate = useNavigate();
@@ -59,9 +62,10 @@ export default function Signup() {
                   <span className="block text-xs text-fg-subtle mt-0.5">
                   </span>
                 </label>
+
+              <input
+              />
           </div>
-
-
 
 
             <input
