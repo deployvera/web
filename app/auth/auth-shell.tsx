@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
+import { usePreferences } from "../i18n/context";
 
 type AuthShellProps = {
   title: ReactNode;
@@ -9,6 +10,7 @@ type AuthShellProps = {
   /** Form altındaki yönlendirme satırı. */
   footer: ReactNode;
 };
+
 
   return (
       {/* Form tarafı */}

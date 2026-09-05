@@ -4,16 +4,19 @@ import { MailCheck } from "lucide-react";
 import type { Route } from "./+types/forgot-password";
 import AuthShell from "./auth-shell";
 import { Field, SubmitButton } from "./form-fields";
+import { usePreferences } from "../i18n/context";
 
 }
 
 export default function ForgotPassword() {
+  const { t } = usePreferences();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [sent, setSent] = useState(false);
 
     event.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setError(t("auth.emailError"));
       return;
     }
     setError(undefined);
@@ -24,24 +27,31 @@ export default function ForgotPassword() {
     <AuthShell
       title={
         <>
+          {t("auth.forgotTitleA")}{" "}
         </>
       }
+      subtitle={t("auth.forgotSubtitle")}
       footer={
         <>
+          {t("auth.rememberedPassword")}{" "}
+            {t("auth.doLogin")}
           </Link>
         </>
       }
     >
       {sent ? (
+          <p className="mt-3 text-sm text-fg leading-relaxed">{t("auth.resetSent", { email })}</p>
           <button
             type="button"
             onClick={() => setSent(false)}
             className="mt-4 text-xs text-fg-muted hover:text-fg transition-colors"
           >
+            {t("auth.tryAnother")}
           </button>
         </div>
       ) : (
           <Field
+            label={t("auth.email")}
             name="email"
             type="email"
             autoComplete="email"

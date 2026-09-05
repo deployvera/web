@@ -2,11 +2,13 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/signup";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
+import { usePreferences } from "../i18n/context";
 
 }
 
 
 export default function Signup() {
+  const { t, pick, lang } = usePreferences();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -30,15 +32,20 @@ export default function Signup() {
     <AuthShell
       title={
         <>
+          {t("auth.registerTitleA")}{" "}
         </>
       }
+      subtitle={t("auth.registerSubtitle")}
       footer={
         <>
+          {t("auth.hasAccount")}{" "}
+            {t("auth.doLogin")}
           </Link>
         </>
       }
     >
                 <label
+                      : "border-line bg-elev hover:border-line-strong"
                   }`}
                 >
                   <input

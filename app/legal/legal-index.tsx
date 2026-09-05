@@ -17,6 +17,7 @@ export default function LegalIndex() {
           {LEGAL_DOCUMENTS.map((doc) => (
               key={doc.slug}
               to={`/legal/${doc.slug}`}
+              className="group flex flex-col rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-line-strong"
             >
               <h2 className="mt-4 text-base font-semibold text-fg tracking-[-0.02em]">
               </h2>

@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "lucide-react";
+import { usePreferences } from "../i18n/context";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -32,6 +33,7 @@ export function Field({ label, name, error, className = "", ...rest }: FieldProp
 }
 
 export function PasswordField({ label, name, error, className = "", ...rest }: FieldProps) {
+  const { t } = usePreferences();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -53,6 +55,7 @@ export function PasswordField({ label, name, error, className = "", ...rest }: F
         <button
           type="button"
           onClick={() => setVisible((value) => !value)}
+          aria-label={visible ? t("auth.hidePassword") : t("auth.showPassword")}
           className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-fg-subtle hover:text-fg-muted transition-colors"
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -73,10 +76,13 @@ export function SubmitButton({
   children: React.ReactNode;
   pending?: boolean;
 }) {
+  const { t } = usePreferences();
+
   return (
     <button
       type="submit"
     >
+      {pending ? t("auth.pending") : children}
     </button>
   );
 }

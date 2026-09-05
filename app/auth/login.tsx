@@ -1,6 +1,7 @@
 import type { Route } from "./+types/login";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
+import { usePreferences } from "../i18n/context";
 
 }
 
@@ -13,6 +14,7 @@ export default function Login() {
     event.preventDefault();
 
     const nextErrors: typeof errors = {};
+    if (password.length < 6) nextErrors.password = t("auth.passwordErrorShort");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -23,9 +25,12 @@ export default function Login() {
     <AuthShell
       title={
         <>
+          {t("auth.loginTitleA")}{" "}
         </>
       }
       footer={
+          {t("auth.noAccount")}{" "}
+            {t("auth.createAccount")}
           </Link>
         </>
       }
@@ -39,6 +44,7 @@ export default function Login() {
 
         <div>
           <PasswordField
+            label={t("auth.password")}
             name="password"
             autoComplete="current-password"
             placeholder="••••••••"
@@ -53,10 +59,12 @@ export default function Login() {
                 name="remember"
                 className="w-4 h-4 rounded border-line bg-elev accent-brand"
               />
+              {t("auth.remember")}
             </label>
               to="/forgot-password"
               className="text-xs text-fg-muted hover:text-fg transition-colors"
             >
+              {t("auth.forgot")}
             </Link>
           </div>
         </div>
