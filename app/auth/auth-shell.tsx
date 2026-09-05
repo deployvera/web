@@ -32,6 +32,7 @@ type AuthShellProps = {
               to={`/legal/${doc.slug}`}
               className="text-xs text-fg-subtle hover:text-fg-muted transition-colors"
             >
+              {pick(doc.short)}
             </Link>
           ))}
         </div>

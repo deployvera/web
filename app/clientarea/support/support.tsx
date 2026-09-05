@@ -1,3 +1,5 @@
+import { usePreferences } from "../../i18n/context";
+import type { TranslationKey } from "../../i18n/translations";
 
 };
 

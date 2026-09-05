@@ -6,8 +6,10 @@ import type { Language } from "./config";
  */
 
 
+export type TranslationKey = keyof typeof trAll;
 
 const en: Dictionary = {
+  ...panelEn,
   "nav.plans": "Plans",
   "nav.features": "Features",
   "nav.comparison": "Compare",
@@ -165,6 +167,7 @@ const en: Dictionary = {
 };
 
 const zh: Dictionary = {
+  ...panelZh,
   "nav.plans": "套餐",
   "nav.features": "功能",
   "nav.comparison": "对比",

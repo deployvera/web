@@ -9,6 +9,9 @@
 export const COMPANY = {
 };
 
+import type { Localized } from "../i18n/config";
+
+
 export type LegalSection = {
   heading: string;
   body?: string[];
@@ -17,15 +20,23 @@ export type LegalSection = {
 
 export type LegalDocument = {
   slug: string;
+  title: Localized;
   /** Menülerde kullanılan kısa ad. */
+  short: Localized;
+  summary: Localized;
   updated: string;
+  /**
+   */
   sections: LegalSection[];
 };
 
 export const LEGAL_DOCUMENTS: LegalDocument[] = [
   {
     slug: "terms-of-service",
+    summary: L(
       "Hizmetlerin kullanımına ilişkin tarafların hak ve yükümlülüklerini düzenler.",
+      "Sets out the rights and obligations of both parties when using our services.",
+    ),
     sections: [
       {
         heading: "1. Taraflar ve Konu",
@@ -80,6 +91,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "privacy-policy",
+    summary: L(
+      "Hangi verileri, hangi amaçla topladığımızı ve nasıl koruduğumuzu açıklar.",
+      "Explains what data we collect, why, and how we protect it.",
+    ),
     sections: [
       {
         heading: "1. Toplanan Veriler",
@@ -114,7 +129,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "kvkk-notice",
+    summary: L(
       "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu aydınlatma metni.",
+      "Data controller notice under Turkish Personal Data Protection Law No. 6698.",
+    ),
     sections: [
       {
         heading: "1. Veri Sorumlusu",
@@ -123,7 +141,6 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
-        list: [
           "Ticari elektronik ileti gönderimi için açık rıza (m.5/1).",
         ],
       },
@@ -151,7 +168,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "distance-sales-agreement",
+    summary: L(
       "Elektronik ortamda kurulan satış ilişkisinin 6502 sayılı Kanun kapsamındaki koşulları.",
+      "Terms of the sale concluded electronically under Turkish Law No. 6502.",
+    ),
     updated: "1 Eylül 2026",
     sections: [
       {
@@ -191,6 +211,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "refund-policy",
+    summary: L(
+      "Hizmet iptali, para iadesi ve istisnaların kapsamı.",
+      "Service cancellation, refunds and the exclusions that apply.",
+    ),
     sections: [
       {
         body: [
@@ -209,7 +233,6 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "İade talepleri müşteri paneli üzerinden destek talebi açılarak iletilir. Onaylanan iadeler, ödemenin yapıldığı yönteme 3-10 iş günü içinde aktarılır.",
         ],
       },
-      {
         body: [
         ],
       },
@@ -217,6 +240,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "cookie-policy",
+    summary: L(
+      "Sitede kullanılan çerez türleri ve tercihlerinizi nasıl yöneteceğiniz.",
+      "The cookie types we use and how to manage your preferences.",
+    ),
     sections: [
       {
         heading: "1. Çerez Nedir?",
@@ -237,6 +264,8 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "sla",
+    summary: L(
+    ),
     updated: "1 Eylül 2026",
     sections: [
       {
@@ -262,6 +291,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "acceptable-use",
+    summary: L(
+      "Paylaşımlı altyapıda yasak olan kullanım biçimleri ve kaynak sınırları.",
+      "Prohibited uses and resource limits on our shared infrastructure.",
+    ),
     sections: [
       {
         heading: "1. Yasaklı İçerik ve Faaliyetler",

@@ -1,4 +1,5 @@
 import { formatPrice } from "../../data/plans";
+import { usePreferences } from "../../i18n/context";
 
 export default function Invoices() {
 
@@ -7,9 +8,9 @@ export default function Invoices() {
       <PageHeader
       />
 
-          <p className="text-sm text-fg">
           </p>
           >
+            {t("pa.payNow")}
         </div>
       )}
 

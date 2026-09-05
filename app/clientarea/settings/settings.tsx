@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
+import { usePreferences } from "../../i18n/context";
 
   label: string;
   description: string;
@@ -16,6 +17,8 @@ import { LEGAL_DOCUMENTS } from "../../legal/documents";
 }
 
 export default function Settings() {
+  const { t, pick } = usePreferences();
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -25,15 +28,27 @@ export default function Settings() {
           <div className="flex items-center gap-2.5">
           </div>
           <div className="mt-2 divide-y divide-panel-border">
+              label={t("pa.loginAlerts")}
+              description={t("pa.loginAlertsDesc")}
             />
+              label={t("pa.keepSession")}
+              description={t("pa.keepSessionDesc")}
             />
           </div>
         </Card>
 
           <div className="mt-2 divide-y divide-panel-border">
+              label={t("pa.autoRenew")}
+              description={t("pa.autoRenewDesc")}
             />
+              label={t("pa.invoiceReminders")}
+              description={t("pa.invoiceRemindersDesc")}
             />
+              label={t("pa.usageAlerts")}
+              description={t("pa.usageAlertsDesc")}
             />
+              label={t("pa.marketingEmails")}
+              description={t("pa.marketingEmailsDesc")}
             />
           </div>
         </Card>
@@ -46,6 +61,7 @@ export default function Settings() {
               to={`/legal/${doc.slug}`}
               className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted transition-colors hover:bg-panel-hover hover:text-fg"
             >
+              {pick(doc.short)}
             </Link>
           ))}
         </div>

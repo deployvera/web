@@ -4,19 +4,22 @@ import {
   LifeBuoy,
   Server,
 } from "lucide-react";
-import { formatPrice } from "../../data/plans";
+import { usePreferences } from "../../i18n/context";
 
 export default function Dashboard() {
 
     {
+      label: t("panel.activeServices"),
       icon: Server,
       to: "/clientarea/services",
     },
     {
     },
     {
-    },
+      label: t("panel.unpaidInvoices"),
+      icon: CreditCard,
     {
+      label: t("panel.openTickets"),
       icon: LifeBuoy,
       to: "/clientarea/support",
     },
@@ -24,6 +27,7 @@ export default function Dashboard() {
 
   return (
       <PageHeader
+        description={t("panel.welcomeLead")}
         action={
         }
       />

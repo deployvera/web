@@ -1,10 +1,9 @@
+import { usePreferences } from "../../i18n/context";
 
 
-export default function Profile() {
+
   return (
     <div className="space-y-8">
-      <PageHeader
-      />
 
 
 

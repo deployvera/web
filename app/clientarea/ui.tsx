@@ -1,5 +1,8 @@
+import { usePreferences } from "../i18n/context";
+import type { TranslationKey } from "../i18n/translations";
 
 export function StatusBadge({ status }: { status: string }) {
+  const { t } = usePreferences();
   return (
     <span
     >

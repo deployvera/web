@@ -1,5 +1,7 @@
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { BRAND_NAME, LogoMark } from "./logo";
+import { usePreferences } from "../i18n/context";
+import type { TranslationKey } from "../i18n/translations";
 
 /** lucide bu sürümde marka ikonlarını içermiyor; basit inline SVG'ler kullanıyoruz. */
   {
@@ -14,6 +16,8 @@ import { BRAND_NAME, LogoMark } from "./logo";
   },
 ];
 
+  title: TranslationKey;
+  links: Array<{ label: TranslationKey; to: string }>;
   {
     links: [
     ],
@@ -23,11 +27,15 @@ import { BRAND_NAME, LogoMark } from "./logo";
     ],
   },
   {
+    title: "footer.colCompany",
     links: [
     ],
   },
   {
+    title: "footer.colSupport",
     links: [
+      { label: "footer.ticket", to: "/clientarea/support" },
+      { label: "footer.panel", to: "/clientarea" },
     ],
   },
 ];
@@ -37,11 +45,9 @@ import { BRAND_NAME, LogoMark } from "./logo";
   };
 
             </h2>
-            </p>
           </div>
 
             <label htmlFor="newsletter-email" className="sr-only">
-            </label>
               <input
                 id="newsletter-email"
                 type="email"

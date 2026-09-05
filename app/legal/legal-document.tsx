@@ -3,6 +3,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import type { Route } from "./+types/legal-document";
 import PageShell from "../components/page-shell";
 import { COMPANY, LEGAL_DOCUMENTS, findLegalDocument } from "./documents";
+import { usePreferences } from "../i18n/context";
 
 export function loader({ params }: Route.LoaderArgs) {
   const document = findLegalDocument(params.slug);
@@ -15,6 +16,7 @@ export function loader({ params }: Route.LoaderArgs) {
 }
 
 export default function LegalDocument({ loaderData }: Route.ComponentProps) {
+  const { t, pick, lang } = usePreferences();
   const { document } = loaderData;
 
   return (
@@ -24,11 +26,13 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
           className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg transition-colors"
         >
           <ArrowLeft size={15} />
+          {t("legal.allDocuments")}
         </Link>
 
         <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
           {/* Belge listesi */}
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">
+              {t("legal.documents")}
             </p>
             <ul className="mt-4 space-y-1">
               {LEGAL_DOCUMENTS.map((item) => {
@@ -42,6 +46,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
                           : "text-fg-muted hover:text-fg hover:bg-elev"
                       }`}
                     >
+                      {pick(item.short)}
                     </Link>
                   </li>
                 );
@@ -50,11 +55,18 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
           </nav>
 
             <h1 className="text-3xl sm:text-4xl text-fg tracking-[-0.04em] leading-[1.1]">
+              {pick(document.title)}
             </h1>
             <p className="mt-3 text-sm text-fg-subtle">
             </p>
             <p className="mt-5 text-base text-fg-muted leading-relaxed">
+              {pick(document.summary)}
             </p>
+
+            {lang !== "tr" && (
+                {t("legal.turkishNotice")}
+              </p>
+            )}
 
             <div className="mt-10 space-y-10">
                 <section key={section.heading}>
@@ -82,10 +94,12 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
               ))}
             </div>
 
+              <h2 className="text-sm font-semibold text-fg">{t("legal.contact")}</h2>
               <p className="mt-2 text-sm text-fg-muted leading-relaxed">
                 {COMPANY.legalName} — {COMPANY.address}
                 <br />
               </p>
+              <p className="mt-4 text-xs text-fg-subtle leading-relaxed">{t("legal.disclaimer")}</p>
             </div>
           </article>
         </div>
