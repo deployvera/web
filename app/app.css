@@ -54,11 +54,29 @@ html {
   scroll-behavior: smooth;
 }
 
-}
+/*
+ * Tema geçişini yumuşat.
+ *
+ * `@layer base` içine alınmalı: Tailwind v4 katman sırası `theme, base,
+ * components, utilities` şeklindedir ve katmanlar arası öncelik özgüllükten
+ * ÖNCE gelir. Bu kural katmansız yazıldığında (önceki hâli) Tailwind'in
+ * `utilities` katmanındaki TÜM transition-* sınıflarını (transition-transform,
+ * transition-all, vb.) eziyordu — transition-property her zaman
+ * "background-color, border-color, color" olarak sabitleniyordu. Sonuç:
+ * aç/kapa anahtarlarının topu kaymıyor, SSS oku dönmüyor, hover:scale
+ * butonları animasyonsuz kalıyordu (transition-colors kazara etkilenmiyordu
+ * çünkü onun beklenen özellik listesi zaten bizimkiyle örtüşüyordu).
+ * `@layer base`'e taşımak, utilities katmanının (sırada sonra geldiği için)
+ * bu varsayılanı düzgünce ezmesini sağlıyor; artık ayrı bir
+ * `revert-layer` yamasına gerek yok.
+ */
+@layer base {
+    transition:
+  }
 }
 
-}
-
+/*
+ */
 }
 
 ::-webkit-scrollbar {
