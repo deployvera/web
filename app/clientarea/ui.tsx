@@ -1,0 +1,69 @@
+
+export function StatusBadge({ status }: { status: string }) {
+  return (
+    <span
+    >
+    </span>
+  );
+}
+
+export function Card({
+  children,
+  className = "",
+  return (
+      {children}
+    </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  action?: ReactNode;
+}) {
+  return (
+      </div>
+    </div>
+  );
+}
+
+/** Disk / trafik gibi kullanım oranları için ince çubuk. */
+export function UsageBar({
+  used,
+  total,
+  unit,
+  label,
+}: {
+  used: number;
+  total: number;
+  unit: string;
+  label: string;
+}) {
+  const percent = total > 0 ? Math.min(100, (used / total) * 100) : 0;
+  const tone =
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between text-xs">
+        <span className="text-panel-muted">{label}</span>
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-valuenow={Math.round(percent)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={label}
+      >
+        <div className={`h-full rounded-full ${tone}`} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
+}
+
+  return (
+  );
+}
