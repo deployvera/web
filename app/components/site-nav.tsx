@@ -1,7 +1,8 @@
 import { Menu, X } from "lucide-react";
 import Logo from "./logo";
+import { PreferenceControls } from "./preference-controls";
+import { usePreferences } from "../i18n/context";
 
-];
 
 type SiteNavProps = {
   /**
@@ -41,7 +42,6 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
               key={link.to}
               to={link.to}
             >
-              {link.label}
             </Link>
           ))}
         </div>
@@ -51,6 +51,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
           aria-expanded={menuOpen}
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -60,7 +61,6 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
                 key={link.to}
                 to={link.to}
               >
-                {link.label}
               </Link>
             ))}
           </div>

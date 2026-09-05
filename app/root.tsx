@@ -5,13 +5,39 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_THEME,
+  THEME_COOKIE,
+  isTheme,
+  readCookie,
+  type Language,
+  type Theme,
+} from "./i18n/config";
 
 ];
 
+/**
+ */
+export function loader({ request }: Route.LoaderArgs) {
+  const cookie = request.headers.get("Cookie");
+  const rawTheme = readCookie(cookie, THEME_COOKIE);
+
+  return {
+    theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
+  };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  // Hata sınırında loader verisi olmayabilir; varsayılana düşeriz.
+  const data = useRouteLoaderData<typeof loader>("root");
+  const lang: Language = data?.lang ?? DEFAULT_LANGUAGE;
+  const theme: Theme = data?.theme ?? DEFAULT_THEME;
+
   return (
       <head>
         <meta charSet="utf-8" />
@@ -22,6 +48,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </noscript>
       </head>
       <body>
+        </PreferencesProvider>
         <ScrollRestoration />
         <Scripts />
       </body>

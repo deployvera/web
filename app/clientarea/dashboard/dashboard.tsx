@@ -10,6 +10,7 @@ export default function Dashboard() {
 
     {
       icon: Server,
+      to: "/clientarea/services",
     },
     {
     },
@@ -17,6 +18,7 @@ export default function Dashboard() {
     },
     {
       icon: LifeBuoy,
+      to: "/clientarea/support",
     },
   ];
 

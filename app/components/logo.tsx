@@ -27,6 +27,7 @@ export default function Logo({
 }: LogoProps) {
   return (
       to="/"
+      className={`flex items-center gap-2 text-fg ${className}`}
     >
       <LogoMark size={size} />
     </Link>

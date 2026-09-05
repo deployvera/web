@@ -24,6 +24,7 @@ export type LegalDocument = {
 
 export const LEGAL_DOCUMENTS: LegalDocument[] = [
   {
+    slug: "terms-of-service",
       "Hizmetlerin kullanımına ilişkin tarafların hak ve yükümlülüklerini düzenler.",
     sections: [
       {
@@ -78,6 +79,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "privacy-policy",
     sections: [
       {
         heading: "1. Toplanan Veriler",
@@ -111,6 +113,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "kvkk-notice",
       "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu aydınlatma metni.",
     sections: [
       {
@@ -147,6 +150,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "distance-sales-agreement",
       "Elektronik ortamda kurulan satış ilişkisinin 6502 sayılı Kanun kapsamındaki koşulları.",
     updated: "1 Eylül 2026",
     sections: [
@@ -186,6 +190,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "refund-policy",
     sections: [
       {
         body: [
@@ -211,6 +216,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "cookie-policy",
     sections: [
       {
         heading: "1. Çerez Nedir?",
@@ -230,6 +236,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "sla",
     updated: "1 Eylül 2026",
     sections: [
       {
@@ -254,6 +261,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     ],
   },
   {
+    slug: "acceptable-use",
     sections: [
       {
         heading: "1. Yasaklı İçerik ve Faaliyetler",

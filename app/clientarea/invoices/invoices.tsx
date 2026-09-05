@@ -7,6 +7,7 @@ export default function Invoices() {
       <PageHeader
       />
 
+          <p className="text-sm text-fg">
           </p>
           >
         </div>

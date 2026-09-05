@@ -1,20 +1,60 @@
 @import "tailwindcss";
 
+/*
+ * Renkler anlamsal jetonlar üzerinden tanımlanır (fg / bg / line / elev).
+ * Böylece açık ve koyu tema aynı sınıflarla çalışır: yalnızca değişkenlerin
+ * değeri değişir. Varsayılan koyu temadır.
+ */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
 
+  /* Anlamsal jetonlar — :root altında temaya göre yeniden tanımlanır */
 
+  /* Panel (clientarea) */
+}
+
+/* Açık tema paleti */
+@layer base {
+  :root[data-theme="light"] {
+    --color-surface: #ffffff;
+
+    --color-panel-card: #ffffff;
+
+    color-scheme: light;
+  }
+
+  /* Sistem modu: data-theme yokken işletim sistemi tercihi geçerli olur */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]):not([data-theme="light"]) {
+      --color-surface: #ffffff;
+
+      --color-panel-card: #ffffff;
+
+      color-scheme: light;
+    }
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
 
 html,
 body {
+  @apply bg-bg text-fg min-h-screen antialiased;
   font-family: "Inter", sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+}
 }
 
 }
@@ -24,16 +64,24 @@ html {
   height: 10px;
 }
 ::-webkit-scrollbar-track {
+  background: var(--color-bg-2);
 }
 ::-webkit-scrollbar-thumb {
+  background: var(--color-line);
   border-radius: 9999px;
+  border: 2px solid var(--color-bg-2);
 }
 
 /* --- Hero giriş animasyonları --- */
+/* --- Scroll ile içeri giren bölümler --- */
+.reveal {
+  transition:
 }
-  opacity: 0;
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
-}
+
 }
 }
 
@@ -47,5 +95,8 @@ html {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  }
+  }
   }
 }

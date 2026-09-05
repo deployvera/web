@@ -20,21 +20,26 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-12 sm:py-16">
+          to="/legal"
+          className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg transition-colors"
         >
           <ArrowLeft size={15} />
         </Link>
 
         <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
           {/* Belge listesi */}
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">
             </p>
             <ul className="mt-4 space-y-1">
               {LEGAL_DOCUMENTS.map((item) => {
                 const active = item.slug === document.slug;
                 return (
                   <li key={item.slug}>
+                      to={`/legal/${item.slug}`}
                       aria-current={active ? "page" : undefined}
                       className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
                         active
+                          : "text-fg-muted hover:text-fg hover:bg-elev"
                       }`}
                     >
                     </Link>
@@ -44,17 +49,22 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
             </ul>
           </nav>
 
+            <h1 className="text-3xl sm:text-4xl text-fg tracking-[-0.04em] leading-[1.1]">
             </h1>
+            <p className="mt-3 text-sm text-fg-subtle">
             </p>
+            <p className="mt-5 text-base text-fg-muted leading-relaxed">
             </p>
 
             <div className="mt-10 space-y-10">
                 <section key={section.heading}>
+                  <h2 className="text-lg font-semibold text-fg tracking-[-0.02em]">
                     {section.heading}
                   </h2>
                   {section.body?.map((paragraph) => (
                     <p
                       key={paragraph.slice(0, 40)}
+                      className="mt-3 text-sm text-fg-muted leading-[1.75]"
                     >
                       {paragraph}
                     </p>
@@ -63,6 +73,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
                     <ul className="mt-4 space-y-2.5">
                       {section.list.map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
+                          <span className="text-sm text-fg-muted leading-[1.7]">{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -71,6 +82,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
               ))}
             </div>
 
+              <p className="mt-2 text-sm text-fg-muted leading-relaxed">
                 {COMPANY.legalName} — {COMPANY.address}
                 <br />
               </p>

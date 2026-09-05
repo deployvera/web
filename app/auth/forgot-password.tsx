@@ -36,6 +36,7 @@ export default function ForgotPassword() {
           <button
             type="button"
             onClick={() => setSent(false)}
+            className="mt-4 text-xs text-fg-muted hover:text-fg transition-colors"
           >
           </button>
         </div>

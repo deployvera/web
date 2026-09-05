@@ -47,11 +47,15 @@ export default function Login() {
             error={errors.password}
           />
           <div className="mt-3 flex items-center justify-between">
+            <label className="inline-flex items-center gap-2 text-xs text-fg-muted cursor-pointer">
               <input
                 type="checkbox"
                 name="remember"
+                className="w-4 h-4 rounded border-line bg-elev accent-brand"
               />
             </label>
+              to="/forgot-password"
+              className="text-xs text-fg-muted hover:text-fg transition-colors"
             >
             </Link>
           </div>

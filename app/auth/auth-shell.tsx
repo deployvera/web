@@ -21,17 +21,21 @@ type AuthShellProps = {
 
             <div className="mt-9">{children}</div>
 
+            <div className="mt-7 text-sm text-fg-muted">{footer}</div>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               key={doc.slug}
+              to={`/legal/${doc.slug}`}
+              className="text-xs text-fg-subtle hover:text-fg-muted transition-colors"
             >
             </Link>
           ))}
         </div>
       </div>
 
+        </div>
             </p>
           </blockquote>
               </li>

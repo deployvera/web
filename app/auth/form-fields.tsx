@@ -11,6 +11,7 @@ const inputClass =
 export function Field({ label, name, error, className = "", ...rest }: FieldProps) {
   return (
     <div className={className}>
+      <label htmlFor={name} className="block text-xs font-medium text-fg-muted mb-2">
         {label}
       </label>
       <input
@@ -35,6 +36,7 @@ export function PasswordField({ label, name, error, className = "", ...rest }: F
 
   return (
     <div className={className}>
+      <label htmlFor={name} className="block text-xs font-medium text-fg-muted mb-2">
         {label}
       </label>
       <div className="relative">
@@ -51,6 +53,7 @@ export function PasswordField({ label, name, error, className = "", ...rest }: F
         <button
           type="button"
           onClick={() => setVisible((value) => !value)}
+          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-fg-subtle hover:text-fg-muted transition-colors"
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>

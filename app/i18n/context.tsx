@@ -1,0 +1,91 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_THEME,
+  LANGUAGE_COOKIE,
+  THEME_COOKIE,
+  type Language,
+  type Localized,
+  type Theme,
+} from "./config";
+
+type PreferencesValue = {
+  lang: Language;
+  setLang: (lang: Language) => void;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  /** Anahtarı çevirir; `{ad}` yer tutucularını değiştirir. */
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
+  /** Veri dosyalarındaki üç dilli alanlardan doğru olanı seçer. */
+  pick: (value: Localized) => string;
+};
+
+const PreferencesContext = createContext<PreferencesValue | null>(null);
+
+function writeCookie(name: string, value: string) {
+  if (typeof document === "undefined") return;
+  // Bir yıl geçerli; SSR aynı tercihle render edebilsin diye çerez kullanıyoruz.
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export function PreferencesProvider({
+  initialLang,
+  initialTheme,
+  children,
+}: {
+  initialLang: Language;
+  initialTheme: Theme;
+  children: ReactNode;
+}) {
+  const [theme, setThemeState] = useState<Theme>(initialTheme);
+
+  const setLang = useCallback((next: Language) => {
+    writeCookie(LANGUAGE_COOKIE, next);
+  }, []);
+
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    writeCookie(THEME_COOKIE, next);
+    if (typeof document !== "undefined") {
+      } else {
+      }
+    }
+  }, []);
+
+  const value = useMemo<PreferencesValue>(() => {
+    return {
+      lang,
+      setLang,
+      theme,
+      setTheme,
+      t: (key, vars) => {
+        if (vars) {
+          for (const [name, replacement] of Object.entries(vars)) {
+            text = text.replaceAll(`{${name}}`, String(replacement));
+          }
+        }
+        return text;
+      },
+    };
+
+  return (
+    <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
+  );
+}
+
+export function usePreferences(): PreferencesValue {
+  const context = useContext(PreferencesContext);
+  if (!context) {
+    throw new Error("usePreferences, PreferencesProvider içinde kullanılmalı.");
+  }
+  return context;
+}
+
+export { DEFAULT_LANGUAGE, DEFAULT_THEME };

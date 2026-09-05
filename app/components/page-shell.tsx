@@ -6,6 +6,7 @@ import SiteFooter from "./site-footer";
 export default function PageShell({ children }: { children: ReactNode }) {
   return (
     <div
+      className="min-h-screen bg-bg tracking-[-0.02em] flex flex-col"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       <SiteNav variant="solid" />

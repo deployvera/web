@@ -16,8 +16,11 @@ export default function LegalIndex() {
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
           {LEGAL_DOCUMENTS.map((doc) => (
               key={doc.slug}
+              to={`/legal/${doc.slug}`}
             >
+              <h2 className="mt-4 text-base font-semibold text-fg tracking-[-0.02em]">
               </h2>
+              <p className="mt-2 flex-1 text-sm text-fg-muted leading-relaxed">
               </p>
                 <ArrowRight size={13} />
               </span>

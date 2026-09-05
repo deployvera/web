@@ -49,9 +49,11 @@ export function UsageBar({
     <div>
       <div className="flex items-baseline justify-between text-xs">
         <span className="text-panel-muted">{label}</span>
+        <span className="text-fg-muted">
         </span>
       </div>
       <div
+        className="mt-2 h-1.5 w-full rounded-full bg-elev overflow-hidden"
         role="progressbar"
         aria-valuenow={Math.round(percent)}
         aria-valuemin={0}

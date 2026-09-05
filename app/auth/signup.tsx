@@ -10,6 +10,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  const requestedPlan = searchParams.get("plan");
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -45,6 +46,7 @@ export default function Signup() {
                     name="plan"
                     className="sr-only"
                   />
+                  <span className="block text-xs text-fg-subtle mt-0.5">
                   </span>
                 </label>
           </div>
@@ -54,6 +56,7 @@ export default function Signup() {
 
             <input
               type="checkbox"
+              className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
             />
 
       </form>
