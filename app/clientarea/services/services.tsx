@@ -1,5 +1,11 @@
-import { Link } from "react-router";
+import type { Route } from "./+types/services";
+import { langFromMatches, metaFor } from "../../i18n/meta";
 import { usePreferences } from "../../i18n/context";
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("services", langFromMatches(matches));
+}
+
 
 export default function Services() {
 

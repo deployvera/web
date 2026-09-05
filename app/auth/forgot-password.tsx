@@ -2,10 +2,13 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { MailCheck } from "lucide-react";
 import type { Route } from "./+types/forgot-password";
+import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, SubmitButton } from "./form-fields";
 import { usePreferences } from "../i18n/context";
 
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("forgot", langFromMatches(matches));
 }
 
 export default function ForgotPassword() {

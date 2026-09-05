@@ -13,6 +13,9 @@ export function loader({ params }: Route.LoaderArgs) {
   return { document };
 }
 
+export function meta({ loaderData, matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  if (!loaderData) return metaFor("notFound", lang);
 }
 
 export default function LegalDocument({ loaderData }: Route.ComponentProps) {

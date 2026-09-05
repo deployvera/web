@@ -1,6 +1,12 @@
+import type { Route } from "./+types/settings";
+import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Link } from "react-router";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { usePreferences } from "../../i18n/context";
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("settings", langFromMatches(matches));
+}
 
   label: string;
   description: string;

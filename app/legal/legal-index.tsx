@@ -1,10 +1,12 @@
 import { Link } from "react-router";
 import { ArrowRight, ScrollText } from "lucide-react";
 import type { Route } from "./+types/legal-index";
+import { langFromMatches, metaFor } from "../i18n/meta";
 import PageShell from "../components/page-shell";
 import { LEGAL_DOCUMENTS } from "./documents";
 import { usePreferences } from "../i18n/context";
 
+export function meta({ matches }: Route.MetaArgs) {
 }
 
 export default function LegalIndex() {

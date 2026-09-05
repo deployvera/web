@@ -1,9 +1,12 @@
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/signup";
+import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import { usePreferences } from "../i18n/context";
 
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("register", langFromMatches(matches));
 }
 
 

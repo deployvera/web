@@ -1,4 +1,11 @@
+import type { Route } from "./+types/profile";
+import { langFromMatches, metaFor } from "../../i18n/meta";
 import { usePreferences } from "../../i18n/context";
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("profile", langFromMatches(matches));
+}
+
 
 
 

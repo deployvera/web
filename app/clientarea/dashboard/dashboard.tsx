@@ -6,6 +6,10 @@ import {
 } from "lucide-react";
 import { usePreferences } from "../../i18n/context";
 
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("dashboard", langFromMatches(matches));
+}
+
 export default function Dashboard() {
 
     {
