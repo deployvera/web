@@ -117,6 +117,7 @@ export const manageTr = {
   "iv.downloadPdf": "PDF indir",
   "iv.notFound": "Fatura bulunamadı.",
   "iv.payTitle": "Ödeme",
+  "iv.secure": "256-bit TLS ile şifreli bağlantı",
   "iv.payingFor": "Ödenecek fatura",
   "iv.payNow": "{amount} öde",
   "iv.successTitle": "Ödemeniz alındı",
@@ -141,7 +142,6 @@ export const manageTr = {
   "dm.addedTitle": "Sepete eklendi",
 
 
-  "dk.vs5": "Updates and patches",
   "dk.vs5a": "Your responsibility",
   "dk.vs5b": "Ours",
 

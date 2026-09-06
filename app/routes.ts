@@ -15,9 +15,20 @@
   // Müşteri paneli
   route("clientarea", "clientarea/clientarea-layout.tsx", [
     index("clientarea/dashboard/dashboard.tsx"),
+
     route("services", "clientarea/services/services.tsx"),
+    route("services/:id", "clientarea/services/service-detail.tsx"),
+
+    route("deployments", "clientarea/deployments/deployments.tsx"),
+    route("deployments/:id", "clientarea/deployments/deployment-detail.tsx"),
+
     route("domains", "clientarea/domains/domains.tsx"),
+    route("domains/register", "clientarea/domains/domain-register.tsx"),
+
     route("invoices", "clientarea/invoices/invoices.tsx"),
+    route("invoices/:id", "clientarea/invoices/invoice-detail.tsx"),
+    route("invoices/:id/pay", "clientarea/invoices/invoice-pay.tsx"),
+
     route("support", "clientarea/support/support.tsx"),
     route("settings", "clientarea/settings/settings.tsx"),
     route("profile", "clientarea/profile/profile.tsx"),

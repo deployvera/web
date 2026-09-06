@@ -56,6 +56,10 @@ export const META: Record<string, MetaText> = {
   },
   settings: {
   },
+  deployments: {
+  },
+  domainRegister: {
+  },
   notFound: {
   },
 };

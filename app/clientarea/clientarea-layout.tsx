@@ -5,6 +5,7 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  Rocket,
   Server,
   Settings,
   User,
@@ -23,6 +24,7 @@ const NAV_SECTIONS: Array<{
     title: "panel.general",
     items: [
       { to: "/clientarea", label: "panel.dashboard", icon: LayoutDashboard, end: true },
+      { to: "/clientarea/deployments", label: "dp.nav", icon: Rocket, end: false },
       { to: "/clientarea/domains", label: "panel.domains", icon: Globe, end: false },
     ],
   },
