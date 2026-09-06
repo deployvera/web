@@ -10,13 +10,17 @@ export function meta({ matches }: Route.MetaArgs) {
 
 export default function Deployments() {
 
+  const refresh = useCallback(async () => {
+    try {
+    }
+  }, [state]);
+
 
   return (
     <div className="space-y-8">
       <PageHeader
         title={t("dp.title")}
         description={t("dp.lead")}
-          </Link>
       />
 
       <AsyncSection

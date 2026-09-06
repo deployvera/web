@@ -119,3 +119,16 @@ export function EmptyState({
     </Card>
   );
 }
+
+/**
+ * Elle yenileme düğmesi.
+ *
+ */
+export function RefreshButton({
+}: {
+}) {
+  const { t } = usePreferences();
+
+  return (
+  );
+}

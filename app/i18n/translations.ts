@@ -318,6 +318,7 @@ const zh: Dictionary = {
   "panel.settings": "设置",
   "panel.logout": "退出登录",
   "panel.welcome": "欢迎，{name}",
+  "panel.welcomeLead": "您的服务与运行中的容器，尽在一屏。",
   "panel.newService": "新增服务",
   "panel.activeServices": "在用服务",
   "panel.domainCount": "域名",

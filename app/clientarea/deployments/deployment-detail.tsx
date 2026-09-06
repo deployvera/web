@@ -44,7 +44,25 @@ export default function DeploymentDetail() {
     })();
   }, [deployment, searchParams, setSearchParams, state, t]);
 
+  /**
+   * Coolify'daki gerçek durumu okuyup ekranı tazeler.
+   *
+   * Kaydımızdaki durum eskimiş olabilir: konteyner biz bakmıyorken çökmüş
+   * olabilir ve veritabanı hâlâ "yayında" der. Bu yüzden sayfa açılışında
+   * bir kez koşuluyor, sonra yalnızca hareket varken yoklanıyor.
+   */
+  const sync = useCallback(async () => {
   }, [id, state]);
+
+  // Sayfa açılışında bir kez: kayıttaki durum eskimişse hemen düzelsin.
+  const syncedOnMount = useRef(false);
+  useEffect(() => {
+    if (syncedOnMount.current || !deployment) return;
+    syncedOnMount.current = true;
+
+  /**
+   */
+  const transitional = deployment ? isTransitional(deployment.status) : false;
 
   const run = async (task: () => Promise<{ deployment: ApiDeployment }>, message?: string) => {
     setBusy(true);

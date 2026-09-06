@@ -31,6 +31,9 @@ export default function Dashboard() {
         title={t("panel.welcome", { name: firstName })}
         description={t("panel.welcomeLead")}
         action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+          </div>
         }
       />
 

@@ -343,6 +343,12 @@ export type ApiService = {
 
 
 
+  /**
+   * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
+   * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
+   * ve durum hiç ilerlemez.
+   */
+  deployments: (sync = false) =>
 
   deployment: (id: string) =>
 
