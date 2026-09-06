@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { usePreferences } from "../i18n/context";
 
 
 type LogoProps = {
@@ -25,9 +26,12 @@ export default function Logo({
   className = "",
   wordmarkClassName = "text-2xl",
 }: LogoProps) {
+  const { t } = usePreferences();
+
   return (
       to="/"
       className={`flex items-center gap-2 text-fg ${className}`}
+      aria-label={`${BRAND_NAME} — ${t("nav.home")}`}
     >
       <LogoMark size={size} />
     </Link>

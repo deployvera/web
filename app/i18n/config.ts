@@ -17,6 +17,23 @@ export const DEFAULT_THEME: Theme = "system";
 
 
 
+/**
+ * Sayı/tarih biçimlendirmesi için BCP-47 kodları. Tek kaynak: hem fiyatlar
+ * hem disk/trafik gibi ölçüler bunu kullanmalı — aksi hâlde İngilizce
+ * arayüzde "1.024 GB" gibi Türkçe binlik ayırıcılı, yanlış okunan
+ * değerler çıkıyor.
+ */
+export const LOCALES: Record<Language, string> = {
+  tr: "tr-TR",
+  en: "en-US",
+  zh: "zh-CN",
+};
+
+/** Dile göre sayı biçimlendirir. */
+export function formatNumber(value: number, lang: Language): string {
+  return value.toLocaleString(LOCALES[lang]);
+}
+
 export function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
 }

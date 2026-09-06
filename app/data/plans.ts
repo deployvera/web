@@ -1,3 +1,4 @@
+import { formatNumber, type Language, type Localized } from "../i18n/config";
 
 /** Kısa yardımcı: üç dilli metni tek satırda yazmak için. */
 
@@ -188,6 +189,16 @@ export const COMPARISON_GROUPS: ComparisonGroup[] = [
   },
 ];
 
+}
 
-
+/**
+ * Yıllık ödemede en yüksek indirim oranı — pazarlama rozetinde gösterilir.
+ * Sabit bir sayı yazmak yerine veriden hesaplanıyor: fiyatlar değişince
+ * rozet kendiliğinden doğru kalır. Aşağı yuvarlanır, böylece hiçbir zaman
+ * gerçekte verilenden fazlası vaat edilmez.
+ */
+export function maxYearlyDiscount(): number {
+  return Math.floor(
+    Math.max(...PLANS.map((plan) => (1 - plan.yearly / plan.monthly) * 100)),
+  );
 }

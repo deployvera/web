@@ -34,6 +34,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
 
         <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
           {/* Belge listesi */}
+          <nav aria-label={t("legal.documents")} className="lg:sticky lg:top-28 lg:self-start">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">
               {t("legal.documents")}
             </p>

@@ -27,6 +27,9 @@ export default function Signup() {
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
 
+
+
+
     event.preventDefault();
 
     setErrors(nextErrors);

@@ -1,3 +1,4 @@
+import { formatNumber } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 
@@ -45,6 +46,7 @@ export function UsageBar({
   unit: string;
   label: string;
 }) {
+  const { lang } = usePreferences();
   const percent = total > 0 ? Math.min(100, (used / total) * 100) : 0;
   const tone =
 
@@ -53,6 +55,7 @@ export function UsageBar({
       <div className="flex items-baseline justify-between text-xs">
         <span className="text-panel-muted">{label}</span>
         <span className="text-fg-muted">
+          {formatNumber(used, lang)} / {formatNumber(total, lang)} {unit}
         </span>
       </div>
       <div
@@ -66,9 +69,5 @@ export function UsageBar({
         <div className={`h-full rounded-full ${tone}`} style={{ width: `${percent}%` }} />
       </div>
     </div>
-  );
-}
-
-  return (
   );
 }
