@@ -12,6 +12,8 @@ export default function Deployments() {
 
   const refresh = useCallback(async () => {
     try {
+    } catch (error) {
+      console.warn("[deployments] tazeleme başarısız", error);
     }
   }, [state]);
 

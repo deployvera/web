@@ -42,6 +42,7 @@ export default function Services() {
       <PageHeader
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />
             <Link
               to="/clientarea/order"
             >

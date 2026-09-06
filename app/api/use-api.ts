@@ -17,12 +17,15 @@ type State<T> = {
   data: T | undefined;
   loading: boolean;
   error: ApiMessage | null;
+  /** Verinin en son ne zaman tazelendiği; "güncellendi" göstergesi buna bakar. */
+  lastLoadedAt: number | null;
 };
 
 export function useApi<T>(
   fetcher: () => Promise<T>,
   deps: React.DependencyList = [],
     error: null,
+    lastLoadedAt: null,
 
   const alive = useRef(true);
   useEffect(() => {
@@ -37,6 +40,8 @@ export function useApi<T>(
 
     try {
       const data = await run();
+        setState({ data, loading: false, error: null, lastLoadedAt: Date.now() });
+      }
     } catch (caught) {
       // Oturum koptuysa yönlendirmeyi RequireSession yapıyor; burada
       // ekrana hata basmak gereksiz gürültü olurdu.
@@ -48,6 +53,8 @@ export function useApi<T>(
   useEffect(() => {
   }, [load]);
 
+  // Yoklama sonucu da "güncellendi" sayılmalı: kullanıcı verinin ne kadar
+  // taze olduğunu görebilsin, elle mi otomatik mi geldiği fark etmesin.
   const setData = useCallback((value: T) => {
   }, []);
 

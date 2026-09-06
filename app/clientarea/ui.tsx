@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { formatNumber } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
@@ -123,12 +124,43 @@ export function EmptyState({
 /**
  * Elle yenileme düğmesi.
  *
+ * Otomatik yoklama yalnızca bir şey hareket halindeyken sık çalışıyor;
+ * kullanıcının "şimdi bak" diyebilmesi için bu düğme her listede var.
+ *
  */
 export function RefreshButton({
+  onRefresh,
 }: {
+  onRefresh: () => Promise<unknown> | void;
+  lastLoadedAt?: number | null;
 }) {
-  const { t } = usePreferences();
+  const [pending, setPending] = useState(false);
+
+  const handleClick = async () => {
+    if (pending) return;
+    setPending(true);
+    // Alt sınır: istek 40 ms'de dönerse dönen simge hiç görünmez ve
+    // kullanıcı düğmenin çalışmadığını sanır.
+    const started = Date.now();
+    try {
+      await onRefresh();
+    } finally {
+      const elapsed = Date.now() - started;
+      setTimeout(() => {
+        setPending(false);
+      }, Math.max(0, 500 - elapsed));
+    }
+  };
 
   return (
+      <button
+        type="button"
+        onClick={() => void handleClick()}
+        disabled={pending}
+        aria-live="polite"
+      >
+        {t("dp.refresh")}
+      </button>
+    </span>
   );
 }
