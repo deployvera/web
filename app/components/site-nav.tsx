@@ -3,6 +3,7 @@ import Logo from "./logo";
 import { PreferenceControls } from "./preference-controls";
 import { usePreferences } from "../i18n/context";
 import { PRODUCT_CATEGORIES } from "../data/products";
+import { useSessionHint } from "../api/auth";
 
 
 type SiteNavProps = {
@@ -14,6 +15,9 @@ type SiteNavProps = {
 };
 
 export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
+  // Girişli ziyaretçiye "Giriş yap / Kayıt ol" göstermek anlamsız — onu
+  // doğrudan panele alıyoruz.
+  const sessionUser = useSessionHint();
   const [scrolled, setScrolled] = useState(variant === "solid");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -47,6 +51,17 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
           ))}
         </div>
 
+          {sessionUser ? (
+              {t("nav.panel")}
+            </Link>
+          ) : (
+            <>
+                {t("nav.login")}
+              </Link>
+                {t("nav.register")}
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -71,6 +86,17 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
               </Link>
             ))}
           </div>
+            {sessionUser ? (
+                {t("nav.panel")}
+              </Link>
+            ) : (
+              <>
+                  {t("nav.login")}
+                </Link>
+                  {t("nav.register")}
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -17,6 +17,7 @@ const en: Dictionary = {
   "nav.faq": "FAQ",
   "nav.login": "Sign in",
   "nav.register": "Sign up",
+  "nav.panel": "Go to panel",
   "nav.home": "Home",
   "nav.openMenu": "Open menu",
   "nav.closeMenu": "Close menu",

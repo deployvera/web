@@ -137,3 +137,16 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
+
+/**
+ * Sunucu render'ında bilinen oturum ipucu (kök loader'dan).
+ *
+ * Genel sayfalarda (landing, sözleşmeler) "Giriş yap / Kayıt ol" mu yoksa
+ * "Panele git" mi gösterileceğini belirler. Çerezden istemci tarafında
+ * okumak da mümkündü ama o zaman ilk render'da yanlış düğme çizilir, sonra
+ * değişirdi; loader'dan gelince sunucu ve istemci aynı HTML'i üretiyor.
+ */
+export function useSessionHint(): SessionUser | null {
+  const data = useRouteLoaderData<{ sessionUser: SessionUser | null }>("root");
+  return data?.sessionUser ?? null;
+}

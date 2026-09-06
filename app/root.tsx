@@ -22,10 +22,18 @@ import {
 ];
 
 /**
+ * Tema, dil ve oturum ipucunu çerezden okuruz; böylece sunucu render'ı
+ * istemciyle birebir aynı olur (hydration uyumsuzluğu ve tema sıçraması
+ * olmaz).
+ *
+ * Oturum ipucu gizli veri taşımaz ve güvenlik sınırı değildir — yalnızca
+ * "girişli mi çizelim" sorusuna cevap verir. Asıl doğrulama her zaman
+ * API'nin jetonu kabul etmesi.
  */
 export function loader({ request }: Route.LoaderArgs) {
   const cookie = request.headers.get("Cookie");
   const rawTheme = readCookie(cookie, THEME_COOKIE);
+  const rawSession = readCookie(cookie, SESSION_HINT_COOKIE);
 
   return {
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
