@@ -168,11 +168,23 @@ export const DEPLOYMENTS: Deployment[] = [
   },
 ];
 
+/**
+ * Derleme kaydı. Gerçek bir derleyicinin çıktısı gibi İngilizce: bu metinler
+ * arayüz değil, makine çıktısıdır — dile göre çevrilmez.
+ */
 export const BUILD_LOG: string[] = [
+  "==> Fetching repository: github.com/workspace/panel (main)",
   "==> Commit 8f2a1c4 — fatura dökümüne KDV satırı eklendi",
+  "==> Dockerfile found, building image",
   "[1/5] FROM node:22-alpine",
   "[2/5] COPY package.json package-lock.json ./",
+  "[3/5] RUN npm ci --omit=dev            (cached, 0.4s)",
   "[4/5] COPY . .",
+  "[5/5] RUN npm run build                (38.2s)",
+  "==> Image built: 142 MB (layer cache 71% hit)",
+  "==> Health check: GET /healthz -> 200 OK",
+  "==> Switching traffic to new revision (zero downtime)",
+  "==> Live: https://panel.example.org (74s)",
 ];
 
 export const DEPLOYMENT_STATUS_TONES: Record<DeploymentStatus, string> = {
