@@ -21,6 +21,7 @@
     route("services/:id", "clientarea/services/service-detail.tsx"),
 
     route("deployments", "clientarea/deployments/deployments.tsx"),
+    route("deployments/new", "clientarea/deployments/deployment-new.tsx"),
     route("deployments/:id", "clientarea/deployments/deployment-detail.tsx"),
 
     route("domains", "clientarea/domains/domains.tsx"),

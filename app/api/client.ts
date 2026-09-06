@@ -1,1 +1,384 @@
+/**
+ * Hosting API istemcisi.
+ *
+ * Uç noktalar `hosting-panel/API/src/index.js` içinde tanımlı.
+ *
+ * Oturum iki jetonla yürüyor:
+ *   * Erişim jetonu — kısa ömürlü (15 dk), `Authorization: Bearer` başlığında
+ *     gider, panelde yalnızca bellekte durur.
+ *   * Refresh token — API'nin yazdığı HttpOnly çerezde; bu dosya ona hiç
+ *     dokunmaz, yalnızca isteklere `credentials: "include"` diyerek
+ *     tarayıcının göndermesini sağlar.
+ *
+ * Erişim jetonunun süresi dolduğunda istek 401 döner; aşağıdaki mekanizma
+ * bunu yakalayıp sessizce tazeler ve isteği bir kez tekrarlar. Tazeleme
+ * jetonu her kullanımda YENİLENDİĞİ için (sunucuda rotasyon var), aynı anda
+ * iki tazeleme çağrısı yapılmamalı: ikincisi artık geçersiz olan jetonu
+ * sunar ve sunucu bunu jeton hırsızlığı sanabilir. Bu yüzden tazeleme
+ * "tek uçuş" ile korunuyor — eşzamanlı çağrılar aynı sözü paylaşır.
+ *
+ * Hata dallarında API'nin `code` alanına bakıyoruz — `status` metni
+ * kullanıcıya gösterilmez, çeviriler koda göre seçilir.
+ */
+
+import {
+  adoptSession,
+  forgetSession,
+  getAccessToken,
+  millisUntilRefresh,
+} from "./session";
+
+
+/** API'nin döndürdüğü kullanıcı gövdesi. */
+export type ApiUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  phone?: string | null;
+  role: string;
+  created_at?: string;
+};
+
+/** Yalnızca `/me` yanıtında dönen, şifresi çözülmüş kişisel alanlar. */
+export type ApiProfile = ApiUser & {
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  zip: string | null;
+  birthdate: string | null;
+  gender: string | null;
+  /** TC kimlik numarası — veritabanında şifreli tutulur. */
+  social_security_number: string | null;
+  email_verified: boolean;
+  phone_verified: boolean;
+};
+
+export type ApiError = {
+  /** HTTP durumu — ağ hatasında 0. */
+  httpStatus: number;
+  /** API'nin `code` alanı; arayüz mesajı buna göre seçilir. */
+  code?: string;
+  /** API'nin `status` metni ya da ağ hatası mesajı (günlük için). */
+  message: string;
+  /** Kalan OTP deneme hakkı. */
+  attemptsLeft?: number;
+  /** Yeniden gönderim ya da hız sınırı için beklenmesi gereken saniye. */
+  retryAfterSeconds?: number;
+};
+
+export class HostingApiError extends Error {
+  httpStatus: number;
+  code?: string;
+  attemptsLeft?: number;
+  retryAfterSeconds?: number;
+
+    super(message);
+    this.name = "HostingApiError";
+    this.httpStatus = httpStatus;
+    this.code = code;
+    this.attemptsLeft = attemptsLeft;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+const numberOrUndefined = (value: unknown) =>
+  typeof value === "number" ? value : undefined;
+
+type RequestOptions = {
+  body?: unknown;
+  method?: string;
+  /** Erişim jetonu iliştirilsin ve 401'de tazeleme denensin mi. */
+  auth?: boolean;
+  /** İç kullanım: tazelemeden sonraki tekrar denemede sonsuz döngü olmasın. */
+  retry?: boolean;
+};
+
+  const token = auth ? getAccessToken() : null;
+  let response: Response;
+
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method,
+      // Refresh token çerezinin gidip gelebilmesi için şart.
+      credentials: "include",
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+  } catch (error) {
+    // Ağ/CORS hatası: API kapalı ya da erişilemiyor.
+    throw new HostingApiError({
+      httpStatus: 0,
+      code: "NETWORK",
+      message: error instanceof Error ? error.message : "Network error",
+    });
+  }
+
+  let payload: Record<string, unknown> = {};
+  try {
+    payload = await response.json();
+  } catch {
+    // Gövdesi olmayan ya da JSON olmayan yanıt.
+  }
+
+  if (!response.ok) {
+    throw new HostingApiError({
+      httpStatus: response.status,
+      message:
+      attemptsLeft: numberOrUndefined(payload.attemptsLeft),
+      retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
+    });
+  }
+
+  return payload as T;
+}
+
+// ------------------------------------------------------------- tazeleme ---
+
+export type SessionResponse = {
+  status: string;
+  token: string;
+  expiresInSeconds: number;
+  /** Sunucu "beni hatırla" tercihini geri bildiriyor; ipucu çerezinin ömrü buna bakar. */
+  remembered?: boolean;
+  user: ApiUser;
+};
+
+/** Oturum koptuğunda haber verilecek taraf (panel yerleşimi buraya abone olur). */
+type SessionLostHandler = (reason: string) => void;
+let sessionLostHandler: SessionLostHandler | null = null;
+
+export function onSessionLost(handler: SessionLostHandler | null) {
+  sessionLostHandler = handler;
+}
+
+/**
+ * Aynı anda birden çok tazeleme çağrısı yapılmasını engelleyen "tek uçuş".
+ * Sunucu her tazelemede jetonu değiştirdiği için ikinci eşzamanlı çağrı
+ * geçersiz jeton sunar; sunucu bunu hırsızlık sayıp tüm oturumları düşürebilir.
+ */
+let refreshInFlight: Promise<boolean> | null = null;
+
+async function performRefresh(): Promise<boolean> {
+  try {
+    adoptSession(
+      response.user,
+      response.token,
+      response.expiresInSeconds,
+      response.remembered ?? false,
+    );
+    return true;
+  } catch (error) {
+    const code = error instanceof HostingApiError ? error.code : undefined;
+
+    // Ağ hatasında oturumu ATMIYORUZ: internet gitmiş olabilir, jeton hâlâ
+    // geçerli. Yalnızca sunucu "bu jeton geçersiz" dediğinde çıkış yapılır.
+    if (code === "NETWORK") return false;
+
+    forgetSession();
+    sessionLostHandler?.(code ?? "INVALID_REFRESH");
+    return false;
+  } finally {
+    refreshInFlight = null;
+  }
+}
+
+/** Geçerli erişim jetonu yoksa tazeler. Eşzamanlı çağrılar tek isteğe iner. */
+export function ensureAccessToken(force = false): Promise<boolean> {
+  if (!force && getAccessToken()) return Promise.resolve(true);
+  refreshInFlight ??= performRefresh();
+  return refreshInFlight;
+}
+
+  if (options.auth && !getAccessToken()) {
+    // Bellekteki jeton yok (sayfa yenilenmiş) ya da süresi dolmuş.
+    await ensureAccessToken();
+  }
+
+  try {
+    return await rawRequest<T>(path, options);
+  } catch (error) {
+    const unauthorized =
+
+    if (!unauthorized || options.retry) throw error;
+
+    // Jeton sunucuya göre geçersiz — bir kez tazeleyip tekrar deniyoruz.
+    const refreshed = await ensureAccessToken(true);
+    if (!refreshed) throw error;
+
+    return rawRequest<T>(path, { ...options, retry: true });
+  }
+}
+
+/**
+ * Erişim jetonunu süresi dolmadan tazeleyen zamanlayıcı.
+ *
+ * 401 yakalayıp tekrar denemek tek başına yeterli olurdu ama her seferinde
+ * bir isteğin boşa gitmesi demek. Bu, açık duran sekmede jetonu vakti
+ * gelmeden yeniler; dönüş, zamanlayıcıyı durduran fonksiyondur.
+ */
+export function startAutoRefresh(): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopped = false;
+
+  const schedule = () => {
+    if (stopped) return;
+    // Alt sınır önemli: jeton ömrü paydan kısa yapılandırılırsa (ya da zaten
+    // dolmuşsa) `millisUntilRefresh()` 0 döner ve zamanlayıcı sunucuyu döngüye
+    // sokardı. Böyle bir durumda 401 yakalayan yol zaten devrede.
+    const delay = Math.max(millisUntilRefresh(), 15_000);
+    timer = setTimeout(async () => {
+      if (stopped) return;
+      await ensureAccessToken(true);
+      schedule();
+    }, delay);
+  };
+
+  schedule();
+
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+  };
+}
+
+// ------------------------------------------------------------ uç noktalar ---
+
+export type RegisterInput = {
+  email: string;
+  password: string;
+  name?: string;
+  surname?: string;
+  phone?: string;
+  /** TC kimlik numarası; sunucuda şifrelenerek saklanır. */
+  socialSecurityNumber?: string;
+};
+
+/** Kod gönderimiyle ilgili, register ve resend yanıtlarında ortak alanlar. */
+export type OtpDelivery = {
+  /** Maskelenmiş hedef: "yu****@site.com" ya da "********2233". */
+  otpSentTo: string;
+  otpChannel: "EMAIL" | "SMS";
+  otpExpiresInSeconds: number;
+  /** Yalnızca geliştirmede dolu — üretimde kod yalnızca SMS/e-posta ile gider. */
+  otp?: string;
+};
+
+export type RegisterResponse = OtpDelivery & {
+  status: string;
+  user: ApiUser;
+};
+
+/** Giriş ve OTP doğrulama aynı gövdeyi döner: oturum başlamıştır. */
+export type VerifyOtpResponse = SessionResponse;
+
+export type ResendOtpResponse = OtpDelivery & { status: string };
+
+export type MeResponse = {
+  status: string;
+  user: ApiProfile;
+};
+
+/** Katalogdaki paket — ticari gerçekler API'den gelir, fiyat istemcide belirlenmez. */
+export type ApiPlan = {
+  id: string;
+  category: string;
+  kind: "CONTAINER" | "MANUAL";
+  monthly_price: string;
+  yearly_price: string;
+  currency: string;
+  cpu_limit: string | null;
+  memory_mb: number | null;
+  disk_gb: number | null;
+  app_quota: number;
+};
+
+export type ServiceStatus =
+  | "PENDING"
+  | "PROVISIONING"
+  | "ACTIVE"
+  | "SUSPENDED"
+  | "CANCELLED"
+  | "TERMINATED";
+
+export type ApiService = {
+  id: string;
+  plan_id: string;
+  label: string | null;
+  status: ServiceStatus;
+  billing_cycle: "MONTHLY" | "YEARLY";
+  unit_price: string;
+  currency: string;
+  cpu_limit: string | null;
+  memory_mb: number | null;
+  disk_gb: number | null;
+  app_quota: number;
+  started_at: string | null;
+  period_ends_at: string | null;
+  created_at: string;
+  plan_category: string;
+  plan_kind: "CONTAINER" | "MANUAL";
+  deployment_count?: number;
+};
+
+
+  id: string;
+  service_id: string;
+  name: string;
+  created_at: string;
+};
+
+};
+
+};
+
+  id: string;
+};
+
+
+
+
+
+
+
+
+  deployment: (id: string) =>
+
+  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+      body: input,
+      auth: true,
+    }),
+
+  /** Yeniden derle ve yayına al. */
+  redeploy: (id: string, force = false) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
+      body: { force },
+      auth: true,
+    }),
+
+  deploymentAction: (id: string, action: "start" | "stop" | "restart") =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/${action}`, {
+      method: "POST",
+      auth: true,
+    }),
+
+  /** Coolify'daki gerçek durumu okuyup kaydı tazeler — yoklama için. */
+  syncDeployment: (id: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/sync`, {
+      method: "POST",
+      auth: true,
+    }),
+
+      auth: true,
+    }),
+
+
+
+
+
+      method: "DELETE",
+      auth: true,
+    }),
 };

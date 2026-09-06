@@ -71,3 +71,51 @@ export function UsageBar({
     </div>
   );
 }
+
+/**
+ * API'den veri bekleyen bölümler için ortak sarmalayıcı.
+ *
+ * Her sayfanın kendi yükleniyor/hata/boş durumunu ayrı yazması hem tekrar
+ * hem de tutarsızlık üretiyordu; kullanıcı aynı hatayı iki sayfada iki
+ * farklı biçimde görüyordu.
+ */
+export function AsyncSection<T>({
+  state,
+  children,
+  empty,
+}: {
+  children: (data: T) => ReactNode;
+  /** Veri boş sayıldığında gösterilecek içerik; verilmezse `children` çağrılır. */
+  empty?: { when: (data: T) => boolean; render: ReactNode };
+}) {
+  if (state.loading && state.data === undefined) {
+  }
+
+  if (state.error) {
+    return (
+      <Card className="p-10 text-center">
+      </Card>
+    );
+  }
+
+  if (state.data === undefined) return null;
+  if (empty?.when(state.data)) return <>{empty.render}</>;
+
+  return <>{children(state.data)}</>;
+}
+
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: {
+  icon?: ReactNode;
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    </Card>
+  );
+}
