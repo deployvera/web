@@ -35,6 +35,16 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.alreadyVerified" };
     case "USER_NOT_FOUND":
       return { key: "err.userNotFound" };
+    case "MFA_INVALID":
+      return { key: "err.mfaInvalid" };
+    case "MFA_TOO_MANY":
+      return { key: "err.mfaTooMany" };
+    case "MFA_REPLAY":
+      return { key: "err.mfaReplay" };
+    case "CHALLENGE_INVALID":
+      return { key: "err.challengeInvalid" };
+    case "MFA_REQUIRED_FOR_ADMIN":
+      return { key: "err.mfaAdminRequired" };
     case "RESET_INVALID":
       return { key: "err.resetInvalid" };
     case "PASSWORD_TOO_SHORT":

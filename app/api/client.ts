@@ -92,7 +92,13 @@ type RequestOptions = {
   auth?: boolean;
   /** İç kullanım: tazelemeden sonraki tekrar denemede sonsuz döngü olmasın. */
   retry?: boolean;
+  /** Yönetim kilidi jetonu — yalnızca /admin uçlarında. */
+  unlock?: boolean;
 };
+
+
+};
+
 
   const token = auth ? getAccessToken() : null;
   let response: Response;
@@ -272,6 +278,25 @@ export type RegisterResponse = OtpDelivery & {
 };
 
 /** Giriş ve OTP doğrulama aynı gövdeyi döner: oturum başlamıştır. */
+/**
+ * Giriş yanıtı iki biçimden biri: ya oturum açıldı, ya ikinci faktör
+ * bekleniyor. İkincisinde erişim jetonu YOK — 2FA'nın anlamı bu.
+ */
+export type MfaChallenge = {
+  status: string;
+  code: "MFA_REQUIRED";
+  challengeToken: string;
+  expiresInSeconds: number;
+};
+
+
+  (response as MfaChallenge).code === "MFA_REQUIRED";
+
+export type MfaState = {
+  exists: boolean;
+  enabled: boolean;
+  recoveryLeft: number;
+};
 export type VerifyOtpResponse = SessionResponse;
 
 export type ResendOtpResponse = OtpDelivery & { status: string };
@@ -361,6 +386,11 @@ export type ApiService = {
 
 
 
+
+
+
+
+
   // --- dağıtımlar ---
 
   /**
@@ -383,10 +413,15 @@ export type ApiService = {
       auth: true,
     }),
 
+  deploymentAction: (id: string, action: "start" | "stop" | "restart") =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/${action}`, {
       method: "POST",
       auth: true,
     }),
 
+  /** Coolify'daki gerçek durumu okuyup kaydı tazeler — yoklama için. */
+  syncDeployment: (id: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/sync`, {
       method: "POST",
       auth: true,
     }),
@@ -394,6 +429,22 @@ export type ApiService = {
       auth: true,
     }),
 
+  // --- yönetim ---
+  //
+  // Yetkisiz kullanıcı bu uçlardan 404 alıyor; panel de aynı şekilde
+  // davranıp sayfayı yokmuş gibi gösteriyor.
+
+  /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
+
+    request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
+      auth: true,
+    }),
+
+
+
+    request<{ users: AdminUser[] }>(
+      { auth: true, unlock: true },
+    ),
 
 
 
@@ -401,9 +452,7 @@ export type ApiService = {
 
 
 
-
-
-
+      `/deployments/${id}/envs/bulk`,
     ),
 
 

@@ -2,6 +2,7 @@ import type { Route } from "./+types/settings";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Link } from "react-router";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
+import MfaCard from "./mfa-card";
 import { usePreferences } from "../../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -29,6 +30,8 @@ export default function Settings() {
     <div className="space-y-8">
       <PageHeader
       />
+
+        <MfaCard />
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">

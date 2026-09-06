@@ -3,6 +3,7 @@ import type { Route } from "./+types/login";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
+import MfaStep from "./mfa-step";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
@@ -27,6 +28,11 @@ export default function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
+  /**
+   * Parola doğrulandı ama ikinci faktör bekleniyor. Bu jeton oturum
+   * DEĞİL — yalnızca "kod adımına geçmeye hakkı var" demek.
+   */
+  const [challenge, setChallenge] = useState<string | null>(null);
 
   const justVerified = searchParams.get("verified") === "1";
 
@@ -50,6 +56,14 @@ export default function Login() {
 
     try {
       const response = await api.login(email, password, remember);
+
+      // İki adımlı doğrulama açıksa oturum henüz yok; kod ekranına geçiyoruz.
+      if (isMfaChallenge(response)) {
+        setChallenge(response.challengeToken);
+        setPending(false);
+        return;
+      }
+
       // Refresh token yanıtta yok; API onu HttpOnly çereze yazdı. Burada
       // yalnızca erişim jetonu (bellekte) ve arayüz ipucu saklanıyor.
       adoptSession(
@@ -69,6 +83,29 @@ export default function Login() {
     }
   };
 
+  const submitCode = async (code: string) => {
+    if (!challenge) return;
+    setPending(true);
+    setFormError(null);
+
+    try {
+      const response = await api.loginMfa(challenge, code, remember);
+      adoptSession(
+        response.user,
+        response.token,
+        response.expiresInSeconds,
+        response.remembered ?? remember,
+      );
+    } catch (caught) {
+      // Ara jetonun süresi dolduysa baştan başlamak gerekiyor.
+      if (caught instanceof HostingApiError && caught.code === "CHALLENGE_INVALID") {
+        setChallenge(null);
+      }
+      setFormError(apiMessage(caught));
+      setPending(false);
+    }
+  };
+
   return (
     <AuthShell
       title={
@@ -83,6 +120,8 @@ export default function Login() {
         </>
       }
     >
+        <MfaStep onSubmit={(code) => void submitCode(code)} pending={pending} error={formError} />
+      ) : (
         {reasonKey && (
           <p
             role="status"
@@ -141,6 +180,7 @@ export default function Login() {
         )}
 
       </form>
+      )}
     </AuthShell>
   );
 }

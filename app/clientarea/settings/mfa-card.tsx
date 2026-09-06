@@ -1,0 +1,190 @@
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { Check, Copy, ShieldCheck, ShieldOff } from "lucide-react";
+import { useApi } from "../../api/use-api";
+import { apiMessage, type ApiMessage } from "../../api/errors";
+import { useAuth } from "../../api/auth";
+import { usePreferences } from "../../i18n/context";
+import { Card } from "../ui";
+
+/** Kurulum QR'ı — otpauth adresini görsele çeviriyor. */
+function SetupQr({ uri }: { uri: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!canvas.current) return;
+    // Hata düzeltme seviyesi M: kod okunabilir kalırken görsel küçük.
+    void QRCode.toCanvas(canvas.current, uri, {
+      width: 180,
+      margin: 1,
+      errorCorrectionLevel: "M",
+      color: { dark: "#0d0f12", light: "#ffffff" },
+    });
+  }, [uri]);
+
+  return (
+    <div className="inline-block rounded-xl bg-white p-3">
+      <canvas ref={canvas} />
+    </div>
+  );
+}
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const { t } = usePreferences();
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          // Pano izni yoksa kullanıcı elle seçebilir; sessizce geçiyoruz.
+        }
+      }}
+      className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-1.5 text-xs text-fg transition-colors hover:bg-panel-hover"
+    >
+      {copied ? <Check size={13} /> : <Copy size={13} />}
+      {copied ? t("mfa.copied") : label}
+    </button>
+  );
+}
+
+export default function MfaCard() {
+  const { t } = usePreferences();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+
+  const state = useApi(() => api.mfaState(), []);
+  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [recovery, setRecovery] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiMessage | null>(null);
+
+  const run = async (task: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+    } catch (caught) {
+      setError(apiMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const enabled = state.data?.enabled ?? false;
+
+  return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-sm font-medium text-fg">
+          {enabled ? (
+          ) : (
+            <ShieldOff size={16} className="text-panel-muted" />
+          )}
+          {t("mfa.settingsTitle")}
+        </h2>
+        <span
+        >
+          {enabled ? t("mfa.status.on") : t("mfa.status.off")}
+        </span>
+      </div>
+
+      <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("mfa.settingsLead")}</p>
+
+      {/* Kurtarma kodları yalnızca bir kez gösteriliyor. */}
+      {recovery && (
+          <h3 className="text-sm font-medium text-fg">{t("mfa.recoveryTitle")}</h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{t("mfa.recoveryLead")}</p>
+          <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-xs text-fg">
+            {recovery.map((entry) => (
+              <span key={entry}>{entry}</span>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <CopyButton value={recovery.join("\n")} label={t("mfa.copy")} />
+            <button
+              type="button"
+              onClick={() => setRecovery(null)}
+            >
+              {t("mfa.done")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Kurulum akışı */}
+      {!enabled && setup && !recovery && (
+        <div className="mt-5 space-y-4">
+          <div className="flex flex-col items-start gap-4 sm:flex-row">
+            <SetupQr uri={setup.uri} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs leading-relaxed text-panel-muted">{t("mfa.scanHint")}</p>
+              <p className="mt-3 text-xs text-fg-subtle">{t("mfa.manualKey")}</p>
+              <code className="mt-1 block break-all font-mono text-xs text-fg">
+                {setup.secret}
+              </code>
+              <div className="mt-2">
+                <CopyButton value={setup.secret} label={t("mfa.copy")} />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs text-panel-muted">{t("mfa.confirmHint")}</p>
+              />
+              <button
+                type="button"
+              >
+                {t("mfa.enable")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Kapalıyken: kurulumu başlat */}
+      {!enabled && !setup && !recovery && (
+        <button
+          type="button"
+          disabled={busy}
+        >
+          {t("mfa.start")}
+        </button>
+      )}
+
+      {/* Etkinken: durum ve kapatma */}
+      {enabled && !recovery && (
+        <div className="mt-5">
+          <p className="text-xs text-panel-muted">
+            {t("mfa.recoveryLeft", { count: state.data?.recoveryLeft ?? 0 })}
+          </p>
+
+          {isAdmin ? (
+            // Yöneticide kapatma veritabanı seviyesinde engelli; düğmeyi
+            // göstermek yerine nedenini söylüyoruz.
+              {t("mfa.adminLocked")}
+            </p>
+          ) : (
+            <div className="mt-3">
+              <p className="text-xs text-fg-subtle">{t("mfa.disableHint")}</p>
+                />
+                <button
+                  type="button"
+                >
+                  {t("mfa.disable")}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+    </Card>
+  );
+}
+
+export type { MfaState };
