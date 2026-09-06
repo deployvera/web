@@ -1,0 +1,174 @@
+import { apiMessage, type ApiMessage } from "../../api/errors";
+import { parseDotenv, type ParsedEnv } from "../../api/dotenv";
+import { usePreferences } from "../../i18n/context";
+import { Card } from "../ui";
+
+const inputClass =
+
+/** Ortam değişkenleri sır olabilir; varsayılan olarak gizli gösteriliyor. */
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div className="flex items-center gap-3 border-t border-panel-border py-2.5 first:border-t-0">
+      <code className="min-w-0 flex-1 truncate font-mono text-xs text-panel-muted">
+      </code>
+        type="button"
+        onClick={() => setRevealed((value) => !value)}
+        aria-label={revealed ? t("dp.envHide") : t("dp.envReveal")}
+        className="shrink-0 rounded-lg p-1.5 text-panel-muted transition-colors hover:bg-panel-hover hover:text-fg"
+      >
+        {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+      <button
+        type="button"
+        onClick={() => onRemove(env.uuid)}
+        aria-label={t("dp.envRemove")}
+      >
+        <Trash2 size={14} />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * `.env` yükleme.
+ *
+ * Dosya sunucuya GİTMİYOR: tarayıcıda ayrıştırılıp yalnızca ad/değer
+ * çiftleri gönderiliyor. Böylece dosya yükleme uç noktası, boyut sınırı ve
+ * geçici dosya temizliği gibi bir yığın iş — ve sırların diske düşmesi
+ * ihtimali — hiç doğmuyor.
+ */
+function EnvUpload({
+  onSave,
+  saving,
+}: {
+  saving: boolean;
+}) {
+  const [text, setText] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const parsed = text.trim() ? parseDotenv(text) : null;
+
+  const readFile = async (file: File) => {
+    setText(await file.text());
+  };
+
+  return (
+        <button
+          type="button"
+          onClick={() => fileInput.current?.click()}
+          className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-1.5 text-xs text-fg transition-colors hover:bg-panel-hover"
+        >
+          <Upload size={13} />
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".env,.txt,text/plain"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void readFile(file);
+            // Aynı dosya tekrar seçilebilsin diye alan sıfırlanıyor.
+            event.target.value = "";
+          }}
+        />
+      </div>
+
+      <p className="mt-1.5 text-xs text-fg-subtle">{t("dp.envUploadHint")}</p>
+
+      <textarea
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          const file = event.dataTransfer.files?.[0];
+          if (file) void readFile(file);
+        }}
+        spellCheck={false}
+        placeholder={"DATABASE_URL=postgres://…\nAPI_KEY=…"}
+        className={`${inputClass} mt-3 resize-y font-mono text-xs ${
+        }`}
+      />
+
+      {parsed && (
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <span className="text-xs text-panel-muted">
+            {t("dp.envFound", { count: parsed.vars.length })}
+          </span>
+          {parsed.invalid.length > 0 && (
+              {t("dp.envInvalidLines", {
+                lines: parsed.invalid.map((entry) => entry.line).join(", "),
+              })}
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={saving || parsed.vars.length === 0}
+            onClick={async () => {
+              setText("");
+            }}
+          >
+            {t("dp.envUploadSave")}
+          </button>
+        </div>
+      )}
+  );
+}
+
+  const [key, setKey] = useState("");
+  const [value, setValue] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<ApiMessage | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const add = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!key.trim()) return;
+
+  };
+
+      }
+  };
+
+  const remove = async (uuid: string) => {
+  };
+
+  return (
+      <h2 className="text-sm font-medium text-fg">{t("dp.env")}</h2>
+
+          <div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs leading-relaxed text-panel-muted">{t("dp.envEmpty")}</p>
+        )}
+      </div>
+
+        <input
+          value={key}
+          placeholder={t("dp.envKey")}
+          autoComplete="off"
+        />
+        <input
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          autoComplete="off"
+        />
+        <button
+          type="submit"
+        >
+        </button>
+      </form>
+
+      <EnvUpload onSave={saveMany} saving={saving} />
+
+    </Card>
+  );
+}

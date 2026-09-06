@@ -35,6 +35,19 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.alreadyVerified" };
     case "USER_NOT_FOUND":
       return { key: "err.userNotFound" };
+    case "REPO_INVALID":
+    case "REPO_REQUIRED":
+      return { key: "err.repoInvalid" };
+    case "QUOTA_EXCEEDED":
+      return { key: "err.quotaExceeded" };
+    case "SERVICE_INACTIVE":
+      return { key: "err.serviceInactive" };
+    case "PLAN_NOT_DEPLOYABLE":
+      return { key: "err.planNotDeployable" };
+    case "COOLIFY_UNAVAILABLE":
+      return { key: "err.coolifyDown" };
+    case "ENV_KEY_INVALID":
+      return { key: "err.envKeyInvalid" };
     case "RATE_LIMITED":
       return {
         key: "err.rateLimited",

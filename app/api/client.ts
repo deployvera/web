@@ -330,6 +330,10 @@ export type ApiService = {
   created_at: string;
 };
 
+  id: string;
+  status: string;
+};
+
 };
 
 };
@@ -343,16 +347,18 @@ export type ApiService = {
 
 
 
+
+  // --- dağıtımlar ---
+
   /**
    * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
    * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
    * ve durum hiç ilerlemez.
    */
   deployments: (sync = false) =>
+    }),
 
-  deployment: (id: string) =>
 
-  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
       body: input,
       auth: true,
     }),
@@ -364,21 +370,19 @@ export type ApiService = {
       auth: true,
     }),
 
-  deploymentAction: (id: string, action: "start" | "stop" | "restart") =>
-    request<{ deployment: ApiDeployment }>(`/deployments/${id}/${action}`, {
       method: "POST",
       auth: true,
     }),
 
-  /** Coolify'daki gerçek durumu okuyup kaydı tazeler — yoklama için. */
-  syncDeployment: (id: string) =>
-    request<{ deployment: ApiDeployment }>(`/deployments/${id}/sync`, {
       method: "POST",
       auth: true,
     }),
 
       auth: true,
     }),
+
+
+
 
 
 
