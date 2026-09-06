@@ -61,6 +61,9 @@ export default function DeploymentDetail() {
     syncedOnMount.current = true;
 
   /**
+   * Derleme sürerken 6 saniyede bir, durum durulduğunda 30 saniyede bir.
+   * Seyrek de olsa sürdürmek gerekiyor: konteyner çökerse ya da dışarıdan
+   * bir dağıtım başlarsa ekran sessizce yanlış kalmasın.
    */
   const transitional = deployment ? isTransitional(deployment.status) : false;
 

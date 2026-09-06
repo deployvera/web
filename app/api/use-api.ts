@@ -54,7 +54,20 @@ export function useApi<T>(
 }
 
 /**
+ * Belirli aralıkla bir işi tekrarlar.
+ *
+ * Derleme dakikalar sürebildiği için dağıtım durumunu yoklamakta
+ * kullanılıyor. İki incelik var:
+ *
+ *   * Aralık çağıran tarafça değiştirilebiliyor — bir şey hareket
+ *     halindeyken sık, boştayken seyrek. Boşta hiç yoklamamak yanlış
+ *     olurdu: git push ile kendiliğinden başlayan bir derlemeyi panel
+ *     hiç görmezdi.
+ *   * Sekme arka plandayken tik atlanıyor. Açık unutulmuş bir sekmenin
+ *     gece boyu sunucuya istek atmasının kimseye faydası yok; sekme öne
+ *     gelince bir kez hemen yoklanıyor.
  */
+export function usePolling(task: () => void, intervalMs: number, enabled = true) {
   const saved = useRef(task);
   useEffect(() => {
     saved.current = task;
@@ -62,5 +75,23 @@ export function useApi<T>(
 
   useEffect(() => {
     if (!enabled) return;
+
+    const tick = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      saved.current();
+    };
+
+    const timer = setInterval(tick, intervalMs);
+
+    // Sekmeye dönüldüğünde beklemeden tazele.
+    const onVisible = () => {
+      if (!document.hidden) saved.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [intervalMs, enabled]);
 }
