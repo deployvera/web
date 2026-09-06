@@ -16,8 +16,10 @@ export default function Invoices() {
       />
 
           </p>
+          <Link
           >
             {t("pa.payNow")}
+          </Link>
         </div>
       )}
 

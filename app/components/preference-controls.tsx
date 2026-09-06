@@ -17,11 +17,23 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     system: t("prefs.themeSystem"),
   };
 
+  const activeIndex = THEMES.indexOf(theme);
+
   return (
     <div
       role="radiogroup"
       aria-label={t("prefs.theme")}
     >
+      {/*
+        Seçili olanın arkasındaki vurgu kayar — ikonlar dik durur, dönmez.
+        Genişlik iç alanın üçte biri, bu yüzden kendi genişliğinin %100'ü
+        kadar ötelemek tam bir yuva ilerletir (piksel hesabı gerekmez).
+      */}
+      <span
+        aria-hidden="true"
+        style={{ transform: `translateX(${activeIndex * 100}%)` }}
+      />
+
       {THEMES.map((option) => {
         const Icon = THEME_ICONS[option];
         const active = theme === option;
@@ -34,8 +46,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             aria-label={labels[option]}
             title={labels[option]}
             onClick={() => setTheme(option)}
+              active ? "text-fg" : "text-fg-subtle hover:text-fg"
             }`}
           >
+            <Icon size={15} />
           </button>
         );
       })}
