@@ -108,15 +108,16 @@ html {
 }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
   }
     opacity: 1;
-    transform: none;
-    transition: none;
   }
+}
+}
+
   }
-  }
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
   }
 }

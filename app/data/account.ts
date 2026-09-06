@@ -15,8 +15,16 @@ export const ACCOUNT = {
 
 export type ServiceStatus = "active" | "pending" | "suspended";
 
+/**
+ * Hizmet türü. Detay ekranı buna göre farklı paneller gösterir:
+ * paylaşımlı barındırmada cPanel, VPS'te konsol/IP/yeniden başlatma,
+ * konteynerde Git deposu ve derleme kaydı.
+ */
+export type ServiceKind = "shared" | "vps" | "container";
+
 export type Service = {
   id: string;
+  kind: ServiceKind;
   name: string;
   plan: string;
   domain: string;
@@ -28,11 +36,20 @@ export type Service = {
   diskTotal: number;
   bandwidthUsed: number;
   bandwidthTotal: number;
+  /** VPS ve konteyner hizmetlerinde dolu. */
+  cpu?: string;
+  ram?: string;
+  /** Yalnızca VPS: ayrılmış IP ve işletim sistemi. */
+  ipv4?: string;
+  os?: string;
+  /** Yalnızca konteyner: bağlı Git deposu. */
+  repo?: string;
 };
 
 export const SERVICES: Service[] = [
   {
     id: "srv-1042",
+    kind: "shared",
     name: "Profesyonel Hosting",
     plan: "profesyonel",
     domain: "example.org",
@@ -47,6 +64,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: "srv-1043",
+    kind: "shared",
     name: "Başlangıç Hosting",
     plan: "baslangic",
     domain: "blog.example.org",
@@ -61,6 +79,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: "srv-1051",
+    kind: "shared",
     name: "İşletme Hosting",
     plan: "isletme",
     domain: "magaza.example.org",
@@ -74,10 +93,41 @@ export const SERVICES: Service[] = [
     bandwidthTotal: 5120,
   },
   {
+    id: "vps-2210",
+    kind: "vps",
+    name: "Sanal Sunucu — VPS 4",
+    plan: "vps-4",
+    domain: "api.example.org",
     status: "active",
+    location: "İstanbul",
+    renewsAt: "22 Kasım 2026",
+    price: 459,
+    diskUsed: 61,
+    diskTotal: 160,
+    bandwidthUsed: 1840,
+    bandwidthTotal: 8192,
+    cpu: "4 vCPU",
+    ram: "8 GB",
+    ipv4: "185.62.XX.114",
+    os: "Ubuntu 24.04 LTS",
   },
   {
+    id: "cnt-3055",
+    kind: "container",
+    name: "Konteyner — Standart",
+    plan: "container-standard",
+    domain: "panel.example.org",
     status: "active",
+    location: "Frankfurt",
+    renewsAt: "5 Ocak 2027",
+    price: 189,
+    diskUsed: 4.2,
+    diskTotal: 25,
+    bandwidthUsed: 220,
+    bandwidthTotal: 2048,
+    cpu: "2 vCPU",
+    ram: "4 GB",
+    repo: "workspace/panel",
   },
 ];
 
