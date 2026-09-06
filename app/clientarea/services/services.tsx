@@ -1,13 +1,41 @@
+import { Link } from "react-router";
 import type { Route } from "./+types/services";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, type ApiService } from "../../api/client";
+import { useApi } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
+import { formatPrice } from "../../data/plans";
+import { DateText } from "../../components/datetime";
+import { ServiceStatusBadge } from "./status";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("services", langFromMatches(matches));
 }
 
+/** Kaynak limitleri satırı — plan verisi eksikse o parça hiç çizilmez. */
+function Resources({ service }: { service: ApiService }) {
+  const items = [
+    service.cpu_limit && { icon: Cpu, text: `${Number(service.cpu_limit)} vCPU` },
+    service.memory_mb && { icon: MemoryStick, text: `${service.memory_mb} MB` },
+    service.disk_gb && { icon: HardDrive, text: `${service.disk_gb} GB` },
+  ].filter(Boolean) as Array<{ icon: typeof Cpu; text: string }>;
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+      {items.map(({ icon: Icon, text }) => (
+        <span key={text} className="inline-flex items-center gap-1.5 text-sm text-panel-muted">
+          <Icon size={14} />
+          {text}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function Services() {
+  const { t, lang, pick } = usePreferences();
 
   return (
     <div className="space-y-8">
@@ -16,11 +44,80 @@ export default function Services() {
         }
       />
 
+      <AsyncSection
+        state={state}
+        empty={{
+          when: (list) => list.length === 0,
+          render: (
+            <EmptyState
+              icon={<Server size={26} />}
+              action={
+                <Link
+                  to="/clientarea/order"
+                >
+                </Link>
+              }
+            />
+          ),
+        }}
+      >
+        {(list: ApiService[]) => (
+            {list.map((service) => (
+              <Card key={service.id} className="p-5 sm:p-6">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h2 className="text-lg font-medium tracking-[-0.02em] text-fg">
+                        {service.label || pick(service.plan_name)}
+                      </h2>
+                      <ServiceStatusBadge status={service.status} />
+                    </div>
+                    <p className="mt-1.5 text-sm text-panel-muted">
+                      {service.plan_kind === "CONTAINER" && (
+                        <>
+                          {t("svc.apps", {
+                            used: service.deployment_count ?? 0,
+                            total: service.app_quota,
+                          })}
+                        </>
+                      )}
+                    </p>
 
+                    <Resources service={service} />
                   </div>
 
+                  <div className="shrink-0 lg:text-right">
+                      <span className="text-panel-muted"> {t("pa.perMonth")}</span>
+                      <p className="mt-1 text-xs text-panel-muted">
+                      </p>
+                    )}
 
+                    <div className="mt-4 flex flex-wrap gap-2 lg:justify-end">
+                      <Link
+                        to={`/clientarea/services/${service.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-xs text-fg transition-colors hover:bg-panel-hover"
+                      >
+                        <Settings2 size={13} />
+                        {t("pa.manage")}
+                      </Link>
+                      {/* Konteyner paketlerinde asıl eylem dağıtım yapmak */}
+                      {service.plan_kind === "CONTAINER" && service.status === "ACTIVE" && (
+                        <Link
+                          to={`/clientarea/deployments/new?service=${service.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-xs text-fg transition-colors hover:bg-panel-hover"
+                        >
+                          <Rocket size={13} />
+                          {t("dp.newApp")}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
                 </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </AsyncSection>
     </div>
   );
 }
