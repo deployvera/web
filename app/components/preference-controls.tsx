@@ -36,7 +36,6 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             onClick={() => setTheme(option)}
             }`}
           >
-            <Icon size={15} />
           </button>
         );
       })}
