@@ -29,7 +29,10 @@
     route("invoices/:id", "clientarea/invoices/invoice-detail.tsx"),
     route("invoices/:id/pay", "clientarea/invoices/invoice-pay.tsx"),
 
+    route("order", "clientarea/order/order.tsx"),
+
     route("support", "clientarea/support/support.tsx"),
+    route("support/:id", "clientarea/support/ticket-detail.tsx"),
     route("settings", "clientarea/settings/settings.tsx"),
     route("profile", "clientarea/profile/profile.tsx"),
   ]),

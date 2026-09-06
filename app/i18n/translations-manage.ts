@@ -4,6 +4,43 @@
  */
 
 export const manageTr = {
+  // --- Panel: sunucu izleme ---
+  "mt.title": "Sunucu izleme",
+  "mt.live": "Canlı",
+  "mt.cpu": "İşlemci",
+  "mt.ram": "Bellek",
+  "mt.network": "Ağ",
+  "mt.lastHour": "Son 1 saat",
+
+  // --- Panel: destek talebi detayı ---
+  "tk.back": "Tüm talepler",
+  "tk.reply": "Yanıt yaz",
+  "tk.replyPlaceholder": "Mesajınızı yazın…",
+  "tk.send": "Gönder",
+  "tk.attach": "Dosya ekle",
+  "tk.justNow": "Az önce",
+  "tk.open": "Talebi aç",
+
+  // --- Hizmetlerimiz menüsü / satın alma ---
+  "sv.menu": "Hizmetlerimiz",
+  "sv.allPlans": "Tüm paketleri gör",
+  "sv.from": "başlangıç",
+  "sv.orderTitle": "Yeni hizmet al",
+  "sv.orderLead":
+    "Panelden çıkmadan yeni bir paket alın. Sipariş oluşturulunca faturanız hazırlanır ve ödemeyi tamamlayabilirsiniz.",
+  "sv.monthly": "Aylık",
+  "sv.yearly": "Yıllık",
+  "sv.choose": "Bu paketi al",
+  "sv.orderedTitle": "Siparişiniz oluşturuldu",
+  "sv.goToInvoice": "Faturaya git",
+  "sv.orderMore": "Başka bir paket seç",
+  "sv.serversTitle": "Sunucular",
+  "sv.serversLeadA": "Projenizi",
+  "sv.serversLeadB": "Docker ile dağıtın",
+  "sv.serversLeadC": "yönetimi bize bırakın",
+  "sv.serversBody":
+    "VPS ve VDS sunucularımız Docker ve Docker Compose kurulu gelir. Kendi yığınınızı kurabilir ya da tek satır komutla konteynerinizi ayağa kaldırabilirsiniz.",
+
   // --- Landing: Git ile dağıtım bölümü ---
   "dk.eyebrow": "Git ile dağıtım",
   "dk.titleA": "Sunucu kurmayı",
@@ -142,6 +179,7 @@ export const manageTr = {
   "dm.addedTitle": "Sepete eklendi",
 
 
+  "dk.vs5": "Updates and patches",
   "dk.vs5a": "Your responsibility",
   "dk.vs5b": "Ours",
 

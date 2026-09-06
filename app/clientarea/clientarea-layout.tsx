@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Rocket,
+  ShoppingCart,
   Server,
   Settings,
   User,

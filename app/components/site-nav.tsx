@@ -2,6 +2,7 @@ import { Menu, X } from "lucide-react";
 import Logo from "./logo";
 import { PreferenceControls } from "./preference-controls";
 import { usePreferences } from "../i18n/context";
+import { PRODUCT_CATEGORIES } from "../data/products";
 
 
 type SiteNavProps = {
@@ -58,6 +59,12 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
         </button>
       </div>
 
+                key={category.id}
+                to={category.href}
+              >
+                {pick(category.name)}
+              </Link>
+            ))}
                 key={link.to}
                 to={link.to}
               >

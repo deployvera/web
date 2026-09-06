@@ -60,6 +60,8 @@ export const META: Record<string, MetaText> = {
   },
   domainRegister: {
   },
+  order: {
+  },
   notFound: {
   },
 };
