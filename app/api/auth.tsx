@@ -1,0 +1,139 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { usePreferences } from "../i18n/context";
+import {
+  api,
+  ensureAccessToken,
+  onSessionLost,
+  startAutoRefresh,
+} from "./client";
+import {
+  forgetSession,
+  getAccessToken,
+  readSessionHint,
+  type SessionUser,
+} from "./session";
+
+/**
+ * Panelin oturum katmanı.
+ *
+ * Erişim jetonu yalnızca bellekte durduğu için sayfa her yenilendiğinde
+ * kaybolur; buradaki ilk iş onu refresh çerezinden yeniden almak. Çerez
+ * `HttpOnly` olduğundan JavaScript "var mı yok mu" diye bakamaz — bunun
+ * yerine ipucu çerezine bakıyoruz. İpucu yoksa kullanıcı zaten çıkmıştır
+ * ve boşuna ağ isteği atmıyoruz.
+ *
+ * İpucu, güvenlik kararı DEĞİL: elle yazılabilir. Asıl doğrulama API'nin
+ * jetonu kabul etmesi; ipucu yalnızca "girişli mi çizelim" sorusuna hızlı
+ * cevap veriyor.
+ */
+
+type SessionStatus = "checking" | "authenticated" | "anonymous";
+
+type AuthValue = {
+  status: SessionStatus;
+  user: SessionUser | null;
+};
+
+const AuthContext = createContext<AuthValue | null>(null);
+
+export function useAuth(): AuthValue {
+  const value = useContext(AuthContext);
+  return value;
+}
+
+/** Oturum koptuğunda giriş ekranında gösterilecek nedeni URL'e taşır. */
+
+export function RequireSession({ children }: { children: React.ReactNode }) {
+  const { t } = usePreferences();
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<SessionStatus>("checking");
+  const [user, setUser] = useState<SessionUser | null>(null);
+  /** Çıkış sırasında "oturum koptu" yönlendirmesi tetiklenmesin. */
+  const leaving = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const hint = readSessionHint();
+    if (!hint) {
+      setStatus("anonymous");
+      return;
+    }
+
+    // İpucu varken arayüzü hemen çizebiliriz; jeton arkada tazeleniyor.
+    setUser(hint);
+
+    (async () => {
+      const ok = getAccessToken() ? true : await ensureAccessToken();
+      if (cancelled) return;
+
+      if (!ok) {
+        // Neden bilgisi onSessionLost tarafından zaten yönlendirmeye eklendi.
+        setStatus("anonymous");
+        return;
+      }
+
+      setStatus("authenticated");
+
+      // İpucu çerezi eskimiş olabilir (ad değişmiş, rol değişmiş); doğrusunu
+      // API'den alıyoruz. Başarısız olursa ipucuyla devam etmek yeterli.
+      try {
+        const { user: profile } = await api.me();
+        if (!cancelled) setUser({ ...hint, ...profile });
+      } catch {
+        /* ipucu yeterli */
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  // Süre dolmadan tazele: açık duran sekmede boşa giden 401 olmasın.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    return startAutoRefresh();
+  }, [status]);
+
+  // Sunucu jetonu reddettiğinde (süre doldu ya da güvenlik iptali) çıkışa geç.
+  useEffect(() => {
+    onSessionLost((code) => {
+      if (leaving.current) return;
+      setStatus("anonymous");
+    });
+    return () => onSessionLost(null);
+  }, [navigate]);
+
+    leaving.current = true;
+    try {
+      // Sunucudaki refresh token'ı düşürür; yapılmazsa jeton çerez silinse
+      // bile veritabanında geçerli kalırdı.
+      await api.logout();
+    } catch {
+      /* çıkış hiçbir koşulda engellenmemeli */
+    }
+    forgetSession();
+  }, [navigate]);
+
+
+  // Oturum doğrulanmadan panel çizilmez: aksi halde girişsiz kullanıcıya
+  // bir an için panel görünür, sonra giriş ekranına atılırdı.
+  if (status !== "authenticated") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-panel-bg text-sm text-panel-muted">
+        {status === "checking" ? t("auth.checkingSession") : null}
+      </div>
+    );
+  }
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

@@ -6,6 +6,7 @@ import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { SubmitButton } from "./form-fields";
 import { api, HostingApiError } from "../api/client";
+import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 
@@ -63,8 +64,19 @@ export default function VerifyOtp() {
       setNotice(null);
 
       try {
+        const response = await api.verifyOtp(email, code);
+        // Hesap bu noktada etkin ve sunucu oturumu başlattı; kullanıcıyı bir
+        // de giriş ekranından geçirmenin anlamı yok. Kayıtta "beni hatırla"
+        // sorulmadığı için oturum kalıcı değil (tarayıcı kapanınca düşer).
+        adoptSession(response.user, response.token, response.expiresInSeconds, false);
         setVerified(true);
+        // Kısa bir onay anı bırakıp panele geçiyoruz.
       } catch (caught) {
+        // Hesap zaten doğrulanmışsa burada kalmanın anlamı yok.
+        if (caught instanceof HostingApiError && caught.code === "ALREADY_VERIFIED") {
+          return;
+        }
+
         const attemptsLeft =
           caught instanceof HostingApiError ? caught.attemptsLeft : undefined;
 

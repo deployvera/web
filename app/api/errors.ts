@@ -35,6 +35,16 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.alreadyVerified" };
     case "USER_NOT_FOUND":
       return { key: "err.userNotFound" };
+    case "RATE_LIMITED":
+      return {
+        key: "err.rateLimited",
+        vars: { seconds: error.retryAfterSeconds ?? 60 },
+      };
+    case "NO_REFRESH":
+    case "INVALID_REFRESH":
+      return { key: "err.sessionExpired" };
+    case "REFRESH_REUSED":
+      return { key: "err.sessionRevoked" };
     case "RESEND_COOLDOWN":
       return {
         key: "err.resendCooldown",

@@ -1,8 +1,10 @@
+import { CheckCircle2, ShieldAlert } from "lucide-react";
 import type { Route } from "./+types/login";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import { apiMessage, type ApiMessage } from "../api/errors";
+import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -16,11 +18,24 @@ export default function Login() {
   // Doğrulama ekranından dönüldüğünde e-posta hazır gelir.
   const [email, setEmail] = useState(searchParams.get("email") ?? "");
   const [password, setPassword] = useState("");
+  /**
+   * "Beni hatırla" yalnızca arayüz tercihi değil: sunucuya gidiyor ve
+   * refresh token çerezinin kalıcı mı (30 gün) yoksa tarayıcı kapanınca
+   * silinen oturum çerezi mi olacağını belirliyor.
+   */
+  const [remember, setRemember] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
 
   const justVerified = searchParams.get("verified") === "1";
+
+  // Panelden buraya yönlendirildiyse nedenini söylüyoruz — sessizce giriş
+  // ekranına düşmek kullanıcıya "neden çıktım?" sorusunu bıraktırırdı.
+  const reason = searchParams.get("reason");
+  const reasonKey =
+    reason === "revoked"
+      ? ("err.sessionRevoked" as const)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,7 +49,14 @@ export default function Login() {
     setPending(true);
 
     try {
+      const response = await api.login(email, password, remember);
+      // Refresh token yanıtta yok; API onu HttpOnly çereze yazdı. Burada
+      // yalnızca erişim jetonu (bellekte) ve arayüz ipucu saklanıyor.
+      adoptSession(
+        response.user,
+        response.token,
         response.expiresInSeconds,
+        response.remembered ?? remember,
       );
     } catch (caught) {
       // Hesap doğrulanmamışsa hata göstermek yerine akışı tamamlatıyoruz.
@@ -61,6 +83,14 @@ export default function Login() {
         </>
       }
     >
+        {reasonKey && (
+          <p
+            role="status"
+          >
+            {t(reasonKey)}
+          </p>
+        )}
+
         {justVerified && (
           <p
             role="status"
@@ -91,6 +121,8 @@ export default function Login() {
               <input
                 type="checkbox"
                 name="remember"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
                 className="w-4 h-4 rounded border-line bg-elev accent-brand"
               />
               {t("auth.remember")}

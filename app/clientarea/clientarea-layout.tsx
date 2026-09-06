@@ -15,6 +15,7 @@ import {
 import "./com.css";
 import "./client-panel.css";
 import { ACCOUNT } from "../data/account";
+import { RequireSession, useAuth } from "../api/auth";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 
@@ -40,6 +41,14 @@ const NAV_SECTIONS: Array<{
   },
 ];
 
+  const { user, logout } = useAuth();
+
+  // API ad ve soyadı ayrı tutuyor; ikisi de boşsa e-postanın baş harfi kalsın.
+  const displayName =
+    [user?.name, user?.surname].filter(Boolean).join(" ") || user?.email || "";
+  const initials =
+    [user?.name?.[0], user?.surname?.[0]].filter(Boolean).join("").toUpperCase() ||
+    (user?.email?.[0] ?? "?").toUpperCase();
 
   return (
 
@@ -69,6 +78,11 @@ const NAV_SECTIONS: Array<{
   );
 }
 
+/**
+ * Panel iskeleti. Oturum denetimi dışarıda (<RequireSession>) yapılıyor;
+ * buraya gelindiğinde geçerli bir oturum var demektir.
+ */
+function ClientAreaChrome() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -99,5 +113,12 @@ const NAV_SECTIONS: Array<{
         </div>
       </main>
     </div>
+  );
+}
+
+export default function ClientAreaLayout() {
+  return (
+    <RequireSession>
+    </RequireSession>
   );
 }

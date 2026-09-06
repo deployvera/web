@@ -192,6 +192,7 @@ export const manageTr = {
   "otp.expiresIn": "Kod {minutes} dakika geçerlidir.",
   "otp.attemptsLeft": "{count} deneme hakkınız kaldı.",
   "otp.devHint": "Geliştirme modu — kod: {otp}",
+  "otp.verified": "Hesabınız doğrulandı, panele yönlendiriliyorsunuz.",
   "otp.verifiedLogin": "Hesabınız doğrulandı. Şimdi giriş yapabilirsiniz.",
   "otp.missingTitle": "Doğrulanacak hesap yok",
   "otp.missingLead": "Bu ekrana kayıt olduktan sonra yönlendirilirsiniz.",
@@ -210,6 +211,8 @@ export const manageTr = {
   "err.userNotFound": "Bu e-posta ile bir hesap bulunamadı.",
   "err.resendCooldown": "Yeni kod istemek için {seconds} saniye bekleyin.",
   "err.unknown": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
+  "err.sessionExpired": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
+  "auth.checkingSession": "Oturum kontrol ediliyor…",
 
   // --- Kayıt formu: iletişim ve fatura bilgileri ---
   "auth.optional": "isteğe bağlı",
@@ -218,7 +221,6 @@ export const manageTr = {
   "auth.phoneHint": "Girerseniz doğrulama kodu SMS ile gelir.",
   "auth.phoneError": "Telefon numarası en az 10 haneli olmalı.",
   "auth.nationalId": "TC Kimlik No",
-  "mt.lastHour": "Last hour",
   "tk.back": "All tickets",
   "tk.reply": "Write a reply",
   "tk.replyPlaceholder": "Type your message…",
@@ -377,9 +379,6 @@ export const manageTr = {
   "dm.emptyHint": "Type a domain and search to see results.",
   "dm.addedTitle": "Added to cart",
 
-  "dk.step1Title": "连接仓库",
-  "dk.step2Title": "我们来构建",
-  "dk.step2Body":
   "dk.cta": "连接我的仓库",
   "dk.secondary": "工作原理",
   "dk.vsTitle": "与自建 VPS 的区别",
@@ -510,6 +509,7 @@ export const manageTr = {
   "otp.expiresIn": "验证码 {minutes} 分钟内有效。",
   "otp.attemptsLeft": "还剩 {count} 次机会。",
   "otp.devHint": "开发模式 — 验证码：{otp}",
+  "otp.verified": "账户已验证，正在跳转到控制面板。",
   "otp.verifiedLogin": "账户已验证，现在可以登录。",
   "otp.missingTitle": "没有待验证的账户",
   "otp.missingLead": "注册完成后会自动进入此页面。",
@@ -529,6 +529,9 @@ export const manageTr = {
   "err.userNotFound": "未找到使用该邮箱的账户。",
   "err.resendCooldown": "请等待 {seconds} 秒后再获取新验证码。",
   "err.unknown": "出现异常，请重试。",
+  "err.sessionExpired": "登录状态已过期，请重新登录。",
+  "err.sessionRevoked": "出于安全原因，您的所有会话已关闭，请重新登录。",
+  "auth.checkingSession": "正在检查登录状态…",
 
   "auth.optional": "选填",
   "auth.phone": "手机号",
