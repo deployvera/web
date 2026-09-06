@@ -35,6 +35,9 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.alreadyVerified" };
     case "USER_NOT_FOUND":
       return { key: "err.userNotFound" };
+    case "RESET_INVALID":
+      return { key: "err.resetInvalid" };
+    case "PASSWORD_TOO_SHORT":
     case "REPO_INVALID":
     case "REPO_REQUIRED":
       return { key: "err.repoInvalid" };

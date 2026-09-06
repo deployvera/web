@@ -333,13 +333,26 @@ export type ApiService = {
   id: string;
   status: string;
 };
-
 };
+
 
 };
 
   id: string;
+  status: string;
 };
+
+  id: string;
+};
+
+};
+
+
+
+
+
+
+
 
 
 
@@ -356,10 +369,10 @@ export type ApiService = {
    * ve durum hiç ilerlemez.
    */
   deployments: (sync = false) =>
+      auth: true,
     }),
 
 
-      body: input,
       auth: true,
     }),
 
@@ -386,6 +399,12 @@ export type ApiService = {
 
 
 
+
+
+
+
+
+    ),
 
 
       method: "DELETE",

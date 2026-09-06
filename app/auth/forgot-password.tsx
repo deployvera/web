@@ -16,14 +16,20 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [sent, setSent] = useState(false);
+  const [pending, setPending] = useState(false);
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       setError(t("auth.emailError"));
       return;
     }
     setError(undefined);
-    setSent(true);
+    setPending(true);
+
+    try {
+      await api.forgotPassword(email);
+    }
   };
 
   return (
@@ -62,6 +68,7 @@ export default function ForgotPassword() {
             onChange={(event) => setEmail(event.target.value)}
             error={error}
           />
+          <SubmitButton pending={pending}>{t("auth.forgotButton")}</SubmitButton>
         </form>
       )}
     </AuthShell>

@@ -5,6 +5,7 @@
   route("register", "auth/signup.tsx"),
   route("verify-otp", "auth/verify-otp.tsx"),
   route("forgot-password", "auth/forgot-password.tsx"),
+  route("reset-password", "auth/reset-password.tsx"),
 
   // Sözleşmeler ve politikalar
   route("legal", "legal/legal-index.tsx"),

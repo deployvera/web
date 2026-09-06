@@ -1,0 +1,115 @@
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { CheckCircle2 } from "lucide-react";
+import type { Route } from "./+types/reset-password";
+import { langFromMatches, metaFor } from "../i18n/meta";
+import AuthShell from "./auth-shell";
+import { PasswordField, SubmitButton } from "./form-fields";
+import { api } from "../api/client";
+import { apiMessage, type ApiMessage } from "../api/errors";
+import { usePreferences } from "../i18n/context";
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("forgot", langFromMatches(matches));
+}
+
+/**
+ * Sıfırlama bağlantısının açtığı ekran.
+ *
+ */
+export default function ResetPassword() {
+  const { t } = usePreferences();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const [errors, setErrors] = useState<{ password?: string; again?: string }>({});
+  const [formError, setFormError] = useState<ApiMessage | null>(null);
+  const [pending, setPending] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const next: typeof errors = {};
+    if (password !== again) next.again = t("rs.mismatch");
+    setErrors(next);
+    setFormError(null);
+    if (Object.keys(next).length > 0) return;
+
+    setPending(true);
+    try {
+      await api.resetPassword(token, password);
+      setDone(true);
+      // Kısa bir onay anı bırakıp giriş ekranına geçiyoruz.
+      setTimeout(() => navigate("/login", { replace: true }), 1800);
+    } catch (caught) {
+      setFormError(apiMessage(caught));
+      setPending(false);
+    }
+  };
+
+  const shell = (children: React.ReactNode) => (
+    <AuthShell
+      title={
+        <>
+          {t("auth.forgotTitleA")}{" "}
+        </>
+      }
+      subtitle={t("rs.lead")}
+      footer={
+        <>
+          {t("auth.rememberedPassword")}{" "}
+            {t("auth.doLogin")}
+          </Link>
+        </>
+      }
+    >
+      {children}
+    </AuthShell>
+  );
+
+  // Bağlantı jetonsuz açılmışsa form göstermenin anlamı yok.
+  if (!token) {
+    return shell(
+      <div className="rounded-2xl border border-line bg-elev p-6">
+        <p className="text-sm leading-relaxed text-fg-muted">{t("rs.missingToken")}</p>
+          to="/forgot-password"
+        >
+          {t("rs.requestNew")}
+        </Link>
+      </div>,
+    );
+  }
+
+  if (done) {
+    return shell(
+      <p
+        role="status"
+      >
+        {t("rs.done")}
+      </p>,
+    );
+  }
+
+  return shell(
+
+      <PasswordField
+        label={t("rs.passwordAgain")}
+        name="passwordAgain"
+        autoComplete="new-password"
+        placeholder={t("auth.passwordPlaceholder")}
+        value={again}
+        onChange={(event) => setAgain(event.target.value)}
+        error={errors.again}
+      />
+
+      {formError && (
+          {t(formError.key, formError.vars)}
+        </p>
+      )}
+
+      <SubmitButton pending={pending}>{t("rs.submit")}</SubmitButton>
+    </form>,
+  );
+}
