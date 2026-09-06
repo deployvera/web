@@ -1,0 +1,46 @@
+import { HostingApiError } from "./client";
+import type { TranslationKey } from "../i18n/translations";
+
+/**
+ * API hatasını gösterilecek çeviri anahtarına çevirir.
+ *
+ * Sunucunun `status` metni İngilizce ve kullanıcıya gösterilmek için
+ * yazılmadı; dallanmayı `code` alanı üzerinden yapıyoruz ki mesaj
+ * metnini değiştirmek arayüzü bozmasın.
+ */
+
+export function apiMessage(error: unknown): ApiMessage {
+  if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
+
+  switch (error.code) {
+    case "NETWORK":
+      return { key: "err.network" };
+    case "INVALID_CREDENTIALS":
+      return { key: "err.credentials" };
+    case "IDENTITY_TAKEN":
+      return { key: "err.identityTaken" };
+    case "SUSPENDED":
+      return { key: "err.suspended" };
+    case "BANNED":
+      return { key: "err.banned" };
+    case "DELETED":
+      return { key: "err.deleted" };
+    case "OTP_INVALID":
+      return { key: "err.otpInvalid" };
+    case "OTP_EXPIRED":
+      return { key: "err.otpExpired" };
+    case "TOO_MANY_ATTEMPTS":
+      return { key: "err.tooManyAttempts" };
+    case "ALREADY_VERIFIED":
+      return { key: "err.alreadyVerified" };
+    case "USER_NOT_FOUND":
+      return { key: "err.userNotFound" };
+    case "RESEND_COOLDOWN":
+      return {
+        key: "err.resendCooldown",
+        vars: { seconds: error.retryAfterSeconds ?? 60 },
+      };
+    default:
+      return { key: "err.unknown" };
+  }
+}

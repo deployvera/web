@@ -30,6 +30,8 @@ export const META: Record<string, MetaText> = {
   },
   register: {
   },
+  verifyOtp: {
+  },
   forgot: {
   },
   legal: {

@@ -102,25 +102,36 @@ html {
   transform: translateY(0);
 }
 
+/* Doğrulama kodu kutuları: yanlış kodda hafif sarsıntı, dolan kutuda nabız */
+@keyframes otpShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
-}
-
-}
-}
-
-  }
-    opacity: 1;
-  }
-}
-}
-
-  }
-}
+.otp-shake {
 }
 
+@keyframes otpPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1); }
 }
+.otp-filled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .otp-shake,
+  .otp-filled {
+    animation: none;
+  }
   }
 }

@@ -3,12 +3,22 @@ import type { Route } from "./+types/signup";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
+import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("register", langFromMatches(matches));
 }
 
+type Errors = Partial<
+>;
+
+/** "Ayşe Yılmaz" → { name: "Ayşe", surname: "Yılmaz" }. API ikisini ayrı tutuyor. */
+function splitName(fullName: string) {
+  const parts = fullName.trim().split(/\s+/);
+  const surname = parts.length > 1 ? parts.pop()! : "";
+  return { name: parts.join(" "), surname };
+}
 
 /** Kullanıcı henüz bir paket seçmek istemediğinde kullanılan işaret değer. */
 const NO_PLAN = "";
@@ -23,18 +33,37 @@ export default function Signup() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
 
 
 
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setErrors(nextErrors);
+    setFormError(null);
 
     setPending(true);
+
+    try {
+      const { name, surname } = splitName(fullName);
+      const response = await api.register({
+        email,
+        password,
+        name,
+        surname,
+        phone: phone || undefined,
+      });
+
+        },
+    } catch (caught) {
+      setPending(false);
+    }
   };
 
   return (
@@ -66,15 +95,21 @@ export default function Signup() {
                   </span>
                 </label>
 
-              <input
-              />
-          </div>
+          <Field
+          />
 
+          <Field
+          />
 
             <input
               type="checkbox"
               className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
             />
+
+        {formError && (
+            {t(formError.key, formError.vars)}
+          </p>
+        )}
 
       </form>
     </AuthShell>

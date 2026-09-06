@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Altı haneli doğrulama kodu girişi.
+ *
+ * Tek bir `input` yerine kutu başına bir alan kullanıyoruz: kod SMS'ten
+ * okunurken hangi hanede olunduğu görünür oluyor. Yapıştırma, geri silme
+ * ve ok tuşlarıyla gezinme desteklenir — tek tek yazmak zorunda kalmamalı.
+ */
+
+export const OTP_LENGTH = 6;
+
+type OtpInputProps = {
+  digits: string[];
+  onChange: (digits: string[]) => void;
+  /** Kod tamamlandığında (yapıştırma dahil) çağrılır. */
+  onComplete?: (code: string) => void;
+  disabled?: boolean;
+  invalid?: boolean;
+  label: string;
+};
+
+export default function OtpInput({
+  digits,
+  onChange,
+  onComplete,
+  disabled,
+  invalid,
+  label,
+}: OtpInputProps) {
+  const inputs = useRef<Array<HTMLInputElement | null>>([]);
+  // Kutuya değer girdiğinde bir kerelik "pop" animasyonu tetiklemek için.
+  const [justFilled, setJustFilled] = useState<number | null>(null);
+
+  useEffect(() => {
+
+  const focusAt = (index: number) => {
+    const target = inputs.current[Math.max(0, Math.min(OTP_LENGTH - 1, index))];
+    target?.focus();
+    target?.select();
+  };
+
+  const commit = (next: string[]) => {
+    onChange(next);
+    const code = next.join("");
+    if (code.length === OTP_LENGTH && !next.includes("")) onComplete?.(code);
+  };
+
+  const handleChange = (index: number, raw: string) => {
+    const next = [...digits];
+    next[index] = digit;
+    commit(next);
+
+    if (digit) {
+      setJustFilled(index);
+      focusAt(index + 1);
+    }
+  };
+
+  const handleKeyDown = (index: number, event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Backspace" && !digits[index] && index > 0) {
+      // Boş kutuda geri silmek önceki haneyi temizlesin — beklenen davranış.
+      event.preventDefault();
+      const next = [...digits];
+      next[index - 1] = "";
+      onChange(next);
+      focusAt(index - 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      focusAt(index - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      focusAt(index + 1);
+    }
+  };
+
+  const handlePaste = (index: number, event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData("text").replace(/\D/g, "");
+    if (!pasted) return;
+
+    event.preventDefault();
+  };
+
+  return (
+      <legend className="mb-2 block text-xs font-medium text-fg-muted">{label}</legend>
+        {Array.from({ length: OTP_LENGTH }, (_, index) => (
+          <input
+            key={index}
+            ref={(element) => {
+              inputs.current[index] = element;
+            }}
+            value={digits[index] ?? ""}
+            onChange={(event) => handleChange(index, event.target.value)}
+            onKeyDown={(event) => handleKeyDown(index, event)}
+            onPaste={(event) => handlePaste(index, event)}
+            onFocus={(event) => event.target.select()}
+            onAnimationEnd={() => setJustFilled(null)}
+            type="text"
+            inputMode="numeric"
+            autoComplete={index === 0 ? "one-time-code" : "off"}
+            aria-label={`${label} ${index + 1}`}
+            aria-invalid={invalid || undefined}
+              invalid
+                : digits[index]
+            } ${justFilled === index ? "otp-filled" : ""}`}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}

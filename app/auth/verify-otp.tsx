@@ -1,0 +1,216 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { CheckCircle2, MailCheck, RotateCw, ShieldCheck } from "lucide-react";
+import type { Route } from "./+types/verify-otp";
+import { langFromMatches, metaFor } from "../i18n/meta";
+import AuthShell from "./auth-shell";
+import { SubmitButton } from "./form-fields";
+import { api, HostingApiError } from "../api/client";
+import { apiMessage, type ApiMessage } from "../api/errors";
+import { usePreferences } from "../i18n/context";
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("verifyOtp", langFromMatches(matches));
+}
+
+/**
+ * Kayıttan sonra gelen doğrulama ekranı.
+ *
+ * E-posta adresi sorgu dizesinde taşınıyor ki sayfa yenilendiğinde akış
+ * kopmasın. Kodun gönderildiği maskelenmiş hedef ve geliştirme kodu ise
+ * yönlendirme durumunda (state) geliyor — bunlar URL'de görünmemeli.
+ */
+type VerifyState = {
+  sentTo?: string;
+  channel?: "SMS" | "EMAIL";
+  devOtp?: string;
+  expiresInSeconds?: number;
+};
+
+
+export default function VerifyOtp() {
+  const { t } = usePreferences();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+
+  const email = searchParams.get("email") ?? "";
+  const initial = (location.state ?? {}) as VerifyState;
+
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<ApiMessage | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
+  const [delivery, setDelivery] = useState<VerifyState>(initial);
+  /** Aynı kodun iki kez gönderilmesini engeller (otomatik + elle gönderim). */
+  const submittedCode = useRef<string | null>(null);
+
+  // Yeniden gönderim sayacı
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => setCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  const submit = useCallback(
+    async (code: string) => {
+      if (pending || verified || code.length !== OTP_LENGTH) return;
+      if (submittedCode.current === code) return;
+
+      submittedCode.current = code;
+      setPending(true);
+      setError(null);
+      setNotice(null);
+
+      try {
+        setVerified(true);
+      } catch (caught) {
+        const attemptsLeft =
+          caught instanceof HostingApiError ? caught.attemptsLeft : undefined;
+
+        // Kalan hak varsa onu göstermek, "kod hatalı" demekten daha faydalı.
+        setError(
+          attemptsLeft && attemptsLeft > 0
+            ? { key: "otp.attemptsLeft", vars: { count: attemptsLeft } }
+            : apiMessage(caught),
+        );
+        submittedCode.current = null;
+      } finally {
+        setPending(false);
+      }
+    },
+  );
+
+  const handleResend = async () => {
+    if (cooldown > 0 || pending) return;
+
+    setPending(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      setDelivery({
+        sentTo: response.otpSentTo,
+        channel: response.otpChannel,
+        devOtp: response.otp,
+        expiresInSeconds: response.otpExpiresInSeconds,
+      });
+      submittedCode.current = null;
+      setNotice(t("otp.resendSent"));
+      setCooldown(60);
+    } catch (caught) {
+      const message = apiMessage(caught);
+      setError(message);
+      if (message.key === "err.resendCooldown") {
+        setCooldown(Number(message.vars?.seconds ?? 60));
+      }
+    } finally {
+      setPending(false);
+    }
+  };
+
+  if (!email) {
+    return (
+      <AuthShell
+        title={t("otp.missingTitle")}
+        subtitle={t("otp.missingLead")}
+        footer={
+            {t("otp.startOver")}
+          </Link>
+        }
+      >
+        <div />
+      </AuthShell>
+    );
+  }
+
+  const target = delivery.sentTo ?? email;
+  const minutes = Math.round((delivery.expiresInSeconds ?? 300) / 60);
+
+  // Bu ekrana kayıttan gelindiyse kod az önce gönderildi. Girişten
+  // yönlendirildiyse yeni kod göndermedik — "gönderdik" demek yanlış olur.
+  const subtitleKey = !delivery.sentTo
+    ? "otp.subtitleResume"
+    : delivery.channel === "SMS"
+      ? "otp.subtitleSms"
+      : "otp.subtitleEmail";
+
+  return (
+    <AuthShell
+      title={
+        <>
+        </>
+      }
+      subtitle={t(subtitleKey, { target })}
+      footer={
+        <>
+          {t("otp.wrongEmail")}{" "}
+            {t("otp.startOver")}
+          </Link>
+        </>
+      }
+    >
+      {verified ? (
+          {t("otp.verified")}
+        </div>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit(digits.join(""));
+          }}
+          noValidate
+          className="space-y-5"
+        >
+          <OtpInput
+            digits={digits}
+            onChange={(next) => {
+              setDigits(next);
+              setError(null);
+            }}
+            onComplete={(code) => void submit(code)}
+            disabled={pending}
+            invalid={Boolean(error)}
+            label={t("otp.codeLabel")}
+          />
+
+          {error && (
+              {t(error.key, error.vars)}
+            </p>
+          )}
+          {notice && (
+              <MailCheck size={14} />
+              {notice}
+            </p>
+          )}
+
+          <SubmitButton pending={pending}>{t("otp.verifyButton")}</SubmitButton>
+
+          <div className="flex flex-col gap-3 border-t border-line pt-5">
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={cooldown > 0 || pending}
+              className="inline-flex items-center gap-2 self-start text-xs text-fg-muted transition-colors hover:text-fg disabled:opacity-50 disabled:hover:text-fg-muted"
+            >
+              <RotateCw size={13} className={pending ? "animate-spin" : undefined} />
+              {cooldown > 0 ? t("otp.resendIn", { seconds: cooldown }) : t("otp.resend")}
+            </button>
+
+            <p className="flex items-center gap-2 text-xs text-fg-subtle">
+              <ShieldCheck size={13} />
+              {t("otp.expiresIn", { minutes })}
+            </p>
+
+            {/* Geliştirmede kod yanıtta dönüyor; SMS/e-posta beklemeden test edilebilsin. */}
+            {delivery.devOtp && (
+              <p className="rounded-lg border border-dashed border-line-strong px-3 py-2 font-mono text-xs text-fg-muted">
+                {t("otp.devHint", { otp: delivery.devOtp })}
+              </p>
+            )}
+          </div>
+        </form>
+      )}
+    </AuthShell>
+  );
+}

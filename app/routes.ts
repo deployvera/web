@@ -3,6 +3,7 @@
   // Kimlik doğrulama
   route("login", "auth/login.tsx"),
   route("register", "auth/signup.tsx"),
+  route("verify-otp", "auth/verify-otp.tsx"),
   route("forgot-password", "auth/forgot-password.tsx"),
 
   // Sözleşmeler ve politikalar
