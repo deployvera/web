@@ -1,0 +1,16 @@
+name: CI
+
+on:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+        with:
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
