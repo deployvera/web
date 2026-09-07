@@ -84,6 +84,14 @@ export function apiMessage(error: unknown): ApiMessage {
     case "TICKET_MESSAGE_INVALID":
     case "TICKET_STATUS_INVALID":
       return { key: "err.ticketInvalid" };
+    case "PROFILE_PHONE_INVALID":
+      return { key: "auth.phoneError" };
+    case "PROFILE_NATIONAL_ID_INVALID":
+      return { key: "auth.nationalIdError" };
+    case "PROFILE_BIRTHDATE_INVALID":
+      return { key: "err.profileBirthdate" };
+    case "PROFILE_INVALID":
+      return { key: "err.profileInvalid" };
     case "NO_REFRESH":
     case "INVALID_REFRESH":
       return { key: "err.sessionExpired" };

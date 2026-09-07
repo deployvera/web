@@ -371,6 +371,18 @@ export type MeResponse = {
   user: ApiProfile;
 };
 
+export type UpdateProfileInput = {
+  name: string;
+  surname: string;
+  phone: string;
+  address: string;
+  city: string;
+  country: string;
+  zip: string;
+  birthdate: string;
+  gender: "" | "MALE" | "FEMALE" | "OTHER";
+};
+
 /** Katalogdaki paket — ticari gerçekler API'den gelir, fiyat istemcide belirlenmez. */
 export type ApiPlan = {
   id: string;
@@ -533,31 +545,41 @@ export type ApiBuild = {
   log?: string;
 };
 
-export type ApiEnvVar = {
-  uuid: string;
-  key: string;
 };
 
 };
 
 };
 
-  id: string;
+};
+
+};
+
+  number: string;
   user_id: string;
   user_email: string;
-  user_name: string | null;
-  plan_id: string;
-  plan_kind: string | null;
-  label: string | null;
-  status: ServiceStatus;
-  billing_cycle: "MONTHLY" | "YEARLY";
-  unit_price: string;
+  status: ApiInvoiceStatus;
   currency: string;
-  started_at: string | null;
-  period_ends_at: string | null;
-  created_at: string;
-  deployment_count: string;
+  subtotal: string;
+  tax_rate: string;
+  tax_amount: string;
+  total: string;
+  issued_at: string;
+  due_at: string;
+  paid_at: string | null;
+  service_id: string | null;
+  description: string | null;
 };
+
+
+
+
+
+
+
+
+    }),
+
       auth: true,
     }),
 
@@ -571,9 +593,7 @@ export type ApiEnvVar = {
       auth: true,
     }),
 
-      auth: true,
-    }),
-
+      method: "POST",
       auth: true,
     }),
 
@@ -614,9 +634,6 @@ export type ApiEnvVar = {
 
 
 
-    request<{ users: AdminUser[] }>(
-      { auth: true, unlock: true },
-    ),
 
   adminSetUserStatus: (id: string, status: string) =>
     request<{ status: string }>(`/admin/users/${id}/status`, {

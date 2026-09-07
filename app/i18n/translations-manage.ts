@@ -462,6 +462,7 @@ export const manageTr = {
   "err.ticketNotFound": "Destek talebi bulunamadı.",
   "err.ticketNotReplyable": "Bu talep kapalı veya artık yanıtlanamıyor.",
   "err.ticketInvalid": "Destek talebi bilgilerini kontrol edip tekrar deneyin.",
+  "err.profileInvalid": "Profil bilgilerini kontrol edip tekrar deneyin.",
   "auth.checkingSession": "Oturum kontrol ediliyor…",
 
   // --- Kayıt formu: iletişim ve fatura bilgileri ---
@@ -1013,6 +1014,8 @@ export const manageZh: ManageDict = {
   "err.ticketNotFound": "未找到支持工单。",
   "err.ticketNotReplyable": "该工单已关闭或无法继续回复。",
   "err.ticketInvalid": "请检查工单信息后重试。",
+  "err.profileBirthdate": "请输入有效且不晚于今天的出生日期。",
+  "err.profileInvalid": "请检查您的个人资料后重试。",
   "auth.checkingSession": "正在检查登录状态…",
 
   "auth.optional": "选填",
