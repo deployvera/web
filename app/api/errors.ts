@@ -8,6 +8,10 @@ import type { TranslationKey } from "../i18n/translations";
  * yazılmadı; dallanmayı `code` alanı üzerinden yapıyoruz ki mesaj
  * metnini değiştirmek arayüzü bozmasın.
  */
+export type ApiMessage = {
+  key: TranslationKey;
+  vars?: Record<string, string | number>;
+};
 
 export function apiMessage(error: unknown): ApiMessage {
   if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
@@ -67,6 +71,17 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.planNotDeployable" };
     case "COOLIFY_UNAVAILABLE":
       return { key: "err.coolifyDown" };
+    case "GITHUB_NOT_CONFIGURED":
+      return { key: "err.githubNotConfigured" };
+    case "GITHUB_NOT_CONNECTED":
+    case "GITHUB_RECONNECT_REQUIRED":
+      return { key: "err.githubReconnect" };
+    case "GITHUB_REPO_FORBIDDEN":
+      return { key: "err.githubRepoForbidden" };
+    case "GITHUB_UNAVAILABLE":
+    case "GITHUB_OAUTH_FAILED":
+    case "GITHUB_STATE_INVALID":
+    case "GITHUB_FAILED":
     case "ENV_KEY_INVALID":
       return { key: "err.envKeyInvalid" };
     case "RATE_LIMITED":

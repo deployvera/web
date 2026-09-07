@@ -59,6 +59,8 @@ export type ApiUser = {
   surname: string | null;
   phone?: string | null;
   role: string;
+  status:
+    "PENDING_VERIFICATION" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DELETED";
   created_at?: string;
 };
 
@@ -98,6 +100,14 @@ export class HostingApiError extends Error {
   retryAfterSeconds?: number;
   minLength?: number;
 
+  constructor({
+    httpStatus,
+    code,
+    message,
+    attemptsLeft,
+    retryAfterSeconds,
+    minLength,
+  }: ApiError) {
     super(message);
     this.name = "HostingApiError";
     this.httpStatus = httpStatus;
@@ -131,6 +141,14 @@ type RequestOptions = {
 };
 
 
+async function rawRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const {
+    body,
+    auth = false,
+  } = options;
   const token = auth ? getAccessToken() : null;
   let response: Response;
 
@@ -142,6 +160,8 @@ type RequestOptions = {
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          : {}),
+          : {}),
       },
     });
   } catch (error) {
@@ -168,6 +188,8 @@ type RequestOptions = {
     throw new HostingApiError({
       httpStatus: response.status,
       message:
+        typeof payload.status === "string"
+          ? payload.status
       attemptsLeft: numberOrUndefined(payload.attemptsLeft),
       retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
       minLength: numberOrUndefined(payload.minLength),
@@ -205,6 +227,7 @@ let refreshInFlight: Promise<boolean> | null = null;
 
 async function performRefresh(): Promise<boolean> {
   try {
+      method: "POST",
     adoptSession(
       response.user,
       response.token,
@@ -234,6 +257,9 @@ export function ensureAccessToken(force = false): Promise<boolean> {
   return refreshInFlight;
 }
 
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   if (options.auth && !getAccessToken()) {
     // Bellekteki jeton yok (sayfa yenilenmiş) ya da süresi dolmuş.
     await ensureAccessToken();
@@ -243,6 +269,8 @@ export function ensureAccessToken(force = false): Promise<boolean> {
     return await rawRequest<T>(path, options);
   } catch (error) {
     const unauthorized =
+      error instanceof HostingApiError &&
+      error.httpStatus === 401 &&
 
     if (!unauthorized || options.retry) throw error;
 
@@ -337,7 +365,12 @@ export type PasswordChangeRequired = {
   expiresInSeconds: number;
 };
 
+export type LoginResponse =
+  SessionResponse | MfaChallenge | PasswordChangeRequired;
 
+export const isMfaChallenge = (
+  response: LoginResponse,
+): response is MfaChallenge =>
   (response as MfaChallenge).code === "MFA_REQUIRED";
 
 export const isPasswordChangeRequired = (
@@ -513,6 +546,7 @@ export type OrderResponse = {
 };
 
 export type DeploymentStatus =
+  "QUEUED" | "BUILDING" | "STARTING" | "LIVE" | "FAILED" | "STOPPED";
 
 export type ApiDeployment = {
   id: string;
@@ -545,16 +579,80 @@ export type ApiBuild = {
   log?: string;
 };
 
+export type ApiEnvVar = {
+  uuid: string;
+  key: string;
+};
+
+export type NewDeploymentInput = {
+  repoUrl: string;
+  branch?: string;
+  name?: string;
+  buildPack?: string;
+  port?: number;
 };
 
 };
 
+  users: string;
+  active_users: string;
+  pending_users: string;
+  suspended_users: string;
+  new_users_30d: string;
+  services: string;
+  active_services: string;
+  pending_services: string;
+  deployments: string;
+  live_deployments: string;
+  building_deployments: string;
+  failed_deployments: string;
+  invoices: string;
+  unpaid_invoices: string;
+  overdue_invoices: string;
+  revenue_month: string;
+  revenue_total: string;
+  outstanding: string;
 };
 
+export type AdminService = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  user_name: string | null;
+  plan_id: string;
+  plan_kind: string | null;
+  label: string | null;
+  status: ServiceStatus;
+  billing_cycle: "MONTHLY" | "YEARLY";
+  unit_price: string;
+  currency: string;
+  started_at: string | null;
+  period_ends_at: string | null;
+  created_at: string;
+  deployment_count: string;
 };
 
+export type AdminDeployment = {
+  id: string;
+  service_id: string;
+  user_id: string;
+  user_email: string;
+  name: string;
+  repo_url: string | null;
+  branch: string;
+  port: number;
+  domain: string | null;
+  status: DeploymentStatus;
+  auto_deploy: boolean;
+  last_deployed_at: string | null;
+  last_error: string | null;
+  created_at: string;
+  plan_id: string;
+  service_label: string | null;
 };
 
+export type AdminInvoice = {
+  id: string;
   number: string;
   user_id: string;
   user_email: string;
@@ -571,37 +669,255 @@ export type ApiBuild = {
   description: string | null;
 };
 
+export type AdminRevenueMonth = {
+  month: string;
+  paid_total: string;
+  invoice_count: string;
+};
 
+/** Yönetim ekranındaki paket satırı — pasif (yayından kaldırılmış) olanlar dahil. */
+export type AdminPlan = {
+  id: string;
+  category: string;
+  kind: "CONTAINER" | "MANUAL";
+  monthly_price: string;
+  yearly_price: string;
+  currency: string;
+  cpu_limit: string | null;
+  memory_mb: number | null;
+  disk_gb: number | null;
+  app_quota: number;
+  sort_order: number;
+  active: boolean;
+};
 
+export type AdminLoginEvent = {
+  id: string;
+  user_id: string | null;
+  email: string;
+  success: boolean;
+  reason: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
+};
 
+export type PlanUpdateInput = {
+  monthlyPrice: number;
+  yearlyPrice: number;
+  active: boolean;
+  cpuLimit?: number | null;
+  memoryMb?: number | null;
+  diskGb?: number | null;
+  appQuota?: number | null;
+};
 
+export type AdminUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
+  service_count: string;
+};
 
+  id: string;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  ip: string | null;
+  created_at: string;
+};
 
+export type DeviceSession = {
+  id: string;
+  user_agent: string | null;
+  ip: string | null;
+  remembered: boolean;
+  created_at: string;
+  expires_at: string;
+};
 
+export const api = {
+  register: (input: RegisterInput) =>
+    request<RegisterResponse>("/register", {
+      body: { ...input, theme: currentMailTheme() },
     }),
+
+  /** `remember` sunucuda refresh çerezinin kalıcı mı olacağını belirler. */
+  login: (email: string, password: string, remember: boolean) =>
+
+  /** Girişin ikinci adımı: kod doğruysa oturum burada açılıyor. */
+  loginMfa: (challengeToken: string, code: string, remember: boolean) =>
+    request<SessionResponse | PasswordChangeRequired>("/login/mfa", {
+    }),
+
+  /** Zorunlu şifre değişikliği; başarılıysa oturum burada açılıyor. */
+  loginChangePassword: (
+    changeToken: string,
+    password: string,
+    remember: boolean,
+  ) =>
+    request<SessionResponse>("/login/change-password", {
+    }),
+
+  passwordPolicy: () =>
+    request<PasswordPolicy>("/password-policy", { auth: true }),
+
+    request<{ status: string }>("/password-policy", {
+      auth: true,
+    }),
+
+  changePassword: (currentPassword: string, password: string) =>
+    request<{ status: string }>("/change-password", {
+      body: { currentPassword, password },
+      auth: true,
+    }),
+
+  adminResetPassword: (id: string, mode: "link" | "temp") =>
+    request<{ status: string; tempPassword?: string }>(
+      `/admin/users/${id}/reset-password`,
+      {
+        body: { mode },
+        auth: true,
+        unlock: true,
+        reauth: true,
+      },
+    ),
+
+  mfaState: () => request<MfaState>("/mfa", { auth: true }),
+
+    request<{ secret: string; uri: string }>("/mfa/setup", {
+      method: "POST",
+      auth: true,
+    }),
+
+  mfaEnable: (code: string) =>
+    request<{ recoveryCodes: string[] }>("/mfa/enable", {
+      body: { code },
+      auth: true,
+    }),
+
+  mfaDisable: (code: string) =>
+    request<{ status: string }>("/mfa/disable", { body: { code }, auth: true }),
+
+  verifyOtp: (email: string, otp: string) =>
+    request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
+
+    request<ResendOtpResponse>("/resend-otp", {
+    }),
+
+
+  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
+  forgotPassword: (email: string) =>
+    request<{ status: string }>("/forgot-password", {
+      body: { email, theme: currentMailTheme() },
+    }),
+
+  resetPassword: (token: string, password: string) =>
+    request<{ status: string }>("/reset-password", {
+      body: { token, password },
+    }),
+
+  me: () => request<MeResponse>("/me", { auth: true }),
+
+
+  sessions: () =>
+    request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
+
+  revokeSession: (id: string) =>
+    request<{ status: string }>(`/sessions/${id}`, {
+      method: "DELETE",
+      auth: true,
+    }),
+
+  // --- katalog ve hizmetler ---
+
+
+    ),
 
       auth: true,
     }),
 
-      auth: true,
-      unlock: true,
-    }),
+  // --- faturalar ---
 
-      auth: true,
-    }),
+  invoices: () =>
+    request<{ invoices: ApiInvoice[] }>("/invoices", { auth: true }),
 
-      auth: true,
-    }),
+  invoice: (id: string) =>
+    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
 
       method: "POST",
       auth: true,
     }),
 
+  // --- destek talepleri ---
 
-      body: input,
+  tickets: () => request<{ tickets: ApiTicket[] }>("/tickets", { auth: true }),
+
+  ticket: (id: string) =>
+    request<{ ticket: ApiTicket }>(`/tickets/${id}`, { auth: true }),
+
+  createTicket: (input: {
+    department: TicketDepartment;
+    priority: TicketPriority;
+    subject: string;
+    message: string;
+  }) => request<{ ticket: ApiTicket }>("/tickets", { body: input, auth: true }),
+
+  replyTicket: (id: string, message: string) =>
+    request<{ ticket: ApiTicket }>(`/tickets/${id}/replies`, {
+      body: { message },
       auth: true,
     }),
 
+  // --- dağıtımlar ---
+
+  githubStatus: () =>
+    request<{ github: GitHubStatus }>("/github/status", { auth: true }),
+
+  githubConnect: () =>
+
+  githubRepositories: () =>
+    request<{ repositories: GitHubRepository[] }>("/github/repositories", {
+      auth: true,
+    }),
+
+
+  /**
+   * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
+   * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
+   * ve durum hiç ilerlemez.
+   */
+  deployments: (sync = false) =>
+    request<{ deployments: ApiDeployment[] }>(
+      `/deployments${sync ? "?sync=1" : ""}`,
+      {
+        auth: true,
+      },
+    ),
+
+  deployment: (id: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
+      auth: true,
+    }),
+
+  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+      `/services/${serviceId}/deployments`,
+      {
+        body: input,
+        auth: true,
+      },
+    ),
+
+  /** Yeniden derle ve yayına al. */
+  redeploy: (id: string, force = false) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
+      body: { force },
       auth: true,
     }),
 
@@ -618,6 +934,15 @@ export type ApiBuild = {
       auth: true,
     }),
 
+    request<{ logs: { logs?: string } | string }>(
+      `/deployments/${id}/logs?lines=${lines}`,
+      {
+        auth: true,
+      },
+    ),
+
+    request<{ status: string }>(`/deployments/${id}`, {
+      method: "DELETE",
       auth: true,
     }),
 
@@ -627,13 +952,22 @@ export type ApiBuild = {
   // davranıp sayfayı yokmuş gibi gösteriyor.
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
+      auth: true,
 
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
     }),
 
+  adminLock: () =>
+    request<{ status: string }>("/admin/lock", { method: "POST", auth: true }),
 
+      auth: true,
+      unlock: true,
+    }),
 
+    request<{ users: AdminUser[] }>(
+      { auth: true, unlock: true },
+    ),
 
   adminSetUserStatus: (id: string, status: string) =>
     request<{ status: string }>(`/admin/users/${id}/status`, {
@@ -643,6 +977,9 @@ export type ApiBuild = {
       reauth: true,
     }),
 
+      auth: true,
+      unlock: true,
+    }),
 
   adminServices: (status?: string) =>
     request<{ services: AdminService[] }>(
@@ -666,16 +1003,36 @@ export type ApiBuild = {
     ),
 
   adminTicket: (id: string) =>
+    request<{ ticket: ApiTicket }>(`/admin/tickets/${id}`, {
+      auth: true,
+      unlock: true,
+    }),
 
   adminReplyTicket: (id: string, message: string) =>
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
+      body: { message, theme: currentMailTheme() },
+      auth: true,
+      unlock: true,
     }),
 
   adminSetTicketStatus: (id: string, status: TicketStatus) =>
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/status`, {
+      body: { status },
+      auth: true,
+      unlock: true,
     }),
 
   adminRevenue: (months = 12) =>
+    request<{ months: AdminRevenueMonth[] }>(
+      `/admin/revenue?months=${months}`,
+      {
+        auth: true,
+        unlock: true,
+      },
+    ),
+
+  adminPlans: () =>
+    request<{ plans: AdminPlan[] }>("/admin/plans", {
       auth: true,
       unlock: true,
     }),
@@ -721,6 +1078,19 @@ export type ApiBuild = {
 
   /** Zamanlanmış çalışmayı beklemeden faturalama döngüsünü elle tetikler. */
   adminRunBillingCron: () =>
+    request<{
+      summary: {
+        renewed: number;
+        reminded: number;
+        suspended: number;
+        ms: number;
+      };
+    }>("/admin/cron/run", {
+      method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>
@@ -729,15 +1099,18 @@ export type ApiBuild = {
       { auth: true, unlock: true },
     ),
 
-  // --- ortam değişkenleri ---
 
 
+      auth: true,
+    }),
 
 
   /** `.env` yüklemesi: tek istekte çok değişken. */
       `/deployments/${id}/envs/bulk`,
     ),
 
+      auth: true,
+    }),
 
       method: "DELETE",
       auth: true,
@@ -758,6 +1131,9 @@ export function currentMailTheme(): "light" | "dark" | undefined {
 
   // "system" ya da hiç seçilmemiş: tarayıcının o anki tercihi.
   if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
   }
 
   return undefined;
