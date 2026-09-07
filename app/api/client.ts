@@ -87,6 +87,8 @@ export type ApiError = {
   attemptsLeft?: number;
   /** Yeniden gönderim ya da hız sınırı için beklenmesi gereken saniye. */
   retryAfterSeconds?: number;
+  /** PASSWORD_TOO_SHORT'ta sunucunun dayattığı asgari uzunluk. */
+  minLength?: number;
 };
 
 export class HostingApiError extends Error {
@@ -94,6 +96,7 @@ export class HostingApiError extends Error {
   code?: string;
   attemptsLeft?: number;
   retryAfterSeconds?: number;
+  minLength?: number;
 
     super(message);
     this.name = "HostingApiError";
@@ -101,6 +104,7 @@ export class HostingApiError extends Error {
     this.code = code;
     this.attemptsLeft = attemptsLeft;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.minLength = minLength;
   }
 }
 
@@ -157,6 +161,7 @@ type RequestOptions = {
       message:
       attemptsLeft: numberOrUndefined(payload.attemptsLeft),
       retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
+      minLength: numberOrUndefined(payload.minLength),
     });
   }
 
@@ -346,6 +351,8 @@ export type PasswordPolicy = {
   enabled: boolean;
   maxAgeDays: number;
   hardMaxAgeDays: number;
+  /** Rol bazlı asgari şifre uzunluğu; yönetici hesabında daha yüksek. */
+  minLength: number;
 };
 
 export type ResendOtpResponse = OtpDelivery & { status: string };
@@ -430,6 +437,12 @@ export type ApiBuild = {
   log?: string;
 };
 
+};
+
+  branch?: string;
+  name?: string;
+  buildPack?: string;
+  port?: number;
 };
 
 export type AdminCounts = {

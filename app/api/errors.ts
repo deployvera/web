@@ -52,6 +52,7 @@ export function apiMessage(error: unknown): ApiMessage {
     case "RESET_INVALID":
       return { key: "err.resetInvalid" };
     case "PASSWORD_TOO_SHORT":
+      return { key: "err.passwordShort", vars: { min: error.minLength ?? 8 } };
     case "REPO_INVALID":
     case "REPO_REQUIRED":
       return { key: "err.repoInvalid" };

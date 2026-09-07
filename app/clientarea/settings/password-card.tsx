@@ -45,6 +45,7 @@ function Field({
 export default function PasswordCard() {
   const { t } = usePreferences();
   const policy = useApi(() => api.passwordPolicy(), []);
+  const minLength = policy.data?.minLength ?? 8;
 
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -56,6 +57,10 @@ export default function PasswordCard() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (next.length < minLength) {
+      setMismatch(t("pc.tooShort", { min: minLength }));
+      return;
+    }
     if (next !== again) {
       setMismatch(t("rs.mismatch"));
       return;
@@ -115,11 +120,13 @@ export default function PasswordCard() {
 
         <Field label={t("pc.again")} value={again} onChange={setAgain} error={mismatch} />
 
+        <p className="text-xs text-fg-subtle">{t("pc.minHint", { min: minLength })}</p>
         <p className="text-xs text-fg-subtle">{t("pc.changeHint")}</p>
 
 
         <button
           type="submit"
+          disabled={busy || !current || next.length < minLength}
         >
           <KeyRound size={15} />
           {t("pa.changePassword")}

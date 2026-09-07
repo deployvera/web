@@ -33,6 +33,7 @@ export default function ResetPassword() {
     event.preventDefault();
 
     const next: typeof errors = {};
+    if (password.length < 8) next.password = t("err.passwordShort", { min: 8 });
     if (password !== again) next.again = t("rs.mismatch");
     setErrors(next);
     setFormError(null);
