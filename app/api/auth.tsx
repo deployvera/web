@@ -10,6 +10,7 @@ import {
 import { usePreferences } from "../i18n/context";
 import {
   api,
+  clearAdminSecurity,
   ensureAccessToken,
   onSessionLost,
   startAutoRefresh,
@@ -46,6 +47,8 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export function useAuth(): AuthValue {
   const value = useContext(AuthContext);
+  if (!value)
+    throw new Error("useAuth yalnızca <RequireSession> içinde kullanılabilir");
   return value;
 }
 
@@ -121,9 +124,14 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     } catch {
       /* çıkış hiçbir koşulda engellenmemeli */
     }
+    clearAdminSecurity();
     forgetSession();
   }, [navigate]);
 
+  const value = useMemo<AuthValue>(
+    () => ({ status, user, logout }),
+    [status, user, logout],
+  );
 
   // Oturum doğrulanmadan panel çizilmez: aksi halde girişsiz kullanıcıya
   // bir an için panel görünür, sonra giriş ekranına atılırdı.

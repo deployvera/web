@@ -134,8 +134,14 @@ type RequestOptions = {
 };
 
 
+
+
 };
 
+};
+
+
+};
 
 
 };
@@ -160,7 +166,7 @@ async function rawRequest<T>(
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          : {}),
+        ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
           : {}),
       },
     });
@@ -242,6 +248,7 @@ async function performRefresh(): Promise<boolean> {
     // geçerli. Yalnızca sunucu "bu jeton geçersiz" dediğinde çıkış yapılır.
     if (code === "NETWORK") return false;
 
+    clearAdminSecurity();
     forgetSession();
     sessionLostHandler?.(code ?? "INVALID_REFRESH");
     return false;
@@ -592,8 +599,22 @@ export type NewDeploymentInput = {
   port?: number;
 };
 
+  login: string | null;
+  installUrl: string | null;
 };
 
+export type GitHubRepository = {
+  id: number;
+  installationId: number;
+  fullName: string;
+  htmlUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  owner: string;
+};
+
+/** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
+export type AdminCounts = {
   users: string;
   active_users: string;
   pending_users: string;
@@ -836,8 +857,6 @@ export const api = {
     }),
 
   // --- katalog ve hizmetler ---
-
-
     ),
 
       auth: true,
@@ -953,6 +972,7 @@ export const api = {
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
       auth: true,
+      unlock: true,
 
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
