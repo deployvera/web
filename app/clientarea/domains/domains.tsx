@@ -6,13 +6,11 @@ export function meta({ matches }: Route.MetaArgs) {
   return metaFor("domains", langFromMatches(matches));
 }
 
-
+export default function Domains() {
   const { t } = usePreferences();
 
   return (
-
-              ))}
-        </div>
+    <div className="space-y-8">
     </div>
   );
 }

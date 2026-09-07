@@ -37,7 +37,6 @@ const en: Dictionary = {
   "features.lead":
   "features.nvme.body":
   "features.ssl.body":
-  "features.backup.body":
   "features.location.body":
   "features.git.title": "Deploy with Git",
   "features.git.body":
@@ -69,6 +68,7 @@ const en: Dictionary = {
   "footer.emailLabel": "Email address",
   "footer.subscribe": "Subscribe",
   "footer.subscribed": "You're subscribed — thank you.",
+  "footer.comingSoon": "Coming soon",
   "footer.colHosting": "Hosting",
   "footer.colServers": "Servers",
   "footer.colCompany": "Company",
@@ -94,6 +94,8 @@ const en: Dictionary = {
   "auth.quote":
   "auth.loginTitleA": "Welcome",
   "auth.loginTitleB": "back",
+  "auth.loginSubtitle":
+    "Sign in to your account and pick up where you left off.",
   "auth.noAccount": "Don't have an account?",
   "auth.createAccount": "Create one for free",
   "auth.email": "Email address",
@@ -106,6 +108,7 @@ const en: Dictionary = {
   "auth.passwordErrorShort8": "Password must be at least 8 characters.",
   "auth.registerTitleA": "Create your",
   "auth.registerTitleB": "account",
+  "auth.registerSubtitle":
   "auth.hasAccount": "Already have an account?",
   "auth.doLogin": "Sign in",
   "auth.plan": "Plan",
@@ -121,6 +124,8 @@ const en: Dictionary = {
   "auth.registerButton": "Create my account",
   "auth.forgotTitleA": "Reset your",
   "auth.forgotTitleB": "password",
+  "auth.forgotSubtitle":
+    "Enter your registered email and we'll send a reset link.",
   "auth.rememberedPassword": "Remembered your password?",
   "auth.forgotButton": "Send reset link",
   "auth.resetSent":
@@ -154,11 +159,14 @@ const en: Dictionary = {
   "panel.settings": "Settings",
   "panel.logout": "Sign out",
   "panel.welcome": "Welcome, {name}",
+  "panel.welcomeLead": "Your services and running containers, on one screen.",
   "panel.newService": "Add a service",
   "panel.activeServices": "Active services",
   "panel.domainCount": "Domains",
   "panel.unpaidInvoices": "Unpaid invoices",
   "panel.openTickets": "Open tickets",
+  "panel.unpaidWarning":
+    "You have {count} unpaid invoice(s), totalling {amount}.",
   "panel.viewInvoices": "View invoices",
   "panel.domainExpiring":
     "{domain} expires on {date} and auto-renew is switched off.",
@@ -233,6 +241,7 @@ const zh: Dictionary = {
   "footer.emailLabel": "电子邮箱",
   "footer.subscribe": "订阅",
   "footer.subscribed": "订阅成功，谢谢！",
+  "footer.comingSoon": "即将推出",
   "footer.colHosting": "主机",
   "footer.colServers": "服务器",
   "footer.colCompany": "公司",

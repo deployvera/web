@@ -1,19 +1,13 @@
-import { useState } from "react";
 import type { Route } from "./+types/domain-register";
-import { formatPrice } from "../../data/plans";
+import { langFromMatches, metaFor } from "../../i18n/meta";
 import { usePreferences } from "../../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("domainRegister", langFromMatches(matches));
 }
 
-
-
-
-  const { t, lang } = usePreferences();
-  const [query, setQuery] = useState("");
-
-  };
+export default function DomainRegister() {
+  const { t } = usePreferences();
 
   return (
     <div className="space-y-8">
@@ -24,7 +18,6 @@ export function meta({ matches }: Route.MetaArgs) {
         >
         </Link>
         <div className="mt-4">
-          <PageHeader title={t("dm.registerTitle")} description={t("dm.registerLead")} />
         </div>
       </div>
     </div>

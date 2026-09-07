@@ -14,12 +14,14 @@ export function meta({ matches }: Route.MetaArgs) {
   description: string;
 };
 
+  const { t } = usePreferences();
   return (
     <div className="flex items-start justify-between gap-5 py-4">
       <div className="min-w-0">
-        <p className="text-sm text-fg">{label}</p>
+        <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+          {description}
+        </p>
       </div>
-        />
     </div>
   );
 }
@@ -43,6 +45,9 @@ export default function Settings() {
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
+            <h2 className="text-sm font-semibold text-fg">
+              {t("pa.security")}
+            </h2>
           </div>
           <div className="mt-2 divide-y divide-panel-border">
             {/*

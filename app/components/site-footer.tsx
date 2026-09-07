@@ -41,22 +41,20 @@ import type { TranslationKey } from "../i18n/translations";
 ];
 
 
-    event.preventDefault();
-  };
-
-            </h2>
+            </p>
           </div>
 
             <label htmlFor="newsletter-email" className="sr-only">
+              {t("footer.emailLabel")}
+            </label>
               <input
                 id="newsletter-email"
                 type="email"
               />
               </button>
             </div>
-          </form>
 
-          </div>
+            >
                 >
           </div>
         </div>

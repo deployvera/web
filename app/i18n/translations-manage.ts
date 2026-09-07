@@ -13,6 +13,8 @@ export const manageTr = {
   "mt.lastHour": "Son 1 saat",
   "mt.hint":
     "Ölçümler 30 saniyede bir toplanır. Eşik aşıldığında bildirim alırsınız.",
+  "mt.comingSoonLead":
+    "Gerçek zamanlı CPU, bellek ve ağ verileri telemetri servisi bağlandıktan sonra burada gösterilecek.",
 
   // --- Panel: destek talebi detayı ---
   "tk.back": "Tüm talepler",
@@ -545,6 +547,7 @@ export const manageTr = {
   "dm.addedTitle": "Sepete eklendi",
   "dm.addedLead":
     "{domain} kaydı için sipariş oluşturuldu. Faturanızdan ödemeyi tamamlayabilirsiniz.",
+  "dm.comingSoonLead":
 
   // --- Kimlik doğrulama: OTP ekranı ---
   "otp.titleA": "Hesabınızı",
@@ -616,6 +619,8 @@ export const manageEn: ManageDict = {
   "mt.lastHour": "Last hour",
   "mt.hint":
     "Metrics are collected every 30 seconds. You'll be notified when a threshold is crossed.",
+  "mt.comingSoonLead":
+    "Real-time CPU, memory and network data will appear here after the telemetry service is connected.",
   "tk.back": "All tickets",
   "tk.reply": "Write a reply",
   "tk.replyPlaceholder": "Type your message…",
@@ -1015,6 +1020,22 @@ export const manageEn: ManageDict = {
   "dp.deleteConfirm":
     "This deployment and its container will be permanently removed. Are you sure?",
   "dp.deleted": "Deployment removed.",
+  "dp.logs": "Container log",
+  "dp.logsEmpty": "No log output yet.",
+  "dp.refresh": "Refresh",
+  "dp.openApp": "Open URL",
+  "dp.quotaFull": "This service has reached its deployment quota.",
+  "dp.envAdd": "Add variable",
+  "dp.envKey": "Name",
+  "dp.envValue": "Value",
+  "dp.envEmpty":
+    "No environment variables yet. Define your database URL and API keys here.",
+  "dp.envSaved": "Saved. Redeploy for the variables to take effect.",
+  "dp.envRemove": "Remove",
+  "dp.envReveal": "Show",
+  "dp.envHide": "Hide",
+  "err.repoInvalid":
+    "Invalid repository URL. Enter a public address starting with https://.",
   "err.profileBirthdate":
 
 };
@@ -1027,6 +1048,7 @@ export const manageZh: ManageDict = {
   "mt.network": "网络",
   "mt.lastHour": "最近 1 小时",
   "mt.hint": "指标每 30 秒采集一次。超过阈值时会通知您。",
+  "mt.comingSoonLead": "接入遥测服务后，此处将显示实时 CPU、内存和网络数据。",
   "tk.back": "全部工单",
   "tk.reply": "撰写回复",
   "tk.replyPlaceholder": "输入您的消息…",
@@ -1503,6 +1525,7 @@ export const manageZh: ManageDict = {
   "dm.emptyHint": "输入域名并查询以查看结果。",
   "dm.addedTitle": "已加入购物车",
   "dm.addedLead": "已为 {domain} 创建订单。可在账单中完成支付。",
+  "dm.comingSoonLead":
 
   "otp.titleA": "验证您的",
   "otp.titleB": "账户",
