@@ -141,7 +141,16 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        list: [
           "Ticari elektronik ileti gönderimi için açık rıza (m.5/1).",
+          "Reklam performansının ölçülmesi ve davranışsal analiz için açık rıza (m.5/1).",
+        ],
+      },
+      {
+        body: [
+          "Açık rızanız bulunması hâlinde, site içindeki gezinme hareketleriniz reklam çalışmalarımızın sonuçlarını ölçmek ve size daha ilgili içerik sunmak amacıyla analiz edilebilir.",
+          "Bu analiz sonucunda hakkınızda hukuki sonuç doğuran veya sizi önemli ölçüde etkileyen otomatik bir karar alınmaz; hizmet, fiyat ve destek koşullarınız bu analizden etkilenmez.",
+          "Rızanızı dilediğiniz an geri alabilirsiniz. Geri alma, o ana kadar yapılmış işlemenin hukuka uygunluğunu etkilemez ancak sonrasında ölçümleme durdurulur.",
         ],
       },
       {
@@ -233,6 +242,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "İade talepleri müşteri paneli üzerinden destek talebi açılarak iletilir. Onaylanan iadeler, ödemenin yapıldığı yönteme 3-10 iş günü içinde aktarılır.",
         ],
       },
+      {
         body: [
         ],
       },
@@ -254,6 +264,13 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "2. Kullanılan Çerez Türleri",
         list: [
+      },
+      {
+        body: [
+        ],
+      },
+      {
+        body: [
         ],
       },
       {

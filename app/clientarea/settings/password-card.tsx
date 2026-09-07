@@ -1,0 +1,153 @@
+import { useState } from "react";
+import { KeyRound, ShieldAlert } from "lucide-react";
+import { api } from "../../api/client";
+import { useApi } from "../../api/use-api";
+import { apiMessage, type ApiMessage } from "../../api/errors";
+import { forgetSession } from "../../api/session";
+import PasswordStrength from "../../auth/password-strength";
+import { usePreferences } from "../../i18n/context";
+import { Card } from "../ui";
+
+const inputClass =
+
+function Field({
+  label,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) {
+  return (
+    <div>
+      <label className="block text-xs font-medium text-panel-muted">{label}</label>
+      <input
+        type="password"
+        autoComplete="new-password"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`${inputClass} mt-1.5`}
+      />
+    </div>
+  );
+}
+
+/**
+ * Şifre değiştirme ve yenileme politikası.
+ *
+ * Değiştirme, tüm cihazlardaki oturumları düşürüyor — bu oturum dahil.
+ * Kullanıcıyı şaşırtmamak için önce uyarıyoruz, sonra giriş ekranına
+ * yönlendiriyoruz.
+ */
+export default function PasswordCard() {
+  const { t } = usePreferences();
+  const policy = useApi(() => api.passwordPolicy(), []);
+
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [again, setAgain] = useState("");
+  const [mismatch, setMismatch] = useState<string | undefined>();
+  const [error, setError] = useState<ApiMessage | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (next !== again) {
+      setMismatch(t("rs.mismatch"));
+      return;
+    }
+    setMismatch(undefined);
+    setError(null);
+    setBusy(true);
+
+    try {
+      await api.changePassword(current, next);
+      setDone(true);
+      // Sunucu oturumları düşürdü; yereldeki izleri de siliyoruz.
+      forgetSession();
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 2200);
+    } catch (caught) {
+      setError(apiMessage(caught));
+      setBusy(false);
+    }
+  };
+
+    try {
+      await policy.reload();
+    } catch (caught) {
+      setError(apiMessage(caught));
+    }
+  };
+
+  if (done) {
+    return (
+      <Card className="p-5 sm:p-6">
+        <p className="text-sm text-fg">{t("pc.changed")}</p>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <div className="flex items-center gap-2.5">
+        <h2 className="text-sm font-semibold text-fg">{t("pc.changeTitle")}</h2>
+      </div>
+
+      <form method="post" onSubmit={(event) => void submit(event)} className="mt-4 space-y-4">
+        <Field label={t("pc.current")} value={current} onChange={setCurrent} />
+
+        <div>
+          <Field label={t("pc.new")} value={next} onChange={setNext} />
+          <PasswordStrength
+            password={next}
+            onSuggest={(value) => {
+              setNext(value);
+              setAgain(value);
+            }}
+          />
+        </div>
+
+        <Field label={t("pc.again")} value={again} onChange={setAgain} error={mismatch} />
+
+        <p className="text-xs text-fg-subtle">{t("pc.changeHint")}</p>
+
+
+        <button
+          type="submit"
+        >
+          <KeyRound size={15} />
+          {t("pa.changePassword")}
+        </button>
+      </form>
+
+        <div className="mt-6 border-t border-panel-border pt-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="text-xs font-medium text-fg">{t("pc.expiryTitle")}</h3>
+              <p className="mt-1 text-xs text-panel-muted">
+              </p>
+            </div>
+
+            <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+              <input
+                type="checkbox"
+                className="peer sr-only"
+              />
+            </label>
+          </div>
+
+          {/* Kapalıyken sorumluluğun kullanıcıda olduğunu açıkça yazıyoruz. */}
+              {t("pc.expiryWarning")}
+            </p>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
