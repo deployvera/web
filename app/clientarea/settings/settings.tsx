@@ -32,6 +32,12 @@ export default function Settings() {
       <PageHeader
       />
 
+      {/*
+        Grid yerine sütun akışı: grid'de her satır, o satırdaki en uzun
+        kartın boyunu alıyor ve kısa kartın altında boşluk kalıyordu.
+        Sütun akışında kartlar doğal boylarıyla yerleşip boşluğu dolduruyor.
+        `break-inside-avoid` bir kartın iki sütuna bölünmesini engelliyor.
+      */}
         <MfaCard />
         <PasswordCard />
 
