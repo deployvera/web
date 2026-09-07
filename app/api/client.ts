@@ -404,6 +404,7 @@ export type ApiService = {
   deployment_count?: number;
 };
 
+export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
 
 /** Fatura satırı. Tutarlar NUMERIC olduğundan API'de metin döner. */
 export type ApiInvoiceLine = {
@@ -499,8 +500,6 @@ export type ApiEnvVar = {
 
 };
 
-  pending_users: string;
-  suspended_users: string;
   new_users_30d: string;
   services: string;
   active_services: string;
@@ -578,6 +577,43 @@ export type AdminRevenueMonth = {
   invoice_count: string;
 };
 
+/** Yönetim ekranındaki paket satırı — pasif (yayından kaldırılmış) olanlar dahil. */
+export type AdminPlan = {
+  id: string;
+  category: string;
+  kind: "CONTAINER" | "MANUAL";
+  monthly_price: string;
+  yearly_price: string;
+  currency: string;
+  cpu_limit: string | null;
+  memory_mb: number | null;
+  disk_gb: number | null;
+  app_quota: number;
+  sort_order: number;
+  active: boolean;
+};
+
+export type AdminLoginEvent = {
+  id: string;
+  user_id: string | null;
+  email: string;
+  success: boolean;
+  reason: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
+};
+
+export type PlanUpdateInput = {
+  monthlyPrice: number;
+  yearlyPrice: number;
+  active: boolean;
+  cpuLimit?: number | null;
+  memoryMb?: number | null;
+  diskGb?: number | null;
+  appQuota?: number | null;
+};
+
 export type AdminUser = {
   id: string;
   email: string;
@@ -607,6 +643,11 @@ export type DeviceSession = {
   created_at: string;
   expires_at: string;
 };
+
+
+
+
+
 
 
 
@@ -719,10 +760,42 @@ export type DeviceSession = {
       { auth: true, unlock: true },
     ),
 
-  adminRevenue: (months = 12) =>
       auth: true,
       unlock: true,
     }),
+
+
+  adminUpdatePlan: (id: string, input: PlanUpdateInput) =>
+
+  /** Askıya alma, kapama ya da yeniden açma; askıda/kapalıda çalışan dağıtımlar en iyi çaba ile durdurulur. */
+  adminSetServiceStatus: (id: string, status: ServiceStatus) =>
+    request<{ service: AdminService }>(`/admin/services/${id}/status`, {
+      body: { status },
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Yalnızca UNPAID bir faturada geçerli. */
+  adminCancelInvoice: (id: string) =>
+    request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/cancel`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Yalnızca PAID bir faturada geçerli; ödeme kaydını da REFUNDED yapar. */
+  adminRefundInvoice: (id: string) =>
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
+  adminLogins: (successOnly = false) =>
+    request<{ logins: AdminLoginEvent[] }>(
+      `/admin/logins${successOnly ? "?success=1" : ""}`,
+      { auth: true, unlock: true },
+    ),
 
   // --- ortam değişkenleri ---
 
