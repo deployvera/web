@@ -12,7 +12,10 @@ import {
 import type { Route } from "./+types/order";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { PRODUCT_CATEGORIES, type ProductIcon } from "../../data/products";
+import { useApi } from "../../api/use-api";
+import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
+import { Card, PageHeader, AsyncSection } from "../ui";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("order", langFromMatches(matches));
@@ -32,12 +35,35 @@ type Period = "monthly" | "yearly";
   const { t, pick, lang } = usePreferences();
   const [searchParams] = useSearchParams();
 
+  /*
+   */
+
   const requestedCategory = searchParams.get("category");
   const [categoryId, setCategoryId] = useState(
       ? requestedCategory!
   );
+  const [ordering, setOrdering] = useState<string | null>(null);
+  const [error, setError] = useState<ApiMessage | null>(null);
+  const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
 
 
+  const order = async (planId: string, planName: string) => {
+    setOrdering(planId);
+    setError(null);
+    try {
+      const response = await api.order({
+        planId,
+        billingCycle: period === "yearly" ? "YEARLY" : "MONTHLY",
+      });
+      setPlaced({ ...response, planName });
+    } catch (caught) {
+      setError(apiMessage(caught));
+    } finally {
+      setOrdering(null);
+    }
+  };
+
+  if (placed) {
     return (
       <div className="mx-auto max-w-lg space-y-6 py-10 text-center">
         </span>
@@ -46,11 +72,45 @@ type Period = "monthly" | "yearly";
             {t("sv.orderedTitle")}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-panel-muted">
+            {/*
+              Ödenmiş sipariş (yönetici hesabında ₺0) için "ödemeyi tamamlayın"
+              demek yanlış olurdu; hizmet zaten açıldı.
+            */}
+            {placed.invoice.paid
+              ? t("sv.orderedPaidLead", { plan: placed.planName })
+              : t("sv.orderedLead", { plan: placed.planName })}
           </p>
         </div>
+
+        <Card className="p-5 text-left">
+          <dl className="space-y-3 text-sm">
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-panel-muted">{t("pa.colInvoiceNo")}</dt>
+              <dd className="font-mono text-fg">{placed.invoice.number}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-panel-muted">{t("iv.total")}</dt>
+              <dd className="font-semibold text-fg">
+              </dd>
+            </div>
+            {placed.complimentary && (
+              <p className="text-xs leading-relaxed text-panel-muted">{t("sv.complimentary")}</p>
+            )}
+          </dl>
+        </Card>
+
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
+          <Link
+            to={
+              placed.invoice.paid
+                ? `/clientarea/invoices/${placed.invoice.id}`
+            }
+          >
+            {placed.invoice.paid ? t("sv.goToInvoice") : t("pa.payNow")}
+          </Link>
           <button
             type="button"
+            onClick={() => setPlaced(null)}
           >
             {t("sv.orderMore")}
           </button>
@@ -108,9 +168,41 @@ type Period = "monthly" | "yearly";
       </div>
 
 
+        {() => (
 
+              return (
+                <Card
+                  className={`relative flex flex-col p-6 ${
+                  }`}
+                >
+                      <Sparkles size={12} />
+                      {t("sv.popular")}
+                    </span>
+                  )}
 
+                  <h2 className="text-base font-semibold tracking-[-0.02em] text-fg">
+                  </h2>
 
+                  </div>
+
+                  <ul className="mt-5 flex-1 space-y-2.5">
+                      <li
+                        className="flex items-start gap-2 text-sm text-panel-muted"
+                      >
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    }`}
+                  >
+                  </button>
+                </Card>
+              );
+            })}
+          </div>
+        )}
     </div>
   );
 }

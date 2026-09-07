@@ -1,19 +1,62 @@
 import type { Route } from "./+types/invoice-pay";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { useApi } from "../../api/use-api";
+import { apiMessage, type ApiMessage } from "../../api/errors";
 import { formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
+import { Card, AsyncSection } from "../ui";
+import { money } from "./format";
 
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("invoices", langFromMatches(matches));
 }
 
-
+export default function InvoicePay() {
   const { t, lang } = usePreferences();
+  const { id = "" } = useParams();
+  const state = useApi(() => api.invoice(id).then((r) => r.invoice), [id]);
 
+  return (
+    <div className="space-y-8">
+      <Link
+        to={`/clientarea/invoices/${id}`}
+        className="inline-flex items-center gap-1.5 text-sm text-panel-muted transition-colors hover:text-fg"
+      >
+        <ArrowLeft size={15} />
+        {t("iv.back")}
+      </Link>
 
+      <AsyncSection state={state}>
+      </AsyncSection>
+    </div>
+  );
+}
+
+type PayFormProps = {
+  invoice: ApiInvoiceDetail;
+  lang: ReturnType<typeof usePreferences>["lang"];
+  t: ReturnType<typeof usePreferences>["t"];
+};
+
+  const total = money(invoice.total);
+  // Ücretsiz fatura (yönetici hesabı) kart bilgisi istemez: tahsil edilecek
+  // bir tutar yok, sorulması anlamsız olurdu.
+  const free = total === 0;
+
+  const [paid, setPaid] = useState(invoice.status === "PAID");
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<ApiMessage | null>(null);
 
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPending(true);
+    setError(null);
+    try {
       setPaid(true);
+    } catch (caught) {
+      setError(apiMessage(caught));
+      setPending(false);
+    }
   };
 
   if (paid) {
@@ -25,11 +68,18 @@ import { usePreferences } from "../../i18n/context";
             {t("iv.successTitle")}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-panel-muted">
+            {t("iv.successLead", { invoice: invoice.number })}
           </p>
         </div>
 
         <Card className="p-5 text-left">
           <dl className="space-y-3 text-sm">
+            {reference && (
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-panel-muted">{t("iv.transactionId")}</dt>
+                <dd className="truncate font-mono text-xs text-fg">{reference}</dd>
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <dt className="text-panel-muted">{t("iv.total")}</dt>
             </div>
@@ -55,19 +105,34 @@ import { usePreferences } from "../../i18n/context";
   return (
     <div className="space-y-8">
       <div>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-panel-muted">
-        </p>
+        <h1 className="text-2xl tracking-[-0.035em] text-fg sm:text-3xl">{t("iv.payTitle")}</h1>
       </div>
 
+        </div>
+      )}
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
         <Card className="p-5 sm:p-6">
+            {free ? (
+              <p className="text-sm leading-relaxed text-panel-muted">{t("iv.freeNotice")}</p>
+            ) : (
+            )}
 
 
+
+              <p className="flex items-center justify-center gap-1.5 text-xs text-panel-muted">
+                <Lock size={12} />
+                {t("iv.secure")}
+              </p>
+            )}
         </Card>
 
         <Card className="h-fit p-5">
           <h2 className="text-sm font-semibold text-fg">{t("iv.payingFor")}</h2>
+          <p className="mt-3 font-mono text-sm text-fg">{invoice.number}</p>
+          <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+            {invoice.lines[0]?.description ?? invoice.service_label ?? "—"}
+          </p>
           <div className="mt-5 border-t border-panel-border pt-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-panel-muted">{t("iv.total")}</span>

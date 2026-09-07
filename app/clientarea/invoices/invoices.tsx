@@ -1,30 +1,134 @@
 import type { Route } from "./+types/invoices";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, type ApiInvoice } from "../../api/client";
+import { useApi } from "../../api/use-api";
 import { formatPrice } from "../../data/plans";
+import { DateText } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
+import { badgeStatus, money } from "./format";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("invoices", langFromMatches(matches));
 }
 
+const HEADINGS = [
+  "pa.colInvoiceNo",
+  "pa.colItems",
+  "pa.colIssued",
+  "pa.colDue",
+  "pa.colAmount",
+  "pa.colStatus",
+  "",
+] as const;
 
 export default function Invoices() {
+  const state = useApi(() => api.invoices().then((r) => r.invoices), []);
+
+  const invoices = state.data ?? [];
+  const unpaid = invoices.filter((invoice) => invoice.status === "UNPAID");
 
   return (
     <div className="space-y-8">
       <PageHeader
+        action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
 
+      {/*
+        Ödenmemiş fatura varsa en üstte toplu bir uyarı; "şimdi öde" en eski
+        açık faturaya gidiyor çünkü vadesi en yakın olan odur.
+      */}
+      {unpaid.length > 0 && (
+          <p className="text-sm text-fg">
+            {t("pa.pendingPayment")}{" "}
           </p>
           <Link
+            to={`/clientarea/invoices/${unpaid[unpaid.length - 1].id}/pay`}
           >
             {t("pa.payNow")}
           </Link>
         </div>
       )}
 
+      <AsyncSection
+        state={state}
+        empty={{
+          when: (list: ApiInvoice[]) => list.length === 0,
+          render: (
+            <EmptyState
+              icon={<Receipt size={26} />}
+              title={t("iv.empty")}
+              description={t("iv.emptyLead")}
+              action={
+                <Link
+                  to="/clientarea/order"
                 >
+                  {t("sv.orderTitle")}
+                </Link>
+              }
+            />
+          ),
+        }}
+      >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px]">
+                <caption className="sr-only">{t("pa.invoicesCaption")}</caption>
+                <thead>
+                  <tr className="border-b border-panel-border">
+                    {HEADINGS.map((heading, index) => (
+                      <th
+                        key={heading || `spacer-${index}`}
+                        scope="col"
+                      >
+                        {heading ? t(heading) : ""}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                    <tr
+                      key={invoice.id}
+                      className="border-b border-panel-border transition-colors last:border-0 hover:bg-panel-hover/40"
                     >
+                      <th scope="row" className="px-5 py-4 text-left font-medium">
+                        <Link
+                          to={`/clientarea/invoices/${invoice.id}`}
+                        >
+                          {invoice.number}
+                        </Link>
+                      </th>
+                        {invoice.description ?? invoice.service_label ?? "—"}
+                      </td>
+                        <DateText value={invoice.issued_at} />
+                      </td>
+                      <td className="px-5 py-4 text-sm text-panel-muted">
+                      </td>
+                      <td className="px-5 py-4 text-sm text-fg">
+                      </td>
+                      <td className="px-5 py-4">
+                        <StatusBadge status={badgeStatus(invoice.status)} />
+                      </td>
+                        {invoice.status === "UNPAID" ? (
+                          <Link
+                            to={`/clientarea/invoices/${invoice.id}/pay`}
+                          >
+                            {t("iv.pay")}
+                          </Link>
+                        ) : (
+                          <Link
+                            to={`/clientarea/invoices/${invoice.id}`}
+                          >
+                            {t("iv.detail")}
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+      </AsyncSection>
     </div>
   );
 }

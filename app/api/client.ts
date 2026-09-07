@@ -404,6 +404,61 @@ export type ApiService = {
   deployment_count?: number;
 };
 
+
+/** Fatura satırı. Tutarlar NUMERIC olduğundan API'de metin döner. */
+export type ApiInvoiceLine = {
+  id: string;
+  description: string;
+  quantity: number;
+  unit_price: string;
+  total: string;
+  sort_order: number;
+};
+
+export type ApiPayment = {
+  id: string;
+  amount: string;
+  currency: string;
+  method: string;
+  provider: string | null;
+  status: string;
+  paid_at: string;
+};
+
+export type ApiInvoice = {
+  id: string;
+  number: string;
+  status: ApiInvoiceStatus;
+  currency: string;
+  subtotal: string;
+  tax_rate: string;
+  tax_amount: string;
+  total: string;
+  period_start: string | null;
+  period_end: string | null;
+  issued_at: string;
+  due_at: string;
+  paid_at: string | null;
+  service_id: string | null;
+  service_label: string | null;
+  /** İlk fatura satırının açıklaması — listede "kalemler" sütunu. */
+  description?: string | null;
+  external_number: string | null;
+};
+
+export type ApiInvoiceDetail = ApiInvoice & {
+  lines: ApiInvoiceLine[];
+  payments: ApiPayment[];
+};
+
+/** Sipariş yanıtı: hizmet + kesilen fatura + ücretsiz mi (yönetici). */
+export type OrderResponse = {
+  status: string;
+  service: ApiService;
+  invoice: { id: string; number: string; total: string; paid: boolean };
+  complimentary: boolean;
+};
+
 export type DeploymentStatus =
 
 export type ApiDeployment = {
@@ -439,36 +494,12 @@ export type ApiBuild = {
 
 };
 
-  branch?: string;
-  name?: string;
-  buildPack?: string;
-  port?: number;
 };
 
-export type AdminCounts = {
-  users: string;
-  active_users: string;
-  pending_users: string;
-  services: string;
-  active_services: string;
-  deployments: string;
-  live_deployments: string;
 };
 
-export type AdminUser = {
-  id: string;
-  email: string;
-  name: string | null;
-  surname: string | null;
-  role: string;
-  status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
-  service_count: string;
 };
 
-  id: string;
   action: string;
   target_type: string | null;
   target_id: string | null;
@@ -530,14 +561,20 @@ export const api = {
       auth: true,
     }),
 
+      auth: true,
+    }),
 
+
+
+      method: "POST",
+      auth: true,
+    }),
 
 
       auth: true,
     }),
 
 
-      body: input,
       auth: true,
     }),
 
@@ -566,8 +603,6 @@ export const api = {
   // davranıp sayfayı yokmuş gibi gösteriyor.
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
-
-    request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
     }),
 
