@@ -203,6 +203,7 @@ export default function Login() {
 
         <Field
           name="email"
+          maxLength={254}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={errors.email}
@@ -213,6 +214,7 @@ export default function Login() {
             label={t("auth.password")}
             name="password"
             autoComplete="current-password"
+            maxLength={128}
             placeholder="••••••••"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

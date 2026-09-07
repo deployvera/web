@@ -64,12 +64,6 @@ import { usePreferences } from "../../i18n/context";
         <Card className="p-5 sm:p-6">
 
 
-                <input
-                  required
-                />
-              </div>
-
-
         </Card>
 
         <Card className="h-fit p-5">
