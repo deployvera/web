@@ -37,6 +37,11 @@ export default function Settings() {
           <div className="flex items-center gap-2.5">
           </div>
           <div className="mt-2 divide-y divide-panel-border">
+            {/*
+              Buradaki sahte "iki adımlı doğrulama" anahtarı kaldırıldı:
+              gerçeği yandaki kartta ve iki tanesi yan yana durunca hangisinin
+              işe yaradığı belirsizleşiyordu.
+            */}
               label={t("pa.loginAlerts")}
               description={t("pa.loginAlertsDesc")}
             />
