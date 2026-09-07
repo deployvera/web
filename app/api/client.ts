@@ -696,24 +696,14 @@ export type DeviceSession = {
     }),
 
 
-  // --- faturalar ---
 
 
-  invoice: (id: string) =>
-    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
 
       method: "POST",
       auth: true,
     }),
 
-  // --- dağıtımlar ---
 
-  /**
-   * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
-   * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
-   * ve durum hiç ilerlemez.
-   */
-  deployments: (sync = false) =>
       auth: true,
     }),
 
@@ -830,6 +820,9 @@ export type DeviceSession = {
       auth: true,
       unlock: true,
     }),
+
+  /** Zamanlanmış çalışmayı beklemeden faturalama döngüsünü elle tetikler. */
+  adminRunBillingCron: () =>
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>
