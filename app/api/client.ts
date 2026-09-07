@@ -492,14 +492,106 @@ export type ApiBuild = {
   log?: string;
 };
 
+export type ApiEnvVar = {
+  uuid: string;
+  key: string;
 };
 
 };
 
+  pending_users: string;
+  suspended_users: string;
+  new_users_30d: string;
+  services: string;
+  active_services: string;
+  pending_services: string;
+  deployments: string;
+  live_deployments: string;
+  building_deployments: string;
+  failed_deployments: string;
+  invoices: string;
+  unpaid_invoices: string;
+  overdue_invoices: string;
+  revenue_month: string;
+  revenue_total: string;
+  outstanding: string;
 };
 
+export type AdminService = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  user_name: string | null;
+  plan_id: string;
+  plan_kind: string | null;
+  label: string | null;
+  status: ServiceStatus;
+  billing_cycle: "MONTHLY" | "YEARLY";
+  unit_price: string;
+  currency: string;
+  started_at: string | null;
+  period_ends_at: string | null;
+  created_at: string;
+  deployment_count: string;
 };
 
+export type AdminDeployment = {
+  id: string;
+  service_id: string;
+  user_id: string;
+  user_email: string;
+  name: string;
+  repo_url: string | null;
+  branch: string;
+  port: number;
+  domain: string | null;
+  status: DeploymentStatus;
+  auto_deploy: boolean;
+  last_deployed_at: string | null;
+  last_error: string | null;
+  created_at: string;
+  plan_id: string;
+  service_label: string | null;
+};
+
+export type AdminInvoice = {
+  id: string;
+  number: string;
+  user_id: string;
+  user_email: string;
+  status: ApiInvoiceStatus;
+  currency: string;
+  subtotal: string;
+  tax_rate: string;
+  tax_amount: string;
+  total: string;
+  issued_at: string;
+  due_at: string;
+  paid_at: string | null;
+  service_id: string | null;
+  description: string | null;
+};
+
+export type AdminRevenueMonth = {
+  month: string;
+  paid_total: string;
+  invoice_count: string;
+};
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
+  service_count: string;
+};
+
+  id: string;
   action: string;
   target_type: string | null;
   target_id: string | null;
@@ -516,53 +608,42 @@ export type DeviceSession = {
   expires_at: string;
 };
 
-export const api = {
-  register: (input: RegisterInput) =>
 
-  /** `remember` sunucuda refresh çerezinin kalıcı mı olacağını belirler. */
-  login: (email: string, password: string, remember: boolean) =>
 
-  /** Girişin ikinci adımı: kod doğruysa oturum burada açılıyor. */
-  loginMfa: (challengeToken: string, code: string, remember: boolean) =>
-    request<SessionResponse | PasswordChangeRequired>("/login/mfa", {
+
+
+
+
+
+
+
+
+  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
+  forgotPassword: (email: string) =>
+    request<{ status: string }>("/forgot-password", {
+      body: { email, theme: currentMailTheme() },
     }),
 
-  /** Zorunlu şifre değişikliği; başarılıysa oturum burada açılıyor. */
-    request<SessionResponse>("/login/change-password", {
-    }),
+  resetPassword: (token: string, password: string) =>
+
+  me: () => request<MeResponse>("/me", { auth: true }),
+
+
+  revokeSession: (id: string) =>
+
+  // --- katalog ve hizmetler ---
 
 
 
-  changePassword: (currentPassword: string, password: string) =>
-    request<{ status: string }>("/change-password", {
-      body: { currentPassword, password },
+  service: (id: string) =>
+
+  /** Sipariş: yalnızca hangi paket istendiği gider, tutarı sunucu belirler. */
+    request<OrderResponse>("/services", {
+      body: { ...input, theme: currentMailTheme() },
       auth: true,
     }),
 
-      auth: true,
-      unlock: true,
-    }),
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      auth: true,
-    }),
-
-      auth: true,
-    }),
 
 
 
@@ -575,9 +656,15 @@ export const api = {
     }),
 
 
+  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+      body: input,
       auth: true,
     }),
 
+  /** Yeniden derle ve yayına al. */
+  redeploy: (id: string, force = false) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
+      body: { force },
       auth: true,
     }),
 
@@ -603,6 +690,8 @@ export const api = {
   // davranıp sayfayı yokmuş gibi gösteriyor.
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
+
+    request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
     }),
 
@@ -612,12 +701,36 @@ export const api = {
       { auth: true, unlock: true },
     ),
 
+  adminSetUserStatus: (id: string, status: string) =>
+
+
+  adminServices: (status?: string) =>
+    request<{ services: AdminService[] }>(
+      `/admin/services${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+      { auth: true, unlock: true },
+    ),
+
+      { auth: true, unlock: true },
+    ),
+
+  adminInvoices: (status?: string) =>
+    request<{ invoices: AdminInvoice[] }>(
+      `/admin/invoices${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+      { auth: true, unlock: true },
+    ),
+
+  adminRevenue: (months = 12) =>
+      auth: true,
+      unlock: true,
+    }),
+
+  // --- ortam değişkenleri ---
 
 
 
 
-
-
+  /** `.env` yüklemesi: tek istekte çok değişken. */
+      `/deployments/${id}/envs/bulk`,
     ),
 
 
