@@ -4,6 +4,7 @@ import type { Route } from "./+types/reset-password";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { PasswordField, SubmitButton } from "./form-fields";
+import PasswordStrength from "./password-strength";
 import { api } from "../api/client";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
@@ -94,6 +95,26 @@ export default function ResetPassword() {
 
   return shell(
     <form method="post" onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-5">
+      <div>
+        <PasswordField
+          label={t("rs.password")}
+          name="password"
+          autoComplete="new-password"
+          placeholder={t("auth.passwordPlaceholder")}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={errors.password}
+        />
+        {/* Öneri iki alana birden yazılıyor; kullanıcı 20 karakteri elle
+            ikinci kez yazmak zorunda kalmasın. */}
+        <PasswordStrength
+          password={password}
+          onSuggest={(value) => {
+            setPassword(value);
+            setAgain(value);
+          }}
+        />
+      </div>
 
       <PasswordField
         label={t("rs.passwordAgain")}

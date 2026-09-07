@@ -400,6 +400,7 @@ export type ApiService = {
 
 
 
+  loginMfa: (challengeToken: string, code: string, remember: boolean) =>
 
   mfaState: () => request<MfaState>("/mfa", { auth: true }),
 
@@ -416,11 +417,13 @@ export type ApiService = {
 
   /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
   forgotPassword: (email: string) =>
+    request<{ status: string }>("/forgot-password", {
+      body: { email, theme: currentMailTheme() },
+    }),
 
   resetPassword: (token: string, password: string) =>
 
   me: () => request<MeResponse>("/me", { auth: true }),
-
 
 
 
@@ -443,6 +446,8 @@ export type ApiService = {
     }),
 
 
+  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+      body: input,
       auth: true,
     }),
 
@@ -492,7 +497,6 @@ export type ApiService = {
 
 
 
-      `/deployments/${id}/envs/bulk`,
     ),
 
 
@@ -500,3 +504,22 @@ export type ApiService = {
       auth: true,
     }),
 };
+
+/**
+ * E-postaların hangi temada gönderileceği.
+ *
+ * Panelde seçilen tema okunuyor; "system" seçiliyse tarayıcıya soruluyor.
+ * Bilinemezse `undefined` dönüyor ve sunucu `auto` şablonu kullanıyor
+ * (açık tema temelli, koyu tema `prefers-color-scheme` ile).
+ */
+export function currentMailTheme(): "light" | "dark" | undefined {
+  if (typeof document === "undefined") return undefined;
+
+  if (raw === "light" || raw === "dark") return raw;
+
+  // "system" ya da hiç seçilmemiş: tarayıcının o anki tercihi.
+  if (typeof window !== "undefined" && window.matchMedia) {
+  }
+
+  return undefined;
+}
