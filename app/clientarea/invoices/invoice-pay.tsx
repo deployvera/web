@@ -1,3 +1,5 @@
+import { Link, useParams, useSearchParams } from "react-router";
+import { ArrowLeft, CheckCircle2, CreditCard, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Route } from "./+types/invoice-pay";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { useApi } from "../../api/use-api";
@@ -14,6 +16,7 @@ export function meta({ matches }: Route.MetaArgs) {
 export default function InvoicePay() {
   const { t, lang } = usePreferences();
   const { id = "" } = useParams();
+  const [searchParams] = useSearchParams();
   const state = useApi(() => api.invoice(id).then((r) => r.invoice), [id]);
 
   return (
@@ -27,6 +30,8 @@ export default function InvoicePay() {
       </Link>
 
       <AsyncSection state={state}>
+        {(invoice: ApiInvoiceDetail) => (
+        )}
       </AsyncSection>
     </div>
   );
@@ -36,6 +41,7 @@ type PayFormProps = {
   invoice: ApiInvoiceDetail;
   lang: ReturnType<typeof usePreferences>["lang"];
   t: ReturnType<typeof usePreferences>["t"];
+  returnStatus: string | null;
 };
 
   const total = money(invoice.total);
@@ -43,15 +49,28 @@ type PayFormProps = {
   // bir tutar yok, sorulması anlamsız olurdu.
   const free = total === 0;
 
+  // Fatura zaten PAID'se (normal akış ya da başarılı callback dönüşü)
+  // doğrudan başarı ekranı — sunucu faturayı callback'te işaretledi,
+  // burada ayrıca bir şey yapmaya gerek yok.
   const [paid, setPaid] = useState(invoice.status === "PAID");
   const [pending, setPending] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
+  const reference = invoice.payments[0]?.id ?? null;
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPending(true);
     setError(null);
     try {
+      if (result.paymentPageUrl) {
+        // Kart bilgisi hiç bize gelmiyor: müşteri doğrudan Iyzico'nun
+        // barındırdığı ödeme sayfasına yönlendiriliyor. `pending` kasıtlı
+        // olarak sıfırlanmıyor — sayfa değişene kadar düğme kilitli kalsın.
+        setRedirecting(true);
+        window.location.href = result.paymentPageUrl;
+        return;
+      }
       setPaid(true);
     } catch (caught) {
       setError(apiMessage(caught));
@@ -108,6 +127,10 @@ type PayFormProps = {
         <h1 className="text-2xl tracking-[-0.035em] text-fg sm:text-3xl">{t("iv.payTitle")}</h1>
       </div>
 
+      {(returnStatus === "failed" || returnStatus === "error") && (
+          <p className="text-sm leading-relaxed text-fg">
+            {t(returnStatus === "failed" ? "iv.paymentFailed" : "iv.paymentError")}
+          </p>
         </div>
       )}
 
@@ -116,8 +139,22 @@ type PayFormProps = {
             {free ? (
               <p className="text-sm leading-relaxed text-panel-muted">{t("iv.freeNotice")}</p>
             ) : (
+              <div className="flex items-start gap-3 rounded-2xl border border-panel-border bg-panel-hover/40 p-4">
+                <p className="text-sm leading-relaxed text-fg">{t("iv.redirectNotice")}</p>
+              </div>
             )}
 
+            {error && (
+              <div className="space-y-2">
+                {error.key === "err.paymentProfileIncomplete" && (
+                  <Link
+                    to="/clientarea/profile"
+                  >
+                    {t("iv.completeProfile")}
+                  </Link>
+                )}
+              </div>
+            )}
 
 
               <p className="flex items-center justify-center gap-1.5 text-xs text-panel-muted">

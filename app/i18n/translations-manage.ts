@@ -526,6 +526,11 @@ export const manageTr = {
     "Bu fatura yönetici hesabına ait ve tutarı ₺0. Ödeme bilgisi gerekmiyor; onaylamanız yeterli.",
   "iv.confirmFree": "Ücretsiz olarak onayla",
   "iv.payNow": "{amount} öde",
+  "iv.redirectNotice":
+  "iv.redirecting": "Ödeme sayfasına yönlendiriliyorsunuz…",
+  "iv.paymentFailed": "Ödemeniz tamamlanamadı ya da iptal edildi. Tekrar deneyebilirsiniz.",
+  "iv.paymentError": "Ödeme sonucu doğrulanamadı. Lütfen tekrar deneyin.",
+  "iv.completeProfile": "Profili tamamla",
   "iv.successTitle": "Ödemeniz alındı",
   "iv.successLead":
     "{invoice} numaralı faturanız ödendi olarak işaretlendi. E-arşiv faturanız birkaç dakika içinde e-posta adresinize gönderilecek.",
@@ -598,6 +603,14 @@ export const manageTr = {
   "err.profileBirthdate":
     "Doğum tarihi geçerli ve gelecekte olmayan bir tarih olmalı.",
   "err.profileInvalid": "Profil bilgilerini kontrol edip tekrar deneyin.",
+  "err.alreadyPaid": "Bu fatura zaten ödenmiş.",
+  "err.invoiceNotPayable": "Bu fatura şu anda ödenemez.",
+  "err.paymentNotConfigured":
+    "Ödeme sağlayıcısı henüz yapılandırılmadı. Lütfen daha sonra tekrar deneyin.",
+  "err.paymentProfileIncomplete":
+    "Ödeme için ad, soyad, telefon, TC kimlik no ve adres bilgilerinizin profilde eksiksiz olması gerekiyor.",
+  "err.paymentProviderError":
+    "Ödeme sağlayıcısına şu anda ulaşılamıyor. Lütfen birazdan tekrar deneyin.",
   "auth.checkingSession": "Oturum kontrol ediliyor…",
 
   // --- Kayıt formu: iletişim ve fatura bilgileri ---
@@ -1038,7 +1051,14 @@ export const manageEn: ManageDict = {
   "dp.envHide": "Hide",
   "err.repoInvalid":
     "Invalid repository URL. Enter a public address starting with https://.",
+  "err.quotaExceeded": "This service has reached its deployment quota.",
+  "err.serviceInactive": "The service is not active.",
+  "err.sessionRevoked":
+  "err.ticketNotReplyable":
   "err.profileBirthdate":
+  "err.paymentNotConfigured":
+  "err.paymentProfileIncomplete":
+  "err.paymentProviderError":
 
 };
 
@@ -1508,6 +1528,10 @@ export const manageZh: ManageDict = {
   "iv.freeNotice": "此账单属于管理员账户，金额为 ₺0。无需支付信息，确认即可。",
   "iv.confirmFree": "确认为免费",
   "iv.payNow": "支付 {amount}",
+  "iv.redirecting": "正在跳转到支付页面…",
+  "iv.paymentFailed": "支付未完成或已取消，您可以重试。",
+  "iv.paymentError": "无法核实支付结果，请重试。",
+  "iv.completeProfile": "完善个人资料",
   "iv.successTitle": "支付成功",
   "iv.successLead":
     "账单 {invoice} 已标记为已支付。电子发票将在几分钟内发送到您的邮箱。",
@@ -1571,6 +1595,11 @@ export const manageZh: ManageDict = {
   "err.ticketInvalid": "请检查工单信息后重试。",
   "err.profileBirthdate": "请输入有效且不晚于今天的出生日期。",
   "err.profileInvalid": "请检查您的个人资料后重试。",
+  "err.alreadyPaid": "该账单已支付。",
+  "err.invoiceNotPayable": "该账单当前无法支付。",
+  "err.paymentNotConfigured": "支付服务尚未配置，请稍后再试。",
+  "err.paymentProfileIncomplete": "支付前请完善个人资料中的姓名、电话、身份证号和地址信息。",
+  "err.paymentProviderError": "暂时无法连接支付服务商，请稍后重试。",
   "auth.checkingSession": "正在检查登录状态…",
 
   "auth.optional": "选填",

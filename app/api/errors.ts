@@ -109,6 +109,16 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.profileBirthdate" };
     case "PROFILE_INVALID":
       return { key: "err.profileInvalid" };
+    case "ALREADY_PAID":
+      return { key: "err.alreadyPaid" };
+    case "INVOICE_NOT_PAYABLE":
+      return { key: "err.invoiceNotPayable" };
+    case "PAYMENT_NOT_CONFIGURED":
+      return { key: "err.paymentNotConfigured" };
+    case "PAYMENT_PROFILE_INCOMPLETE":
+      return { key: "err.paymentProfileIncomplete" };
+    case "PAYMENT_PROVIDER_ERROR":
+      return { key: "err.paymentProviderError" };
     case "NO_REFRESH":
     case "INVALID_REFRESH":
       return { key: "err.sessionExpired" };
