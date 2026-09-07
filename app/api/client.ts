@@ -120,7 +120,12 @@ type RequestOptions = {
   retry?: boolean;
   /** Yönetim kilidi jetonu — yalnızca /admin uçlarında. */
   unlock?: boolean;
+  reauth?: boolean;
 };
+
+
+};
+
 
 
 };
@@ -156,6 +161,10 @@ type RequestOptions = {
   }
 
   if (!response.ok) {
+    // Sunucu onayı reddettiyse (süresi dolmuş/geçersiz) bellekteki jetonu
+    // da düşürüyoruz — aksi halde bir sonraki tıklama ölü jetonla aynı
+    // hatayı sessizce tekrarlar, kullanıcı hep "başarısız" görür.
+
     throw new HostingApiError({
       httpStatus: response.status,
       message:
@@ -500,6 +509,9 @@ export type ApiEnvVar = {
 
 };
 
+  active_users: string;
+  pending_users: string;
+  suspended_users: string;
   new_users_30d: string;
   services: string;
   active_services: string;
@@ -658,7 +670,6 @@ export type DeviceSession = {
 
 
 
-
   /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
   forgotPassword: (email: string) =>
     request<{ status: string }>("/forgot-password", {
@@ -685,14 +696,24 @@ export type DeviceSession = {
     }),
 
 
+  // --- faturalar ---
 
 
+  invoice: (id: string) =>
+    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
 
       method: "POST",
       auth: true,
     }),
 
+  // --- dağıtımlar ---
 
+  /**
+   * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
+   * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
+   * ve durum hiç ilerlemez.
+   */
+  deployments: (sync = false) =>
       auth: true,
     }),
 
@@ -743,6 +764,12 @@ export type DeviceSession = {
     ),
 
   adminSetUserStatus: (id: string, status: string) =>
+    request<{ status: string }>(`/admin/users/${id}/status`, {
+      body: { status },
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
 
   adminServices: (status?: string) =>
@@ -766,6 +793,12 @@ export type DeviceSession = {
 
 
   adminUpdatePlan: (id: string, input: PlanUpdateInput) =>
+    request<{ plan: AdminPlan }>(`/admin/plans/${id}`, {
+      body: input,
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
   /** Askıya alma, kapama ya da yeniden açma; askıda/kapalıda çalışan dağıtımlar en iyi çaba ile durdurulur. */
   adminSetServiceStatus: (id: string, status: ServiceStatus) =>
@@ -773,6 +806,7 @@ export type DeviceSession = {
       body: { status },
       auth: true,
       unlock: true,
+      reauth: true,
     }),
 
   /** Yalnızca UNPAID bir faturada geçerli. */
@@ -781,11 +815,18 @@ export type DeviceSession = {
       method: "POST",
       auth: true,
       unlock: true,
+      reauth: true,
     }),
 
   /** Yalnızca PAID bir faturada geçerli; ödeme kaydını da REFUNDED yapar. */
   adminRefundInvoice: (id: string) =>
       method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  /** Hassas işlemler öncesi tazelenmiş kanıt: şifre + TOTP birlikte. */
       auth: true,
       unlock: true,
     }),

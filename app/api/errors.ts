@@ -36,7 +36,10 @@ export function apiMessage(error: unknown): ApiMessage {
     case "USER_NOT_FOUND":
       return { key: "err.userNotFound" };
     case "CURRENT_PASSWORD_WRONG":
+    case "WRONG_PASSWORD":
       return { key: "err.currentPasswordWrong" };
+    case "REAUTH_REQUIRED":
+      return { key: "err.reauthRequired" };
     case "PASSWORD_SAME":
       return { key: "err.passwordSame" };
     case "MFA_INVALID":
