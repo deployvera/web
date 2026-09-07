@@ -452,6 +452,8 @@ export const manageTr = {
   "err.githubReconnect":
     "GitHub bağlantınızın süresi doldu. Lütfen yeniden bağlanın.",
   "err.githubRepoForbidden": "Bu depoya GitHub App üzerinden erişilemiyor.",
+  "err.githubInstallationUnsupported":
+    "Bu GitHub hesabının özel depo dağıtımı henüz sunucuda etkinleştirilmedi.",
   "err.githubUnavailable":
   "err.envKeyInvalid":
     "Değişken adı harf ya da alt çizgiyle başlamalı; harf, rakam ve alt çizgi içerebilir.",
@@ -1439,6 +1441,7 @@ export const manageZh: ManageDict = {
   "err.githubNotConfigured": "服务器尚未配置 GitHub 集成。",
   "err.githubReconnect": "GitHub 连接已过期，请重新连接。",
   "err.githubRepoForbidden": "无法通过 GitHub App 访问此仓库。",
+  "err.githubInstallationUnsupported": "此 GitHub 帐户尚未启用私有仓库部署。",
   "err.envKeyInvalid":
     "变量名须以字母或下划线开头，只能包含字母、数字和下划线。",
   "common.loading": "加载中…",

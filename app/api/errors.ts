@@ -78,6 +78,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.githubReconnect" };
     case "GITHUB_REPO_FORBIDDEN":
       return { key: "err.githubRepoForbidden" };
+    case "GITHUB_INSTALLATION_UNSUPPORTED":
+      return { key: "err.githubInstallationUnsupported" };
     case "GITHUB_UNAVAILABLE":
     case "GITHUB_OAUTH_FAILED":
     case "GITHUB_STATE_INVALID":
