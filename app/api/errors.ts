@@ -74,6 +74,16 @@ export function apiMessage(error: unknown): ApiMessage {
         key: "err.rateLimited",
         vars: { seconds: error.retryAfterSeconds ?? 60 },
       };
+    case "TICKET_NOT_FOUND":
+      return { key: "err.ticketNotFound" };
+    case "TICKET_NOT_REPLYABLE":
+      return { key: "err.ticketNotReplyable" };
+    case "TICKET_DEPARTMENT_INVALID":
+    case "TICKET_PRIORITY_INVALID":
+    case "TICKET_SUBJECT_INVALID":
+    case "TICKET_MESSAGE_INVALID":
+    case "TICKET_STATUS_INVALID":
+      return { key: "err.ticketInvalid" };
     case "NO_REFRESH":
     case "INVALID_REFRESH":
       return { key: "err.sessionExpired" };

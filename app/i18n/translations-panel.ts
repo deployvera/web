@@ -66,6 +66,7 @@ export const panelTr = {
   "pa.cancel": "Vazgeç",
   "pa.priorityLabel": "Öncelik:",
   "pa.messagesCount": "mesaj",
+  "pa.noTickets": "Henüz destek talebiniz yok.",
 
   // Profil
   "pa.profileTitle": "Profil",
@@ -181,6 +182,7 @@ export const panelEn: PanelDict = {
   "pa.cancel": "Cancel",
   "pa.priorityLabel": "Priority:",
   "pa.messagesCount": "messages",
+  "pa.noTickets": "You don't have any support tickets yet.",
 
   "pa.profileTitle": "Profile",
   "pa.profileLead":
@@ -286,6 +288,7 @@ export const panelZh: PanelDict = {
   "pa.cancel": "取消",
   "pa.priorityLabel": "优先级：",
   "pa.messagesCount": "条消息",
+  "pa.noTickets": "您还没有支持工单。",
 
   "pa.profileTitle": "个人资料",
   "pa.profileLead": "您的账户与账单信息。修改将从下一张账单起生效。",

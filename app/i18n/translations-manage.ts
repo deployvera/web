@@ -20,6 +20,16 @@ export const manageTr = {
   "tk.attach": "Dosya ekle",
   "tk.justNow": "Az önce",
   "tk.open": "Talebi aç",
+  "tk.replySent": "Yanıtınız gönderildi.",
+  "tk.customer": "Müşteri",
+  "tk.support": "Destek",
+  "tk.close": "Talebi kapat",
+  "tk.reopen": "Talebi yeniden aç",
+  "ad.tickets": "Destek talepleri",
+  "ad.noTickets": "Destek talebi yok.",
+  "ad.customer": "Müşteri",
+  "ad.action.TICKET_REPLY": "Destek talebi yanıtlandı",
+  "ad.action.TICKET_STATUS": "Destek talebi durumu değiştirildi",
 
   // --- Hizmetlerimiz menüsü / satın alma ---
   "sv.menu": "Hizmetlerimiz",
@@ -449,6 +459,9 @@ export const manageTr = {
   "err.resendCooldown": "Yeni kod istemek için {seconds} saniye bekleyin.",
   "err.unknown": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
   "err.sessionExpired": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
+  "err.ticketNotFound": "Destek talebi bulunamadı.",
+  "err.ticketNotReplyable": "Bu talep kapalı veya artık yanıtlanamıyor.",
+  "err.ticketInvalid": "Destek talebi bilgilerini kontrol edip tekrar deneyin.",
   "auth.checkingSession": "Oturum kontrol ediliyor…",
 
   // --- Kayıt formu: iletişim ve fatura bilgileri ---
@@ -477,6 +490,16 @@ export const manageEn: ManageDict = {
   "tk.attach": "Attach a file",
   "tk.justNow": "Just now",
   "tk.open": "Open ticket",
+  "tk.replySent": "Your reply was sent.",
+  "tk.customer": "Customer",
+  "tk.support": "Support",
+  "tk.close": "Close ticket",
+  "tk.reopen": "Reopen ticket",
+  "ad.tickets": "Support tickets",
+  "ad.noTickets": "No support tickets.",
+  "ad.customer": "Customer",
+  "ad.action.TICKET_REPLY": "Support ticket replied to",
+  "ad.action.TICKET_STATUS": "Support ticket status changed",
   "sv.menu": "Our services",
   "sv.allPlans": "See all plans",
   "sv.from": "from",
@@ -490,6 +513,24 @@ export const manageEn: ManageDict = {
   "sv.goToInvoice": "Go to invoice",
   "sv.comingSoon": "Coming soon",
   "sv.orderMore": "Pick another plan",
+  "sv.serversTitle": "Servers",
+  "sv.serversLeadA": "Deploy your project",
+  "sv.serversLeadB": "with Docker",
+  "sv.serversLeadC": "and leave the management to us",
+  "sv.serversBody":
+    "Our VPS and VDS servers ship with Docker and Docker Compose installed. Build your own stack, or bring your container up with a single command.",
+  "dk.eyebrow": "Deploy with Git",
+  "dk.titleA": "Leave the server setup",
+  "dk.titleB": "to us",
+  "dk.lead":
+  "dk.step1Title": "Connect your repo",
+  "dk.step1Body":
+    "Authorise your GitHub or GitLab account, then pick the repository and branch you want to deploy.",
+  "dk.step2Title": "We build it",
+  "dk.step2Body":
+    "If there's a Dockerfile we use it. If not, we detect your Node, Python, PHP, Go or Ruby project and build the image for you.",
+  "dk.step3Title": "Live in seconds",
+  "dk.step3Body":
 
 };
 
@@ -509,6 +550,17 @@ export const manageZh: ManageDict = {
   "tk.justNow": "刚刚",
   "tk.closedHint": "该工单已关闭。如有其他问题，请新建工单。",
   "tk.open": "打开工单",
+  "tk.replySent": "您的回复已发送。",
+  "tk.customer": "客户",
+  "tk.support": "支持",
+  "tk.close": "关闭工单",
+  "tk.reopen": "重新打开工单",
+  "ad.tickets": "支持工单",
+  "ad.ticketsLead": "回复客户支持工单并管理其状态。",
+  "ad.noTickets": "暂无支持工单。",
+  "ad.customer": "客户",
+  "ad.action.TICKET_REPLY": "已回复支持工单",
+  "ad.action.TICKET_STATUS": "支持工单状态已变更",
   "sv.menu": "我们的服务",
   "sv.allPlans": "查看全部套餐",
   "sv.from": "起",
@@ -958,6 +1010,9 @@ export const manageZh: ManageDict = {
   "err.unknown": "出现异常，请重试。",
   "err.sessionExpired": "登录状态已过期，请重新登录。",
   "err.sessionRevoked": "出于安全原因，您的所有会话已关闭，请重新登录。",
+  "err.ticketNotFound": "未找到支持工单。",
+  "err.ticketNotReplyable": "该工单已关闭或无法继续回复。",
+  "err.ticketInvalid": "请检查工单信息后重试。",
   "auth.checkingSession": "正在检查登录状态…",
 
   "auth.optional": "选填",

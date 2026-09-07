@@ -461,6 +461,37 @@ export type ApiInvoiceDetail = ApiInvoice & {
   payments: ApiPayment[];
 };
 
+export type TicketStatus = "WAITING_SUPPORT" | "WAITING_CUSTOMER" | "CLOSED";
+export type TicketDepartment = "TECHNICAL" | "SALES" | "BILLING";
+export type TicketPriority = "LOW" | "NORMAL" | "HIGH";
+
+export type ApiTicketMessage = {
+  id: string;
+  ticket_id: string;
+  sender_id: string;
+  sender_role: "CUSTOMER" | "SUPPORT";
+  author_name: string;
+  body: string;
+  created_at: string;
+};
+
+export type ApiTicket = {
+  id: string;
+  number: string;
+  user_id: string;
+  department: TicketDepartment;
+  priority: TicketPriority;
+  subject: string;
+  status: TicketStatus;
+  created_at: string;
+  updated_at: string;
+  closed_at?: string | null;
+  message_count?: string;
+  messages?: ApiTicketMessage[];
+  user_email?: string;
+  user_name?: string | null;
+};
+
 /** Sipariş yanıtı: hizmet + kesilen fatura + ücretsiz mi (yönetici). */
 export type OrderResponse = {
   status: string;
@@ -509,26 +540,8 @@ export type ApiEnvVar = {
 
 };
 
-  active_users: string;
-  pending_users: string;
-  suspended_users: string;
-  new_users_30d: string;
-  services: string;
-  active_services: string;
-  pending_services: string;
-  deployments: string;
-  live_deployments: string;
-  building_deployments: string;
-  failed_deployments: string;
-  invoices: string;
-  unpaid_invoices: string;
-  overdue_invoices: string;
-  revenue_month: string;
-  revenue_total: string;
-  outstanding: string;
 };
 
-export type AdminService = {
   id: string;
   user_id: string;
   user_email: string;
@@ -545,178 +558,30 @@ export type AdminService = {
   created_at: string;
   deployment_count: string;
 };
-
-export type AdminDeployment = {
-  id: string;
-  service_id: string;
-  user_id: string;
-  user_email: string;
-  name: string;
-  repo_url: string | null;
-  branch: string;
-  port: number;
-  domain: string | null;
-  status: DeploymentStatus;
-  auto_deploy: boolean;
-  last_deployed_at: string | null;
-  last_error: string | null;
-  created_at: string;
-  plan_id: string;
-  service_label: string | null;
-};
-
-export type AdminInvoice = {
-  id: string;
-  number: string;
-  user_id: string;
-  user_email: string;
-  status: ApiInvoiceStatus;
-  currency: string;
-  subtotal: string;
-  tax_rate: string;
-  tax_amount: string;
-  total: string;
-  issued_at: string;
-  due_at: string;
-  paid_at: string | null;
-  service_id: string | null;
-  description: string | null;
-};
-
-export type AdminRevenueMonth = {
-  month: string;
-  paid_total: string;
-  invoice_count: string;
-};
-
-/** Yönetim ekranındaki paket satırı — pasif (yayından kaldırılmış) olanlar dahil. */
-export type AdminPlan = {
-  id: string;
-  category: string;
-  kind: "CONTAINER" | "MANUAL";
-  monthly_price: string;
-  yearly_price: string;
-  currency: string;
-  cpu_limit: string | null;
-  memory_mb: number | null;
-  disk_gb: number | null;
-  app_quota: number;
-  sort_order: number;
-  active: boolean;
-};
-
-export type AdminLoginEvent = {
-  id: string;
-  user_id: string | null;
-  email: string;
-  success: boolean;
-  reason: string | null;
-  ip: string | null;
-  user_agent: string | null;
-  created_at: string;
-};
-
-export type PlanUpdateInput = {
-  monthlyPrice: number;
-  yearlyPrice: number;
-  active: boolean;
-  cpuLimit?: number | null;
-  memoryMb?: number | null;
-  diskGb?: number | null;
-  appQuota?: number | null;
-};
-
-export type AdminUser = {
-  id: string;
-  email: string;
-  name: string | null;
-  surname: string | null;
-  role: string;
-  status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
-  service_count: string;
-};
-
-  id: string;
-  action: string;
-  target_type: string | null;
-  target_id: string | null;
-  ip: string | null;
-  created_at: string;
-};
-
-export type DeviceSession = {
-  id: string;
-  user_agent: string | null;
-  ip: string | null;
-  remembered: boolean;
-  created_at: string;
-  expires_at: string;
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
-  forgotPassword: (email: string) =>
-    request<{ status: string }>("/forgot-password", {
-      body: { email, theme: currentMailTheme() },
-    }),
-
-  resetPassword: (token: string, password: string) =>
-
-  me: () => request<MeResponse>("/me", { auth: true }),
-
-
-  revokeSession: (id: string) =>
-
-  // --- katalog ve hizmetler ---
-
-
-
-  service: (id: string) =>
-
-  /** Sipariş: yalnızca hangi paket istendiği gider, tutarı sunucu belirler. */
-    request<OrderResponse>("/services", {
-      body: { ...input, theme: currentMailTheme() },
       auth: true,
     }),
 
+      auth: true,
+      unlock: true,
+    }),
 
-
-
-
-      method: "POST",
       auth: true,
     }),
 
+      auth: true,
+    }),
+
+      auth: true,
+    }),
 
       auth: true,
     }),
 
 
-  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
       body: input,
       auth: true,
     }),
 
-  /** Yeniden derle ve yayına al. */
-  redeploy: (id: string, force = false) =>
-    request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
-      body: { force },
       auth: true,
     }),
 
@@ -777,10 +642,26 @@ export type DeviceSession = {
       { auth: true, unlock: true },
     ),
 
+  adminTickets: (status?: TicketStatus) =>
+    request<{ tickets: ApiTicket[] }>(
+      `/admin/tickets${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+      { auth: true, unlock: true },
+    ),
+
+  adminTicket: (id: string) =>
+
+  adminReplyTicket: (id: string, message: string) =>
+    request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
+    }),
+
+  adminSetTicketStatus: (id: string, status: TicketStatus) =>
+    request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/status`, {
+    }),
+
+  adminRevenue: (months = 12) =>
       auth: true,
       unlock: true,
     }),
-
 
   adminUpdatePlan: (id: string, input: PlanUpdateInput) =>
     request<{ plan: AdminPlan }>(`/admin/plans/${id}`, {

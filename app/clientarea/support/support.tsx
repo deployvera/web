@@ -1,18 +1,40 @@
 import type { Route } from "./+types/support";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { apiMessage, type ApiMessage } from "../../api/errors";
+import { useApi } from "../../api/use-api";
+import { DateText } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
 
+export function meta({ matches }: Route.MetaArgs) { return metaFor("support", langFromMatches(matches)); }
 
-
-};
+const DEPARTMENTS: Array<[TicketDepartment, TranslationKey]> = [
+  ["TECHNICAL", "pa.deptTechnical"], ["SALES", "pa.deptSales"], ["BILLING", "pa.deptBilling"],
+];
+const PRIORITIES: Array<[TicketPriority, TranslationKey]> = [
+  ["LOW", "pa.priorityLow"], ["NORMAL", "pa.priorityNormal"], ["HIGH", "pa.priorityHigh"],
+];
+const priorityKey = (value: TicketPriority) => PRIORITIES.find(([item]) => item === value)?.[1] ?? "pa.priorityNormal";
+const departmentKey = (value: TicketDepartment) => DEPARTMENTS.find(([item]) => item === value)?.[1] ?? "pa.deptTechnical";
+const badgeStatus = (status: ApiTicket["status"]) => status === "CLOSED" ? "closed" : status === "WAITING_CUSTOMER" ? "answered" : "open";
 
 export default function Support() {
+  const state = useApi(() => api.tickets().then((result) => result.tickets), []);
+  const [priority, setPriority] = useState<TicketPriority>("NORMAL");
+  const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<ApiMessage | null>(null);
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setBusy(true); setError(null);
+    try {
+      await state.reload();
+    } catch (caught) { setError(apiMessage(caught)); }
+    finally { setBusy(false); }
   };
 
-
-    </div>
+  return <div className="space-y-8">
+    </form></Card>}
+  </div>;
 }
