@@ -311,8 +311,25 @@ export type MfaChallenge = {
   expiresInSeconds: number;
 };
 
+/**
+ * Şifresinin süresi dolmuş ya da yönetici sıfırlamış kullanıcı: oturum
+ * açılmıyor, önce yeni şifre isteniyor.
+ */
+export type PasswordChangeRequired = {
+  status: string;
+  code: "PASSWORD_CHANGE_REQUIRED";
+  reason: "EXPIRED" | "ADMIN_RESET";
+  changeToken: string;
+  expiresInSeconds: number;
+};
+
 
   (response as MfaChallenge).code === "MFA_REQUIRED";
+
+export const isPasswordChangeRequired = (
+  response: LoginResponse,
+): response is PasswordChangeRequired =>
+  (response as PasswordChangeRequired).code === "PASSWORD_CHANGE_REQUIRED";
 
 export type MfaState = {
   exists: boolean;
@@ -320,6 +337,16 @@ export type MfaState = {
   recoveryLeft: number;
 };
 export type VerifyOtpResponse = SessionResponse;
+
+export type PasswordPolicy = {
+  expired: boolean;
+  mustChange: boolean;
+  daysLeft: number | null;
+  hardDaysLeft?: number;
+  enabled: boolean;
+  maxAgeDays: number;
+  hardMaxAgeDays: number;
+};
 
 export type ResendOtpResponse = OtpDelivery & { status: string };
 
@@ -364,66 +391,124 @@ export type ApiService = {
   app_quota: number;
   started_at: string | null;
   period_ends_at: string | null;
+  created_at: string;
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
 };
 
+export type DeploymentStatus =
 
+export type ApiDeployment = {
   id: string;
   service_id: string;
   name: string;
+  repo_url: string | null;
+  branch: string;
+  build_pack: string | null;
+  port: number;
+  domain: string | null;
+  custom_domain: string | null;
+  status: DeploymentStatus;
+  auto_deploy: boolean;
+  last_deployed_at: string | null;
+  last_error: string | null;
   created_at: string;
 };
 
+/** Coolify'daki bir derleme kaydı. */
+export type ApiBuild = {
   id: string;
   status: string;
+  commit: string | null;
+  commitMessage: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  /** Bitmiş derlemede saniye; sürerken null — geçen süreyi panel sayar. */
+  durationSeconds: number | null;
+  forceRebuild: boolean;
+  log?: string;
 };
 
 };
 
+export type AdminCounts = {
+  users: string;
+  active_users: string;
+  pending_users: string;
+  services: string;
+  active_services: string;
+  deployments: string;
+  live_deployments: string;
 };
 
+export type AdminUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
+  service_count: string;
 };
 
   id: string;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  ip: string | null;
   created_at: string;
 };
 
+export type DeviceSession = {
   id: string;
+  user_agent: string | null;
+  ip: string | null;
+  remembered: boolean;
   created_at: string;
+  expires_at: string;
 };
 
-  id: string;
-  created_at: string;
-};
+export const api = {
+  register: (input: RegisterInput) =>
 
+  /** `remember` sunucuda refresh çerezinin kalıcı mı olacağını belirler. */
+  login: (email: string, password: string, remember: boolean) =>
 
-
+  /** Girişin ikinci adımı: kod doğruysa oturum burada açılıyor. */
   loginMfa: (challengeToken: string, code: string, remember: boolean) =>
-
-  mfaState: () => request<MfaState>("/mfa", { auth: true }),
-
-
-  mfaEnable: (code: string) =>
-
-  mfaDisable: (code: string) =>
-    request<{ status: string }>("/mfa/disable", { body: { code }, auth: true }),
-
-  verifyOtp: (email: string, otp: string) =>
-    request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
-
-
-
-  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
-  forgotPassword: (email: string) =>
-    request<{ status: string }>("/forgot-password", {
-      body: { email, theme: currentMailTheme() },
+    request<SessionResponse | PasswordChangeRequired>("/login/mfa", {
     }),
 
-  resetPassword: (token: string, password: string) =>
+  /** Zorunlu şifre değişikliği; başarılıysa oturum burada açılıyor. */
+    request<SessionResponse>("/login/change-password", {
+    }),
 
-  me: () => request<MeResponse>("/me", { auth: true }),
+
+
+  changePassword: (currentPassword: string, password: string) =>
+    request<{ status: string }>("/change-password", {
+      body: { currentPassword, password },
+      auth: true,
+    }),
+
+      auth: true,
+      unlock: true,
+    }),
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -434,27 +519,15 @@ export type ApiService = {
 
 
 
-  // --- dağıtımlar ---
 
-  /**
-   * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
-   * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
-   * ve durum hiç ilerlemez.
-   */
-  deployments: (sync = false) =>
       auth: true,
     }),
 
 
-  createDeployment: (serviceId: string, input: NewDeploymentInput) =>
       body: input,
       auth: true,
     }),
 
-  /** Yeniden derle ve yayına al. */
-  redeploy: (id: string, force = false) =>
-    request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
-      body: { force },
       auth: true,
     }),
 

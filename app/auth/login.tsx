@@ -3,7 +3,14 @@ import type { Route } from "./+types/login";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
+import {
+  api,
+  HostingApiError,
+  isMfaChallenge,
+  isPasswordChangeRequired,
+} from "../api/client";
 import MfaStep from "./mfa-step";
+import PasswordChangeStep from "./password-change-step";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
@@ -33,6 +40,14 @@ export default function Login() {
    * DEĞİL — yalnızca "kod adımına geçmeye hakkı var" demek.
    */
   const [challenge, setChallenge] = useState<string | null>(null);
+  /**
+   * Şifre süresi dolmuş ya da yönetici sıfırlamış: parola (ve varsa ikinci
+   * faktör) doğrulandı ama oturum yeni şifre belirlenene kadar açılmıyor.
+   */
+  const [passwordChange, setPasswordChange] = useState<{
+    token: string;
+    reason: "EXPIRED" | "ADMIN_RESET";
+  } | null>(null);
 
   const justVerified = searchParams.get("verified") === "1";
 
@@ -64,6 +79,12 @@ export default function Login() {
         return;
       }
 
+      if (isPasswordChangeRequired(response)) {
+        setPasswordChange({ token: response.changeToken, reason: response.reason });
+        setPending(false);
+        return;
+      }
+
       // Refresh token yanıtta yok; API onu HttpOnly çereze yazdı. Burada
       // yalnızca erişim jetonu (bellekte) ve arayüz ipucu saklanıyor.
       adoptSession(
@@ -90,6 +111,15 @@ export default function Login() {
 
     try {
       const response = await api.loginMfa(challenge, code, remember);
+
+      // Kod doğru ama şifre yenilenmeli: bir adım daha var.
+      if (isPasswordChangeRequired(response)) {
+        setChallenge(null);
+        setPasswordChange({ token: response.changeToken, reason: response.reason });
+        setPending(false);
+        return;
+      }
+
       adoptSession(
         response.user,
         response.token,
@@ -106,6 +136,29 @@ export default function Login() {
     }
   };
 
+  const submitNewPassword = async (password: string) => {
+    if (!passwordChange) return;
+    setPending(true);
+    setFormError(null);
+
+    try {
+      const response = await api.loginChangePassword(passwordChange.token, password, remember);
+      adoptSession(
+        response.user,
+        response.token,
+        response.expiresInSeconds,
+        response.remembered ?? remember,
+      );
+    } catch (caught) {
+      // Ara jetonun süresi dolduysa baştan giriş gerekiyor.
+      if (caught instanceof HostingApiError && caught.code === "CHALLENGE_INVALID") {
+        setPasswordChange(null);
+      }
+      setFormError(apiMessage(caught));
+      setPending(false);
+    }
+  };
+
   return (
     <AuthShell
       title={
@@ -113,12 +166,22 @@ export default function Login() {
           {t("auth.loginTitleA")}{" "}
         </>
       }
+      subtitle={
+      }
+      footer={
           {t("auth.noAccount")}{" "}
             {t("auth.createAccount")}
           </Link>
         </>
       }
     >
+        <PasswordChangeStep
+          reason={passwordChange.reason}
+          onSubmit={(password) => void submitNewPassword(password)}
+          pending={pending}
+          error={formError}
+        />
+      ) : challenge ? (
         <MfaStep onSubmit={(code) => void submitCode(code)} pending={pending} error={formError} />
       ) : (
       <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">

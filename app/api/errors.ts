@@ -35,6 +35,10 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.alreadyVerified" };
     case "USER_NOT_FOUND":
       return { key: "err.userNotFound" };
+    case "CURRENT_PASSWORD_WRONG":
+      return { key: "err.currentPasswordWrong" };
+    case "PASSWORD_SAME":
+      return { key: "err.passwordSame" };
     case "MFA_INVALID":
       return { key: "err.mfaInvalid" };
     case "MFA_TOO_MANY":
