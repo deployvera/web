@@ -44,4 +44,41 @@ test.describe("gerçek kullanıcı oturumu", () => {
       await expect(page.getByText("Profil bilgileriniz güncellendi.")).toBeVisible();
     }
   });
+
+  /**
+   * DİKKAT — bu test GERÇEK bir hizmet ve fatura oluşturur, geri almıyor.
+   *
+   * Panelde (ve backend'de) bir "hizmeti iptal et" ekranı henüz yok —
+   * `cancelService` API'si var ama hiçbir yerden çağrılmıyor — bu yüzden
+   * profil testindeki gibi bir `finally` ile eski hâline döndüremiyoruz.
+   * Her çalıştırmada e2e kullanıcısında yeni bir "Konteyner Başlangıç"
+   * hizmeti + faturası kalır (bkz. PROJECT_STATUS.md Iyzico bölümü).
+   */
+  test("gerçek bir paket sipariş edilir ve faturası oluşur", async ({ page }) => {
+    await login(page);
+    await page.goto("/clientarea/order?category=container");
+
+    await expect(page.getByRole("heading", { name: "Konteyner Başlangıç" })).toBeVisible();
+
+    await expect(page.getByRole("heading", { name: "Siparişiniz oluşturuldu" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/^NMB-\d{4}-\d{4}$/)).toBeVisible();
+
+    // Yerel ortamda AUTO_APPROVE_PAYMENTS açık olabilir (fatura anında
+    // ödenir) ya da kapalı olabilir (Iyzico'nun ödeme sayfasına yönlenilir)
+    // — panel de aynı dallanmayı yapıyor, test ikisini de kabul ediyor.
+    const goToInvoice = page.getByRole("link", { name: "Faturaya git" });
+    const payNow = page.getByRole("link", { name: "Şimdi öde" });
+    await expect(goToInvoice.or(payNow)).toBeVisible();
+
+    if (await goToInvoice.isVisible()) {
+      await goToInvoice.click();
+      await expect(page.getByText("Ödendi", { exact: true })).toBeVisible();
+    } else {
+      await payNow.click();
+      await expect(page).toHaveURL(/\/pay$/);
+      await expect(page.getByText(/Iyzico'nun güvenli sayfasında/)).toBeVisible();
+    }
+  });
 });
