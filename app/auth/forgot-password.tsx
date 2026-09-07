@@ -59,6 +59,7 @@ export default function ForgotPassword() {
           </button>
         </div>
       ) : (
+        <form method="post" onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-5">
           <Field
             label={t("auth.email")}
             name="email"

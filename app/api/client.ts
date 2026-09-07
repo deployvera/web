@@ -28,6 +28,28 @@ import {
   millisUntilRefresh,
 } from "./session";
 
+/**
+ * API adresi.
+ *
+ * `VITE_API_URL` verilmişse o kullanılır (üretimde beklenen yol). Verilmemişse
+ * adres, sayfanın açıldığı makineye göre türetilir — sabit "localhost" yazmak
+ * paneli yalnızca aynı bilgisayarda çalışır hale getiriyordu: telefondan ya da
+ * Tailscale üzerinden bakıldığında "localhost" o cihazın kendisi oluyor ve
+ * bütün istekler boşa gidiyordu.
+ */
+const API_PORT = import.meta.env.VITE_API_PORT ?? "8000";
+
+function resolveBaseUrl() {
+  const configured = import.meta.env.VITE_API_URL;
+  if (configured) return String(configured).replace(/\/+$/, "");
+
+  // Sunucu tarafı render sırasında `location` yok.
+  if (typeof window === "undefined") return `http://localhost:${API_PORT}/api`;
+
+  return `${window.location.protocol}//${window.location.hostname}:${API_PORT}/api`;
+}
+
+const BASE_URL = resolveBaseUrl();
 
 /** API'nin döndürdüğü kullanıcı gövdesi. */
 export type ApiUser = {
@@ -342,7 +364,6 @@ export type ApiService = {
   app_quota: number;
   started_at: string | null;
   period_ends_at: string | null;
-  created_at: string;
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
@@ -358,36 +379,55 @@ export type ApiService = {
   id: string;
   status: string;
 };
+
 };
 
+};
 
 };
 
   id: string;
-  status: string;
+  created_at: string;
 };
 
   id: string;
+  created_at: string;
 };
 
+  id: string;
+  created_at: string;
 };
 
 
 
 
+  mfaState: () => request<MfaState>("/mfa", { auth: true }),
+
+
+  mfaEnable: (code: string) =>
+
+  mfaDisable: (code: string) =>
+    request<{ status: string }>("/mfa/disable", { body: { code }, auth: true }),
+
+  verifyOtp: (email: string, otp: string) =>
+    request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
+
+
+
+  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
+  forgotPassword: (email: string) =>
+
+  resetPassword: (token: string, password: string) =>
+
+  me: () => request<MeResponse>("/me", { auth: true }),
 
 
 
 
 
 
-
-
-
-
-
-
-
+      auth: true,
+    }),
 
 
 

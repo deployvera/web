@@ -167,6 +167,7 @@ export default function VerifyOtp() {
         </div>
       ) : (
         <form
+          method="post"
           onSubmit={(event) => {
             event.preventDefault();
             void submit(digits.join(""));

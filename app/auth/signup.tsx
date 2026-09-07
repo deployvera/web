@@ -82,6 +82,7 @@ export default function Signup() {
         </>
       }
     >
+      <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
                 <label
                       : "border-line bg-elev hover:border-line-strong"
                   }`}

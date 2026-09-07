@@ -93,6 +93,7 @@ export default function ResetPassword() {
   }
 
   return shell(
+    <form method="post" onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-5">
 
       <PasswordField
         label={t("rs.passwordAgain")}

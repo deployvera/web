@@ -113,7 +113,6 @@ export default function Login() {
           {t("auth.loginTitleA")}{" "}
         </>
       }
-      footer={
           {t("auth.noAccount")}{" "}
             {t("auth.createAccount")}
           </Link>
@@ -122,6 +121,7 @@ export default function Login() {
     >
         <MfaStep onSubmit={(code) => void submitCode(code)} pending={pending} error={formError} />
       ) : (
+      <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
         {reasonKey && (
           <p
             role="status"

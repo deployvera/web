@@ -1,3 +1,4 @@
+import { useEffect, useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { usePreferences } from "../i18n/context";
 
@@ -69,6 +70,20 @@ export function PasswordField({ label, name, error, className = "", ...rest }: F
   );
 }
 
+/**
+ * Sayfanın etkileşime hazır olup olmadığı.
+ *
+ * Sunucudan gelen HTML, React devreye girene kadar sıradan bir formdur ve
+ * o aralıkta gönderilirse tarayıcı kendi varsayılan davranışını uygular.
+ * Bu, alanların isteğe eklenmesi demek — parola dahil. `method="post"`
+ * bunu gövdeye taşıyor, buradaki kilit ise gönderimi hiç başlatmıyor.
+ */
+function useHydrated() {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  return hydrated;
+}
+
 export function SubmitButton({
   children,
   pending,
@@ -77,10 +92,12 @@ export function SubmitButton({
   pending?: boolean;
 }) {
   const { t } = usePreferences();
+  const hydrated = useHydrated();
 
   return (
     <button
       type="submit"
+      disabled={pending || !hydrated}
     >
       {pending ? t("auth.pending") : children}
     </button>
