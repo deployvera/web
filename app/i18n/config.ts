@@ -11,10 +11,13 @@ export const THEMES = ["light", "dark", "system"] as const;
 export type Theme = (typeof THEMES)[number];
 // Ziyaretçi tema seçici üzerinden açıkça bir seçim yapana kadar işletim
 // sistemi tercihini takip eder (bkz. app.css'teki prefers-color-scheme
+// medya sorgusu). `deployvera_theme` çerezi yalnızca kullanıcı bir seçim
 // yaptığında yazılır (bkz. i18n/context.tsx#setTheme) — sayfa yüklendiğinde
 // otomatik yazılmaz.
 export const DEFAULT_THEME: Theme = "system";
 
+export const LANGUAGE_COOKIE = "deployvera_lang";
+export const THEME_COOKIE = "deployvera_theme";
 
 
 /**

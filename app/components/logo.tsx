@@ -21,6 +21,12 @@ type LogoProps = {
   );
 }
 
+export function LogoWordmark({ className = "" }: { className?: string }) {
+  return (
+    </span>
+  );
+}
+
 export default function Logo({
   size = 26,
   className = "",
@@ -34,6 +40,7 @@ export default function Logo({
       aria-label={`${BRAND_NAME} — ${t("nav.home")}`}
     >
       <LogoMark size={size} />
+      <LogoWordmark className={wordmarkClassName} />
     </Link>
   );
 }

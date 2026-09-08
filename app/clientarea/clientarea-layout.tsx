@@ -17,6 +17,7 @@ import "./com.css";
 import "./client-panel.css";
 import { ACCOUNT } from "../data/account";
 import { RequireSession, useAuth } from "../api/auth";
+import { LogoMark, LogoWordmark } from "../components/logo";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 
@@ -96,6 +97,7 @@ function ClientAreaChrome() {
       {/* Masaüstü kenar çubuğu */}
       </aside>
 
+          <LogoWordmark className="text-lg" />
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}

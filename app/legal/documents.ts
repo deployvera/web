@@ -7,6 +7,7 @@
  */
 
 export const COMPANY = {
+  brand: "DeployVera",
 };
 
 import type { Localized } from "../i18n/config";

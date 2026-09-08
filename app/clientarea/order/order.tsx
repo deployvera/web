@@ -7,11 +7,13 @@ import {
   Globe,
   HardDrive,
   Server,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import type { Route } from "./+types/order";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { PRODUCT_CATEGORIES, type ProductIcon } from "../../data/products";
+import { api, type ApiPlan, type ApiProfile, type OrderResponse } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
@@ -32,11 +34,14 @@ const ICONS: Record<ProductIcon, typeof Server> = {
 
 type Period = "monthly" | "yearly";
 
+}
+
   const { t, pick, lang } = usePreferences();
   const [searchParams] = useSearchParams();
 
   /*
    */
+  const state = useApi(async () => {
 
   const requestedCategory = searchParams.get("category");
   const [categoryId, setCategoryId] = useState(
@@ -49,6 +54,9 @@ type Period = "monthly" | "yearly";
 
 
   const order = async (planId: string, planName: string) => {
+      setError({ key: "err.purchaseProfileIncomplete" });
+      return;
+    }
     setOrdering(planId);
     setError(null);
     try {
@@ -124,6 +132,20 @@ type Period = "monthly" | "yearly";
     <div className="space-y-8">
       <PageHeader title={t("sv.orderTitle")} description={t("sv.orderLead")} />
 
+      {!canPurchase && state.data && (
+          <div className="flex items-start gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-fg">{t("sv.profileRequiredTitle")}</h2>
+            </div>
+          </div>
+          <Link
+            to="/clientarea/profile"
+          >
+            {t("sv.profileRequiredCta")}
+          </Link>
+        </Card>
+      )}
+
         {PRODUCT_CATEGORIES.map((item) => {
           const Icon = ICONS[item.icon];
           const selected = item.id === categoryId;
@@ -198,6 +220,9 @@ type Period = "monthly" | "yearly";
                     type="button"
                     }`}
                   >
+                    {busy
+                      ? t("auth.pending")
+                          : t("sv.choose")}
                   </button>
                 </Card>
               );

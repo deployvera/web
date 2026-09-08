@@ -117,6 +117,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.paymentNotConfigured" };
     case "PAYMENT_PROFILE_INCOMPLETE":
       return { key: "err.paymentProfileIncomplete" };
+    case "PURCHASE_PROFILE_INCOMPLETE":
+      return { key: "err.purchaseProfileIncomplete" };
     case "PAYMENT_PROVIDER_ERROR":
       return { key: "err.paymentProviderError" };
     case "NO_REFRESH":

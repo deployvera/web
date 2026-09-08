@@ -46,6 +46,8 @@ export const manageTr = {
   "sv.orderTitle": "Yeni hizmet al",
   "sv.orderLead":
     "Panelden çıkmadan yeni bir paket alın. Sipariş oluşturulunca faturanız hazırlanır ve ödemeyi tamamlayabilirsiniz.",
+  "sv.profileRequiredLead":
+  "sv.profileRequiredCta": "Bilgileri tamamla",
   "sv.monthly": "Aylık",
   "sv.yearly": "Yıllık",
   "sv.choose": "Bu paketi al",
@@ -83,6 +85,7 @@ export const manageTr = {
   "dk.secondary": "Nasıl çalışır?",
   "dk.vsTitle": "Kendi VPS'inizi kurmakla arasındaki fark",
   "dk.vsCol1": "Kendi VPS'iniz",
+  "dk.vsCol2": "DeployVera konteyner",
   "dk.vs1": "Sunucu kurulumu",
   "dk.vs1a": "Saatler — SSH, paketler, kullanıcılar",
   "dk.vs1b": "Depoyu seç, bitti",
@@ -609,6 +612,10 @@ export const manageTr = {
     "Ödeme sağlayıcısı henüz yapılandırılmadı. Lütfen daha sonra tekrar deneyin.",
   "err.paymentProfileIncomplete":
     "Ödeme için ad, soyad, telefon, TC kimlik no ve adres bilgilerinizin profilde eksiksiz olması gerekiyor.",
+  "err.purchaseProfileIncomplete":
+    "Sipariş vermeden önce zorunlu fatura ve kimlik bilgilerinizi tamamlayın.",
+  "pa.encryptionNotice":
+  "pa.nationalIdPurchaseHint":
   "err.paymentProviderError":
     "Ödeme sağlayıcısına şu anda ulaşılamıyor. Lütfen birazdan tekrar deneyin.",
   "auth.checkingSession": "Oturum kontrol ediliyor…",
@@ -663,6 +670,8 @@ export const manageEn: ManageDict = {
   "sv.orderTitle": "Add a service",
   "sv.orderLead":
     "Order a new plan without leaving the panel. Once the order is placed we prepare your invoice so you can complete payment.",
+  "sv.profileRequiredLead":
+  "sv.profileRequiredCta": "Complete details",
   "sv.monthly": "Monthly",
   "sv.yearly": "Yearly",
   "sv.choose": "Choose this plan",
@@ -698,6 +707,7 @@ export const manageEn: ManageDict = {
   "dk.secondary": "How it works",
   "dk.vsTitle": "How it compares to running your own VPS",
   "dk.vsCol1": "Your own VPS",
+  "dk.vsCol2": "DeployVera containers",
   "dk.vs1": "Server setup",
   "dk.vs1a": "Hours — SSH, packages, users",
   "dk.vs1b": "Pick a repo, done",
@@ -1053,11 +1063,13 @@ export const manageEn: ManageDict = {
     "Invalid repository URL. Enter a public address starting with https://.",
   "err.quotaExceeded": "This service has reached its deployment quota.",
   "err.serviceInactive": "The service is not active.",
-  "err.sessionRevoked":
   "err.ticketNotReplyable":
   "err.profileBirthdate":
   "err.paymentNotConfigured":
   "err.paymentProfileIncomplete":
+  "err.purchaseProfileIncomplete":
+  "pa.encryptionNotice":
+  "pa.nationalIdPurchaseHint":
   "err.paymentProviderError":
 
 };
@@ -1096,6 +1108,8 @@ export const manageZh: ManageDict = {
   "sv.orderTitle": "新增服务",
   "sv.orderLead":
     "无需离开面板即可订购新套餐。下单后我们会生成账单，您可以直接完成支付。",
+  "sv.profileRequiredLead":
+  "sv.profileRequiredCta": "完善资料",
   "sv.monthly": "按月",
   "sv.yearly": "按年",
   "sv.choose": "选择此套餐",
@@ -1131,6 +1145,7 @@ export const manageZh: ManageDict = {
   "dk.secondary": "工作原理",
   "dk.vsTitle": "与自建 VPS 的区别",
   "dk.vsCol1": "自建 VPS",
+  "dk.vsCol2": "DeployVera 容器",
   "dk.vs1": "服务器搭建",
   "dk.vs1a": "数小时——SSH、软件包、用户",
   "dk.vs1b": "选个仓库，完成",
@@ -1599,6 +1614,8 @@ export const manageZh: ManageDict = {
   "err.invoiceNotPayable": "该账单当前无法支付。",
   "err.paymentNotConfigured": "支付服务尚未配置，请稍后再试。",
   "err.paymentProfileIncomplete": "支付前请完善个人资料中的姓名、电话、身份证号和地址信息。",
+  "err.purchaseProfileIncomplete": "下单前请完善必填的账单及身份资料。",
+  "pa.encryptionNotice":
   "err.paymentProviderError": "暂时无法连接支付服务商，请稍后重试。",
   "auth.checkingSession": "正在检查登录状态…",
 

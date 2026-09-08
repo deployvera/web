@@ -796,9 +796,6 @@ export const api = {
   // --- katalog ve hizmetler ---
 
 
-  services: () =>
-    request<{ services: ApiService[] }>("/services", { auth: true }),
-
     ),
 
       auth: true,
@@ -1090,6 +1087,7 @@ export const api = {
 export function currentMailTheme(): "light" | "dark" | undefined {
   if (typeof document === "undefined") return undefined;
 
+  const raw = document.cookie.match(/(?:^|; )deployvera_theme=([^;]*)/)?.[1];
   if (raw === "light" || raw === "dark") return raw;
 
   // "system" ya da hiç seçilmemiş: tarayıcının o anki tercihi.

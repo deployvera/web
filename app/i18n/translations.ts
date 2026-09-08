@@ -34,6 +34,7 @@ const en: Dictionary = {
   "hero.scroll": "Explore",
   "hero.scrollLabel": "Go to plans",
 
+  "features.eyebrow": "Why DeployVera",
   "features.lead":
   "features.nvme.body":
   "features.ssl.body":
@@ -89,6 +90,7 @@ const en: Dictionary = {
   "footer.status": "System Status",
   "footer.ticket": "Open a Ticket",
   "footer.panel": "Client Area",
+  "footer.rights": "© 2026 DeployVera — All rights reserved",
 
   "auth.backHome": "Home",
   "auth.quote":
@@ -207,6 +209,7 @@ const zh: Dictionary = {
   "hero.scroll": "探索",
   "hero.scrollLabel": "前往套餐",
 
+  "features.eyebrow": "为什么选择 DeployVera",
   "features.lead":
   "features.nvme.body":
   "features.ssl.body":
@@ -263,6 +266,7 @@ const zh: Dictionary = {
   "footer.status": "系统状态",
   "footer.ticket": "提交工单",
   "footer.panel": "客户中心",
+  "footer.rights": "© 2026 DeployVera — 保留所有权利",
 
   "auth.backHome": "首页",
   "auth.loginTitleA": "欢迎",

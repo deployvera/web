@@ -77,6 +77,7 @@ export function clearAccessToken() {
 
 // ---------------------------------------------------------- ipucu çerezi ---
 
+export const SESSION_HINT_COOKIE = "deployvera_user";
 
 /** İpucu çerezi "beni hatırla" seçilmişse kalıcı, seçilmemişse oturumluk. */
 const HINT_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;

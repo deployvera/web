@@ -10,6 +10,7 @@ export const ACCOUNT = {
   email: "yusuf@ornek.com",
   phone: "+90 5XX XXX XX XX",
   company: "Örnek Yazılım",
+  customerId: "DV-104928",
   memberSince: "12 Mart 2024",
 };
 

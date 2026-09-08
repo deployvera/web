@@ -41,6 +41,7 @@ export function loader({ request }: Route.LoaderArgs) {
 }
 
 /**
+ * SSR çıktısı `deployvera_lang`/`deployvera_theme` çerezlerine göre değişiyor
  * (farklı dilde/temada tamamen farklı HTML üretiliyor), ama `Vary: Cookie`
  * olmadan bir CDN veya paylaşımlı proxy yanıtı yalnızca URL'e göre
  * önbelleğe alır — ilk ziyaretçinin dili/teması herkese servis edilir.

@@ -27,44 +27,95 @@ export const META: Record<string, MetaText> = {
     },
   },
   login: {
+    tr: { title: "Giriş Yap — DeployVera" },
+    en: { title: "Sign in — DeployVera" },
+    zh: { title: "登录 — DeployVera" },
   },
   register: {
+    tr: { title: "Kayıt Ol — DeployVera" },
+    en: { title: "Sign up — DeployVera" },
+    zh: { title: "注册 — DeployVera" },
   },
   verifyOtp: {
+    tr: { title: "Hesap Doğrulama — DeployVera" },
+    en: { title: "Verify account — DeployVera" },
+    zh: { title: "账户验证 — DeployVera" },
   },
   forgot: {
+    tr: { title: "Şifremi Unuttum — DeployVera" },
+    en: { title: "Forgot password — DeployVera" },
+    zh: { title: "忘记密码 — DeployVera" },
   },
   legal: {
     tr: {
+      title: "Sözleşmeler ve Politikalar — DeployVera",
       description:
+        "DeployVera kullanıcı sözleşmesi, gizlilik politikası, KVKK aydınlatma metni, mesafeli satış sözleşmesi ve diğer yasal belgeler.",
     },
     en: {
+      title: "Agreements and Policies — DeployVera",
       description:
+        "DeployVera terms of service, privacy policy, KVKK notice, distance sales agreement and other legal documents.",
     },
     zh: {
+      title: "协议与政策 — DeployVera",
+      description: "DeployVera 用户协议、隐私政策、KVKK 声明、远程销售协议及其他法律文件。",
     },
   },
   dashboard: {
+    tr: { title: "Panel — DeployVera" },
+    en: { title: "Dashboard — DeployVera" },
+    zh: { title: "控制台 — DeployVera" },
   },
   services: {
+    tr: { title: "Hizmetlerim — DeployVera" },
+    en: { title: "My services — DeployVera" },
+    zh: { title: "我的服务 — DeployVera" },
   },
   domains: {
+    tr: { title: "Alan Adları — DeployVera" },
+    en: { title: "Domains — DeployVera" },
+    zh: { title: "域名 — DeployVera" },
   },
   invoices: {
+    tr: { title: "Faturalar — DeployVera" },
+    en: { title: "Invoices — DeployVera" },
+    zh: { title: "账单 — DeployVera" },
   },
   support: {
+    tr: { title: "Destek — DeployVera" },
+    en: { title: "Support — DeployVera" },
+    zh: { title: "支持 — DeployVera" },
   },
   profile: {
+    tr: { title: "Profil — DeployVera" },
+    en: { title: "Profile — DeployVera" },
+    zh: { title: "个人资料 — DeployVera" },
   },
   settings: {
+    tr: { title: "Ayarlar — DeployVera" },
+    en: { title: "Settings — DeployVera" },
+    zh: { title: "设置 — DeployVera" },
   },
   deployments: {
+    tr: { title: "Dağıtımlar — DeployVera" },
+    en: { title: "Deployments — DeployVera" },
+    zh: { title: "部署 — DeployVera" },
   },
   domainRegister: {
+    tr: { title: "Alan Adı Kaydet — DeployVera" },
+    en: { title: "Register a Domain — DeployVera" },
+    zh: { title: "注册域名 — DeployVera" },
   },
   order: {
+    tr: { title: "Yeni Hizmet Al — DeployVera" },
+    en: { title: "Add a Service — DeployVera" },
+    zh: { title: "新增服务 — DeployVera" },
   },
   notFound: {
+    tr: { title: "Belge bulunamadı — DeployVera" },
+    en: { title: "Document not found — DeployVera" },
+    zh: { title: "未找到文件 — DeployVera" },
   },
 };
 
