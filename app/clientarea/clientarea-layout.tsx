@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Rocket,
+  ShieldCheck,
   ShoppingCart,
   Server,
   Settings,
@@ -72,7 +73,7 @@ const NAV_SECTIONS: Array<{
 
         </div>
           </span>
-        </div>
+          >
       </div>
     </div>
   );
