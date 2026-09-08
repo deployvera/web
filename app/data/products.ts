@@ -154,6 +154,8 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     id: "vds",
     icon: "vds",
     description: L(
+      "Sanal ortamda size ayrılmış yüksek kaynaklar. Yoğun iş yükleri, veritabanları ve kararlı performans gereksinimleri için.",
+      "High resources reserved for you in a virtual environment. For heavy workloads, databases and consistent performance.",
     ),
     highlight: DOCKER_NOTE,
     href: "/vds",
