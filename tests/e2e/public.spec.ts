@@ -31,3 +31,32 @@ test("geçersiz giriş bilgisi istemci tarafında engellenir", async ({ page }) 
   await expect(page.getByText("Şifre en az 6 karakter olmalı.")).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", async ({ page }) => {
+    route.fulfill({
+      json: {
+        status: "ok",
+        founderOffer: { total: 10, claimed: 2, remaining: 8, discount_percent: "50" },
+        plans: [
+          {
+            id: "container-standard",
+            category: "container",
+            kind: "CONTAINER",
+            name: { tr: "Konteyner Standart", en: "Container Standard", zh: "容器标准版" },
+            monthly_price: "249.00",
+            yearly_price: "189.00",
+            currency: "TRY",
+            cpu_limit: "2.00",
+            memory_mb: 4096,
+            app_quota: 3,
+            active: true,
+          },
+        ],
+      },
+    }),
+  );
+
+  await page.goto("/docker");
+  await expect(page.getByText("Ölçüsüz trafik*")).toBeVisible();
+  await expect(page.getByText("%99,9 hedef uptime")).toBeVisible();
+});

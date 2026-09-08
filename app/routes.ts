@@ -7,6 +7,9 @@
   route("forgot-password", "auth/forgot-password.tsx"),
   route("reset-password", "auth/reset-password.tsx"),
 
+  // Oturum gerektirmeyen ürün vitrinleri. Fiyat ve limitler canlı API'den.
+  route(":product", "catalog/product-catalog.tsx"),
+
   // Sözleşmeler ve politikalar
   route("legal", "legal/legal-index.tsx"),
   route("legal/:slug", "legal/legal-document.tsx"),

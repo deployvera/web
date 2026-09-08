@@ -435,6 +435,7 @@ export type ApiPlan = {
   memory_mb: number | null;
   disk_gb: number | null;
   app_quota: number;
+  active: boolean;
 };
 
 export type FounderOffer = {
@@ -618,7 +619,6 @@ export type NewDeploymentInput = {
 
 };
 
-  owner: string;
 };
 
 /** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
@@ -866,6 +866,11 @@ export const api = {
 
   // --- katalog ve hizmetler ---
 
+    const query = new URLSearchParams();
+    if (options.category) query.set("category", options.category);
+    if (options.includeUnavailable) query.set("includeUnavailable", "true");
+    const suffix = query.size ? `?${query}` : "";
+  },
 
     ),
 

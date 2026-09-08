@@ -57,6 +57,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       "cPanel, ücretsiz SSL ve otomatik yedeklerle sunucu bilgisi gerektirmeyen barındırma.",
       "Hosting that needs no server knowledge — cPanel, free SSL and automatic backups.",
     ),
+    href: "/hosting",
     packages: [
       {
         id: "baslangic",
@@ -95,6 +96,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       "Sunucu kurmak istemiyorsanız doğru yer burası.",
       "If you don't want to set up a server, this is the one.",
     ),
+    href: "/docker",
     packages: [
       {
         id: "container-basic",
@@ -122,6 +124,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       "Dedicated resources on shared hardware. Install your own stack — Docker comes ready.",
     ),
     highlight: DOCKER_NOTE,
+    href: "/vps",
     packages: [
       {
         id: "vps-2",
@@ -153,6 +156,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description: L(
     ),
     highlight: DOCKER_NOTE,
+    href: "/vds",
     packages: [
       {
         id: "vds-start",
