@@ -93,6 +93,7 @@ export default function Login() {
         response.expiresInSeconds,
         response.remembered ?? remember,
       );
+      navigate(next);
     } catch (caught) {
       // Hesap doğrulanmamışsa hata göstermek yerine akışı tamamlatıyoruz.
       if (caught instanceof HostingApiError && caught.code === "PENDING_VERIFICATION") {
@@ -126,6 +127,7 @@ export default function Login() {
         response.expiresInSeconds,
         response.remembered ?? remember,
       );
+      navigate(next);
     } catch (caught) {
       // Ara jetonun süresi dolduysa baştan başlamak gerekiyor.
       if (caught instanceof HostingApiError && caught.code === "CHALLENGE_INVALID") {
@@ -149,6 +151,7 @@ export default function Login() {
         response.expiresInSeconds,
         response.remembered ?? remember,
       );
+      navigate(next);
     } catch (caught) {
       // Ara jetonun süresi dolduysa baştan giriş gerekiyor.
       if (caught instanceof HostingApiError && caught.code === "CHALLENGE_INVALID") {
@@ -170,6 +173,8 @@ export default function Login() {
       }
       footer={
           {t("auth.noAccount")}{" "}
+            to={withNext("/register", next)}
+          >
             {t("auth.createAccount")}
           </Link>
         </>

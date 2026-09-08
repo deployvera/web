@@ -6,6 +6,15 @@ import { PRODUCT_CATEGORIES } from "../data/products";
 import { useSessionHint } from "../api/auth";
 
 
+const PRIMARY_PRODUCTS = PRODUCT_CATEGORIES.filter((category) =>
+);
+
+function shortProductName(id: string) {
+  if (id === "shared") return "Hosting";
+  if (id === "container") return "Docker";
+  return id.toUpperCase();
+}
+
 type SiteNavProps = {
   /**
    * "overlay": hero üzerinde şeffaf başlar, kaydırınca camlaşır (ana sayfa).
@@ -44,6 +53,13 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
     >
         <Logo />
 
+          {PRIMARY_PRODUCTS.map((category) => (
+              key={category.id}
+              to={category.href}
+            >
+              {shortProductName(category.id)}
+            </Link>
+          ))}
               key={link.to}
               to={link.to}
             >
@@ -74,6 +90,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
         </button>
       </div>
 
+            {/* Ürün hatları mobilde de tek tek ve doğrudan görünür. */}
                 key={category.id}
                 to={category.href}
               >

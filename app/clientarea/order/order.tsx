@@ -44,9 +44,12 @@ type Period = "monthly" | "yearly";
   const state = useApi(async () => {
 
   const requestedCategory = searchParams.get("category");
+  const requestedPlan = searchParams.get("plan");
   const [categoryId, setCategoryId] = useState(
       ? requestedCategory!
       : "container",
+  );
+  const [period, setPeriod] = useState<Period>(
   );
   const [ordering, setOrdering] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -196,6 +199,7 @@ type Period = "monthly" | "yearly";
               return (
                 <Card
                   className={`relative flex flex-col p-6 ${
+                        : "hover:border-line-strong"
                   }`}
                 >
                       <Sparkles size={12} />

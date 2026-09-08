@@ -9,6 +9,7 @@ import { api, HostingApiError } from "../api/client";
 import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
+import { safeClientPath, withNext } from "./next-path";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("verifyOtp", langFromMatches(matches));
@@ -36,6 +37,7 @@ export default function VerifyOtp() {
   const location = useLocation();
 
   const email = searchParams.get("email") ?? "";
+  const next = safeClientPath(searchParams.get("next"));
   const initial = (location.state ?? {}) as VerifyState;
 
   const [pending, setPending] = useState(false);
@@ -71,9 +73,11 @@ export default function VerifyOtp() {
         adoptSession(response.user, response.token, response.expiresInSeconds, false);
         setVerified(true);
         // Kısa bir onay anı bırakıp panele geçiyoruz.
+        setTimeout(() => navigate(next), 1400);
       } catch (caught) {
         // Hesap zaten doğrulanmışsa burada kalmanın anlamı yok.
         if (caught instanceof HostingApiError && caught.code === "ALREADY_VERIFIED") {
+          navigate(withNext(`/login?verified=1&email=${encodeURIComponent(email)}`, next));
           return;
         }
 
@@ -91,6 +95,7 @@ export default function VerifyOtp() {
         setPending(false);
       }
     },
+    [email, navigate, next, pending, verified],
   );
 
   const handleResend = async () => {
@@ -127,6 +132,7 @@ export default function VerifyOtp() {
         title={t("otp.missingTitle")}
         subtitle={t("otp.missingLead")}
         footer={
+          >
             {t("otp.startOver")}
           </Link>
         }
@@ -157,6 +163,7 @@ export default function VerifyOtp() {
       footer={
         <>
           {t("otp.wrongEmail")}{" "}
+          >
             {t("otp.startOver")}
           </Link>
         </>

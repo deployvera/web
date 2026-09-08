@@ -30,6 +30,10 @@ export default function Signup() {
   const [searchParams] = useSearchParams();
 
   const requestedPlan = searchParams.get("plan");
+  const requestedCategory = searchParams.get("category");
+  // Yalnızca ziyaretçi landing'de gerçekten bir paket seçtiyse onu işaretle.
+  // Genel kayıt bağlantısı kimlik bilgisi zorunluluğu doğurmamalı.
+  const [planId, setPlanId] = useState(explicitPlan);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -39,6 +43,7 @@ export default function Signup() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
+
 
 
 
@@ -61,7 +66,18 @@ export default function Signup() {
         phone: phone || undefined,
       });
 
+      // Maskelenmiş hedef state'te; satın alma niyeti güvenli bir iç yolda taşınır.
+      navigate(
+        `/verify-otp?email=${encodeURIComponent(email)}&next=${encodeURIComponent(intendedNext)}`,
+        {
+          state: {
+            sentTo: response.otpSentTo,
+            channel: response.otpChannel,
+            devOtp: response.otp,
+            expiresInSeconds: response.otpExpiresInSeconds,
+          },
         },
+      );
     } catch (caught) {
       setPending(false);
     }
@@ -78,6 +94,8 @@ export default function Signup() {
       footer={
         <>
           {t("auth.hasAccount")}{" "}
+            to={withNext("/login", intendedNext)}
+          >
             {t("auth.doLogin")}
           </Link>
         </>
