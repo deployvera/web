@@ -36,26 +36,34 @@ const en: Dictionary = {
 
   "features.eyebrow": "Why DeployVera",
   "features.lead":
-  "features.nvme.body":
   "features.ssl.body":
+  "features.backup.body":
   "features.location.body":
   "features.git.title": "Deploy with Git",
   "features.git.body":
   "features.support.body":
 
   "plans.eyebrow": "Plans",
+  "plans.titleA": "Simple",
+  "plans.titleB": "Docker",
+  "plans.titleC": "plans for your code",
   "plans.monthly": "Monthly",
   "plans.yearly": "Yearly",
   "plans.discount": "Save {percent}%",
   "plans.perMonth": "/ mo",
   "plans.billedYearly": "Billed annually at {amount}",
   "plans.select": "Choose plan",
+  "plans.containerTagline": "A managed container built, monitored and shipped on push.",
   "plans.compareLink": "Compare plans in detail →",
 
   "comparison.eyebrow": "Compare",
   "comparison.titleA": "Plans",
   "comparison.titleB": "side by side",
   "comparison.feature": "Feature",
+  "comparison.caption": "Feature comparison of Docker container plans",
+  "comparison.cpu": "CPU",
+  "comparison.memory": "Memory",
+  "comparison.gitDeploy": "Deploy on Git push",
   "comparison.yes": "Included",
   "comparison.no": "Not included",
   "comparison.select": "Choose",
@@ -220,18 +228,26 @@ const zh: Dictionary = {
   "features.support.body":
 
   "plans.eyebrow": "套餐",
+  "plans.titleA": "为代码准备的",
+  "plans.titleB": "简洁 Docker",
+  "plans.titleC": "套餐",
   "plans.monthly": "按月",
   "plans.yearly": "按年",
   "plans.discount": "立减 {percent}%",
   "plans.perMonth": "/ 月",
   "plans.billedYearly": "按年收取 {amount}",
   "plans.select": "选择套餐",
+  "plans.containerTagline": "每次 push 自动构建、监控并发布的托管容器。",
   "plans.compareLink": "查看详细对比 →",
 
   "comparison.eyebrow": "对比",
   "comparison.titleA": "套餐",
   "comparison.titleB": "逐项对比",
   "comparison.feature": "功能",
+  "comparison.caption": "Docker 容器套餐功能对比",
+  "comparison.cpu": "处理器",
+  "comparison.memory": "内存",
+  "comparison.gitDeploy": "Git push 自动部署",
   "comparison.yes": "包含",
   "comparison.no": "不包含",
   "comparison.select": "选择",

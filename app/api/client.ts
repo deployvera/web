@@ -437,6 +437,13 @@ export type ApiPlan = {
   app_quota: number;
 };
 
+export type FounderOffer = {
+  total: number;
+  claimed: number;
+  remaining: number;
+  discount_percent: string;
+};
+
 export type ServiceStatus =
   | "PENDING"
   | "PROVISIONING"
@@ -452,6 +459,7 @@ export type ApiService = {
   status: ServiceStatus;
   billing_cycle: "MONTHLY" | "YEARLY";
   unit_price: string;
+  discount_percent: string;
   currency: string;
   cpu_limit: string | null;
   memory_mb: number | null;
@@ -595,18 +603,81 @@ export type ApiBuild = {
   log?: string;
 };
 
+export type ApiEnvVar = {
+  uuid: string;
+  key: string;
+};
+
+export type NewDeploymentInput = {
+  repoUrl: string;
+  branch?: string;
+  name?: string;
+  buildPack?: string;
+  port?: number;
 };
 
 };
 
+  owner: string;
 };
 
+/** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
+export type AdminCounts = {
+  users: string;
+  active_users: string;
+  pending_users: string;
+  suspended_users: string;
+  new_users_30d: string;
+  services: string;
+  active_services: string;
+  pending_services: string;
+  deployments: string;
+  live_deployments: string;
+  building_deployments: string;
+  failed_deployments: string;
+  invoices: string;
+  unpaid_invoices: string;
+  overdue_invoices: string;
+  revenue_month: string;
+  revenue_total: string;
+  outstanding: string;
 };
 
+export type AdminService = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  user_name: string | null;
+  plan_id: string;
+  plan_kind: string | null;
+  label: string | null;
+  status: ServiceStatus;
+  billing_cycle: "MONTHLY" | "YEARLY";
+  unit_price: string;
+  currency: string;
+  started_at: string | null;
+  period_ends_at: string | null;
+  created_at: string;
+  deployment_count: string;
 };
 
-};
-
+export type AdminDeployment = {
+  id: string;
+  service_id: string;
+  user_id: string;
+  user_email: string;
+  name: string;
+  repo_url: string | null;
+  branch: string;
+  port: number;
+  domain: string | null;
+  status: DeploymentStatus;
+  auto_deploy: boolean;
+  last_deployed_at: string | null;
+  last_error: string | null;
+  created_at: string;
+  plan_id: string;
+  service_label: string | null;
 };
 
 export type AdminInvoice = {

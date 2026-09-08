@@ -108,6 +108,10 @@ type Period = "monthly" | "yearly";
             {placed.complimentary && (
               <p className="text-xs leading-relaxed text-panel-muted">{t("sv.complimentary")}</p>
             )}
+            {!placed.complimentary && Number(placed.service.discount_percent) > 0 && (
+                {t("plans.founderOfferApplied", { percent: Number(placed.service.discount_percent) })}
+              </p>
+            )}
           </dl>
         </Card>
 
@@ -134,6 +138,9 @@ type Period = "monthly" | "yearly";
   return (
     <div className="space-y-8">
       <PageHeader title={t("sv.orderTitle")} description={t("sv.orderLead")} />
+
+        </Card>
+      )}
 
       {!canPurchase && state.data && (
           <div className="flex items-start gap-3">
@@ -210,6 +217,8 @@ type Period = "monthly" | "yearly";
                   <h2 className="text-base font-semibold tracking-[-0.02em] text-fg">
                   </h2>
 
+                  <div className="mt-4">
+                    </div>
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-2.5">

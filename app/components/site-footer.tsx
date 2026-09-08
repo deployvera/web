@@ -2,6 +2,7 @@ import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { BRAND_NAME, LogoMark } from "./logo";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
+import FooterWordmark from "./footer-wordmark";
 
 /** lucide bu sürümde marka ikonlarını içermiyor; basit inline SVG'ler kullanıyoruz. */
   {
@@ -59,6 +60,7 @@ import type { TranslationKey } from "../i18n/translations";
           </div>
         </div>
       </div>
+      <FooterWordmark />
     </footer>
   );
 }
