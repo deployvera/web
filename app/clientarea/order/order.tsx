@@ -41,6 +41,7 @@ type Period = "monthly" | "yearly";
   const requestedCategory = searchParams.get("category");
   const [categoryId, setCategoryId] = useState(
       ? requestedCategory!
+      : "container",
   );
   const [ordering, setOrdering] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
