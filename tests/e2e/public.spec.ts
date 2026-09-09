@@ -4,6 +4,10 @@ import { expect, test } from "@playwright/test";
 
 });
 
+
+
+});
+
 test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
   await page.goto("/login");
 

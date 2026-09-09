@@ -81,6 +81,22 @@ export const manageTr = {
     "Dockerfile varsa onu kullanırız; yoksa Node, Python, PHP, Go veya Ruby projenizi otomatik algılayıp imajı biz hazırlarız.",
   "dk.step3Title": "Saniyeler içinde yayında",
   "dk.step3Body":
+  "dk.storyEyebrow": "Canlı dağıtım akışı",
+  "dk.storyRunning": "Çalışıyor",
+  "dk.storyReady": "Yayında",
+  "dk.storyDeployment": "Dağıtım",
+  "dk.storyRepoTitle": "Push alındı",
+  "dk.storyRepoBody":
+    "GitHub'daki seçili dala gönderdiğiniz commit güvenli webhook ile dağıtım kuyruğuna alınır.",
+  "dk.storyDetectTitle": "Proje algılandı",
+  "dk.storyDetectBody":
+    "Dockerfile veya Compose yapılandırmanız bulunur; yoksa desteklenen çalışma zamanı otomatik belirlenir.",
+  "dk.storyBuildTitle": "İmaj oluşturuldu",
+  "dk.storyBuildBody":
+    "Bağımlılıklar önbellekten alınır, katmanlar izole biçimde derlenir ve sürüm commit ile etiketlenir.",
+  "dk.storyCheckBody":
+  "dk.storyLiveTitle": "Projeniz yayında",
+  "dk.storyLiveBody":
   "dk.cta": "Depomu bağla",
   "dk.secondary": "Nasıl çalışır?",
   "dk.vsTitle": "Kendi VPS'inizi kurmakla arasındaki fark",
@@ -707,6 +723,22 @@ export const manageEn: ManageDict = {
     "If there's a Dockerfile we use it. If not, we detect your Node, Python, PHP, Go or Ruby project and build the image for you.",
   "dk.step3Title": "Live in seconds",
   "dk.step3Body":
+  "dk.storyEyebrow": "Live deployment flow",
+  "dk.storyRunning": "Running",
+  "dk.storyReady": "Live",
+  "dk.storyDeployment": "Deployment",
+  "dk.storyRepoTitle": "Push received",
+  "dk.storyRepoBody":
+    "The commit sent to your selected GitHub branch enters the deployment queue through a secure webhook.",
+  "dk.storyDetectTitle": "Project detected",
+  "dk.storyDetectBody":
+    "We find your Dockerfile or Compose configuration, or automatically identify a supported runtime.",
+  "dk.storyBuildTitle": "Image built",
+  "dk.storyBuildBody":
+    "Dependencies are restored from cache, layers build in isolation, and the image is tagged with its commit.",
+  "dk.storyCheckBody":
+  "dk.storyLiveTitle": "Your project is live",
+  "dk.storyLiveBody":
   "dk.cta": "Connect my repo",
   "dk.secondary": "How it works",
   "dk.vsTitle": "How it compares to running your own VPS",
@@ -1069,6 +1101,16 @@ export const manageEn: ManageDict = {
   "err.serviceInactive": "The service is not active.",
   "err.planNotDeployable": "This plan does not support container deployments.",
   "err.coolifyDown":
+  "err.githubNotConfigured":
+    "GitHub integration has not been configured on the server yet.",
+  "err.githubReconnect": "Your GitHub connection expired. Please reconnect it.",
+  "err.githubRepoForbidden":
+    "This repository is not accessible through the GitHub App.",
+  "err.githubInstallationUnsupported":
+    "Private repository deployment has not been enabled for this GitHub account yet.",
+  "err.githubUnavailable":
+  "err.sessionRevoked":
+  "err.ticketNotReplyable":
   "err.profileBirthdate":
   "err.paymentNotConfigured":
   "err.paymentProfileIncomplete":
@@ -1146,6 +1188,17 @@ export const manageZh: ManageDict = {
     "有 Dockerfile 就用它；没有的话，我们会自动识别您的 Node、Python、PHP、Go 或 Ruby 项目并为您构建镜像。",
   "dk.step3Title": "几秒内上线",
   "dk.step3Body":
+  "dk.storyEyebrow": "实时部署流程",
+  "dk.storyRunning": "运行中",
+  "dk.storyReady": "已上线",
+  "dk.storyDeployment": "部署",
+  "dk.storyRepoTitle": "已收到 Push",
+  "dk.storyRepoBody": "发送到所选 GitHub 分支的提交会通过安全 webhook 进入部署队列。",
+  "dk.storyDetectTitle": "已识别项目",
+  "dk.storyDetectBody": "系统会查找 Dockerfile 或 Compose 配置；若不存在，则自动识别受支持的运行时。",
+  "dk.storyBuildTitle": "镜像已构建",
+  "dk.storyBuildBody": "依赖项从缓存恢复，各层在隔离环境中构建，并用 commit 标记镜像版本。",
+  "dk.storyLiveTitle": "您的项目已上线",
   "dk.cta": "连接我的仓库",
   "dk.secondary": "工作原理",
   "dk.vsTitle": "与自建 VPS 的区别",
