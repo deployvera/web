@@ -172,6 +172,11 @@ export const COMPARISON_GROUPS: ComparisonGroup[] = [
         values: [true, true, true, true],
       },
       {
+        label: L(
+          "Otomatik proje algılama ve kurulum",
+          "Automatic project detection and setup",
+        ),
+        values: [true, true, true, true],
       },
       {
         values: [false, false, true, true],
