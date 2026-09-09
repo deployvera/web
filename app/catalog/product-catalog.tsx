@@ -37,6 +37,11 @@ function validProduct(value: string | undefined): value is ProductSlug {
   return Boolean(value && value in CATEGORY_BY_SLUG);
 }
 
+  if (!validProduct(params.product)) {
+    throw new Response("Sayfa bulunamadı", { status: 404 });
+  }
+}
+
 }
 
   const items = [];

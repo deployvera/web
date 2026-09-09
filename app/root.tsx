@@ -50,6 +50,13 @@ export function loader({ request }: Route.LoaderArgs) {
  * tüm rotalara aktarılır.
  */
 export function headers(_: Route.HeadersArgs) {
+  return {
+    Vary: "Cookie, Accept-Language",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+  };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

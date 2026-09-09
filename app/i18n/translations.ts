@@ -181,6 +181,7 @@ const en: Dictionary = {
   "legal.updated": "Last updated:",
   "legal.contact": "Contact",
   "legal.disclaimer":
+    "Business formation and tax registration are in progress. Tax, MERSIS and registered e-mail details will be updated when registration is complete.",
   "legal.turkishNotice":
 
   "panel.general": "General",
@@ -384,6 +385,7 @@ const zh: Dictionary = {
   "legal.updated": "最后更新：",
   "legal.contact": "联系方式",
   "legal.disclaimer":
+    "企业设立和税务登记正在进行中。税务、MERSIS 和注册电子邮件信息将在登记完成后更新。",
   "legal.turkishNotice":
 
   "panel.general": "总览",

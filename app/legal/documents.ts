@@ -8,6 +8,10 @@
 
 export const COMPANY = {
   brand: "DeployVera",
+  mersis: "Kuruluş ve vergi tescil süreci devam etmektedir",
+  taxNumber: "Kuruluş ve vergi tescil süreci devam etmektedir",
+  kepAddress: "Kuruluş süreci tamamlandıktan sonra yayımlanacaktır",
+  registrationStatus: "İşletmenin kuruluş ve vergi tescil süreci devam etmektedir.",
 };
 
 import type { Localized } from "../i18n/config";
@@ -86,6 +90,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "7. Uyuşmazlıkların Çözümü",
         body: [
+          "Tüketici işlemlerine ilişkin zorunlu yetki kuralları saklı kalmak üzere Türk hukuku uygulanır; uyuşmazlıklarda Antalya Mahkemeleri ve İcra Daireleri yetkilidir.",
         ],
       },
     ],

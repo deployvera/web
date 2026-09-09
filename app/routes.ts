@@ -1,4 +1,6 @@
 
+  route("about", "company/about.tsx"),
+  route("contact", "company/contact.tsx"),
 
   // Kimlik doğrulama
   route("login", "auth/login.tsx"),

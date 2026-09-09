@@ -28,6 +28,8 @@ import FooterWordmark from "./footer-wordmark";
   {
     title: "footer.colCompany",
     links: [
+      { label: "footer.about", to: "/about" },
+      { label: "footer.contact", to: "/contact" },
     ],
   },
   {
@@ -40,6 +42,8 @@ import FooterWordmark from "./footer-wordmark";
 ];
 
 
+  return (
+            </h2>
             </p>
           </div>
 
