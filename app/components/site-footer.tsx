@@ -20,11 +20,9 @@ import FooterWordmark from "./footer-wordmark";
   title: TranslationKey;
   links: Array<{ label: TranslationKey; to: string }>;
   {
+    title: "footer.colPlatform",
     links: [
-    ],
-  },
-  {
-    links: [
+      { label: "footer.docker", to: "/docker" },
     ],
   },
   {

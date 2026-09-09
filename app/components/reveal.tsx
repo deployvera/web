@@ -1,5 +1,27 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+type RevealHandler = () => void;
+
+const revealHandlers = new WeakMap<Element, RevealHandler>();
+let sharedObserver: IntersectionObserver | null = null;
+
+/** Landing'deki bütün reveal öğeleri tek tarayıcı gözlemcisini paylaşır. */
+function getRevealObserver() {
+  if (sharedObserver || typeof IntersectionObserver === "undefined") return sharedObserver;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting && entry.boundingClientRect.top >= 0) continue;
+        revealHandlers.get(entry.target)?.();
+      }
+    },
+    { threshold: 0.05, rootMargin: "0px 0px -40px 0px" },
+  );
+  sharedObserver = observer;
+  return observer;
+}
+
 type RevealProps = {
   children: ReactNode;
   /** Animasyon gecikmesi (ms) — sıralı giriş için. */
@@ -23,9 +45,13 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
     const el = ref.current;
     if (!el) return;
 
+    const observer = getRevealObserver();
+    if (!observer) {
       setVisible(true);
       return;
     }
+    const observedElement = el;
+    const activeObserver = observer;
 
     let done = false;
     const finish = () => {
@@ -48,10 +74,13 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
     const timer = window.setTimeout(checkPosition, 1500);
 
     function cleanup() {
+      activeObserver.unobserve(observedElement);
+      revealHandlers.delete(observedElement);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.clearTimeout(timer);
     }
 
+    revealHandlers.set(el, finish);
     observer.observe(el);
     document.addEventListener("visibilitychange", onVisibilityChange);
 

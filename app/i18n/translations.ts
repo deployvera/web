@@ -33,20 +33,33 @@ const en: Dictionary = {
   "hero.pipelineReady": "Ready",
   "hero.pipelineLabel": "Deployment flow: preparing, building, ready",
   "hero.left":
+    "Choose your GitHub repository and branch; DeployVera fetches the source and builds the container image.",
   "hero.right":
+    "Track deployment state, build output and application logs in the panel, and manage environment variables without committing them.",
   "hero.cta": "Get started",
   "hero.scroll": "Explore",
   "hero.scrollLabel": "Go to plans",
 
   "features.eyebrow": "Why DeployVera",
+  "features.titleA": "From repository to production",
+  "features.titleB": "in one clear flow.",
   "features.lead":
+  "features.nvme.title": "Defined resource limits",
   "features.nvme.body":
+  "features.ssl.title": "Automatic image builds",
   "features.ssl.body":
+  "features.backup.title": "Build and application logs",
   "features.backup.body":
+    "Inspect build history and recent logs from the running container on the same deployment screen.",
+  "features.location.title": "Secret environment variables",
   "features.location.body":
+    "Set values in the panel without committing them to source control; secret values are masked in the interface.",
   "features.git.title": "Deploy with Git",
   "features.git.body":
+    "Select a GitHub repository, branch, build method and application port to create a deployment.",
+  "features.support.title": "Runtime controls",
   "features.support.body":
+    "Start, stop or restart the application from the panel, or redeploy the current branch.",
 
   "plans.eyebrow": "Plans",
   "plans.titleA": "Simple",
@@ -58,6 +71,7 @@ const en: Dictionary = {
   "plans.perMonth": "/ mo",
   "plans.billedYearly": "Billed annually at {amount}",
   "plans.select": "Choose plan",
+  "plans.footnote": "Every active plan includes Git deployments, environment variables, and build/application logs.",
   "plans.containerTagline": "A managed container built, monitored and shipped on push.",
   "plans.compareLink": "Compare plans in detail →",
 
@@ -69,6 +83,8 @@ const en: Dictionary = {
   "comparison.cpu": "CPU",
   "comparison.memory": "Memory",
   "comparison.gitDeploy": "Deploy on Git push",
+  "comparison.ssl": "Secret environment variables",
+  "comparison.health": "Build and application logs",
   "comparison.yes": "Included",
   "comparison.no": "Not included",
   "comparison.select": "Choose",
@@ -84,6 +100,8 @@ const en: Dictionary = {
   "footer.subscribed": "You're subscribed — thank you.",
   "footer.comingSoon": "Coming soon",
   "footer.colHosting": "Hosting",
+  "footer.colPlatform": "Platform",
+  "footer.docker": "Managed Docker",
   "footer.colServers": "Servers",
   "footer.colCompany": "Company",
   "footer.colSupport": "Support",
@@ -223,20 +241,33 @@ const zh: Dictionary = {
   "hero.pipelineReady": "已就绪",
   "hero.pipelineLabel": "部署流程：准备中、构建中、已就绪",
   "hero.left":
+    "选择 GitHub 仓库和分支；DeployVera 会拉取源码并构建容器镜像。",
   "hero.right":
+    "在面板中查看部署状态、构建输出和应用日志，并在不提交到仓库的情况下管理环境变量。",
   "hero.cta": "立即开始",
   "hero.scroll": "探索",
   "hero.scrollLabel": "前往套餐",
 
   "features.eyebrow": "为什么选择 DeployVera",
+  "features.titleA": "从仓库到上线",
+  "features.titleB": "一个清晰流程。",
   "features.lead":
+  "features.nvme.title": "明确的资源限制",
   "features.nvme.body":
+  "features.ssl.title": "自动构建镜像",
   "features.ssl.body":
+  "features.backup.title": "构建与应用日志",
   "features.backup.body":
+    "在同一部署页面查看构建历史与运行中容器的最新日志。",
+  "features.location.title": "机密环境变量",
   "features.location.body":
+    "无需提交到源码即可在面板中设置，机密值会在界面中隐藏。",
   "features.git.title": "使用 Git 部署",
   "features.git.body":
+    "选择 GitHub 仓库、分支、构建方式和应用端口来创建部署。",
+  "features.support.title": "运行控制",
   "features.support.body":
+    "可从面板启动、停止或重启应用，也可重新部署当前分支。",
 
   "plans.eyebrow": "套餐",
   "plans.titleA": "为代码准备的",
@@ -248,6 +279,7 @@ const zh: Dictionary = {
   "plans.perMonth": "/ 月",
   "plans.billedYearly": "按年收取 {amount}",
   "plans.select": "选择套餐",
+  "plans.footnote": "所有启用的套餐均包含 Git 部署、环境变量和构建/应用日志。",
   "plans.containerTagline": "每次 push 自动构建、监控并发布的托管容器。",
   "plans.compareLink": "查看详细对比 →",
 
@@ -259,6 +291,8 @@ const zh: Dictionary = {
   "comparison.cpu": "处理器",
   "comparison.memory": "内存",
   "comparison.gitDeploy": "Git push 自动部署",
+  "comparison.ssl": "机密环境变量",
+  "comparison.health": "构建与应用日志",
   "comparison.yes": "包含",
   "comparison.no": "不包含",
   "comparison.select": "选择",
@@ -274,6 +308,8 @@ const zh: Dictionary = {
   "footer.subscribed": "订阅成功，谢谢！",
   "footer.comingSoon": "即将推出",
   "footer.colHosting": "主机",
+  "footer.colPlatform": "平台",
+  "footer.docker": "托管 Docker",
   "footer.colServers": "服务器",
   "footer.colCompany": "公司",
   "footer.colSupport": "支持",
