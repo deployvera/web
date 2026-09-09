@@ -19,6 +19,10 @@ export function apiMessage(error: unknown): ApiMessage {
   switch (error.code) {
     case "NETWORK":
       return { key: "err.network" };
+    case "SERVICES_LIST_FAILED":
+      return { key: "err.servicesUnavailable" };
+    case "DEPLOYMENTS_LIST_FAILED":
+      return { key: "err.deploymentsUnavailable" };
     case "INVALID_CREDENTIALS":
       return { key: "err.credentials" };
     case "IDENTITY_TAKEN":
