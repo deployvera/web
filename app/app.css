@@ -95,11 +95,11 @@ html {
 /* --- Hero giriş animasyonları --- */
 /* --- Scroll ile içeri giren bölümler --- */
 .reveal {
+  opacity: 1;
   transition:
 }
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+  opacity: 0;
+}
 }
 
 /* Doğrulama kodu kutuları: yanlış kodda hafif sarsıntı, dolan kutuda nabız */
