@@ -28,6 +28,10 @@ const en: Dictionary = {
   "prefs.themeSystem": "System",
   "prefs.language": "Language",
 
+  "hero.pipelinePreparing": "Preparing",
+  "hero.pipelineBuilding": "Building",
+  "hero.pipelineReady": "Ready",
+  "hero.pipelineLabel": "Deployment flow: preparing, building, ready",
   "hero.left":
   "hero.right":
   "hero.cta": "Get started",
@@ -36,6 +40,7 @@ const en: Dictionary = {
 
   "features.eyebrow": "Why DeployVera",
   "features.lead":
+  "features.nvme.body":
   "features.ssl.body":
   "features.backup.body":
   "features.location.body":
@@ -212,6 +217,10 @@ const zh: Dictionary = {
   "prefs.themeSystem": "跟随系统",
   "prefs.language": "语言",
 
+  "hero.pipelinePreparing": "准备中",
+  "hero.pipelineBuilding": "构建中",
+  "hero.pipelineReady": "已就绪",
+  "hero.pipelineLabel": "部署流程：准备中、构建中、已就绪",
   "hero.left":
   "hero.right":
   "hero.cta": "立即开始",
@@ -222,7 +231,6 @@ const zh: Dictionary = {
   "features.lead":
   "features.nvme.body":
   "features.ssl.body":
-  "features.backup.body":
   "features.location.body":
   "features.git.title": "使用 Git 部署",
   "features.git.body":
