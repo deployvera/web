@@ -1,9 +1,32 @@
 import { expect, test } from "@playwright/test";
 
-  await page.goto("/");
+test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi saklanır", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "en-US" });
+  const page = await context.newPage();
 
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Türkçe" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.getByRole("link", { name: "Giriş yap" })).toBeVisible();
+
+  await context.close();
 });
 
+  await page.goto("/");
+  const wordmark = page.locator("[data-scroll-wordmark]");
+  await wordmark.scrollIntoViewIfNeeded();
+  await expect(wordmark).toBeVisible();
+  await expect(wordmark).toContainText("DeployVera");
+});
+
+
+});
 
 
 });

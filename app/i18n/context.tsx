@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -45,6 +46,14 @@ export function PreferencesProvider({
   children: ReactNode;
 }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
+
+  // İlk ziyarette sunucu tarayıcının Accept-Language başlığından seçim
+  // yaptı. Onu da kalıcılaştır: tarayıcı dili sonradan değişse bile kişi
+  // açıkça başka bir dil seçene kadar deneyim aynı dilde devam etsin.
+  useEffect(() => {
+    writeCookie(LANGUAGE_COOKIE, initialLang);
+    document.documentElement.lang = initialLang;
+  }, [initialLang]);
 
   const setLang = useCallback((next: Language) => {
     writeCookie(LANGUAGE_COOKIE, next);

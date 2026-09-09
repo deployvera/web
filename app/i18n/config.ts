@@ -45,6 +45,35 @@ export function isTheme(value: unknown): value is Theme {
   return typeof value === "string" && (THEMES as readonly string[]).includes(value);
 }
 
+/**
+ * İlk ziyarette HTTP Accept-Language başlığından desteklediğimiz en uygun
+ * dili seçer. Tam bölge kodu gerekmez: `en-GB` İngilizceye, `zh-TW` Çinceye
+ * düşer. q=0 açıkça kabul edilmeyen dili, bozuk değerler de yok sayılır.
+ */
+export function languageFromAcceptLanguage(header: string | null | undefined): Language {
+
+    .map((entry, index) => {
+      const [rawTag, ...parameters] = entry.trim().split(";");
+      const qualityParameter = parameters.find((value) => value.trim().startsWith("q="));
+      const quality = qualityParameter
+        ? Number(qualityParameter.trim().slice(2))
+        : 1;
+      return {
+        tag: rawTag.trim().toLowerCase(),
+        quality: Number.isFinite(quality) ? quality : 0,
+        index,
+      };
+    })
+    .filter(({ tag, quality }) => tag && tag !== "*" && quality > 0)
+    .sort((a, b) => b.quality - a.quality || a.index - b.index);
+
+  for (const { tag } of preferences) {
+    const base = tag.split("-")[0];
+    if (isLanguage(base)) return base;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
 /** Sunucuda `Cookie` başlığından, istemcide `document.cookie`'den okur. */
 export function readCookie(cookieHeader: string | null | undefined, name: string) {
   if (!cookieHeader) return undefined;

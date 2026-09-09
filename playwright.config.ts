@@ -11,6 +11,9 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,
+    // Mevcut metin testleri Türkçe arayüzü doğruluyor. Tarayıcı dilinden
+    // otomatik seçim ayrıca özel en-US context testiyle sınanıyor.
+    locale: "tr-TR",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
