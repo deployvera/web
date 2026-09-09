@@ -73,6 +73,7 @@ export const manageTr = {
   "dk.titleA": "Sunucu kurmayı",
   "dk.titleB": "bize bırakın",
   "dk.lead":
+    "VPS kiralayıp Docker kurmak, güvenlik duvarı açmak ve reverse proxy ile uğraşmak zorunda değilsiniz. GitHub deponuzu bağlayın; push ettiğinizde kaynak alınsın, imaj derlensin ve dağıtım durumunu panelden izleyin.",
   "dk.step1Title": "Depoyu bağlayın",
   "dk.step1Body":
     "GitHub veya GitLab hesabınızı yetkilendirin, dağıtmak istediğiniz depoyu ve dalı seçin.",
@@ -81,6 +82,7 @@ export const manageTr = {
     "Dockerfile varsa onu kullanırız; yoksa Node, Python, PHP, Go veya Ruby projenizi otomatik algılayıp imajı biz hazırlarız.",
   "dk.step3Title": "Saniyeler içinde yayında",
   "dk.step3Body":
+    "Derleme ve çalışma durumu panelde izlenir. Bir şey ters giderse kaydı inceleyip düzeltmenizi yeniden dağıtabilirsiniz.",
   "dk.storyEyebrow": "Canlı dağıtım akışı",
   "dk.storyRunning": "Çalışıyor",
   "dk.storyReady": "Yayında",
@@ -94,9 +96,12 @@ export const manageTr = {
   "dk.storyBuildTitle": "İmaj oluşturuldu",
   "dk.storyBuildBody":
     "Bağımlılıklar önbellekten alınır, katmanlar izole biçimde derlenir ve sürüm commit ile etiketlenir.",
+  "dk.storyCheckTitle": "Konteyner çalışıyor",
   "dk.storyCheckBody":
+    "Oluşturulan konteyner başlatılır; çalışma durumu ve yönlendirme sonucu panelde güncellenir.",
   "dk.storyLiveTitle": "Projeniz yayında",
   "dk.storyLiveBody":
+    "Çalışan sürümün adresi ve logları panelde görünür. Gerekirse aynı dalı yeniden dağıtabilirsiniz.",
   "dk.cta": "Depomu bağla",
   "dk.secondary": "Nasıl çalışır?",
   "dk.vsTitle": "Kendi VPS'inizi kurmakla arasındaki fark",
@@ -113,6 +118,7 @@ export const manageTr = {
   "dk.vs3b": "git push",
   "dk.vs4": "Hata olursa geri dönüş",
   "dk.vs4a": "Elle yedekten dönmek",
+  "dk.vs4b": "Kaydı incele, düzelt, yeniden dağıt",
   "dk.vs5": "Güncelleme ve yamalar",
   "dk.vs5a": "Sizin sorumluluğunuzda",
   "dk.vs5b": "Bizim sorumluluğumuzda",
@@ -715,6 +721,7 @@ export const manageEn: ManageDict = {
   "dk.titleA": "Leave the server setup",
   "dk.titleB": "to us",
   "dk.lead":
+    "You shouldn't have to rent a VPS, install Docker, open firewall ports or configure a reverse proxy. Connect your GitHub repository: each push fetches the source, builds an image and reports deployment status in the panel.",
   "dk.step1Title": "Connect your repo",
   "dk.step1Body":
     "Authorise your GitHub or GitLab account, then pick the repository and branch you want to deploy.",
@@ -723,6 +730,7 @@ export const manageEn: ManageDict = {
     "If there's a Dockerfile we use it. If not, we detect your Node, Python, PHP, Go or Ruby project and build the image for you.",
   "dk.step3Title": "Live in seconds",
   "dk.step3Body":
+    "Track build and runtime status in the panel. If something breaks, inspect the log, fix it and deploy again.",
   "dk.storyEyebrow": "Live deployment flow",
   "dk.storyRunning": "Running",
   "dk.storyReady": "Live",
@@ -736,9 +744,12 @@ export const manageEn: ManageDict = {
   "dk.storyBuildTitle": "Image built",
   "dk.storyBuildBody":
     "Dependencies are restored from cache, layers build in isolation, and the image is tagged with its commit.",
+  "dk.storyCheckTitle": "Container is running",
   "dk.storyCheckBody":
+    "The built container starts and its runtime and routing status are updated in the panel.",
   "dk.storyLiveTitle": "Your project is live",
   "dk.storyLiveBody":
+    "The live URL and logs stay visible in the panel. You can redeploy the same branch whenever needed.",
   "dk.cta": "Connect my repo",
   "dk.secondary": "How it works",
   "dk.vsTitle": "How it compares to running your own VPS",
@@ -755,6 +766,7 @@ export const manageEn: ManageDict = {
   "dk.vs3b": "git push",
   "dk.vs4": "Rolling back a bad deploy",
   "dk.vs4a": "Restore from a backup by hand",
+  "dk.vs4b": "Inspect, fix and redeploy",
   "dk.vs5": "Updates and patches",
   "dk.vs5a": "Your responsibility",
   "dk.vs5b": "Ours",
@@ -1109,14 +1121,21 @@ export const manageEn: ManageDict = {
   "err.githubInstallationUnsupported":
     "Private repository deployment has not been enabled for this GitHub account yet.",
   "err.githubUnavailable":
-  "err.sessionRevoked":
-  "err.ticketNotReplyable":
-  "err.profileBirthdate":
-  "err.paymentNotConfigured":
-  "err.paymentProfileIncomplete":
-  "err.purchaseProfileIncomplete":
-  "pa.encryptionNotice":
-  "pa.nationalIdPurchaseHint":
+    "The GitHub connection could not be completed. Please try again.",
+  "err.envKeyInvalid":
+    "Variable names must start with a letter or underscore and contain only letters, digits and underscores.",
+  "common.loading": "Loading…",
+  "common.retry": "Try again",
+  "common.cancel": "Cancel",
+  "common.save": "Save",
+  "svc.empty": "You don't have any services yet",
+  "svc.emptyLead": "Once you choose a plan it will show up here.",
+  "svc.status.PENDING": "Awaiting payment",
+  "svc.status.PROVISIONING": "Provisioning",
+  "svc.status.ACTIVE": "Active",
+  "svc.status.SUSPENDED": "Suspended",
+  "svc.status.CANCELLED": "Cancelled",
+  "svc.status.TERMINATED": "Terminated",
   "err.paymentProviderError":
 
 };
@@ -1180,6 +1199,7 @@ export const manageZh: ManageDict = {
   "dk.titleA": "服务器搭建",
   "dk.titleB": "交给我们",
   "dk.lead":
+    "您无需租用 VPS、安装 Docker、开放防火墙端口或配置反向代理。连接 GitHub 仓库后，每次 push 都会拉取源码、构建镜像，并在面板中显示部署状态。",
   "dk.step1Title": "连接仓库",
   "dk.step1Body":
     "授权您的 GitHub 或 GitLab 账户，然后选择要部署的仓库与分支。",
@@ -1188,6 +1208,7 @@ export const manageZh: ManageDict = {
     "有 Dockerfile 就用它；没有的话，我们会自动识别您的 Node、Python、PHP、Go 或 Ruby 项目并为您构建镜像。",
   "dk.step3Title": "几秒内上线",
   "dk.step3Body":
+    "您可以在面板中跟踪构建和运行状态。出现问题时，查看日志、修复后重新部署。",
   "dk.storyEyebrow": "实时部署流程",
   "dk.storyRunning": "运行中",
   "dk.storyReady": "已上线",
@@ -1198,7 +1219,10 @@ export const manageZh: ManageDict = {
   "dk.storyDetectBody": "系统会查找 Dockerfile 或 Compose 配置；若不存在，则自动识别受支持的运行时。",
   "dk.storyBuildTitle": "镜像已构建",
   "dk.storyBuildBody": "依赖项从缓存恢复，各层在隔离环境中构建，并用 commit 标记镜像版本。",
+  "dk.storyCheckTitle": "容器正在运行",
+  "dk.storyCheckBody": "构建后的容器启动，并在面板中更新运行与路由状态。",
   "dk.storyLiveTitle": "您的项目已上线",
+  "dk.storyLiveBody": "面板会显示线上地址与日志；需要时可重新部署同一分支。",
   "dk.cta": "连接我的仓库",
   "dk.secondary": "工作原理",
   "dk.vsTitle": "与自建 VPS 的区别",
@@ -1215,6 +1239,7 @@ export const manageZh: ManageDict = {
   "dk.vs3b": "git push",
   "dk.vs4": "发布出错时回滚",
   "dk.vs4a": "手动从备份恢复",
+  "dk.vs4b": "查看日志、修复并重新部署",
   "dk.vs5": "更新与补丁",
   "dk.vs5a": "由您负责",
   "dk.vs5b": "由我们负责",

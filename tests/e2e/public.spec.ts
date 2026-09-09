@@ -8,6 +8,14 @@ import { expect, test } from "@playwright/test";
 
 });
 
+  await page.goto("/");
+
+  await expect(page.getByText("12.400+")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Sunucular" })).toHaveCount(0);
+
+
+});
+
 test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
   await page.goto("/login");
 

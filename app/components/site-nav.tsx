@@ -5,8 +5,15 @@ import { usePreferences } from "../i18n/context";
 import { PRODUCT_CATEGORIES } from "../data/products";
 import { useSessionHint } from "../api/auth";
 
+// Karşılaştırma tablosu sayfa içinde kalır; tek ürünlü MVP'de ana
+// navigasyonu gereksiz bir bağlantıyla kalabalıklaştırmıyoruz.
+export const NAV_LINKS: ReadonlyArray<{
+  to: string;
 
 const PRIMARY_PRODUCTS = PRODUCT_CATEGORIES.filter((category) =>
+  // VPS/VDS paketleri veri tabanında da pasif. Sağlama ve teslim hattı
+  // kurulmadan navigasyonda satılabilir bir ürün gibi göstermiyoruz.
+  ["container"].includes(category.id),
 );
 
 function shortProductName(id: string) {
