@@ -108,6 +108,7 @@ const en: Dictionary = {
 
   "auth.backHome": "Home",
   "auth.quote":
+  "auth.proof2": "Automatic project detection and setup",
   "auth.loginTitleA": "Welcome",
   "auth.loginTitleB": "back",
   "auth.loginSubtitle":
@@ -231,6 +232,7 @@ const zh: Dictionary = {
   "features.lead":
   "features.nvme.body":
   "features.ssl.body":
+  "features.backup.body":
   "features.location.body":
   "features.git.title": "使用 Git 部署",
   "features.git.body":
@@ -295,6 +297,7 @@ const zh: Dictionary = {
   "footer.rights": "© 2026 DeployVera — 保留所有权利",
 
   "auth.backHome": "首页",
+  "auth.proof2": "自动识别项目并完成部署",
   "auth.loginTitleA": "欢迎",
   "auth.loginTitleB": "回来",
   "auth.loginSubtitle": "登录您的账户，继续管理您的服务。",
