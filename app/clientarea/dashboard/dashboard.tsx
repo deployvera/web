@@ -21,10 +21,46 @@ export default function Dashboard() {
   const { t, lang, pick } = usePreferences();
   const { user } = useAuth();
 
+  // Bu iki uç birbirinden bağımsızdır. Bir dağıtım sorgusu bozulduğunda
+  // kullanıcının hizmetlerini de gizlemek, tek arızayı tüm panele yayıyordu.
+  const servicesState = useApi(() => api.services().then((result) => result.services), []);
+  const deploymentsState = useApi(
+    () => api.deployments().then((result) => result.deployments),
     [],
   );
 
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
+  const services = servicesState.data ?? [];
+  const deployments = deploymentsState.data ?? [];
+  const active = services.filter((service) => service.status === "ACTIVE");
+  const live = deployments.filter((deployment) => deployment.status === "LIVE");
+  const quota = active.reduce((total, service) => total + service.app_quota, 0);
+  const initialLoading =
+    servicesState.loading &&
+    deploymentsState.loading &&
+    servicesState.data === undefined &&
+    deploymentsState.data === undefined;
+
+    {
+      label: t("panel.activeServices"),
+      value: servicesState.data ? active.length : "—",
+      icon: Server,
+      to: "/clientarea/services",
+    },
+    {
+      label: t("panel.liveApps"),
+      value: deploymentsState.data ? live.length : "—",
+    },
+    {
+      label: t("panel.quotaLeft"),
+      value:
+        servicesState.data && deploymentsState.data
+          ? Math.max(0, quota - deployments.length)
+          : "—",
+      icon: Rocket,
+      to: "/clientarea/deployments/new",
+    },
+  ];
 
   return (
       <PageHeader
@@ -32,14 +68,20 @@ export default function Dashboard() {
         description={t("panel.welcomeLead")}
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <RefreshButton
+              onRefresh={async () => {
+              }}
+              lastLoadedAt={Math.max(
+                servicesState.lastLoadedAt ?? 0,
+                deploymentsState.lastLoadedAt ?? 0,
+              ) || null}
+            />
             <Link
           </div>
         }
       />
 
-      >
-
-
+      ) : (
               </div>
 
                 <div className="flex items-center justify-between">
@@ -51,8 +93,26 @@ export default function Dashboard() {
                   </Link>
                 </div>
 
+                {servicesState.error ? (
+                    {t(servicesState.error.key, servicesState.error.vars)}
+                  </Card>
+                ) : services.length === 0 ? (
+                  <div className="mt-4">
+                    <EmptyState
+                      icon={<Server size={26} />}
+                      action={
+                        <Link
+                          to="/clientarea/order"
+                        >
+                        </Link>
+                      }
+                    />
+                  </div>
+                ) : (
                           </div>
 
+                  </div>
+                )}
               </section>
 
                 <section>
@@ -67,9 +127,10 @@ export default function Dashboard() {
                         </span>
                       </Link>
                     ))}
-                  </Card>
                 </section>
               )}
+        </div>
+      )}
     </div>
   );
 }

@@ -596,6 +596,10 @@ export const manageTr = {
   "err.userNotFound": "Bu e-posta ile bir hesap bulunamadı.",
   "err.resendCooldown": "Yeni kod istemek için {seconds} saniye bekleyin.",
   "err.unknown": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
+  "err.servicesUnavailable":
+    "Hizmetleriniz şu anda yüklenemedi. Diğer panel bölümlerini kullanmaya devam edebilirsiniz.",
+  "err.deploymentsUnavailable":
+    "Dağıtımlarınız şu anda yüklenemedi. Hizmetleriniz etkilenmedi; biraz sonra yenileyin.",
   "err.rateLimited":
   "err.sessionExpired": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
   "err.sessionRevoked":
@@ -1063,7 +1067,8 @@ export const manageEn: ManageDict = {
     "Invalid repository URL. Enter a public address starting with https://.",
   "err.quotaExceeded": "This service has reached its deployment quota.",
   "err.serviceInactive": "The service is not active.",
-  "err.ticketNotReplyable":
+  "err.planNotDeployable": "This plan does not support container deployments.",
+  "err.coolifyDown":
   "err.profileBirthdate":
   "err.paymentNotConfigured":
   "err.paymentProfileIncomplete":
@@ -1603,6 +1608,8 @@ export const manageZh: ManageDict = {
   "err.userNotFound": "未找到使用该邮箱的账户。",
   "err.resendCooldown": "请等待 {seconds} 秒后再获取新验证码。",
   "err.unknown": "出现异常，请重试。",
+  "err.servicesUnavailable": "暂时无法加载您的服务，您仍可继续使用面板的其他部分。",
+  "err.deploymentsUnavailable": "暂时无法加载部署。您的服务不受影响，请稍后刷新。",
   "err.sessionExpired": "登录状态已过期，请重新登录。",
   "err.sessionRevoked": "出于安全原因，您的所有会话已关闭，请重新登录。",
   "err.ticketNotFound": "未找到支持工单。",
