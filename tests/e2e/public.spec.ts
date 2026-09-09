@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+  await page.goto("/");
+
+});
+
 test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
   await page.goto("/login");
 
