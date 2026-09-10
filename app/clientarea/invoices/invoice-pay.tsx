@@ -134,6 +134,11 @@ type PayFormProps = {
         </div>
       )}
 
+      {returnStatus === "review" && (
+          <p className="text-sm leading-relaxed text-fg">{t("iv.paymentReview")}</p>
+        </div>
+      )}
+
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
         <Card className="p-5 sm:p-6">
             {free ? (
