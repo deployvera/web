@@ -119,6 +119,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.invoiceNotPayable" };
     case "PAYMENT_NOT_CONFIGURED":
       return { key: "err.paymentNotConfigured" };
+    case "PAYMENTS_DISABLED":
+      return { key: "err.paymentsDisabled" };
     case "PAYMENT_PROFILE_INCOMPLETE":
       return { key: "err.paymentProfileIncomplete" };
     case "PURCHASE_PROFILE_INCOMPLETE":

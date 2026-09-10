@@ -636,6 +636,8 @@ export const manageTr = {
   "err.invoiceNotPayable": "Bu fatura şu anda ödenemez.",
   "err.paymentNotConfigured":
     "Ödeme sağlayıcısı henüz yapılandırılmadı. Lütfen daha sonra tekrar deneyin.",
+  "err.paymentsDisabled":
+    "Online ödeme sağlayıcısı onay sürecinde. Gerçek tahsilat henüz açılmadı.",
   "err.paymentProfileIncomplete":
     "Ödeme için ad, soyad, telefon, TC kimlik no ve adres bilgilerinizin profilde eksiksiz olması gerekiyor.",
   "err.purchaseProfileIncomplete":
@@ -1698,6 +1700,7 @@ export const manageZh: ManageDict = {
   "err.alreadyPaid": "该账单已支付。",
   "err.invoiceNotPayable": "该账单当前无法支付。",
   "err.paymentNotConfigured": "支付服务尚未配置，请稍后再试。",
+  "err.paymentsDisabled": "在线支付服务仍在审核中，尚未启用真实扣款。",
   "err.paymentProfileIncomplete": "支付前请完善个人资料中的姓名、电话、身份证号和地址信息。",
   "err.purchaseProfileIncomplete": "下单前请完善必填的账单及身份资料。",
   "pa.encryptionNotice":
