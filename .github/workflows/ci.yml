@@ -12,6 +12,7 @@ jobs:
         with:
           cache: npm
       - run: npm ci
+      - name: Production dependency vulnerability audit
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium

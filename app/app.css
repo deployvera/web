@@ -71,6 +71,7 @@ html {
  * `revert-layer` yamasına gerek yok.
  */
 @layer base {
+  body {
     transition:
   }
 }

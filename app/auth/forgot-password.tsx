@@ -65,6 +65,7 @@ export default function ForgotPassword() {
             name="email"
             type="email"
             autoComplete="email"
+            placeholder={t("auth.emailPlaceholder")}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             error={error}

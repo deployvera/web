@@ -8,7 +8,12 @@ import { useSessionHint } from "../api/auth";
 // Karşılaştırma tablosu sayfa içinde kalır; tek ürünlü MVP'de ana
 // navigasyonu gereksiz bir bağlantıyla kalabalıklaştırmıyoruz.
 export const NAV_LINKS: ReadonlyArray<{
+  key: "nav.about" | "nav.help";
   to: string;
+}> = [
+  { key: "nav.about", to: "/about" },
+  { key: "nav.help", to: "/help" },
+];
 
 const PRIMARY_PRODUCTS = PRODUCT_CATEGORIES.filter((category) =>
   // VPS/VDS paketleri veri tabanında da pasif. Sağlama ve teslim hattı

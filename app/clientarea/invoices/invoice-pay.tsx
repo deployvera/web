@@ -55,6 +55,7 @@ type PayFormProps = {
   const [paid, setPaid] = useState(invoice.status === "PAID");
   const [pending, setPending] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
+  const [agreementsAccepted, setAgreementsAccepted] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
   const reference = invoice.payments[0]?.id ?? null;
 
@@ -63,6 +64,7 @@ type PayFormProps = {
     setPending(true);
     setError(null);
     try {
+      const result = await api.payInvoice(invoice.id, free || agreementsAccepted);
       if (result.paymentPageUrl) {
         // Kart bilgisi hiç bize gelmiyor: müşteri doğrudan Iyzico'nun
         // barındırdığı ödeme sayfasına yönlendiriliyor. `pending` kasıtlı
@@ -159,6 +161,19 @@ type PayFormProps = {
                   </Link>
                 )}
               </div>
+            )}
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-panel-border bg-panel-bg p-4 text-xs leading-relaxed text-panel-muted">
+                <input
+                  type="checkbox"
+                  required
+                  checked={agreementsAccepted}
+                  onChange={(event) => setAgreementsAccepted(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+                />
+                <span>
+                </span>
+              </label>
             )}
 
 

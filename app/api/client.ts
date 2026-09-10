@@ -772,6 +772,8 @@ export type DeviceSession = {
 };
 
 export const api = {
+  health: () => request<{ status: string; timestamp: string }>("/health"),
+
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
       body: { ...input, theme: currentMailTheme() },
@@ -779,10 +781,14 @@ export const api = {
 
   /** `remember` sunucuda refresh çerezinin kalıcı mı olacağını belirler. */
   login: (email: string, password: string, remember: boolean) =>
+    request<LoginResponse>("/login", {
+      body: { email, password, remember, lang: currentMailLanguage(), theme: currentMailTheme() },
+    }),
 
   /** Girişin ikinci adımı: kod doğruysa oturum burada açılıyor. */
   loginMfa: (challengeToken: string, code: string, remember: boolean) =>
     request<SessionResponse | PasswordChangeRequired>("/login/mfa", {
+      body: { challengeToken, code, remember, lang: currentMailLanguage(), theme: currentMailTheme() },
     }),
 
   /** Zorunlu şifre değişikliği; başarılıysa oturum burada açılıyor. */
@@ -792,6 +798,7 @@ export const api = {
     remember: boolean,
   ) =>
     request<SessionResponse>("/login/change-password", {
+      body: { changeToken, password, remember, lang: currentMailLanguage(), theme: currentMailTheme() },
     }),
 
   passwordPolicy: () =>
@@ -864,17 +871,12 @@ export const api = {
       auth: true,
     }),
 
-  // --- katalog ve hizmetler ---
 
-    const query = new URLSearchParams();
-    if (options.category) query.set("category", options.category);
-    if (options.includeUnavailable) query.set("includeUnavailable", "true");
-    const suffix = query.size ? `?${query}` : "";
-  },
 
     ),
 
       auth: true,
+      unlock: true,
     }),
 
   // --- faturalar ---
@@ -886,8 +888,11 @@ export const api = {
     request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
 
   /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
+  payInvoice: (id: string, agreementsAccepted = false) =>
       method: "POST",
+      body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
+      unlock: true,
     }),
 
   // --- destek talepleri ---
@@ -916,10 +921,12 @@ export const api = {
     request<{ github: GitHubStatus }>("/github/status", { auth: true }),
 
   githubConnect: () =>
+    request<{ url: string }>("/github/connect", { method: "POST", auth: true, unlock: true }),
 
   githubRepositories: () =>
     request<{ repositories: GitHubRepository[] }>("/github/repositories", {
       auth: true,
+      unlock: true,
     }),
 
 
@@ -939,6 +946,7 @@ export const api = {
   deployment: (id: string) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
       auth: true,
+      unlock: true,
     }),
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
@@ -946,6 +954,7 @@ export const api = {
       {
         body: input,
         auth: true,
+        unlock: true,
       },
     ),
 
@@ -954,12 +963,14 @@ export const api = {
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
       body: { force },
       auth: true,
+      unlock: true,
     }),
 
   deploymentAction: (id: string, action: "start" | "stop" | "restart") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/${action}`, {
       method: "POST",
       auth: true,
+      unlock: true,
     }),
 
   /** Coolify'daki gerçek durumu okuyup kaydı tazeler — yoklama için. */
@@ -967,18 +978,21 @@ export const api = {
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/sync`, {
       method: "POST",
       auth: true,
+      unlock: true,
     }),
 
     request<{ logs: { logs?: string } | string }>(
       `/deployments/${id}/logs?lines=${lines}`,
       {
         auth: true,
+        unlock: true,
       },
     ),
 
     request<{ status: string }>(`/deployments/${id}`, {
       method: "DELETE",
       auth: true,
+      unlock: true,
     }),
 
   // --- yönetim ---
@@ -1135,9 +1149,14 @@ export const api = {
       { auth: true, unlock: true },
     ),
 
-
+  // --- ortam değişkenleri ---
 
       auth: true,
+      unlock: true,
+    }),
+
+      auth: true,
+      unlock: true,
     }),
 
 
@@ -1146,10 +1165,12 @@ export const api = {
     ),
 
       auth: true,
+      unlock: true,
     }),
 
       method: "DELETE",
       auth: true,
+      unlock: true,
     }),
 };
 
@@ -1174,4 +1195,9 @@ export function currentMailTheme(): "light" | "dark" | undefined {
   }
 
   return undefined;
+}
+
+  if (typeof document === "undefined") return "tr";
+  const raw = document.cookie.match(/(?:^|; )deployvera_lang=([^;]*)/)?.[1];
+  const value = raw ? decodeURIComponent(raw) : "";
 }

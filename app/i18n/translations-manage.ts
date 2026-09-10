@@ -129,6 +129,7 @@ export const manageTr = {
   "dp.lead":
     "GitHub deponuza bağlı konteyner uygulamalarınız. Push ettiğinizde otomatik derlenir ve yayına alınır.",
   "dp.newApp": "Yeni uygulama",
+  "dp.appPlaceholder": "servisim",
   "dp.live": "Yayında",
   "dp.building": "Derleniyor",
   "dp.failed": "Başarısız",
@@ -415,6 +416,7 @@ export const manageTr = {
   "dp.service": "Hizmet",
   "dp.serviceHint": "Dağıtım bu hizmetin kaynak limitlerini kullanır.",
   "dp.repoUrl": "Depo adresi",
+  "dp.repoPlaceholder": "https://github.com/kullanici/servisim",
   "dp.repoHint": "Herkese açık bir HTTPS deposu.",
   "dp.source": "Depo kaynağı",
   "dp.publicRepository": "Herkese açık depo",
@@ -552,9 +554,16 @@ export const manageTr = {
   "iv.confirmFree": "Ücretsiz olarak onayla",
   "iv.payNow": "{amount} öde",
   "iv.redirectNotice":
+    "Ödeme bilgilerinizi iyzico'nun güvenli sayfasında gireceksiniz; kart numaranız DeployVera sunucularına hiç ulaşmaz.",
+  "iv.agreementBefore": "Ön bilgilendirmeyi,",
+  "iv.preInformation": "Ön Bilgilendirme Formu'nu",
+  "iv.distanceSales": "Mesafeli Satış Sözleşmesi'ni",
+  "iv.refundPolicy": "İptal ve İade Koşulları'nı",
+  "iv.agreementAfter": "okudum; dijital hizmetin ödeme onayından sonra hemen kurulmasını kabul ediyorum.",
   "iv.redirecting": "Ödeme sayfasına yönlendiriliyorsunuz…",
   "iv.paymentFailed": "Ödemeniz tamamlanamadı ya da iptal edildi. Tekrar deneyebilirsiniz.",
   "iv.paymentError": "Ödeme sonucu doğrulanamadı. Lütfen tekrar deneyin.",
+  "iv.paymentReview": "Ödemeniz güvenlik incelemesinde. Sonuç iyzico tarafından kesinleştiğinde faturanız otomatik güncellenecek; bu sırada yeniden ödeme yapmayın.",
   "iv.completeProfile": "Profili tamamla",
   "iv.successTitle": "Ödemeniz alındı",
   "iv.successLead":
@@ -640,6 +649,9 @@ export const manageTr = {
     "Online ödeme sağlayıcısı onay sürecinde. Gerçek tahsilat henüz açılmadı.",
   "err.paymentProfileIncomplete":
     "Ödeme için ad, soyad, telefon, TC kimlik no ve adres bilgilerinizin profilde eksiksiz olması gerekiyor.",
+  "err.agreementsRequired": "Ödemeye devam etmek için sözleşmeleri ve hizmetin hemen kurulmasını onaylayın.",
+  "err.adminUnlockRequired": "Yönetici hesabındaki altyapı işlemleri için önce yönetim panelinin kilidini açın.",
+  "err.authorizationUnavailable": "Yetki doğrulaması şu anda kullanılamıyor. Güvenlik nedeniyle işlem başlatılmadı.",
   "err.purchaseProfileIncomplete":
     "Sipariş vermeden önce zorunlu fatura ve kimlik bilgilerinizi tamamlayın.",
   "pa.encryptionNotice":
@@ -778,6 +790,7 @@ export const manageEn: ManageDict = {
   "dp.lead":
     "Your container apps connected to GitHub. Every push builds and ships automatically.",
   "dp.newApp": "New app",
+  "dp.appPlaceholder": "my-service",
   "dp.live": "Live",
   "dp.building": "Building",
   "dp.failed": "Failed",
@@ -1059,6 +1072,7 @@ export const manageEn: ManageDict = {
   "dp.service": "Service",
   "dp.serviceHint": "The deployment uses this service's resource limits.",
   "dp.repoUrl": "Repository URL",
+  "dp.repoPlaceholder": "https://github.com/username/my-service",
   "dp.repoHint": "A public HTTPS repository.",
   "dp.source": "Repository source",
   "dp.publicRepository": "Public repository",
@@ -1138,6 +1152,8 @@ export const manageEn: ManageDict = {
   "svc.status.SUSPENDED": "Suspended",
   "svc.status.CANCELLED": "Cancelled",
   "svc.status.TERMINATED": "Terminated",
+  "pa.encryptionNotice":
+  "pa.nationalIdPurchaseHint":
   "err.paymentProviderError":
 
 };
@@ -1250,6 +1266,7 @@ export const manageZh: ManageDict = {
   "dp.title": "部署",
   "dp.lead": "已连接 GitHub 的容器应用。每次 push 都会自动构建并上线。",
   "dp.newApp": "新建应用",
+  "dp.appPlaceholder": "my-service",
   "dp.live": "运行中",
   "dp.building": "构建中",
   "dp.failed": "失败",
@@ -1511,6 +1528,7 @@ export const manageZh: ManageDict = {
   "dp.service": "服务",
   "dp.serviceHint": "部署将使用该服务的资源上限。",
   "dp.repoUrl": "仓库地址",
+  "dp.repoPlaceholder": "https://github.com/username/my-service",
   "dp.repoHint": "公开的 HTTPS 仓库。",
   "dp.source": "仓库来源",
   "dp.publicRepository": "公开仓库",
@@ -1628,9 +1646,16 @@ export const manageZh: ManageDict = {
   "iv.freeNotice": "此账单属于管理员账户，金额为 ₺0。无需支付信息，确认即可。",
   "iv.confirmFree": "确认为免费",
   "iv.payNow": "支付 {amount}",
+  "iv.redirectNotice": "您将在 iyzico 的安全页面上填写支付信息，卡号不会经过 DeployVera。",
+  "iv.agreementBefore": "我已阅读合同前信息、",
+  "iv.preInformation": "合同前信息表",
+  "iv.distanceSales": "远程销售协议",
+  "iv.refundPolicy": "取消与退款政策",
+  "iv.agreementAfter": "并同意数字服务在付款确认后立即开通。",
   "iv.redirecting": "正在跳转到支付页面…",
   "iv.paymentFailed": "支付未完成或已取消，您可以重试。",
   "iv.paymentError": "无法核实支付结果，请重试。",
+  "iv.paymentReview": "您的付款正在接受安全审核。iyzico 确认结果后账单会自动更新；在此期间请勿重复付款。",
   "iv.completeProfile": "完善个人资料",
   "iv.successTitle": "支付成功",
   "iv.successLead":
@@ -1702,6 +1727,9 @@ export const manageZh: ManageDict = {
   "err.paymentNotConfigured": "支付服务尚未配置，请稍后再试。",
   "err.paymentsDisabled": "在线支付服务仍在审核中，尚未启用真实扣款。",
   "err.paymentProfileIncomplete": "支付前请完善个人资料中的姓名、电话、身份证号和地址信息。",
+  "err.agreementsRequired": "继续付款前，请接受协议并同意立即开通服务。",
+  "err.adminUnlockRequired": "管理员账户执行基础设施操作前，请先解锁管理面板。",
+  "err.authorizationUnavailable": "暂时无法完成权限验证。出于安全原因，该操作未启动。",
   "err.purchaseProfileIncomplete": "下单前请完善必填的账单及身份资料。",
   "pa.encryptionNotice":
   "err.paymentProviderError": "暂时无法连接支付服务商，请稍后重试。",

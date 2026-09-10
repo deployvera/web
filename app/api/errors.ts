@@ -123,6 +123,12 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.paymentsDisabled" };
     case "PAYMENT_PROFILE_INCOMPLETE":
       return { key: "err.paymentProfileIncomplete" };
+    case "AGREEMENTS_REQUIRED":
+      return { key: "err.agreementsRequired" };
+    case "ADMIN_UNLOCK_REQUIRED":
+      return { key: "err.adminUnlockRequired" };
+    case "AUTHORIZATION_UNAVAILABLE":
+      return { key: "err.authorizationUnavailable" };
     case "PURCHASE_PROFILE_INCOMPLETE":
       return { key: "err.purchaseProfileIncomplete" };
     case "PAYMENT_PROVIDER_ERROR":

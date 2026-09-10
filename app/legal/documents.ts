@@ -7,6 +7,7 @@
  */
 
 export const COMPANY = {
+  legalName: "Yusuf Celal Çelik Bilişim ve İnternet Hizmetleri",
   brand: "DeployVera",
   mersis: "Kuruluş ve vergi tescil süreci devam etmektedir",
   taxNumber: "Kuruluş ve vergi tescil süreci devam etmektedir",
@@ -208,6 +209,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         heading: "3. Cayma Hakkı",
         body: [
           "Mesafeli Sözleşmeler Yönetmeliği m.15/1-ğ uyarınca, elektronik ortamda anında ifa edilen hizmetlerde cayma hakkı bulunmamaktadır.",
+          "DeployVera'nın mevzuattan doğan haklara ek olarak sunduğu iade başvuru süresi, kapsamı ve istisnaları İptal ve İade Koşulları belgesinde açıklanır.",
         ],
       },
       {
@@ -248,8 +250,76 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "İade talepleri müşteri paneli üzerinden destek talebi açılarak iletilir. Onaylanan iadeler, ödemenin yapıldığı yönteme 3-10 iş günü içinde aktarılır.",
         ],
       },
+    ],
+  },
+  {
+    slug: "delivery-and-provisioning",
+    summary: L(
+      "Dijital hizmetin ne zaman, nasıl ve hangi koşullarda kullanıma açıldığını açıklar.",
+      "Explains when and how the digital service is provisioned and made available.",
+    ),
+    updated: "10 Eylül 2026",
+    sections: [
       {
+        heading: "1. Teslimat Yöntemi",
         body: [
+          "DeployVera fiziksel ürün göndermez. Satın alınan barındırma hizmeti, ödeme onayı ve güvenlik kontrollerinin ardından müşteri hesabında elektronik olarak kullanıma açılır.",
+        ],
+      },
+      {
+        heading: "2. Kurulum Süresi",
+        body: [
+          "Otomatik kuruluma uygun Docker paketleri kural olarak ödeme onayından sonra birkaç dakika içinde hazırlanır. Sağlayıcı, depo veya altyapı kaynaklı gecikmelerde durum panelde gösterilir ve müşteri bilgilendirilir.",
+        ],
+      },
+      {
+        heading: "3. Teslimin Tamamlanması",
+        body: [
+          "Hizmetin panelde aktif görünmesi ve erişim/dağıtım bilgilerinin hesaba tanımlanması elektronik teslim sayılır. Müşteri, eksik veya hatalı kurulumları destek talebiyle bildirebilir.",
+        ],
+      },
+      {
+        heading: "4. İptal ve İade",
+        body: [
+          "İade kapsamı, istisnalar ve başvuru yolu İptal ve İade Koşulları belgesinde açıklanır. İade, onaylandıktan sonra ödemenin yapıldığı araca gönderilir.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "pre-information-form",
+    summary: L(
+      "Sipariş öncesi satıcı, hizmet, toplam bedel, ifa ve başvuru yollarına ilişkin temel bilgiler.",
+      "Key information about the seller, service, total price, performance and complaint channels before ordering.",
+    ),
+    updated: "10 Eylül 2026",
+    sections: [
+      {
+        heading: "1. Sağlayıcı",
+        list: [
+          `Unvan: ${COMPANY.legalName}`,
+          `Adres: ${COMPANY.address}`,
+          `E-posta: ${COMPANY.email}`,
+          `Telefon: ${COMPANY.phone}`,
+          `Tescil durumu: ${COMPANY.registrationStatus}`,
+        ],
+      },
+      {
+        heading: "2. Hizmet ve Toplam Bedel",
+        body: [
+          "Hizmetin temel nitelikleri, dönemsel fiyatı, KDV ve ödenecek toplam tutar sipariş ile ödeme ekranlarında ödeme emrinden hemen önce gösterilir. Müşteri bu özeti kontrol etmeden ödeme başlatamaz.",
+        ],
+      },
+      {
+        heading: "3. İfa, Cayma ve İade",
+        body: [
+          "Müşterinin açık onayıyla dijital hizmet ödeme onayından sonra hemen kurulmaya başlanır. Cayma hakkı, istisnalar ve DeployVera'nın sunduğu varsa ek iade imkânları Mesafeli Satış Sözleşmesi ile İptal ve İade Koşulları'nda açıklanır.",
+        ],
+      },
+      {
+        heading: "4. Başvuru ve Şikâyet",
+        body: [
+          `Müşteri destek talebini panelden veya ${COMPANY.email} adresinden iletebilir. Tüketici işlemlerinde Tüketici Hakem Heyeti ve Tüketici Mahkemesine başvuru hakları saklıdır.`,
         ],
       },
     ],
@@ -272,14 +342,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         list: [
       },
       {
+        heading: "3. İstatistik ve Reklam Çerezleri",
         body: [
         ],
       },
       {
-        body: [
-        ],
-      },
-      {
+        heading: "4. Tercihlerin Yönetimi",
         body: [
         ],
       },
@@ -288,14 +356,21 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   {
     slug: "sla",
     summary: L(
+      "Erişilebilirlik hedefi, ölçüm yöntemi ve kapsam dışı durumlar.",
+      "Availability targets, measurement and exclusions.",
     ),
     updated: "1 Eylül 2026",
     sections: [
       {
+        heading: "1. Erişilebilirlik Hedefi",
         body: [
+          "Ağ ve sunucu altyapısı için aylık %99,9 erişilebilirlik hedeflenir. Bu bir hizmet kredisi veya kesintisiz çalışma garantisi değildir; bağlayıcı bir SLA yalnız sipariş özetinde ayrıca ve açıkça sunulursa geçerlidir.",
         ],
       },
       {
+        heading: "2. Ölçüm",
+        body: [
+          "Erişilebilirlik, DeployVera'nın hizmet uçlarına ait sunucu tarafı kayıtları ve izleme verileri üzerinden aylık olarak değerlendirilir. Müşteri uygulamasının kendi hataları erişilebilirlik hesabına dâhil edilmez.",
         ],
       },
       {
@@ -307,7 +382,9 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        heading: "4. Bildirim",
         body: [
+          "Erişilebilirlik sorunu destek talebiyle bildirilebilir. Sipariş özetinde ayrıca bir hizmet kredisi programı tanımlanmamışsa otomatik kredi hakkı doğmaz; tüketicinin emredici mevzuattan kaynaklanan hakları saklıdır.",
         ],
       },
     ],

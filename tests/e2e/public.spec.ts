@@ -44,12 +44,28 @@ test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Tekrar hoş geldiniz" })).toBeVisible();
   await expect(page.getByLabel("E-posta adresi")).toBeVisible();
+  await expect(page.getByLabel("E-posta adresi")).toHaveAttribute("placeholder", "ornek@sirket.com");
   await expect(page.getByLabel("Şifre", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Giriş yap" })).toBeEnabled();
   await expect(page.getByRole("link", { name: "Şifremi unuttum" })).toHaveAttribute(
     "href",
     "/forgot-password",
   );
+});
+
+test("kurumsal ve ödeme öncesi belge sayfaları gerçek içerikle açılır", async ({ page }) => {
+  const pages = [
+    ["/contact", "Bize ulaşın."],
+    ["/help", "Sorununuz için doğru yolu bulun."],
+    ["/status", "DeployVera servis erişimi"],
+    ["/legal/pre-information-form", "Ön Bilgilendirme Formu"],
+    ["/legal/delivery-and-provisioning", "Dijital Teslimat ve Kurulum Koşulları"],
+  ] as const;
+
+  for (const [url, heading] of pages) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { name: heading, exact: false }).first()).toBeVisible();
+  }
 });
 
 test("oturumsuz müşteri yolu girişe, gizli yönetici yolu 404'e gider", async ({ page }) => {

@@ -1,6 +1,9 @@
 
   route("about", "company/about.tsx"),
   route("contact", "company/contact.tsx"),
+  route("blog", "company/blog.tsx"),
+  route("help", "company/help.tsx"),
+  route("status", "company/status.tsx"),
 
   // Kimlik doğrulama
   route("login", "auth/login.tsx"),

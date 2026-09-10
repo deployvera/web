@@ -50,6 +50,12 @@ export function loader({ request }: Route.LoaderArgs) {
  * tüm rotalara aktarılır.
  */
 export function headers(_: Route.HeadersArgs) {
+  const configuredApi = import.meta.env.VITE_API_URL;
+  try {
+    if (configuredApi) apiOrigin = new URL(configuredApi).origin;
+  } catch {
+    // Bozuk build değişkeni CSP'yi genişletmesin; güvenli üretim adresinde kal.
+  }
   return {
     Vary: "Cookie, Accept-Language",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",

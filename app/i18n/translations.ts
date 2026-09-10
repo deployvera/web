@@ -21,6 +21,8 @@ const en: Dictionary = {
   "nav.home": "Home",
   "nav.openMenu": "Open menu",
   "nav.closeMenu": "Close menu",
+  "nav.about": "About",
+  "nav.help": "Help",
 
   "prefs.theme": "Theme",
   "prefs.themeLight": "Light",
@@ -126,7 +128,9 @@ const en: Dictionary = {
 
   "auth.backHome": "Home",
   "auth.quote":
+  "auth.proof1": "Refund requests within the first 30 days",
   "auth.proof2": "Automatic project detection and setup",
+  "auth.proof3": "Traceable deployments and tracked support tickets",
   "auth.loginTitleA": "Welcome",
   "auth.loginTitleB": "back",
   "auth.loginSubtitle":
@@ -134,6 +138,7 @@ const en: Dictionary = {
   "auth.noAccount": "Don't have an account?",
   "auth.createAccount": "Create one for free",
   "auth.email": "Email address",
+  "auth.emailPlaceholder": "name@company.com",
   "auth.password": "Password",
   "auth.remember": "Remember me",
   "auth.forgot": "Forgot password",
@@ -144,6 +149,7 @@ const en: Dictionary = {
   "auth.registerTitleA": "Create your",
   "auth.registerTitleB": "account",
   "auth.registerSubtitle":
+    "No setup fee; refund conditions are shown clearly before ordering.",
   "auth.hasAccount": "Already have an account?",
   "auth.doLogin": "Sign in",
   "auth.plan": "Plan",
@@ -230,6 +236,8 @@ const zh: Dictionary = {
   "nav.home": "首页",
   "nav.openMenu": "打开菜单",
   "nav.closeMenu": "关闭菜单",
+  "nav.about": "关于我们",
+  "nav.help": "帮助",
 
   "prefs.theme": "主题",
   "prefs.themeLight": "浅色",
@@ -334,13 +342,16 @@ const zh: Dictionary = {
   "footer.rights": "© 2026 DeployVera — 保留所有权利",
 
   "auth.backHome": "首页",
+  "auth.proof1": "首次 30 天内可申请退款",
   "auth.proof2": "自动识别项目并完成部署",
+  "auth.proof3": "可追踪部署与有记录的支持工单",
   "auth.loginTitleA": "欢迎",
   "auth.loginTitleB": "回来",
   "auth.loginSubtitle": "登录您的账户，继续管理您的服务。",
   "auth.noAccount": "还没有账户？",
   "auth.createAccount": "免费创建一个",
   "auth.email": "电子邮箱",
+  "auth.emailPlaceholder": "name@company.com",
   "auth.password": "密码",
   "auth.remember": "记住我",
   "auth.forgot": "忘记密码",
@@ -350,6 +361,7 @@ const zh: Dictionary = {
   "auth.passwordErrorShort8": "密码至少需要 8 个字符。",
   "auth.registerTitleA": "创建您的",
   "auth.registerTitleB": "账户",
+  "auth.registerSubtitle": "无安装费；退款条件会在下单前明确展示。",
   "auth.hasAccount": "已经有账户了？",
   "auth.doLogin": "去登录",
   "auth.plan": "套餐",
