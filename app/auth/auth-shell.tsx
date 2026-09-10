@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
+import { LanguageSelect } from "../components/preference-controls";
 
 type AuthShellProps = {
   title: ReactNode;
@@ -14,6 +15,14 @@ type AuthShellProps = {
 
   return (
       {/* Form tarafı */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <LanguageSelect />
+              className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg transition-colors"
+            >
+              <ArrowLeft size={15} />
+              <span className="hidden sm:inline">{t("auth.backHome")}</span>
+          </div>
         </div>
 
         <div className="flex-1 flex items-center justify-center py-12">
