@@ -7,7 +7,6 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 
-export default function DeploymentNew() {
   const { t } = usePreferences();
 
   return (
