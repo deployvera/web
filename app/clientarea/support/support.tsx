@@ -1,5 +1,6 @@
 import type { Route } from "./+types/support";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, type ApiDeployment, type ApiService, type ApiTicket, type TicketDepartment, type TicketPriority } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi } from "../../api/use-api";
 import { DateText } from "../../components/datetime";
@@ -19,8 +20,14 @@ const departmentKey = (value: TicketDepartment) => DEPARTMENTS.find(([item]) => 
 const badgeStatus = (status: ApiTicket["status"]) => status === "CLOSED" ? "closed" : status === "WAITING_CUSTOMER" ? "answered" : "open";
 
 export default function Support() {
+  const { t, pick } = usePreferences();
+  const [searchParams, setSearchParams] = useSearchParams();
   const state = useApi(() => api.tickets().then((result) => result.tickets), []);
+  const resources = useApi(() => Promise.all([api.services(), api.deployments()]).then(([services, deployments]) => ({ services: services.services, deployments: deployments.deployments })), []);
+  const [composing, setComposing] = useState(() => searchParams.get("new") === "1");
   const [priority, setPriority] = useState<TicketPriority>("NORMAL");
+  const [serviceId, setServiceId] = useState("");
+  const [deploymentId, setDeploymentId] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -33,6 +40,10 @@ export default function Support() {
     } catch (caught) { setError(apiMessage(caught)); }
     finally { setBusy(false); }
   };
+
+  const services = resources.data?.services ?? [];
+  const deployments = (resources.data?.deployments ?? []).filter((deployment) => !serviceId || deployment.service_id === serviceId);
+  const serviceName = (service: ApiService) => service.label?.trim() || pick(service.plan_name);
 
   return <div className="space-y-8">
     </form></Card>}

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLocation, useNavigate, useRouteLoaderData } from "react-router";
 import { usePreferences } from "../i18n/context";
 import {
   api,
@@ -57,6 +58,7 @@ export function useAuth(): AuthValue {
 export function RequireSession({ children }: { children: React.ReactNode }) {
   const { t } = usePreferences();
   const navigate = useNavigate();
+  const location = useLocation();
   const [status, setStatus] = useState<SessionStatus>("checking");
   const [user, setUser] = useState<SessionUser | null>(null);
   /** Çıkış sırasında "oturum koptu" yönlendirmesi tetiklenmesin. */
@@ -68,6 +70,7 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     const hint = readSessionHint();
     if (!hint) {
       setStatus("anonymous");
+      navigate(`/login?next=${encodeURIComponent(next)}`, { replace: true });
       return;
     }
 
@@ -99,7 +102,6 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
 
   // Süre dolmadan tazele: açık duran sekmede boşa giden 401 olmasın.
   useEffect(() => {
@@ -112,9 +114,9 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     onSessionLost((code) => {
       if (leaving.current) return;
       setStatus("anonymous");
+      navigate(`/login?reason=${reasonFor(code)}&next=${encodeURIComponent(next)}`, { replace: true });
     });
     return () => onSessionLost(null);
-  }, [navigate]);
 
     leaving.current = true;
     try {

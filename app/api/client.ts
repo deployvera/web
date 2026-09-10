@@ -556,6 +556,10 @@ export type ApiTicket = {
   created_at: string;
   updated_at: string;
   closed_at?: string | null;
+  service_id?: string | null;
+  service_label?: string | null;
+  deployment_id?: string | null;
+  deployment_name?: string | null;
   message_count?: string;
   messages?: ApiTicketMessage[];
   user_email?: string;
@@ -619,10 +623,6 @@ export type NewDeploymentInput = {
 
 };
 
-};
-
-/** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
-export type AdminCounts = {
   users: string;
   active_users: string;
   pending_users: string;
@@ -873,6 +873,7 @@ export const api = {
 
 
 
+
     ),
 
       auth: true,
@@ -907,6 +908,8 @@ export const api = {
     priority: TicketPriority;
     subject: string;
     message: string;
+    serviceId?: string;
+    deploymentId?: string;
   }) => request<{ ticket: ApiTicket }>("/tickets", { body: input, auth: true }),
 
   replyTicket: (id: string, message: string) =>
