@@ -11,6 +11,7 @@ export const COMPANY = {
   brand: "DeployVera",
   mersis: "Kuruluş ve vergi tescil süreci devam etmektedir",
   taxNumber: "Kuruluş ve vergi tescil süreci devam etmektedir",
+  email: "support@deployvera.com",
   kepAddress: "Kuruluş süreci tamamlandıktan sonra yayımlanacaktır",
   registrationStatus: "İşletmenin kuruluş ve vergi tescil süreci devam etmektedir.",
 };
