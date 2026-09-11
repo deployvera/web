@@ -20,7 +20,16 @@ export default function ServiceDetail() {
 
   const state = useApi(() => api.service(id), [id]);
 
+  const cancel = async () => {
+    finally { setMutation(null); }
+  };
 
+  const remove = async () => {
+    if (confirmation !== "DELETE") return;
+    finally { setMutation(null); }
+  };
+
+  return (
       <AsyncSection state={state}>
         {({ service, deployments }: { service: ApiService; deployments: ApiDeployment[] }) => {
           const container = service.plan_kind === "CONTAINER";
@@ -35,6 +44,7 @@ export default function ServiceDetail() {
                   )}
                   )}
               )}
+
           );
         }}
       </AsyncSection>

@@ -497,6 +497,15 @@ export const manageTr = {
   "svc.status.CANCELLED": "İptal edildi",
   "svc.status.TERMINATED": "Kapatıldı",
   "svc.renews": "Yenileme",
+  "svc.dangerZone": "Hizmet yönetimi",
+  "svc.cancelService": "Hizmeti iptal et",
+  "svc.cancelling": "İptal ediliyor…",
+  "svc.cancelLead": "İptal, yeni dönem yenilemesini durdurur. Kalıcı kaynak silme ayrıca onaylanır.",
+  "svc.cancelConfirm": "Bu hizmetin yenilenmesini iptal etmek istediğinize emin misiniz?",
+  "svc.deleteResources": "Kaynakları kalıcı sil",
+  "svc.deleting": "Siliniyor…",
+  "svc.deleteConfirm": "Kalıcı silmeyi onaylamak için DELETE yazın.",
+  "svc.actionFailed": "İşlem tamamlanamadı. Dağıtımları kontrol edip tekrar deneyin.",
 
   // --- Panel: hizmet detayı ---
   "sd.back": "Tüm hizmetler",
@@ -1152,6 +1161,7 @@ export const manageEn: ManageDict = {
   "svc.status.SUSPENDED": "Suspended",
   "svc.status.CANCELLED": "Cancelled",
   "svc.status.TERMINATED": "Terminated",
+  "err.purchaseProfileIncomplete":
   "pa.encryptionNotice":
   "pa.nationalIdPurchaseHint":
   "err.paymentProviderError":
@@ -1595,6 +1605,15 @@ export const manageZh: ManageDict = {
   "svc.status.CANCELLED": "已取消",
   "svc.status.TERMINATED": "已终止",
   "svc.renews": "续费日",
+  "svc.dangerZone": "服务管理",
+  "svc.cancelService": "取消服务",
+  "svc.cancelling": "正在取消…",
+  "svc.cancelLead": "取消将停止下一周期续费；永久删除资源需要单独确认。",
+  "svc.cancelConfirm": "确定要取消此服务的续费吗？",
+  "svc.deleteResources": "永久删除资源",
+  "svc.deleting": "正在删除…",
+  "svc.deleteConfirm": "输入 DELETE 以确认永久删除。",
+  "svc.actionFailed": "操作未完成，请检查部署后重试。",
 
   "sd.back": "全部服务",
   "sd.overview": "概览",

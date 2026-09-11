@@ -872,31 +872,10 @@ export const api = {
       body: { email, theme: currentMailTheme() },
     }),
 
-  resetPassword: (token: string, password: string) =>
-    request<{ status: string }>("/reset-password", {
-      body: { token, password },
-    }),
-
-  me: () => request<MeResponse>("/me", { auth: true }),
-
-
-  sessions: () =>
-    request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
-
-  loginEvents: () =>
-    request<{ events: LoginEvent[] }>("/login-events", { auth: true }),
-
-  revokeSession: (id: string) =>
-    request<{ status: string }>(`/sessions/${id}`, {
-      method: "DELETE",
-      auth: true,
-    }),
-
-
-
-
     ),
 
+      method: "DELETE",
+      body: { confirmation: "DELETE" },
       auth: true,
       unlock: true,
     }),
