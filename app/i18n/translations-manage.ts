@@ -427,6 +427,9 @@ export const manageTr = {
   "dp.githubPrivate": "Özel",
   "dp.githubConnectedAs": "Bağlı GitHub hesabı:",
   "dp.githubManageAccess": "GitHub App depo erişimini yönet",
+  "dp.githubUseAnother": "Bağlantıyı kes ve başka hesap kullan",
+  "dp.githubDisconnectConfirm":
+    "GitHub bağlantınız kesilecek. Mevcut dağıtımlarınız silinmez. Devam edilsin mi?",
   "dp.githubConnectLead":
     "Özel depolarınızı listelemek için GitHub hesabınızı güvenli biçimde bağlayın.",
   "dp.githubConnect": "GitHub'a bağlan",
@@ -1092,6 +1095,9 @@ export const manageEn: ManageDict = {
   "dp.githubPrivate": "Private",
   "dp.githubConnectedAs": "Connected GitHub account:",
   "dp.githubManageAccess": "Manage GitHub App repository access",
+  "dp.githubUseAnother": "Disconnect and use another account",
+  "dp.githubDisconnectConfirm":
+    "Your GitHub connection will be removed. Existing deployments will not be deleted. Continue?",
   "dp.githubConnectLead":
     "Connect GitHub securely to list your private repositories.",
   "dp.githubConnect": "Connect GitHub",
@@ -1161,6 +1167,7 @@ export const manageEn: ManageDict = {
   "svc.status.SUSPENDED": "Suspended",
   "svc.status.CANCELLED": "Cancelled",
   "svc.status.TERMINATED": "Terminated",
+  "err.paymentProfileIncomplete":
   "err.purchaseProfileIncomplete":
   "pa.encryptionNotice":
   "pa.nationalIdPurchaseHint":
@@ -1548,6 +1555,8 @@ export const manageZh: ManageDict = {
   "dp.githubPrivate": "私有",
   "dp.githubConnectedAs": "已连接的 GitHub 帐户：",
   "dp.githubManageAccess": "管理 GitHub App 仓库权限",
+  "dp.githubUseAnother": "断开连接并使用其他帐户",
+  "dp.githubDisconnectConfirm": "GitHub 连接将被移除，现有部署不会被删除。是否继续？",
   "dp.githubConnectLead": "安全连接 GitHub 以列出您的私有仓库。",
   "dp.githubConnect": "连接 GitHub",
   "dp.githubNotConfigured": "服务器尚未配置 GitHub 集成。",

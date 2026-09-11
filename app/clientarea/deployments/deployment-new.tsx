@@ -28,7 +28,7 @@ export function meta({ matches }: Route.MetaArgs) {
           ),
         }}
       >
-      </AsyncSection>
+
     </div>
   );
 }
