@@ -16,6 +16,7 @@ function deviceLabel(value: string | null) {
 export default function SessionsCard() {
   const { t } = usePreferences();
   const state = useApi(() => api.sessions().then((result) => result.sessions), []);
+  const history = useApi(() => api.loginEvents().then((result) => result.events), []);
   const [closing, setClosing] = useState<string | null>(null);
 
   const close = async (session: DeviceSession) => {
@@ -39,6 +40,14 @@ export default function SessionsCard() {
           </div>
         ))}
         {!state.loading && (state.data?.length ?? 0) === 0 && <p className="py-4 text-xs text-panel-muted">{t("pa.noSessions")}</p>}
+      </div>
+      <h3 className="mt-6 border-t border-panel-border pt-5 text-xs font-semibold uppercase tracking-[0.14em] text-panel-muted">{t("pa.recentLogins")}</h3>
+      <div className="mt-2 divide-y divide-panel-border">
+        {(history.data ?? []).slice(0, 8).map((event) => (
+          <div key={event.id} className="flex items-start justify-between gap-3 py-3 text-xs">
+            <div><p className="font-medium text-fg">{deviceLabel(event.user_agent)}</p><p className="mt-1 text-panel-muted">{event.ip || "—"} · <DateText value={event.created_at} withTime /></p></div>
+          </div>
+        ))}
       </div>
     </Card>
   );

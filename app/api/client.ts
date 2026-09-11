@@ -771,6 +771,15 @@ export type DeviceSession = {
   expires_at: string;
 };
 
+export type LoginEvent = {
+  id: string;
+  success: boolean;
+  reason: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
+};
+
 export const api = {
   health: () => request<{ status: string; timestamp: string }>("/health"),
 
@@ -873,6 +882,9 @@ export const api = {
 
   sessions: () =>
     request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
+
+  loginEvents: () =>
+    request<{ events: LoginEvent[] }>("/login-events", { auth: true }),
 
   revokeSession: (id: string) =>
     request<{ status: string }>(`/sessions/${id}`, {
