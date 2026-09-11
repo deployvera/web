@@ -1,0 +1,45 @@
+import { useState } from "react";
+import { Laptop, LogOut } from "lucide-react";
+import { api, type DeviceSession } from "../../api/client";
+import { useApi } from "../../api/use-api";
+import { usePreferences } from "../../i18n/context";
+import { DateText } from "../../components/datetime";
+import { Card } from "../ui";
+
+function deviceLabel(value: string | null) {
+  if (!value) return "—";
+  const browser = /Firefox/i.test(value) ? "Firefox" : /Edg/i.test(value) ? "Edge" : /Chrome/i.test(value) ? "Chrome" : /Safari/i.test(value) ? "Safari" : "Browser";
+  const os = /Android/i.test(value) ? "Android" : /iPhone|iPad/i.test(value) ? "iOS" : /Mac OS/i.test(value) ? "macOS" : /Windows/i.test(value) ? "Windows" : /Linux/i.test(value) ? "Linux" : "";
+  return `${browser}${os ? ` · ${os}` : ""}`;
+}
+
+export default function SessionsCard() {
+  const { t } = usePreferences();
+  const state = useApi(() => api.sessions().then((result) => result.sessions), []);
+  const [closing, setClosing] = useState<string | null>(null);
+
+  const close = async (session: DeviceSession) => {
+    setClosing(session.id);
+    try {
+      await api.revokeSession(session.id);
+      state.setData((state.data ?? []).filter((item) => item.id !== session.id));
+  };
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("pa.activeSessionsDesc")}</p>
+      <div className="mt-4 divide-y divide-panel-border">
+        {(state.data ?? []).map((session) => (
+          <div key={session.id} className="flex items-start justify-between gap-3 py-4">
+            <div className="min-w-0 text-xs">
+              <p className="font-medium text-fg">{deviceLabel(session.user_agent)}</p>
+              <p className="mt-1 break-all text-panel-muted">{session.ip || "—"} · <DateText value={session.created_at} /></p>
+              <p className="mt-1 text-fg-subtle">{session.remembered ? t("pa.rememberedSession") : t("pa.browserSession")}</p>
+            </div>
+          </div>
+        ))}
+        {!state.loading && (state.data?.length ?? 0) === 0 && <p className="py-4 text-xs text-panel-muted">{t("pa.noSessions")}</p>}
+      </div>
+    </Card>
+  );
+}

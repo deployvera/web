@@ -774,6 +774,15 @@ export type DeviceSession = {
 export const api = {
   health: () => request<{ status: string; timestamp: string }>("/health"),
 
+  contact: (input: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    website?: string;
+    lang: string;
+  }) => request<{ status: string }>("/contact", { body: input }),
+
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
       body: { ...input, theme: currentMailTheme() },

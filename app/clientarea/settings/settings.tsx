@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import MfaCard from "./mfa-card";
 import PasswordCard from "./password-card";
+import SessionsCard from "./sessions-card";
 import { usePreferences } from "../../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -42,6 +43,7 @@ export default function Settings() {
       */}
         <MfaCard />
         <PasswordCard />
+        <SessionsCard />
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">

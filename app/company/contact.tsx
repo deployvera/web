@@ -1,5 +1,8 @@
 import type { Route } from "./+types/contact";
+import { useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { api } from "../api/client";
+import { apiMessage, type ApiMessage } from "../api/errors";
 import PageShell from "../components/page-shell";
 import { COMPANY } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
@@ -7,11 +10,25 @@ import { usePreferences } from "../i18n/context";
 }
 
 const copy = {
+  tr: { eyebrow: "İletişim", title: "Bize ulaşın.", lead: "Teknik destek için müşteri panelinden destek talebi açabilir, diğer konular için aşağıdaki formu kullanabilirsiniz.", email: "E-posta", phone: "Telefon", address: "Adres", business: "İşletme", registration: "Tescil durumu", pending: "Vergi/MERSİS/KEP bilgileri kuruluş süreci tamamlandıktan sonra yayımlanacaktır.", formTitle: "Mesaj gönderin", name: "Adınız", subject: "Konu", message: "Mesajınız", send: "Gönder", sending: "Gönderiliyor…", sent: "Mesajınız alındı. Yanıtımız e-posta adresinize gelecek.", invalid: "Lütfen tüm alanları geçerli biçimde doldurun." },
+  en: { eyebrow: "Contact", title: "Get in touch.", lead: "Open a support ticket in the client area for technical help, or use the form below for other enquiries.", email: "Email", phone: "Phone", address: "Address", business: "Business", registration: "Registration status", pending: "Tax, MERSIS and KEP details will be published after business registration is completed.", formTitle: "Send a message", name: "Your name", subject: "Subject", message: "Your message", send: "Send", sending: "Sending…", sent: "We received your message. Our reply will be sent to your email address.", invalid: "Please complete every field with valid information." },
 };
 
 export default function Contact() {
   const { lang } = usePreferences();
   const c = copy[lang];
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<ApiMessage | null>(null);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault(); setBusy(true); setSent(false); setError(null);
+    try {
+      await api.contact({ ...form, lang });
+      setSent(true); setForm({ name: "", email: "", subject: "", message: "", website: "" });
+    } catch (caught) { setError(apiMessage(caught)); }
+    finally { setBusy(false); }
+  };
   return (
     <PageShell>
       <main className="mx-auto min-h-[70vh] max-w-5xl px-5 py-24 sm:px-6 sm:py-32">
@@ -24,6 +41,19 @@ export default function Contact() {
           <p><strong className="text-fg">{c.business}:</strong> {COMPANY.legalName} — {COMPANY.brand}</p>
           <p><strong className="text-fg">{c.registration}:</strong> {COMPANY.registrationStatus}</p>
           <p>{c.pending}</p>
+        </section>
+
+        <section className="mt-8 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <h2 className="text-xl font-semibold text-fg">{c.formTitle}</h2>
+          <form onSubmit={(event) => void submit(event)} className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label className="text-xs font-medium text-fg-muted">{c.name}<input required minLength={2} maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} /></label>
+            <label className="text-xs font-medium text-fg-muted">{c.email}<input required type="email" maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} /></label>
+            <label className="text-xs font-medium text-fg-muted sm:col-span-2">{c.subject}<input required minLength={3} maxLength={160} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} className={input} /></label>
+            <label className="text-xs font-medium text-fg-muted sm:col-span-2">{c.message}<textarea required minLength={10} maxLength={5000} rows={6} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={`${input} resize-y`} /></label>
+            <label className="absolute -left-[9999px]" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label>
+            <div className="sm:col-span-2">
+            </div>
+          </form>
         </section>
       </main>
     </PageShell>
