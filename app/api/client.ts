@@ -862,16 +862,6 @@ export const api = {
   verifyOtp: (email: string, otp: string) =>
     request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
 
-    request<ResendOtpResponse>("/resend-otp", {
-    }),
-
-
-  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
-  forgotPassword: (email: string) =>
-    request<{ status: string }>("/forgot-password", {
-      body: { email, theme: currentMailTheme() },
-    }),
-
     ),
 
       method: "DELETE",
@@ -1030,6 +1020,16 @@ export const api = {
       reauth: true,
     }),
 
+  adminGrantComplimentaryService: (
+    userId: string,
+  ) =>
+    request<{ service: AdminService }>(`/admin/users/${userId}/complimentary-service`, {
+      body: input,
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
       auth: true,
       unlock: true,
     }),
@@ -1111,6 +1111,13 @@ export const api = {
   adminCancelInvoice: (id: string) =>
     request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/cancel`, {
       method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  /** Yönetici banka hareketini doğruladıktan sonra kullanılır. */
+    request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/approve-transfer`, {
       auth: true,
       unlock: true,
       reauth: true,

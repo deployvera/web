@@ -292,6 +292,14 @@ export const manageTr = {
     "Bu hizmeti kalıcı olarak kapatmak istediğine emin misin? Bu işlem geri alınamaz.",
   "ad.cancelInvoice": "İptal et",
   "ad.refundInvoice": "İade et",
+  "ad.approveTransfer": "Havaleyi onayla",
+  "ad.transferReferencePrompt": "{number} için banka işlem/dekont referansını girin:",
+  "ad.approveTransferConfirm": "{number} ödenmiş sayılacak ve bağlı hizmet etkinleşecek. Emin misiniz?",
+  "ad.giftService": "Ücretsiz hizmet ver",
+  "ad.selectGiftPlan": "Paket numarasını veya paket kimliğini girin:",
+  "ad.giftDurationPrompt": "Süreyi MONTH, YEAR veya LIFETIME olarak girin:",
+  "ad.giftLabelPrompt": "Hizmet etiketi (isteğe bağlı):",
+  "ad.giftConfirm": "{email} hesabına {plan} paketini ücretsiz tanımlamak istiyor musunuz?",
   "ad.cancelInvoiceConfirm":
     "{number} numaralı ödenmemiş faturayı iptal etmek istediğine emin misin?",
   "ad.refundInvoiceConfirm":
@@ -961,6 +969,14 @@ export const manageEn: ManageDict = {
     "Are you sure you want to permanently terminate this service? This cannot be undone.",
   "ad.cancelInvoice": "Cancel",
   "ad.refundInvoice": "Refund",
+  "ad.approveTransfer": "Approve transfer",
+  "ad.transferReferencePrompt": "Enter the bank transaction/receipt reference for {number}:",
+  "ad.approveTransferConfirm": "{number} will be marked paid and its service activated. Continue?",
+  "ad.giftService": "Grant free service",
+  "ad.selectGiftPlan": "Enter the plan number or plan ID:",
+  "ad.giftDurationPrompt": "Enter MONTH, YEAR, or LIFETIME:",
+  "ad.giftLabelPrompt": "Service label (optional):",
+  "ad.giftConfirm": "Grant {plan} to {email} at no charge?",
   "ad.cancelInvoiceConfirm":
     "Are you sure you want to cancel unpaid invoice {number}?",
   "ad.refundInvoiceConfirm":
@@ -1167,6 +1183,61 @@ export const manageEn: ManageDict = {
   "svc.status.SUSPENDED": "Suspended",
   "svc.status.CANCELLED": "Cancelled",
   "svc.status.TERMINATED": "Terminated",
+  "svc.renews": "Renews",
+  "svc.dangerZone": "Service management",
+  "svc.cancelService": "Cancel service",
+  "svc.cancelling": "Cancelling…",
+  "svc.cancelLead": "Cancellation stops the next renewal. Permanent resource deletion requires separate confirmation.",
+  "svc.cancelConfirm": "Are you sure you want to cancel renewal for this service?",
+  "svc.deleteResources": "Permanently delete resources",
+  "svc.deleting": "Deleting…",
+  "svc.deleteConfirm": "Type DELETE to confirm permanent deletion.",
+  "svc.actionFailed": "The operation could not be completed. Check the deployments and try again.",
+
+  "sd.back": "All services",
+  "sd.overview": "Overview",
+  "sd.resources": "Resource usage",
+  "sd.actions": "Actions",
+  "sd.plan": "Plan",
+  "sd.location": "Location",
+  "sd.renewal": "Renews",
+  "sd.price": "Price",
+  "sd.serviceId": "Service ID",
+  "sd.ipv4": "IPv4 address",
+  "sd.os": "Operating system",
+  "sd.cpu": "CPU",
+  "sd.ram": "Memory",
+  "sd.cpanel": "Open cPanel",
+  "sd.fileManager": "File manager",
+  "sd.console": "Open console",
+  "sd.reboot": "Reboot",
+  "sd.rebuild": "Rebuild",
+  "sd.viewDeployment": "View deployment",
+  "sd.upgrade": "Upgrade plan",
+  "sd.notFound": "Service not found.",
+  "sd.sharedHint":
+    "Shared hosting: server management, updates and security are on us. You manage your site through cPanel.",
+  "sd.vpsHint":
+    "Virtual server: you have root. OS updates and security configuration are your responsibility.",
+  "sd.containerHint":
+    "Container: connected to your Git repo. Every push builds automatically — no server maintenance.",
+
+  "iv.back": "All invoices",
+  "iv.detail": "Invoice detail",
+  "iv.description": "Description",
+  "iv.period": "Period",
+  "iv.qty": "Qty",
+  "iv.unitPrice": "Unit price",
+  "iv.lineTotal": "Amount",
+  "otp.subtitleResume":
+
+  "err.servicesUnavailable":
+  "err.deploymentsUnavailable":
+  "err.sessionRevoked":
+  "err.ticketNotReplyable":
+  "err.profileBirthdate":
+  "err.paymentNotConfigured":
+  "err.paymentsDisabled":
   "err.paymentProfileIncomplete":
   "err.purchaseProfileIncomplete":
   "pa.encryptionNotice":
@@ -1428,6 +1499,14 @@ export const manageZh: ManageDict = {
   "ad.terminateConfirm": "确定要永久终止此服务吗？此操作无法撤销。",
   "ad.cancelInvoice": "取消",
   "ad.refundInvoice": "退款",
+  "ad.approveTransfer": "确认银行转账",
+  "ad.transferReferencePrompt": "请输入 {number} 的银行交易或回执编号：",
+  "ad.approveTransferConfirm": "{number} 将标记为已支付，并启用关联服务。是否继续？",
+  "ad.giftService": "赠送免费服务",
+  "ad.selectGiftPlan": "请输入套餐序号或套餐 ID：",
+  "ad.giftDurationPrompt": "请输入 MONTH、YEAR 或 LIFETIME：",
+  "ad.giftLabelPrompt": "服务标签（可选）：",
+  "ad.giftConfirm": "是否免费向 {email} 赠送 {plan}？",
   "ad.cancelInvoiceConfirm": "确定要取消未付账单 {number} 吗？",
   "ad.refundInvoiceConfirm":
     "确定要将账单 {number} 标记为已退款吗？此操作将影响营收记录。",
