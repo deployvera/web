@@ -11,18 +11,26 @@ export function meta({ matches }: Route.MetaArgs) {
   return metaFor("settings", langFromMatches(matches));
 }
 
+type StatusLineProps = {
   label: string;
   description: string;
+  status: "active" | "choice" | "planned";
 };
 
+function StatusLine({ label, description, status }: StatusLineProps) {
   const { t } = usePreferences();
+  const active = status === "active";
   return (
     <div className="flex items-start justify-between gap-5 py-4">
       <div className="min-w-0">
+        <p className="text-sm text-fg">{label}</p>
         <p className="mt-1 text-xs leading-relaxed text-panel-muted">
           {description}
         </p>
       </div>
+        {active ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}
+        {t(status === "active" ? "pa.statusActive" : status === "choice" ? "pa.statusAtLogin" : "pa.statusPlanned")}
+      </span>
     </div>
   );
 }
@@ -57,9 +65,11 @@ export default function Settings() {
               gerçeği yandaki kartta ve iki tanesi yan yana durunca hangisinin
               işe yaradığı belirsizleşiyordu.
             */}
+            <StatusLine status="active"
               label={t("pa.loginAlerts")}
               description={t("pa.loginAlertsDesc")}
             />
+            <StatusLine status="choice"
               label={t("pa.keepSession")}
               description={t("pa.keepSessionDesc")}
             />
@@ -67,15 +77,19 @@ export default function Settings() {
         </Card>
 
           <div className="mt-2 divide-y divide-panel-border">
+            <StatusLine status="planned"
               label={t("pa.autoRenew")}
               description={t("pa.autoRenewDesc")}
             />
+            <StatusLine status="active"
               label={t("pa.invoiceReminders")}
               description={t("pa.invoiceRemindersDesc")}
             />
+            <StatusLine status="planned"
               label={t("pa.usageAlerts")}
               description={t("pa.usageAlertsDesc")}
             />
+            <StatusLine status="planned"
               label={t("pa.marketingEmails")}
               description={t("pa.marketingEmailsDesc")}
             />

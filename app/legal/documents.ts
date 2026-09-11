@@ -9,7 +9,9 @@
 export const COMPANY = {
   legalName: "Yusuf Celal Çelik Bilişim ve İnternet Hizmetleri",
   brand: "DeployVera",
+  address: "Yıldırım Kule, Cevizlidere Mahallesi, Mevlana Bulvarı No: 109/3, Çankaya/Ankara, Türkiye",
   mersis: "Kuruluş ve vergi tescil süreci devam etmektedir",
+  taxOffice: "Başkent Vergi Dairesi",
   taxNumber: "Kuruluş ve vergi tescil süreci devam etmektedir",
   email: "support@deployvera.com",
   kepAddress: "Kuruluş süreci tamamlandıktan sonra yayımlanacaktır",
