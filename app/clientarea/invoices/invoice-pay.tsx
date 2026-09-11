@@ -1,5 +1,4 @@
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, CheckCircle2, CreditCard, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Route } from "./+types/invoice-pay";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { useApi } from "../../api/use-api";
@@ -58,6 +57,10 @@ type PayFormProps = {
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
   const reference = invoice.payments[0]?.id ?? null;
+
+    try {
+    }
+  };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
