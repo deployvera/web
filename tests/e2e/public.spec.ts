@@ -104,6 +104,7 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
             currency: "TRY",
             cpu_limit: "2.00",
             memory_mb: 4096,
+            disk_gb: 10,
             app_quota: 3,
             active: true,
           },
