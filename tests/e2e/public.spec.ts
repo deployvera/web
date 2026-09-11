@@ -70,6 +70,7 @@ test("kurumsal ve ödeme öncesi belge sayfaları gerçek içerikle açılır", 
 
 test("oturumsuz müşteri yolu girişe, gizli yönetici yolu 404'e gider", async ({ page }) => {
   await page.goto("/clientarea");
+  await expect(page).toHaveURL(/\/login(?:\?next=%2Fclientarea)?$/);
 
   await page.goto("/tiramisu");
   await expect(page).toHaveURL(/\/tiramisu$/);
