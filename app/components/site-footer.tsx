@@ -52,6 +52,7 @@ import FooterWordmark from "./footer-wordmark";
           </div>
         </div>
       </div>
+      {preWordmark}
       <FooterWordmark />
     </footer>
   );

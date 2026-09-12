@@ -18,7 +18,6 @@ export default function Landing() {
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       <SiteNav variant="overlay" />
-      <SiteFooter />
     </div>
   );
 }
