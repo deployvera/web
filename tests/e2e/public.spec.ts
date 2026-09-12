@@ -7,6 +7,13 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await context.cookies()).find((cookie) => cookie.name === "deployvera_lang")?.value,
+      { timeout: 10_000 },
+    )
+    .toBe("en");
 
   await page.getByRole("button", { name: "Language" }).click();
   await page.getByRole("option", { name: "Türkçe" }).click();
@@ -23,10 +30,9 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await wordmark.scrollIntoViewIfNeeded();
   await expect(wordmark).toBeVisible();
   await expect(wordmark).toContainText("DeployVera");
-});
-
 
 });
+
 
 
 });
@@ -55,6 +61,7 @@ test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
 
 test("kurumsal ve ödeme öncesi belge sayfaları gerçek içerikle açılır", async ({ page }) => {
   const pages = [
+    ["/about", "DeployVera, dağıtımı daha anlaşılır kılma fikriyle başladı."],
     ["/contact", "Bize ulaşın."],
     ["/help", "Sorununuz için doğru yolu bulun."],
     ["/status", "DeployVera servis erişimi"],

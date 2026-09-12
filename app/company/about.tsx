@@ -1,3 +1,4 @@
+import { ArrowRight, Compass, GitBranch, Rocket } from "lucide-react";
 import { Link } from "react-router";
 import type { Route } from "./+types/about";
 import PageShell from "../components/page-shell";
@@ -7,24 +8,59 @@ import { usePreferences } from "../i18n/context";
 
 const copy = {
   tr: {
+    kicker: "TARİHÇEMİZ",
+    title: "DeployVera, dağıtımı daha anlaşılır kılma fikriyle başladı.",
+    lead:
+    timeline: [
       {
+        year: "2026 · Başlangıç",
+        title: "Tekrarlanan altyapı işlerini fark ettik.",
+        body: "Projeler büyümeden önce bile sunucu kurulumu, Docker, alan adı, TLS ve log yönetimi için gereğinden fazla zaman harcanıyordu.",
       },
       {
+        year: "2026 · İlk ürün",
+        title: "Docker dağıtımını tek akışta topladık.",
+        body: "Kod deposunu bağlama, kaynak seçme ve yayına çıkma deneyimini mümkün olduğunca açık ve izlenebilir hâle getirmeye odaklandık.",
       },
       {
+        year: "Şimdi",
+        title: "Geri bildirimle daha iyi bir platform inşa ediyoruz.",
       },
     ],
+    noteTitle: "Açık bir yolculuk.",
+    noteBody:
+      "DeployVera Türkiye'de, Yusuf Celal Çelik tarafından geliştirilmektedir. Ticari işletme ve vergi kayıt süreci devam etmektedir; resmî bilgiler tamamlandıkça ilgili sayfalarda güncellenecektir.",
+    landingLink: "Platform yaklaşımını ana sayfada gör",
+    dockerLink: "Docker'ı keşfet",
   },
   en: {
+    kicker: "OUR HISTORY",
+    title: "DeployVera began with the idea of making deployment easier to understand.",
+    lead:
+    timeline: [
+      { year: "2026 · The beginning", title: "We noticed the repeated infrastructure work.", body: "Even before projects grew, server setup, Docker, domains, TLS, and logs were taking too much time." },
+      { year: "2026 · The first product", title: "We brought Docker deployment into one flow.", body: "We focused on making repository connection, resource selection, and going live as clear and observable as possible." },
     ],
-    ],
-    ],
+    noteTitle: "An open journey.",
+    noteBody:
+      "DeployVera is developed in Türkiye by Yusuf Celal Çelik. Business and tax registration is in progress; official information will be updated on the relevant pages as it is completed.",
+    landingLink: "See the platform approach on the homepage",
+    dockerLink: "Explore Docker",
   },
   zh: {
+    kicker: "我们的历程",
+    title: "DeployVera 始于让部署流程更易理解的想法。",
+    timeline: [
+      { year: "现在", title: "我们根据反馈打造更好的平台。", body: "我们从早期用户的真实项目中学习，让使用需求而非假设驱动产品决策。" },
     ],
+    noteTitle: "一段公开的旅程。",
+    noteBody: "DeployVera 由 Yusuf Celal Çelik 在土耳其开发。商业和税务登记仍在办理中，完成后将在相关页面更新正式信息。",
+    landingLink: "在首页了解平台理念",
+    dockerLink: "探索 Docker",
   },
 } as const;
 
+const timelineIcons = [Compass, GitBranch, Rocket];
 
 export default function AboutPage() {
   const { lang } = usePreferences();
@@ -35,12 +71,20 @@ export default function AboutPage() {
       <main className="overflow-hidden bg-bg text-fg">
         <section className="relative border-b border-line px-5 pb-20 pt-24 sm:px-8 sm:pb-28 sm:pt-32">
           <div className="relative mx-auto max-w-6xl">
+            <h1 className="mt-6 max-w-5xl text-5xl font-medium leading-[0.98] tracking-[-0.055em] sm:text-7xl">{t.title}</h1>
+            <p className="mt-8 max-w-3xl text-lg leading-8 text-fg-muted sm:text-xl">{t.lead}</p>
           </div>
         </section>
 
         <section className="px-5 py-20 sm:px-8 sm:py-28">
           <div className="mx-auto max-w-6xl">
+            <div className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-3">
+              {t.timeline.map((item, index) => {
+                const Icon = timelineIcons[index];
                 return (
+                  <article key={item.year} className="bg-bg p-8 sm:p-10">
+                    <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em]">{item.title}</h2>
+                    <p className="mt-4 leading-7 text-fg-muted">{item.body}</p>
                   </article>
                 );
               })}
@@ -49,10 +93,18 @@ export default function AboutPage() {
         </section>
 
         <section className="border-y border-line bg-elev px-5 py-20 sm:px-8 sm:py-28">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+            <h2 className="text-3xl font-medium tracking-[-0.04em] sm:text-5xl">{t.noteTitle}</h2>
+            <p className="text-lg leading-8 text-fg-muted">{t.noteBody}</p>
           </div>
         </section>
 
         <section className="px-5 py-20 sm:px-8 sm:py-28">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4">
+              {t.landingLink} <ArrowRight size={17} />
+            </Link>
+              {t.dockerLink} <ArrowRight size={17} />
+            </Link>
           </div>
         </section>
       </main>
