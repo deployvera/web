@@ -18,12 +18,19 @@ export default function SessionsCard() {
   const state = useApi(() => api.sessions().then((result) => result.sessions), []);
   const history = useApi(() => api.loginEvents().then((result) => result.events), []);
   const [closing, setClosing] = useState<string | null>(null);
+  const [closeError, setCloseError] = useState(false);
 
   const close = async (session: DeviceSession) => {
     setClosing(session.id);
+    setCloseError(false);
     try {
       await api.revokeSession(session.id);
       state.setData((state.data ?? []).filter((item) => item.id !== session.id));
+    } catch {
+      setCloseError(true);
+    } finally {
+      setClosing(null);
+    }
   };
 
   return (

@@ -63,6 +63,15 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   /** Çıkış sırasında "oturum koptu" yönlendirmesi tetiklenmesin. */
   const leaving = useRef(false);
+  /**
+   * Bootstrap ve oturum-kaybı efektleri yalnızca bir kez kurulmalı; `next`
+   * yalnızca yönlendirme ANINDAki adresi yakalasın diye ref'ten okunuyor.
+   * `location`'ı bağımlılığa koymak her navigasyonda efekti yeniden
+   * çalıştırıp gereksiz `/me` isteği ve geçici kimlik sıfırlamasına yol
+   * açıyordu.
+   */
+  const locationRef = useRef(location);
+  locationRef.current = location;
 
   useEffect(() => {
     let cancelled = false;
@@ -70,6 +79,8 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     const hint = readSessionHint();
     if (!hint) {
       setStatus("anonymous");
+      const { pathname, search, hash } = locationRef.current;
+      const next = `${pathname}${search}${hash}`;
       navigate(`/login?next=${encodeURIComponent(next)}`, { replace: true });
       return;
     }
@@ -102,6 +113,8 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `next` yalnızca locationRef üzerinden okunur.
+  }, [navigate]);
 
   // Süre dolmadan tazele: açık duran sekmede boşa giden 401 olmasın.
   useEffect(() => {
@@ -114,9 +127,13 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     onSessionLost((code) => {
       if (leaving.current) return;
       setStatus("anonymous");
+      const { pathname, search, hash } = locationRef.current;
+      const next = `${pathname}${search}${hash}`;
       navigate(`/login?reason=${reasonFor(code)}&next=${encodeURIComponent(next)}`, { replace: true });
     });
     return () => onSessionLost(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `next` yalnızca locationRef üzerinden okunur.
+  }, [navigate]);
 
     leaving.current = true;
     try {

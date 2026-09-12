@@ -56,8 +56,27 @@ export function headers(_: Route.HeadersArgs) {
   } catch {
     // Bozuk build değişkeni CSP'yi genişletmesin; güvenli üretim adresinde kal.
   }
+
+  // `VITE_API_URL` tanımlı değilken istemci (bkz. app/api/client.ts
+  // resolveBaseUrl) API adresini çalışma anında `<sayfa-host>:8000` olarak
+  // türetiyor — üretim adresi apiOrigin'de sabit kaldığı için bu istek CSP
+  // tarafından reddedilirdi. Yalnızca geliştirme derlemesinde ve `.env`
+  // henüz ayarlanmamışken bu yerel port için izin ekleniyor; üretim build'i
+  // `import.meta.env.DEV` false olduğundan bundan etkilenmiyor.
+  if (import.meta.env.DEV && !configuredApi) {
+    connectSources.push("*:8000");
+  }
+
   return {
     Vary: "Cookie, Accept-Language",
+    // `no-store` bfcache'i de devre dışı bırakıyordu: geri tuşuna basan
+    // her ziyaretçi (imza içermeyen landing/hakkımızda/yardım sayfaları
+    // dahil) sayfayı sıfırdan yeniden çekiyor ve React uygulaması yeniden
+    // hydrate oluyordu. `private` paylaşımlı önbelleklerin (CDN/proxy)
+    // kişiselleştirilmiş HTML'i saklamasını zaten engelliyor; `no-cache`
+    // tarayıcının kullanmadan önce yeniden doğrulamasını zorunlu kılıyor
+    // ama bfcache'i (yalnız `no-store` engeller) etkilemiyor.
+    "Cache-Control": "private, no-cache",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Content-Type-Options": "nosniff",

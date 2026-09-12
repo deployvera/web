@@ -43,6 +43,7 @@ type PayFormProps = {
   returnStatus: string | null;
 };
 
+
   const total = money(invoice.total);
   // Ücretsiz fatura (yönetici hesabı) kart bilgisi istemez: tahsil edilecek
   // bir tutar yok, sorulması anlamsız olurdu.
@@ -52,6 +53,11 @@ type PayFormProps = {
   // doğrudan başarı ekranı — sunucu faturayı callback'te işaretledi,
   // burada ayrıca bir şey yapmaya gerek yok.
   const [paid, setPaid] = useState(invoice.status === "PAID");
+  // Iyzico'nun `fraudStatus=0` ile döndüğü sonuç: önceki kart denemesi hâlâ
+  // incelemede. Bu ekranda yeniden "Öde"ye basmak Iyzico'da ikinci bir
+  // deneme başlatır; incelemedeki denemeyle çakışmasın diye kart ödemesi
+  // sonuç netleşene kadar kilitleniyor.
+  const reviewing = returnStatus === "review";
   const [pending, setPending] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
