@@ -35,6 +35,7 @@ export function loader({ request }: Route.LoaderArgs) {
   const rawTheme = readCookie(cookie, THEME_COOKIE);
   const rawSession = readCookie(cookie, SESSION_HINT_COOKIE);
 
+
   return {
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
   };

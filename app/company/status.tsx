@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { useApi } from "../api/use-api";
 import { usePreferences } from "../i18n/context";
 
+}
 const copy = {
 };
 export default function Status() {

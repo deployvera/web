@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import SiteNav from "../components/site-nav";
 import SiteFooter from "../components/site-footer";
 
+  // `location.pathname`, `/tr` ve `/en` takma adlarında paylaşım kartının
+  // (`og:url`) gerçek adresi göstermesi için kullanılıyor.
 }
 
 export default function Landing() {

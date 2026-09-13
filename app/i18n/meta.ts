@@ -119,6 +119,60 @@ export const META: Record<string, MetaText> = {
   },
 };
 
+/** Kanonik alan adı — Open Graph/Twitter Card `url` ve `image` alanları için. */
+export const SITE_URL = "https://deployvera.com";
+
+/**
+ * Paylaşım kartı görseli (1200×630). `zh` için ayrı bir kart tasarlanmadı;
+ * İngilizce kart nötr bir yedek olarak kullanılıyor.
+ */
+const OG_IMAGE: Record<Language, string> = {
+};
+
+const OG_LOCALE: Record<Language, string> = {
+  tr: "tr_TR",
+  en: "en_US",
+  zh: "zh_CN",
+};
+
+/**
+ * X/Twitter, LinkedIn, WhatsApp gibi platformların bir bağlantıyı
+ * paylaşırken gösterdiği kart (görsel + başlık + açıklama) bu etiketlerden
+ * okunur. `metaFor` bunu otomatik ekliyor; `metaFor` kullanmayan sayfa
+ * (ör. company/*.tsx) kendi `meta()`'sında doğrudan çağırabilir.
+ */
+export function ogTags({
+  title,
+  description,
+  path = "/",
+  lang = DEFAULT_LANGUAGE,
+}: {
+  title: string;
+  description?: string;
+  path?: string;
+  lang?: Language;
+}): Array<Record<string, string>> {
+  const url = `${SITE_URL}${path}`;
+  const tags: Array<Record<string, string>> = [
+    { property: "og:site_name", content: "DeployVera" },
+    { property: "og:url", content: url },
+    { property: "og:locale", content: OG_LOCALE[lang] ?? OG_LOCALE[DEFAULT_LANGUAGE] },
+    { property: "og:title", content: title },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:site", content: "@deployvera" },
+    { name: "twitter:title", content: title },
+  ];
+  if (description) {
+    tags.push({ property: "og:description", content: description });
+    tags.push({ name: "twitter:description", content: description });
+  }
+  return tags;
+}
+
+/**
+ * Bir sayfa için başlık/açıklama + Open Graph/Twitter Card meta etiketlerini
+ * üretir. `path`, paylaşım kartındaki `og:url`'ü doğru gösterebilmek için
+ */
   const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
   if (entry.description) {
   }

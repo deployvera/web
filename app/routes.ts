@@ -1,4 +1,5 @@
 
+  route("tr", "landing/landing-tr.tsx"),
   route("about", "company/about.tsx"),
   route("contact", "company/contact.tsx"),
   route("blog", "company/blog.tsx"),
