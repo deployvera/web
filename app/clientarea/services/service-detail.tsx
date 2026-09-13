@@ -29,13 +29,18 @@ export default function ServiceDetail() {
   const { id = "" } = useParams();
 
   const state = useApi(() => api.service(id), [id]);
+  const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
 
   const cancel = async () => {
+    setMutation("cancel"); setMutationError(null);
+    catch (error) { setMutationError(apiMessage(error)); }
     finally { setMutation(null); }
   };
 
   const remove = async () => {
     if (confirmation !== "DELETE") return;
+    setMutation("delete"); setMutationError(null);
+    catch (error) { setMutationError(apiMessage(error)); }
     finally { setMutation(null); }
   };
 

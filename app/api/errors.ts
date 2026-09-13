@@ -83,6 +83,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.planNotDeployable" };
     case "COOLIFY_UNAVAILABLE":
       return { key: "err.coolifyDown" };
+    case "RESOURCE_DELETE_FAILED":
+      return { key: "err.resourceDeleteFailed" };
     case "GITHUB_NOT_CONFIGURED":
       return { key: "err.githubNotConfigured" };
     case "GITHUB_NOT_CONNECTED":

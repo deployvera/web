@@ -502,6 +502,8 @@ export const manageTr = {
   "err.adminerNotConfigured": "Veritabanı yönetim paneli şu anda kullanılamıyor.",
   "err.planNotDeployable": "Bu paket konteyner dağıtımını desteklemiyor.",
   "err.coolifyDown":
+  "err.resourceDeleteFailed":
+    "Kaynaklar kaldırılamadı. Dağıtımları kontrol edip tekrar deneyin.",
   "err.githubNotConfigured":
     "GitHub bağlantısı henüz sunucuda yapılandırılmadı.",
   "err.githubReconnect":
@@ -1206,6 +1208,8 @@ export const manageEn: ManageDict = {
   "err.adminerNotConfigured": "The database admin panel is currently unavailable.",
   "err.planNotDeployable": "This plan does not support container deployments.",
   "err.coolifyDown":
+  "err.resourceDeleteFailed":
+    "Resources could not be removed. Check the deployments and try again.",
   "err.githubNotConfigured":
     "GitHub integration has not been configured on the server yet.",
   "err.githubReconnect": "Your GitHub connection expired. Please reconnect it.",
@@ -1343,8 +1347,6 @@ export const manageEn: ManageDict = {
     "An order was created for {domain}. Complete the payment from your invoices.",
   "dm.comingSoonLead":
 
-  "err.ticketNotReplyable":
-  "err.profileBirthdate":
   "err.paymentNotConfigured":
   "err.paymentsDisabled":
   "err.paymentProfileIncomplete":
@@ -1795,6 +1797,7 @@ export const manageZh: ManageDict = {
   "err.databaseConnectionNotFound": "未找到该数据库连接。",
   "err.adminerNotConfigured": "数据库管理面板暂不可用。",
   "err.planNotDeployable": "该套餐不支持容器部署。",
+  "err.resourceDeleteFailed": "资源无法删除。请检查部署后重试。",
   "err.githubNotConfigured": "服务器尚未配置 GitHub 集成。",
   "err.githubReconnect": "GitHub 连接已过期，请重新连接。",
   "err.githubRepoForbidden": "无法通过 GitHub App 访问此仓库。",
