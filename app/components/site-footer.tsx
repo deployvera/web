@@ -1,10 +1,18 @@
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { BRAND_NAME, LogoMark } from "./logo";
 import { usePreferences } from "../i18n/context";
+import type { Language } from "../i18n/config";
 import type { TranslationKey } from "../i18n/translations";
 import FooterWordmark from "./footer-wordmark";
 
 /** lucide bu sürümde marka ikonlarını içermiyor; basit inline SVG'ler kullanıyoruz. */
+type SocialLink = {
+  label: string;
+  href: string;
+  path: string;
+  languages?: Language[];
+};
+
 
   title: TranslationKey;
   links: Array<{ label: TranslationKey; to: string }>;
@@ -32,6 +40,7 @@ import FooterWordmark from "./footer-wordmark";
   },
 ];
 
+  const { t, pick, lang } = usePreferences();
 
             </p>
           </div>
