@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { formatDuration } from "../../i18n/datetime";
@@ -35,12 +36,24 @@ function Elapsed({ startedAt }: { startedAt: string }) {
 
   const running = RUNNING.has(build.status);
 
-
+  const fetchLog = useCallback(async () => {
     try {
       setLog(full.log ?? "");
     } catch (error) {
       console.warn("[builds] kayıt alınamadı", error);
     }
+
+    setLoading(true);
+
+  // Derleme sürerken açık kayıt kendiliğinden tazelensin — sayfa açık
+  // dursa bile donmuş görünmesin. Bittiğinde son hâlini yakalamak için
+  // bir kez daha çekiliyor (poll aralığını beklemeden).
+
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (open && wasRunning.current && !running) void fetchLog();
+    wasRunning.current = running;
+  }, [running, open, fetchLog]);
 
   return (
     <div className="border-t border-panel-border py-3 first:border-t-0 first:pt-0">
@@ -51,6 +64,7 @@ function Elapsed({ startedAt }: { startedAt: string }) {
 
 
 
+      {open && (
       )}
     </div>
   );
