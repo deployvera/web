@@ -77,6 +77,9 @@ type Period = "monthly" | "yearly";
   };
 
   const startTrial = async (planId: string, planName: string, days: number) => {
+    if (!canPurchase) {
+      return;
+    }
     setTrialing(planId);
     setError(null);
     try {
@@ -272,7 +275,6 @@ type Period = "monthly" | "yearly";
                   {trialEligible && (
                     <button
                       type="button"
-                      disabled={trialBusy}
                       onClick={() =>
                       }
                     >
