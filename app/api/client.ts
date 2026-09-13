@@ -897,6 +897,8 @@ export const api = {
     request<ResendOtpResponse>("/resend-otp", {
     }),
 
+  // Refresh token HttpOnly çerezden gider; erişim tokenını da ekleyerek
+  // sunucunun onu anında kara listeye alabilmesini sağlarız.
 
   /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
   forgotPassword: (email: string) =>
