@@ -36,6 +36,13 @@ function Resources({ service }: { service: ApiService }) {
 
 export default function Services() {
   const { t, lang, pick } = usePreferences();
+  // API bu kayıtları zaten dönmez; bu ikinci katman, eski bir API sürümü ya
+  // da önbellek cevap verse bile kalıcı kapatılmış hizmetin müşteriye
+  // görünmesini engeller. Kayıt yönetim paneli/veritabanında kalır.
+  const state = useApi(
+    () => api.services().then((r) => r.services.filter((service) => service.status !== "TERMINATED")),
+    [],
+  );
 
   return (
     <div className="space-y-8">
