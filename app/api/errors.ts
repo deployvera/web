@@ -71,6 +71,14 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.quotaExceeded" };
     case "SERVICE_INACTIVE":
       return { key: "err.serviceInactive" };
+    case "SERVICE_SUSPENDED":
+      return { key: "err.serviceSuspended" };
+    case "TRIAL_PAYMENT_REQUIRED":
+      return { key: "err.trialPaymentRequired" };
+    case "CONNECTION_NOT_FOUND":
+      return { key: "err.databaseConnectionNotFound" };
+    case "ADMINER_NOT_CONFIGURED":
+      return { key: "err.adminerNotConfigured" };
     case "PLAN_NOT_DEPLOYABLE":
       return { key: "err.planNotDeployable" };
     case "COOLIFY_UNAVAILABLE":

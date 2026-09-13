@@ -61,6 +61,12 @@ export const manageTr = {
     "Yönetici hesabı olduğu için ücret alınmadı; kayıt kalsın diye ₺0 tutarında fatura kesildi.",
   "sv.comingSoon": "Yakında",
   "sv.orderMore": "Başka bir paket seç",
+  "sv.startTrial": "{days} gün ücretsiz dene",
+  "sv.buyDirectly": "veya doğrudan satın al",
+  "sv.trialStartedTitle": "Deneme süreniz başladı",
+  "sv.trialStartedLead":
+    "{plan} {days} gün boyunca ücretsiz kullanımınıza açıldı. Süre dolmadan ödeme yaparsanız hizmet kesintisiz devam eder.",
+  "sv.goToServices": "Hizmetlerime git",
   "sv.serversTitle": "Sunucular",
   "sv.serversLeadA": "Projenizi",
   "sv.serversLeadB": "Docker ile dağıtın",
@@ -463,6 +469,11 @@ export const manageTr = {
   "dp.delete": "Dağıtımı sil",
   "dp.deleteConfirm":
     "Bu dağıtım ve konteyneri kalıcı olarak silinecek. Emin misiniz?",
+  "dp.trialEndedBanner":
+    "Deneme süreniz sona erdi. Başlatmaya ve yeniden dağıtmaya devam etmek için ödeme yapmanız gerekiyor.",
+  "dp.suspendedBanner":
+    "Bu hizmet ödeme gecikmesi nedeniyle askıya alındı. Başlatmaya ve yeniden dağıtmaya devam etmek için ödeme yapmanız gerekiyor.",
+  "dp.payNow": "Ödemeye git",
   "dp.deleted": "Dağıtım silindi.",
   "dp.logs": "Konteyner kaydı",
   "dp.logsEmpty": "Henüz kayıt yok.",
@@ -483,6 +494,12 @@ export const manageTr = {
     "Depo adresi geçersiz. https:// ile başlayan, herkese açık bir adres girin.",
   "err.quotaExceeded": "Bu hizmetin dağıtım kotası dolu.",
   "err.serviceInactive": "Hizmet etkin değil.",
+  "err.serviceSuspended":
+    "Bu hizmet askıya alındı. Devam etmek için ödeme yapmanız gerekiyor.",
+  "err.trialPaymentRequired":
+    "Deneme süreniz sona erdi. Devam etmek için ödeme yapmanız gerekiyor.",
+  "err.databaseConnectionNotFound": "Veritabanı bağlantısı bulunamadı.",
+  "err.adminerNotConfigured": "Veritabanı yönetim paneli şu anda kullanılamıyor.",
   "err.planNotDeployable": "Bu paket konteyner dağıtımını desteklemiyor.",
   "err.coolifyDown":
   "err.githubNotConfigured":
@@ -507,6 +524,9 @@ export const manageTr = {
   "svc.status.SUSPENDED": "Askıda",
   "svc.status.CANCELLED": "İptal edildi",
   "svc.status.TERMINATED": "Kapatıldı",
+  "svc.databases": "Veritabanları",
+  "svc.manageDatabase": "Yönet",
+  "svc.databasesInactive": "Hizmet askıdayken veritabanı yönetimi kapalıdır.",
   "svc.renews": "Yenileme",
   "svc.dangerZone": "Hizmet yönetimi",
   "svc.cancelService": "Hizmeti iptal et",
@@ -756,6 +776,12 @@ export const manageEn: ManageDict = {
     "No charge was made because this is an administrator account; a ₺0 invoice was issued so there is still a record.",
   "sv.comingSoon": "Coming soon",
   "sv.orderMore": "Pick another plan",
+  "sv.startTrial": "Try free for {days} days",
+  "sv.buyDirectly": "or buy directly",
+  "sv.trialStartedTitle": "Your trial has started",
+  "sv.trialStartedLead":
+    "{plan} is free to use for {days} days. Pay before it ends and the service continues without interruption.",
+  "sv.goToServices": "Go to my services",
   "sv.serversTitle": "Servers",
   "sv.serversLeadA": "Deploy your project",
   "sv.serversLeadB": "with Docker",
@@ -1151,6 +1177,11 @@ export const manageEn: ManageDict = {
   "dp.deleteConfirm":
     "This deployment and its container will be permanently removed. Are you sure?",
   "dp.deleted": "Deployment removed.",
+  "dp.trialEndedBanner":
+    "Your trial has ended. Payment is required to start or redeploy again.",
+  "dp.suspendedBanner":
+    "This service was suspended for non-payment. Payment is required to start or redeploy again.",
+  "dp.payNow": "Go to invoices",
   "dp.logs": "Container log",
   "dp.logsEmpty": "No log output yet.",
   "dp.refresh": "Refresh",
@@ -1169,6 +1200,10 @@ export const manageEn: ManageDict = {
     "Invalid repository URL. Enter a public address starting with https://.",
   "err.quotaExceeded": "This service has reached its deployment quota.",
   "err.serviceInactive": "The service is not active.",
+  "err.serviceSuspended": "This service is suspended. Payment is required to continue.",
+  "err.trialPaymentRequired": "Your trial has ended. Payment is required to continue.",
+  "err.databaseConnectionNotFound": "Database connection not found.",
+  "err.adminerNotConfigured": "The database admin panel is currently unavailable.",
   "err.planNotDeployable": "This plan does not support container deployments.",
   "err.coolifyDown":
   "err.githubNotConfigured":
@@ -1194,6 +1229,9 @@ export const manageEn: ManageDict = {
   "svc.status.SUSPENDED": "Suspended",
   "svc.status.CANCELLED": "Cancelled",
   "svc.status.TERMINATED": "Terminated",
+  "svc.databases": "Databases",
+  "svc.manageDatabase": "Manage",
+  "svc.databasesInactive": "Database management is unavailable while the service is suspended.",
   "svc.renews": "Renews",
   "svc.dangerZone": "Service management",
   "svc.cancelService": "Cancel service",
@@ -1305,10 +1343,6 @@ export const manageEn: ManageDict = {
     "An order was created for {domain}. Complete the payment from your invoices.",
   "dm.comingSoonLead":
 
-
-  "err.servicesUnavailable":
-  "err.deploymentsUnavailable":
-  "err.sessionRevoked":
   "err.ticketNotReplyable":
   "err.profileBirthdate":
   "err.paymentNotConfigured":
@@ -1370,6 +1404,11 @@ export const manageZh: ManageDict = {
     "由于这是管理员账户，未收取费用；仍开具了 ₺0 账单以留存记录。",
   "sv.comingSoon": "即将推出",
   "sv.orderMore": "选择其他套餐",
+  "sv.startTrial": "免费试用 {days} 天",
+  "sv.buyDirectly": "或直接购买",
+  "sv.trialStartedTitle": "您的试用已开始",
+  "sv.trialStartedLead": "{plan} 可免费使用 {days} 天。到期前完成付款，服务将不间断继续。",
+  "sv.goToServices": "前往我的服务",
   "sv.serversTitle": "服务器",
   "sv.serversLeadA": "用 Docker",
   "sv.serversLeadB": "部署您的项目",
@@ -1732,6 +1771,9 @@ export const manageZh: ManageDict = {
   "dp.delete": "删除部署",
   "dp.deleteConfirm": "该部署及其容器将被永久删除，确定吗？",
   "dp.deleted": "部署已删除。",
+  "dp.trialEndedBanner": "您的试用期已结束。需要付款才能继续启动或重新部署。",
+  "dp.suspendedBanner": "该服务因逾期未付款被暂停。需要付款才能继续启动或重新部署。",
+  "dp.payNow": "前往账单",
   "dp.logs": "容器日志",
   "dp.logsEmpty": "暂无日志。",
   "dp.refresh": "刷新",
@@ -1748,6 +1790,10 @@ export const manageZh: ManageDict = {
   "err.repoInvalid": "仓库地址无效。请输入以 https:// 开头的公开地址。",
   "err.quotaExceeded": "该服务的部署配额已用完。",
   "err.serviceInactive": "服务未启用。",
+  "err.serviceSuspended": "该服务已被暂停。需要付款才能继续。",
+  "err.trialPaymentRequired": "您的试用期已结束。需要付款才能继续。",
+  "err.databaseConnectionNotFound": "未找到该数据库连接。",
+  "err.adminerNotConfigured": "数据库管理面板暂不可用。",
   "err.planNotDeployable": "该套餐不支持容器部署。",
   "err.githubNotConfigured": "服务器尚未配置 GitHub 集成。",
   "err.githubReconnect": "GitHub 连接已过期，请重新连接。",
@@ -1767,6 +1813,9 @@ export const manageZh: ManageDict = {
   "svc.status.SUSPENDED": "已暂停",
   "svc.status.CANCELLED": "已取消",
   "svc.status.TERMINATED": "已终止",
+  "svc.databases": "数据库",
+  "svc.manageDatabase": "管理",
+  "svc.databasesInactive": "服务暂停期间无法管理数据库。",
   "svc.renews": "续费日",
   "svc.dangerZone": "服务管理",
   "svc.cancelService": "取消服务",

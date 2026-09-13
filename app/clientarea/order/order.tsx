@@ -54,6 +54,7 @@ type Period = "monthly" | "yearly";
   const [ordering, setOrdering] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
+  const [trialing, setTrialing] = useState<string | null>(null);
 
 
   const order = async (planId: string, planName: string) => {
@@ -74,6 +75,48 @@ type Period = "monthly" | "yearly";
       setOrdering(null);
     }
   };
+
+  const startTrial = async (planId: string, planName: string, days: number) => {
+    if (!canPurchase) {
+      return;
+    }
+    setTrialing(planId);
+    setError(null);
+    try {
+    } catch (caught) {
+      setError(apiMessage(caught));
+    } finally {
+      setTrialing(null);
+    }
+  };
+
+  if (trialPlaced) {
+    return (
+        </span>
+        <div>
+          <h1 className="text-2xl tracking-[-0.035em] text-fg sm:text-3xl">
+            {t("sv.trialStartedTitle")}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-panel-muted">
+            {t("sv.trialStartedLead", { plan: trialPlaced.planName, days: trialPlaced.days })}
+          </p>
+        </div>
+        <div className="flex flex-col justify-center gap-2 sm:flex-row">
+          <Link
+            to="/clientarea/services"
+          >
+            {t("sv.goToServices")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setTrialPlaced(null)}
+          >
+            {t("sv.orderMore")}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (placed) {
     return (
@@ -229,13 +272,29 @@ type Period = "monthly" | "yearly";
                     ))}
                   </ul>
 
+                  {trialEligible && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                      }
+                    >
+                      {trialBusy
+                        ? t("auth.pending")
+                    </button>
+                  )}
+
                   <button
                     type="button"
+                    className={`w-full rounded-full px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:scale-100 enabled:hover:scale-[1.02] enabled:active:scale-95 ${
+                      trialEligible
+                        ? "mt-2 border border-panel-border bg-panel-bg text-fg enabled:hover:bg-panel-hover"
+                        : `mt-6 ${
+                              : "border border-panel-border bg-panel-bg text-fg enabled:hover:bg-panel-hover"
+                          }`
                     }`}
                   >
                     {busy
                       ? t("auth.pending")
-                          : t("sv.choose")}
                   </button>
                 </Card>
               );

@@ -436,6 +436,8 @@ export type ApiPlan = {
   disk_gb: number | null;
   app_quota: number;
   active: boolean;
+  /** Dolu ve >0 ise bu paket doğrudan satın almadan önce N günlük ücretsiz denemeyle başlatılabilir. */
+  trial_days: number | null;
 };
 
 export type FounderOffer = {
@@ -472,6 +474,24 @@ export type ApiService = {
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
+  /** true ise henüz ödenmemiş 14 günlük deneme; ödeme alınınca kalıcı olarak false'a düşer. */
+  is_trial: boolean;
+};
+
+/**
+ * Operatör tarafından kaydedilmiş, paylaşımlı Adminer üzerinden yönetilen
+ * bir veritabanı bağlantısı. host/port/kullanıcı adı BİLEREK bu tipte yok
+ * — sunucu bu alanları müşteriye hiç göndermiyor (bkz. host-api
+ * lib/database-connections.js listConnectionsForUser).
+ */
+export type ApiDatabaseConnection = {
+  id: string;
+  service_id: string | null;
+  deployment_id: string | null;
+  label: string | null;
+  engine: "pgsql" | "mysql";
+  database_name: string;
+  created_at: string;
 };
 
 export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
@@ -592,6 +612,14 @@ export type ApiDeployment = {
   last_deployed_at: string | null;
   last_error: string | null;
   created_at: string;
+  /**
+   * Bağlı hizmetin durumu/deneme bayrağı. Askıdaki (ödeme gecikmesi ya da
+   * deneme süresi bitimi) bir hizmette başlat/yeniden dağıt sunucuda zaten
+   * reddediliyor — bu alanlar panelin düğmeleri isteği hiç göndermeden
+   * kapatıp "ödeme gerekiyor" uyarısını önceden gösterebilmesi için var.
+   */
+  service_status: "PENDING" | "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CANCELLED" | "TERMINATED";
+  service_is_trial: boolean;
 };
 
 /** Coolify'daki bir derleme kaydı. */
@@ -621,19 +649,23 @@ export type NewDeploymentInput = {
   port?: number;
 };
 
+export type GitHubStatus = {
+  configured: boolean;
+  connected: boolean;
+  login: string | null;
+  installUrl: string | null;
 };
 
-  users: string;
-  active_users: string;
-  pending_users: string;
-  suspended_users: string;
-  new_users_30d: string;
-  services: string;
-  active_services: string;
-  pending_services: string;
-  deployments: string;
-  live_deployments: string;
-  building_deployments: string;
+export type GitHubRepository = {
+  id: number;
+  installationId: number;
+  fullName: string;
+  htmlUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  owner: string;
+};
+
   failed_deployments: string;
   invoices: string;
   unpaid_invoices: string;
@@ -861,6 +893,36 @@ export const api = {
 
   verifyOtp: (email: string, otp: string) =>
     request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
+
+    request<ResendOtpResponse>("/resend-otp", {
+    }),
+
+
+  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
+  forgotPassword: (email: string) =>
+    request<{ status: string }>("/forgot-password", {
+      body: { email, theme: currentMailTheme() },
+    }),
+
+  resetPassword: (token: string, password: string) =>
+    request<{ status: string }>("/reset-password", {
+      body: { token, password },
+    }),
+
+  me: () => request<MeResponse>("/me", { auth: true }),
+
+
+  sessions: () =>
+    request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
+
+  loginEvents: () =>
+    request<{ events: LoginEvent[] }>("/login-events", { auth: true }),
+
+  revokeSession: (id: string) =>
+    request<{ status: string }>(`/sessions/${id}`, {
+      method: "DELETE",
+      auth: true,
+    }),
 
     ),
 
