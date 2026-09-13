@@ -169,6 +169,10 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        body: [
+        ],
+      },
+      {
         list: [
           "Kişisel verisinin işlenip işlenmediğini öğrenme.",
           "İşlenmişse buna ilişkin bilgi talep etme.",
@@ -419,6 +423,11 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         heading: "3. İhlal Bildirimi",
         body: [
           `İhlalleri ${COMPANY.email} adresine bildirebilirsiniz. Bildirimler en geç 24 saat içinde incelenir.`,
+        ],
+      },
+      {
+        heading: "4. Yasa Dışı Kullanımda Kimlik Bilgisinin Paylaşılması",
+        body: [
         ],
       },
     ],
