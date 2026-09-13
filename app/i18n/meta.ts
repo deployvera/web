@@ -172,9 +172,16 @@ export function ogTags({
 /**
  * Bir sayfa için başlık/açıklama + Open Graph/Twitter Card meta etiketlerini
  * üretir. `path`, paylaşım kartındaki `og:url`'ü doğru gösterebilmek için
+ * verilir (ör. `/tr` gibi dile sabitlenmiş takma adlar).
+ *
+ * Kart dili (`og:*`/`twitter:*`) sayfanın görüntülendiği `lang`'den
+ * KASITLI olarak bağımsız: X/Discord/LinkedIn/Reddit gibi paylaşım
+ * botları ziyaretçi gibi bir Accept-Language taşımaz, bu yüzden `lang`'e
+ * bırakılırsa hepsi sunucunun varsayılan diline (tr) düşerdi. Kural basit:
  */
   const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
   if (entry.description) {
   }
+  const cardEntry = META[page][cardLang] ?? META[page][DEFAULT_LANGUAGE];
   return tags;
 }
