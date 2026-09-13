@@ -32,6 +32,15 @@ export default function Dashboard() {
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
   const services = servicesState.data ?? [];
   const deployments = deploymentsState.data ?? [];
+
+  // Panel girişinde ana sayfada bilerek gösteriliyor: deneme yalnızca sipariş
+  // sayfasında bir CTA, hizmet detayında bir uyarıydı — kullanıcı gün
+  // sayısını görmek için o sayfalara gitmek zorunda kalmamalı. `is_trial`
+  // yalnızca ödeme alınana kadar true kalıyor (bkz. host-api invoice_mark_paid).
+  const trialService = services.find((service) => service.is_trial);
+  const trialDaysLeft = trialService?.period_ends_at
+    ? Math.ceil((new Date(trialService.period_ends_at).getTime() - Date.now()) / 86_400_000)
+    : null;
   const active = services.filter((service) => service.status === "ACTIVE");
   const live = deployments.filter((deployment) => deployment.status === "LIVE");
   const quota = active.reduce((total, service) => total + service.app_quota, 0);
@@ -80,6 +89,29 @@ export default function Dashboard() {
           </div>
         }
       />
+
+          className={
+            trialService.status === "ACTIVE"
+          }
+        >
+          <div className="flex items-start gap-3">
+            <Clock
+              size={18}
+            />
+            <p className="text-sm text-fg">
+              {trialService.status === "ACTIVE"
+                ? t("panel.trialActive", { days: Math.max(0, trialDaysLeft ?? 0) })
+            </p>
+          </div>
+          <Link
+            to="/clientarea/invoices"
+            className={
+              trialService.status === "ACTIVE"
+            }
+          >
+            {t("dp.payNow")}
+          </Link>
+      )}
 
       ) : (
               </div>
