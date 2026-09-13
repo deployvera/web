@@ -915,37 +915,29 @@ export const api = {
   sessions: () =>
     request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
 
-  loginEvents: () =>
-    request<{ events: LoginEvent[] }>("/login-events", { auth: true }),
 
-  revokeSession: (id: string) =>
-    request<{ status: string }>(`/sessions/${id}`, {
       method: "DELETE",
       auth: true,
     }),
 
-    ),
 
-      method: "DELETE",
-      body: { confirmation: "DELETE" },
+
+
       auth: true,
       unlock: true,
     }),
 
-  // --- faturalar ---
 
-  invoices: () =>
-    request<{ invoices: ApiInvoice[] }>("/invoices", { auth: true }),
+      body: input,
+      auth: true,
+      unlock: true,
+    }),
 
-  invoice: (id: string) =>
-    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
-
-  /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
-  payInvoice: (id: string, agreementsAccepted = false) =>
       method: "POST",
-      body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
-      unlock: true,
+    }),
+
+      method: "POST",
     }),
 
   // --- destek talepleri ---
@@ -1017,6 +1009,14 @@ export const api = {
   redeploy: (id: string, force = false) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/deploy`, {
       body: { force },
+      auth: true,
+      unlock: true,
+    }),
+
+  setAutoDeploy: (id: string, enabled: boolean) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/auto-deploy`, {
+      method: "PATCH",
+      body: { enabled },
       auth: true,
       unlock: true,
     }),
