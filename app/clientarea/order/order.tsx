@@ -1,8 +1,10 @@
 import {
+  CalendarDays,
   Check,
   CheckCircle2,
   Cloud,
   Container,
+  CreditCard,
   Cpu,
   Globe,
   HardDrive,
@@ -56,6 +58,7 @@ type Period = "monthly" | "yearly";
   const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
   const [trialing, setTrialing] = useState<string | null>(null);
 
+  const trialDays = Number(trialPlan?.trial_days ?? 0);
 
   const order = async (planId: string, planName: string) => {
       setError({ key: "err.purchaseProfileIncomplete" });
@@ -226,6 +229,20 @@ type Period = "monthly" | "yearly";
             {pick(category.highlight)}
           </p>
         )}
+
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void startTrial(trialPlan.id, pick(trialPlan.name), trialDays)}
+            >
+              {trialing === trialPlan.id ? t("auth.pending") : !canPurchase ? t("sv.profileRequiredCta") : t("sv.trialSpotlightCta")}
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="inline-flex items-center gap-1 rounded-full border border-panel-border bg-panel-card p-1.5">
         {(["monthly", "yearly"] as const).map((option) => (

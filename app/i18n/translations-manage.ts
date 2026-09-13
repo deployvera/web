@@ -63,6 +63,12 @@ export const manageTr = {
   "sv.orderMore": "Başka bir paket seç",
   "sv.startTrial": "{days} gün ücretsiz dene",
   "sv.buyDirectly": "veya doğrudan satın al",
+  "sv.trialSpotlightEyebrow": "Ücretsiz başlangıç",
+  "sv.trialSpotlightTitle": "{days} gün ücretsiz deneyin",
+  "sv.trialSpotlightLead": "{plan} ile projenizi gerçek altyapıda yayına alın; deneme sırasında ödeme alınmaz.",
+  "sv.trialSpotlightLength": "{days} gün erişim",
+  "sv.trialSpotlightCard": "Kart bilgisi gerekmez",
+  "sv.trialSpotlightCta": "Ücretsiz denemeyi başlat",
   "sv.trialStartedTitle": "Deneme süreniz başladı",
   "sv.trialStartedLead":
     "{plan} {days} gün boyunca ücretsiz kullanımınıza açıldı. Süre dolmadan ödeme yaparsanız hizmet kesintisiz devam eder.",
@@ -780,6 +786,12 @@ export const manageEn: ManageDict = {
   "sv.orderMore": "Pick another plan",
   "sv.startTrial": "Try free for {days} days",
   "sv.buyDirectly": "or buy directly",
+  "sv.trialSpotlightEyebrow": "Free start",
+  "sv.trialSpotlightTitle": "Try free for {days} days",
+  "sv.trialSpotlightLead": "Launch your project on real infrastructure with {plan}; no payment is taken during the trial.",
+  "sv.trialSpotlightLength": "{days} days of access",
+  "sv.trialSpotlightCard": "No card required",
+  "sv.trialSpotlightCta": "Start free trial",
   "sv.trialStartedTitle": "Your trial has started",
   "sv.trialStartedLead":
     "{plan} is free to use for {days} days. Pay before it ends and the service continues without interruption.",
@@ -1347,9 +1359,6 @@ export const manageEn: ManageDict = {
     "An order was created for {domain}. Complete the payment from your invoices.",
   "dm.comingSoonLead":
 
-  "err.paymentNotConfigured":
-  "err.paymentsDisabled":
-  "err.paymentProfileIncomplete":
   "err.purchaseProfileIncomplete":
   "pa.encryptionNotice":
   "pa.nationalIdPurchaseHint":
@@ -1408,6 +1417,12 @@ export const manageZh: ManageDict = {
   "sv.orderMore": "选择其他套餐",
   "sv.startTrial": "免费试用 {days} 天",
   "sv.buyDirectly": "或直接购买",
+  "sv.trialSpotlightEyebrow": "免费开始",
+  "sv.trialSpotlightTitle": "免费试用 {days} 天",
+  "sv.trialSpotlightLead": "使用 {plan} 在真实基础设施上发布项目；试用期间不会收取费用。",
+  "sv.trialSpotlightLength": "{days} 天访问权限",
+  "sv.trialSpotlightCard": "无需银行卡",
+  "sv.trialSpotlightCta": "开始免费试用",
   "sv.trialStartedTitle": "您的试用已开始",
   "sv.trialStartedLead": "{plan} 可免费使用 {days} 天。到期前完成付款，服务将不间断继续。",
   "sv.goToServices": "前往我的服务",
