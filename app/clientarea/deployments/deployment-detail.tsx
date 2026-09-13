@@ -53,13 +53,22 @@ export default function DeploymentDetail() {
    * bir kez koşuluyor, sonra yalnızca hareket varken yoklanıyor.
    */
   const sync = useCallback(async () => {
+    const { deployment: fresh } = await api.syncDeployment(id);
+    state.setData(fresh);
   }, [id, state]);
+
+  // Otomatik yoklama kullanıcı arayüzünü hata durumuna geçirmesin; elle
+  // yenilemede ise hata RefreshButton'a ulaşsın ki düğme her zaman açılsın.
+  const syncQuietly = useCallback(() => {
+  }, [sync]);
 
   // Sayfa açılışında bir kez: kayıttaki durum eskimişse hemen düzelsin.
   const syncedOnMount = useRef(false);
   useEffect(() => {
     if (syncedOnMount.current || !deployment) return;
     syncedOnMount.current = true;
+    syncQuietly();
+  }, [deployment, syncQuietly]);
 
   /**
    * Derleme sürerken 6 saniyede bir, durum durulduğunda 30 saniyede bir.

@@ -14,9 +14,11 @@ export default function Deployments() {
     try {
     } catch (error) {
       console.warn("[deployments] tazeleme başarısız", error);
+      throw error;
     }
   }, [state]);
 
+  usePolling(refreshQuietly, busy ? 8000 : 30000);
 
   return (
     <div className="space-y-8">
