@@ -620,6 +620,8 @@ export type ApiDeployment = {
    */
   service_status: "PENDING" | "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CANCELLED" | "TERMINATED";
   service_is_trial: boolean;
+  /** Yalnız adminin kendi, ödeme cron'unca askıya alınmış ücretli hizmeti. */
+  user_is_admin?: boolean;
 };
 
 /** Coolify'daki bir derleme kaydı. */
@@ -666,8 +668,6 @@ export type GitHubRepository = {
   owner: string;
 };
 
-  failed_deployments: string;
-  invoices: string;
   unpaid_invoices: string;
   overdue_invoices: string;
   revenue_month: string;
