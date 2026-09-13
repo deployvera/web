@@ -1,0 +1,115 @@
+import { ArrowRight, BadgeCheck, KeyRound, LockKeyhole, MailWarning, ShieldCheck } from "lucide-react";
+import { Link } from "react-router";
+import type { Route } from "./+types/security";
+import PageShell from "../components/page-shell";
+import { COMPANY } from "../legal/documents";
+import { usePreferences } from "../i18n/context";
+
+}
+
+const copy = {
+  tr: {
+    eyebrow: "GÜVENLİK MERKEZİ",
+    title: "Hesabınızın ve projenizin güvenliği, birlikte yürüttüğümüz bir iş.",
+    lead: "DeployVera altyapı ve erişim kontrollerini işletir; güçlü şifre, iki aşamalı doğrulama ve anahtarlarınızın gizliliği ise sizin kontrolünüzdedir.",
+    protectTitle: "Hesabınızı korumak için",
+    protect: [
+      ["Benzersiz ve güçlü bir şifre kullanın", "DeployVera şifrenizi başka bir hizmette tekrar kullanmayın; mümkünse parola yöneticisi kullanın."],
+      ["Doğrulama kodlarını paylaşmayın", "Destek ekibi sizden şifre, TOTP kodu veya erişim anahtarı istemez."],
+      ["Anahtarlarınızı projeden ayrı tutun", "Parola ve API anahtarlarını Git deposuna koymayın; ortam değişkenleri olarak tanımlayın ve şüphede yenileyin."],
+    ],
+    controlsTitle: "Platformda uyguladığımız kontroller",
+    controls: [
+      "Uygulama ile panel arasındaki aktarım şifreli bağlantıyla yapılır.",
+      "Hassas işlemler için rol ve ek doğrulama kontrolleri uygulanır.",
+      "Güvenlik ve yönetim olayları incelenebilmesi için kayıt altına alınır.",
+    ],
+    reportTitle: "Şüpheli bir durum mu fark ettiniz?",
+    reportBody: "Şüpheli hesap erişimi, veri sızıntısı veya güvenlik açığı düşünüyorsanız bize yazın. Mesajınıza şifre, TOTP kodu, canlı API anahtarı ya da müşteri verisi eklemeyin.",
+    reportCta: "Güvenlik ekibine yaz",
+    privacyCta: "Gizlilik politikasını oku",
+    technical: "Güvenlik araştırmacıları için teknik bildirim bilgileri security.txt dosyasında yer alır.",
+    technicalLink: "Teknik bildirim bilgileri",
+  },
+  en: {
+    eyebrow: "SECURITY CENTRE",
+    title: "Keeping your account and project secure is a shared effort.",
+    lead: "DeployVera operates infrastructure and access controls; strong passwords, two-factor authentication, and protecting your secrets remain in your hands.",
+    protectTitle: "Protect your account",
+    protect: [
+      ["Use a unique, strong password", "Do not reuse your DeployVera password elsewhere; use a password manager when possible."],
+      ["Never share verification codes", "Support will never ask for your password, TOTP code, or access token."],
+      ["Keep secrets out of your repository", "Use environment variables for passwords and API keys, and rotate them if you suspect exposure."],
+    ],
+    controlsTitle: "Controls we apply on the platform",
+    controls: [
+      "Traffic between the application and panel uses encrypted connections.",
+      "Sensitive actions are protected with role and additional verification controls.",
+      "Security and management events are recorded so they can be reviewed.",
+    ],
+    reportTitle: "Noticed something suspicious?",
+    reportBody: "Write to us if you suspect unauthorised access, a data exposure, or a security issue. Do not include passwords, TOTP codes, live API keys, or customer data in your message.",
+    reportCta: "Contact security",
+    privacyCta: "Read privacy policy",
+    technical: "Technical reporting details for security researchers are available in security.txt.",
+    technicalLink: "Technical reporting details",
+  },
+  zh: {
+    eyebrow: "安全中心",
+    protect: [
+      ["使用唯一且强度高的密码", "不要在其他服务重复使用 DeployVera 密码；尽可能使用密码管理器。"],
+      ["不要把机密信息放进仓库", "将密码和 API 密钥设为环境变量；怀疑泄露时请立即轮换。"],
+    ],
+    controlsTitle: "平台采用的控制措施",
+    controls: [
+      "应用与控制台之间的流量使用加密连接。",
+      "敏感操作受到角色和额外验证控制保护。",
+      "安全和管理事件会被记录以便后续审查。",
+    ],
+    reportTitle: "发现可疑情况？",
+    reportCta: "联系安全团队",
+    privacyCta: "阅读隐私政策",
+    technical: "安全研究人员可在 security.txt 中找到技术报告信息。",
+    technicalLink: "技术报告信息",
+  },
+} as const;
+
+const icons = [LockKeyhole, BadgeCheck, KeyRound];
+
+export default function SecurityPage() {
+  const { lang } = usePreferences();
+  const t = copy[lang];
+
+  return (
+    <PageShell>
+      <section className="overflow-hidden bg-bg text-fg">
+        <div className="relative border-b border-line px-5 pb-20 pt-24 sm:px-8 sm:pb-28 sm:pt-32">
+          <div className="relative mx-auto max-w-6xl">
+            <h1 className="mt-5 max-w-5xl text-5xl font-medium leading-[0.98] tracking-[-0.055em] sm:text-7xl">{t.title}</h1>
+            <p className="mt-8 max-w-3xl text-lg leading-8 text-fg-muted sm:text-xl">{t.lead}</p>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+          <h2 className="text-3xl font-medium tracking-[-0.04em] sm:text-4xl">{t.protectTitle}</h2>
+          <div className="mt-9 grid gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-3">
+            {t.protect.map(([title, body], index) => {
+              const Icon = icons[index];
+            })}
+          </div>
+
+          <div className="mt-20 grid gap-8 lg:grid-cols-2">
+              <h2 className="mt-8 text-2xl font-semibold tracking-[-0.035em]">{t.controlsTitle}</h2>
+            </article>
+              <h2 className="mt-8 text-2xl font-semibold tracking-[-0.035em]">{t.reportTitle}</h2>
+              <p className="mt-4 text-sm leading-7 text-fg-muted">{t.reportBody}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+              </div>
+            </article>
+          </div>
+
+        </div>
+      </section>
+    </PageShell>
+  );
+}
