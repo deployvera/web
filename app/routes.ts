@@ -1,4 +1,6 @@
 
+  // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
+  route("api/health", "health.ts"),
   route("tr", "landing/landing-tr.tsx"),
   route("about", "company/about.tsx"),
   route("contact", "company/contact.tsx"),
