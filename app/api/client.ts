@@ -231,7 +231,6 @@ export function onSessionLost(handler: SessionLostHandler | null) {
  */
 let refreshInFlight: Promise<boolean> | null = null;
 
-async function performRefresh(): Promise<boolean> {
   try {
       method: "POST",
     adoptSession(
@@ -436,6 +435,8 @@ export type ApiPlan = {
   disk_gb: number | null;
   app_quota: number;
   active: boolean;
+  /** Dolu ve >0 ise bu paket doğrudan satın almadan önce N günlük ücretsiz denemeyle başlatılabilir. */
+  trial_days: number | null;
 };
 
 export type FounderOffer = {
@@ -472,6 +473,8 @@ export type ApiService = {
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
+  /** true ise henüz ödenmemiş 14 günlük deneme; ödeme alınınca kalıcı olarak false'a düşer. */
+  is_trial: boolean;
 };
 
 export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
@@ -592,6 +595,14 @@ export type ApiDeployment = {
   last_deployed_at: string | null;
   last_error: string | null;
   created_at: string;
+  /**
+   * Bağlı hizmetin durumu/deneme bayrağı. Askıdaki (ödeme gecikmesi ya da
+   * deneme süresi bitimi) bir hizmette başlat/yeniden dağıt sunucuda zaten
+   * reddediliyor — bu alanlar panelin düğmeleri isteği hiç göndermeden
+   * kapatıp "ödeme gerekiyor" uyarısını önceden gösterebilmesi için var.
+   */
+  service_status: "PENDING" | "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CANCELLED" | "TERMINATED";
+  service_is_trial: boolean;
 };
 
 /** Coolify'daki bir derleme kaydı. */
@@ -608,97 +619,20 @@ export type ApiBuild = {
   log?: string;
 };
 
-export type ApiEnvVar = {
-  uuid: string;
-  key: string;
-};
-
-export type NewDeploymentInput = {
-  repoUrl: string;
-  branch?: string;
-  name?: string;
-  buildPack?: string;
-  port?: number;
 };
 
 };
 
-  users: string;
-  active_users: string;
-  pending_users: string;
-  suspended_users: string;
-  new_users_30d: string;
-  services: string;
-  active_services: string;
-  pending_services: string;
-  deployments: string;
-  live_deployments: string;
-  building_deployments: string;
-  failed_deployments: string;
-  invoices: string;
-  unpaid_invoices: string;
-  overdue_invoices: string;
-  revenue_month: string;
-  revenue_total: string;
-  outstanding: string;
 };
 
-export type AdminService = {
-  id: string;
-  user_id: string;
-  user_email: string;
-  user_name: string | null;
-  plan_id: string;
-  plan_kind: string | null;
-  label: string | null;
-  status: ServiceStatus;
-  billing_cycle: "MONTHLY" | "YEARLY";
-  unit_price: string;
-  currency: string;
-  started_at: string | null;
-  period_ends_at: string | null;
-  created_at: string;
-  deployment_count: string;
 };
 
-export type AdminDeployment = {
-  id: string;
-  service_id: string;
-  user_id: string;
-  user_email: string;
-  name: string;
-  repo_url: string | null;
-  branch: string;
-  port: number;
-  domain: string | null;
-  status: DeploymentStatus;
-  auto_deploy: boolean;
-  last_deployed_at: string | null;
-  last_error: string | null;
-  created_at: string;
-  plan_id: string;
-  service_label: string | null;
 };
 
-export type AdminInvoice = {
-  id: string;
-  number: string;
-  user_id: string;
-  user_email: string;
-  status: ApiInvoiceStatus;
-  currency: string;
-  subtotal: string;
-  tax_rate: string;
-  tax_amount: string;
-  total: string;
-  issued_at: string;
-  due_at: string;
-  paid_at: string | null;
-  service_id: string | null;
-  description: string | null;
 };
 
-export type AdminRevenueMonth = {
+};
+
   month: string;
   paid_total: string;
   invoice_count: string;
@@ -862,28 +796,44 @@ export const api = {
   verifyOtp: (email: string, otp: string) =>
     request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
 
-    ),
+    request<ResendOtpResponse>("/resend-otp", {
+    }),
+
+
+  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
+  forgotPassword: (email: string) =>
+    request<{ status: string }>("/forgot-password", {
+      body: { email, theme: currentMailTheme() },
+    }),
+
+  resetPassword: (token: string, password: string) =>
+    request<{ status: string }>("/reset-password", {
+      body: { token, password },
+    }),
+
 
       method: "DELETE",
-      body: { confirmation: "DELETE" },
+      auth: true,
+    }),
+
+
+
+
       auth: true,
       unlock: true,
     }),
 
-  // --- faturalar ---
 
-  invoices: () =>
-    request<{ invoices: ApiInvoice[] }>("/invoices", { auth: true }),
-
-  invoice: (id: string) =>
-    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
-
-  /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
-  payInvoice: (id: string, agreementsAccepted = false) =>
-      method: "POST",
-      body: { theme: currentMailTheme(), agreementsAccepted },
+      body: input,
       auth: true,
       unlock: true,
+    }),
+
+      method: "POST",
+      auth: true,
+    }),
+
+      method: "POST",
     }),
 
   // --- destek talepleri ---

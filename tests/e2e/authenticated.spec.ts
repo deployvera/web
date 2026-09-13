@@ -60,6 +60,22 @@ test.describe("gerçek kullanıcı oturumu", () => {
 
     await expect(page.getByRole("heading", { name: "Konteyner Başlangıç" })).toBeVisible();
 
+    /*
+     * Bu test bilerek GERÇEK bir ücretli sipariş oluşturur — deneme değil.
+     * Konteyner paketleri artık 14 günlük denemeye açık: hesap denemesini
+     * daha önce kullanmadıysa kart üstte "N gün ücretsiz dene" düğmesini,
+     * asıl satın alma düğmesini ise "veya doğrudan satın al" etiketiyle
+     * altta gösterir; deneme zaten kullanılmışsa eskisi gibi tek "Bu paketi
+     * al" düğmesi kalır. İkisi de aynı sipariş akışına gider.
+     */
+    const buyDirectly = page.getByRole("button", { name: "veya doğrudan satın al" }).first();
+    const buyPlain = page.getByRole("button", { name: "Bu paketi al" }).first();
+    if (await buyDirectly.isVisible().catch(() => false)) {
+      await buyDirectly.click();
+    } else {
+      await buyPlain.click();
+    }
+
     await expect(page.getByRole("heading", { name: "Siparişiniz oluşturuldu" })).toBeVisible({
       timeout: 15_000,
     });
