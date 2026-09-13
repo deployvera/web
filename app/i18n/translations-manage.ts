@@ -498,6 +498,8 @@ export const manageTr = {
     "Bu hizmet askıya alındı. Devam etmek için ödeme yapmanız gerekiyor.",
   "err.trialPaymentRequired":
     "Deneme süreniz sona erdi. Devam etmek için ödeme yapmanız gerekiyor.",
+  "err.databaseConnectionNotFound": "Veritabanı bağlantısı bulunamadı.",
+  "err.adminerNotConfigured": "Veritabanı yönetim paneli şu anda kullanılamıyor.",
   "err.planNotDeployable": "Bu paket konteyner dağıtımını desteklemiyor.",
   "err.coolifyDown":
   "err.githubNotConfigured":
@@ -522,6 +524,9 @@ export const manageTr = {
   "svc.status.SUSPENDED": "Askıda",
   "svc.status.CANCELLED": "İptal edildi",
   "svc.status.TERMINATED": "Kapatıldı",
+  "svc.databases": "Veritabanları",
+  "svc.manageDatabase": "Yönet",
+  "svc.databasesInactive": "Hizmet askıdayken veritabanı yönetimi kapalıdır.",
   "svc.renews": "Yenileme",
   "svc.dangerZone": "Hizmet yönetimi",
   "svc.cancelService": "Hizmeti iptal et",
@@ -1197,6 +1202,8 @@ export const manageEn: ManageDict = {
   "err.serviceInactive": "The service is not active.",
   "err.serviceSuspended": "This service is suspended. Payment is required to continue.",
   "err.trialPaymentRequired": "Your trial has ended. Payment is required to continue.",
+  "err.databaseConnectionNotFound": "Database connection not found.",
+  "err.adminerNotConfigured": "The database admin panel is currently unavailable.",
   "err.planNotDeployable": "This plan does not support container deployments.",
   "err.coolifyDown":
   "err.githubNotConfigured":
@@ -1222,6 +1229,9 @@ export const manageEn: ManageDict = {
   "svc.status.SUSPENDED": "Suspended",
   "svc.status.CANCELLED": "Cancelled",
   "svc.status.TERMINATED": "Terminated",
+  "svc.databases": "Databases",
+  "svc.manageDatabase": "Manage",
+  "svc.databasesInactive": "Database management is unavailable while the service is suspended.",
   "svc.renews": "Renews",
   "svc.dangerZone": "Service management",
   "svc.cancelService": "Cancel service",
@@ -1333,9 +1343,6 @@ export const manageEn: ManageDict = {
     "An order was created for {domain}. Complete the payment from your invoices.",
   "dm.comingSoonLead":
 
-  "err.servicesUnavailable":
-  "err.deploymentsUnavailable":
-  "err.sessionRevoked":
   "err.ticketNotReplyable":
   "err.profileBirthdate":
   "err.paymentNotConfigured":
@@ -1785,6 +1792,8 @@ export const manageZh: ManageDict = {
   "err.serviceInactive": "服务未启用。",
   "err.serviceSuspended": "该服务已被暂停。需要付款才能继续。",
   "err.trialPaymentRequired": "您的试用期已结束。需要付款才能继续。",
+  "err.databaseConnectionNotFound": "未找到该数据库连接。",
+  "err.adminerNotConfigured": "数据库管理面板暂不可用。",
   "err.planNotDeployable": "该套餐不支持容器部署。",
   "err.githubNotConfigured": "服务器尚未配置 GitHub 集成。",
   "err.githubReconnect": "GitHub 连接已过期，请重新连接。",
@@ -1804,6 +1813,9 @@ export const manageZh: ManageDict = {
   "svc.status.SUSPENDED": "已暂停",
   "svc.status.CANCELLED": "已取消",
   "svc.status.TERMINATED": "已终止",
+  "svc.databases": "数据库",
+  "svc.manageDatabase": "管理",
+  "svc.databasesInactive": "服务暂停期间无法管理数据库。",
   "svc.renews": "续费日",
   "svc.dangerZone": "服务管理",
   "svc.cancelService": "取消服务",

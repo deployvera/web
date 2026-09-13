@@ -1,16 +1,26 @@
 import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { useApi } from "../../api/use-api";
+import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
 import { formatPrice } from "../../data/plans";
 import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
 
-export function meta({ matches }: Route.MetaArgs) {
-  return metaFor("services", langFromMatches(matches));
-}
+  );
+  const [error, setError] = useState<ApiMessage | null>(null);
+
+    setError(null);
+    try {
+    } catch (caught) {
+      setError(apiMessage(caught));
+    } finally {
+    }
+  };
 
   return (
+          </div>
+      )}
   );
 }
 

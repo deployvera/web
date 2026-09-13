@@ -231,6 +231,7 @@ export function onSessionLost(handler: SessionLostHandler | null) {
  */
 let refreshInFlight: Promise<boolean> | null = null;
 
+async function performRefresh(): Promise<boolean> {
   try {
       method: "POST",
     adoptSession(
@@ -477,6 +478,22 @@ export type ApiService = {
   is_trial: boolean;
 };
 
+/**
+ * Operatör tarafından kaydedilmiş, paylaşımlı Adminer üzerinden yönetilen
+ * bir veritabanı bağlantısı. host/port/kullanıcı adı BİLEREK bu tipte yok
+ * — sunucu bu alanları müşteriye hiç göndermiyor (bkz. host-api
+ * lib/database-connections.js listConnectionsForUser).
+ */
+export type ApiDatabaseConnection = {
+  id: string;
+  service_id: string | null;
+  deployment_id: string | null;
+  label: string | null;
+  engine: "pgsql" | "mysql";
+  database_name: string;
+  created_at: string;
+};
+
 export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
 
 /** Fatura satırı. Tutarlar NUMERIC olduğundan API'de metin döner. */
@@ -619,20 +636,101 @@ export type ApiBuild = {
   log?: string;
 };
 
+export type ApiEnvVar = {
+  uuid: string;
+  key: string;
 };
 
+export type NewDeploymentInput = {
+  repoUrl: string;
+  branch?: string;
+  name?: string;
+  buildPack?: string;
+  port?: number;
 };
 
+export type GitHubStatus = {
+  configured: boolean;
+  connected: boolean;
+  login: string | null;
+  installUrl: string | null;
 };
 
+export type GitHubRepository = {
+  id: number;
+  installationId: number;
+  fullName: string;
+  htmlUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  owner: string;
 };
 
+  failed_deployments: string;
+  invoices: string;
+  unpaid_invoices: string;
+  overdue_invoices: string;
+  revenue_month: string;
+  revenue_total: string;
+  outstanding: string;
 };
 
+export type AdminService = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  user_name: string | null;
+  plan_id: string;
+  plan_kind: string | null;
+  label: string | null;
+  status: ServiceStatus;
+  billing_cycle: "MONTHLY" | "YEARLY";
+  unit_price: string;
+  currency: string;
+  started_at: string | null;
+  period_ends_at: string | null;
+  created_at: string;
+  deployment_count: string;
 };
 
+export type AdminDeployment = {
+  id: string;
+  service_id: string;
+  user_id: string;
+  user_email: string;
+  name: string;
+  repo_url: string | null;
+  branch: string;
+  port: number;
+  domain: string | null;
+  status: DeploymentStatus;
+  auto_deploy: boolean;
+  last_deployed_at: string | null;
+  last_error: string | null;
+  created_at: string;
+  plan_id: string;
+  service_label: string | null;
 };
 
+export type AdminInvoice = {
+  id: string;
+  number: string;
+  user_id: string;
+  user_email: string;
+  status: ApiInvoiceStatus;
+  currency: string;
+  subtotal: string;
+  tax_rate: string;
+  tax_amount: string;
+  total: string;
+  issued_at: string;
+  due_at: string;
+  paid_at: string | null;
+  service_id: string | null;
+  description: string | null;
+};
+
+export type AdminRevenueMonth = {
   month: string;
   paid_total: string;
   invoice_count: string;
@@ -811,29 +909,43 @@ export const api = {
       body: { token, password },
     }),
 
+  me: () => request<MeResponse>("/me", { auth: true }),
 
+
+  sessions: () =>
+    request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
+
+  loginEvents: () =>
+    request<{ events: LoginEvent[] }>("/login-events", { auth: true }),
+
+  revokeSession: (id: string) =>
+    request<{ status: string }>(`/sessions/${id}`, {
       method: "DELETE",
       auth: true,
     }),
 
+    ),
 
-
-
+      method: "DELETE",
+      body: { confirmation: "DELETE" },
       auth: true,
       unlock: true,
     }),
 
+  // --- faturalar ---
 
-      body: input,
+  invoices: () =>
+    request<{ invoices: ApiInvoice[] }>("/invoices", { auth: true }),
+
+  invoice: (id: string) =>
+    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
+
+  /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
+  payInvoice: (id: string, agreementsAccepted = false) =>
+      method: "POST",
+      body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
       unlock: true,
-    }),
-
-      method: "POST",
-      auth: true,
-    }),
-
-      method: "POST",
     }),
 
   // --- destek talepleri ---
