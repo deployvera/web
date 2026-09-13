@@ -144,6 +144,8 @@ export function RefreshButton({
     const started = Date.now();
     try {
       await onRefresh();
+    } catch (error) {
+      console.warn("[refresh] tazeleme başarısız", error);
     } finally {
       const elapsed = Date.now() - started;
       setTimeout(() => {
