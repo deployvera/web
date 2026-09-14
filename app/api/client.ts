@@ -635,6 +635,7 @@ export type ApiBuild = {
   finishedAt: string | null;
   /** Bitmiş derlemede saniye; sürerken null — geçen süreyi panel sayar. */
   durationSeconds: number | null;
+  trigger: "PUSH" | "MANUAL" | "API";
   forceRebuild: boolean;
   log?: string;
 };
@@ -671,8 +672,6 @@ export type GitHubRepository = {
   owner: string;
 };
 
-  revenue_total: string;
-  outstanding: string;
 };
 
 export type AdminService = {
