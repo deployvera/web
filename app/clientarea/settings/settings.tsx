@@ -2,10 +2,15 @@ import type { Route } from "./+types/settings";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Link } from "react-router";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
+import { AsyncSection, Card, PageHeader } from "../ui";
 import MfaCard from "./mfa-card";
 import PasswordCard from "./password-card";
 import SessionsCard from "./sessions-card";
 import { usePreferences } from "../../i18n/context";
+import { useState } from "react";
+import { api, type ApiProfile } from "../../api/client";
+import { useApi } from "../../api/use-api";
+import { apiMessage } from "../../api/errors";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("settings", langFromMatches(matches));
@@ -35,8 +40,48 @@ function StatusLine({ label, description, status }: StatusLineProps) {
   );
 }
 
+function BuildFailureToggle({ profile, onChanged }: { profile: ApiProfile; onChanged: (profile: ApiProfile) => void }) {
+  const { t } = usePreferences();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const enabled = profile.build_failure_notifications;
+
+  const toggle = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const { user } = await api.updateBuildFailureNotifications(!enabled);
+      onChanged(user);
+    } catch (caught) {
+      const message = apiMessage(caught);
+      setError(t(message.key, message.vars));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="py-4">
+      <div className="flex items-start justify-between gap-5">
+        <div className="min-w-0">
+          <p className="text-sm text-fg">{t("pa.buildFailureAlerts")}</p>
+          <p className="mt-1 text-xs leading-relaxed text-panel-muted">{t("pa.buildFailureAlertsDesc")}</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label={t("pa.buildFailureAlerts")}
+          disabled={busy}
+          onClick={() => void toggle()}
+      </div>
+    </div>
+  );
+}
+
 export default function Settings() {
   const { t, pick } = usePreferences();
+  const profileState = useApi(() => api.me().then((result) => result.user), []);
 
   return (
     <div className="space-y-8">
@@ -77,6 +122,9 @@ export default function Settings() {
         </Card>
 
           <div className="mt-2 divide-y divide-panel-border">
+            <AsyncSection state={profileState}>
+              {(profile) => <BuildFailureToggle profile={profile} onChanged={profileState.setData} />}
+            </AsyncSection>
             <StatusLine status="planned"
               label={t("pa.autoRenew")}
               description={t("pa.autoRenewDesc")}

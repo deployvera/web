@@ -76,6 +76,7 @@ export type ApiProfile = ApiUser & {
   social_security_number: string | null;
   email_verified: boolean;
   phone_verified: boolean;
+  build_failure_notifications: boolean;
 };
 
 export type ApiError = {
@@ -670,7 +671,6 @@ export type GitHubRepository = {
   owner: string;
 };
 
-  revenue_month: string;
   revenue_total: string;
   outstanding: string;
 };
@@ -915,6 +915,13 @@ export const api = {
 
   me: () => request<MeResponse>("/me", { auth: true }),
 
+
+  updateBuildFailureNotifications: (enabled: boolean) =>
+    request<MeResponse>("/me", {
+      method: "PATCH",
+      body: { buildFailureNotifications: enabled },
+      auth: true,
+    }),
 
   sessions: () =>
     request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
