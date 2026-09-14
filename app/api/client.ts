@@ -649,6 +649,8 @@ export type NewDeploymentInput = {
   name?: string;
   buildPack?: string;
   port?: number;
+  isStatic?: boolean;
+  publishDirectory?: string;
 };
 
 export type GitHubStatus = {
@@ -668,8 +670,6 @@ export type GitHubRepository = {
   owner: string;
 };
 
-  unpaid_invoices: string;
-  overdue_invoices: string;
   revenue_month: string;
   revenue_total: string;
   outstanding: string;

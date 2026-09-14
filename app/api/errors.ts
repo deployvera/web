@@ -67,6 +67,10 @@ export function apiMessage(error: unknown): ApiMessage {
     case "REPO_INVALID":
     case "REPO_REQUIRED":
       return { key: "err.repoInvalid" };
+    case "PUBLISH_DIRECTORY_INVALID":
+      return { key: "err.publishDirectoryInvalid" };
+    case "STATIC_BUILD_PACK_INVALID":
+      return { key: "err.staticBuildPackInvalid" };
     case "QUOTA_EXCEEDED":
       return { key: "err.quotaExceeded" };
     case "SERVICE_INACTIVE":
