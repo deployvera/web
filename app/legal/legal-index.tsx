@@ -17,6 +17,7 @@ export default function LegalIndex() {
       <div className="mx-auto max-w-4xl px-5 sm:px-6 py-16 sm:py-24">
           {t("legal.eyebrow")}
         </p>
+        <h1 aria-label={`${t("legal.titleA")} ${t("legal.titleB")}`} className="mt-4 text-4xl sm:text-5xl text-fg tracking-[-0.04em] leading-[1.05]">
           {t("legal.titleA")}{" "}
         </h1>
         <p className="mt-5 max-w-xl text-base text-fg-muted leading-relaxed">{t("legal.lead")}</p>

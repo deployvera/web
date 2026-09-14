@@ -824,6 +824,8 @@ export const api = {
     lang: string;
   }) => request<{ status: string }>("/contact", { body: input }),
 
+    request<{ status: string }>("/newsletter", { body: input }),
+
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
       body: { ...input, theme: currentMailTheme() },

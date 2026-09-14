@@ -3,6 +3,8 @@ import {
   Links,
   Meta,
   Outlet,
+  Link,
+  redirect,
   Scripts,
   ScrollRestoration,
   useRouteLoaderData,
@@ -18,6 +20,8 @@ import {
   type Language,
   type Theme,
 } from "./i18n/config";
+import { PreferencesProvider, usePreferences } from "./i18n/context";
+import PageShell from "./components/page-shell";
 
 ];
 
@@ -35,9 +39,20 @@ export function loader({ request }: Route.LoaderArgs) {
   const rawTheme = readCookie(cookie, THEME_COOKIE);
   const rawSession = readCookie(cookie, SESSION_HINT_COOKIE);
 
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const sessionUser = parseSessionHint(rawSession ?? undefined) ?? null;
+
+  // Oturumsuz müşteri alanını istemcide boş bir kabuk çizdikten sonra değil,
+  // doğrudan sunucu yanıtında girişe gönder. Böylece yenilemede görülen boş
+  // ekran / "oturum kontrol ediliyor" parlaması ortadan kalkar.
+    const next = `${pathname}${url.search}`;
+    throw redirect(`/login?next=${encodeURIComponent(next)}`);
+  }
 
   return {
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
+    sessionUser,
   };
 }
 
@@ -114,10 +129,20 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const { lang } = usePreferences();
+  const copy = {
+  }[lang];
+  let message = copy.error;
+  let details = copy.detail;
   let stack: string | undefined;
+  let notFound = false;
 
   if (isRouteErrorResponse(error)) {
+    notFound = error.status === 404;
+    message = notFound ? "404" : copy.error;
     details =
+      notFound
+        ? copy.notFound
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -125,5 +150,20 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
+    <PageShell>
+      <section className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
+        <h1 className="mt-4 text-6xl tracking-[-0.05em] text-fg">{message}</h1>
+        <p className="mt-4 text-fg-muted">{details}</p>
+          to="/"
+        >
+          {copy.home}
+        </Link>
+        {stack && (
+          <pre className="mt-8 w-full overflow-x-auto rounded-xl border border-line bg-surface p-4 text-left text-xs">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </section>
+    </PageShell>
   );
 }

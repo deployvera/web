@@ -164,6 +164,7 @@ export default function Login() {
 
   return (
     <AuthShell
+      titleAriaLabel={`${t("auth.loginTitleA")} ${t("auth.loginTitleB")}`}
       title={
         <>
           {t("auth.loginTitleA")}{" "}

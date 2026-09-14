@@ -12,7 +12,51 @@ export default function Landing() {
   useEffect(() => {
     if (!location.hash) return;
     const id = decodeURIComponent(location.hash.slice(1));
+    let frame = 0;
+    let stopped = false;
+    let lastTop: number | null = null;
+
+    const align = (behavior: ScrollBehavior = "auto") => {
+      if (stopped) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top;
+      // `scroll-mt-24` hedefi sabit menünün 96px altına yerleştirir.
+      if (Math.abs(top - 96) > 2) target.scrollIntoView({ behavior, block: "start" });
+      lastTop = target.getBoundingClientRect().top;
+    };
+
+    // İlk geçişi yumuşak yap. Paket kataloğu API'den geldikten sonra üstteki
+    // bölümün yüksekliği değişebilir; ResizeObserver bu sırada hash hedefini
+    // tekrar sabit menünün altına taşır. Kullanıcı kendisi kaydırmaya başlarsa
+    // kontrolü hemen ona bırakırız.
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const target = document.getElementById(id);
+        const top = target?.getBoundingClientRect().top ?? null;
+        if (top !== null && (lastTop === null || Math.abs(top - lastTop) > 2)) align();
+      });
     });
+    observer.observe(document.documentElement);
+
+    const stop = () => {
+      stopped = true;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+    window.addEventListener("wheel", stop, { passive: true, once: true });
+    window.addEventListener("touchstart", stop, { passive: true, once: true });
+    window.addEventListener("keydown", stop, { once: true });
+    const timeout = window.setTimeout(stop, 4_000);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+      stop();
+    };
   }, [location.hash]);
 
   return (

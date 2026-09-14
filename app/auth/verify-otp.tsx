@@ -129,6 +129,7 @@ export default function VerifyOtp() {
   if (!email) {
     return (
       <AuthShell
+        titleAriaLabel={t("otp.missingTitle")}
         title={t("otp.missingTitle")}
         subtitle={t("otp.missingLead")}
         footer={
@@ -155,6 +156,7 @@ export default function VerifyOtp() {
 
   return (
     <AuthShell
+      titleAriaLabel={`${t("otp.titleA")} ${t("otp.titleB")}`}
       title={
         <>
         </>

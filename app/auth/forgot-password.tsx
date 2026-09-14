@@ -34,6 +34,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthShell
+      titleAriaLabel={`${t("auth.forgotTitleA")} ${t("auth.forgotTitleB")}`}
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
