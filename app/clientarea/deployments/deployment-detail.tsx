@@ -19,6 +19,7 @@ export default function DeploymentDetail() {
 
   const state = useApi(() => api.deployment(id).then((r) => r.deployment), [id]);
   const [busy, setBusy] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -57,6 +58,12 @@ export default function DeploymentDetail() {
     state.setData(fresh);
   }, [id, state]);
 
+  const refreshAll = async () => {
+    // Alt bölümleri yeniden bağlamadan yenile: açık loglar ve form girdileri korunur.
+    setRefreshVersion((version) => version + 1);
+    await sync();
+  };
+
   // Otomatik yoklama kullanıcı arayüzünü hata durumuna geçirmesin; elle
   // yenilemede ise hata RefreshButton'a ulaşsın ki düğme her zaman açılsın.
   const syncQuietly = useCallback(() => {
@@ -84,6 +91,7 @@ export default function DeploymentDetail() {
     try {
       const { deployment: updated } = await task();
       state.setData(updated);
+      setRefreshVersion((version) => version + 1);
       if (message) setNotice(message);
     } catch (caught) {
       setError(apiMessage(caught));

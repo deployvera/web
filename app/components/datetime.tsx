@@ -63,13 +63,18 @@ export function DateTextShort({ value, className }: Props) {
  */
 export function TimeAgo({ value, className }: Props) {
   const { lang } = usePreferences();
+  const [, tick] = useState(0);
+  const now = new Date();
+  const timestamp = isoOf(value);
 
   useEffect(() => {
+    const timer = setInterval(() => tick((value) => value + 1), 10_000);
     return () => clearInterval(timer);
   }, []);
 
   return (
     <time dateTime={isoOf(value)} className={className} title={formatDate(value, lang, { withTime: true })}>
+      {formatRelative(timestamp ? Math.min(new Date(timestamp).getTime(), now.getTime()) : null, lang, now)}
     </time>
   );
 }

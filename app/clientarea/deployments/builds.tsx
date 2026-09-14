@@ -43,11 +43,16 @@ function Elapsed({ startedAt }: { startedAt: string }) {
       console.warn("[builds] kayıt alınamadı", error);
     }
 
+  useEffect(() => {
+    if (!open) return;
     setLoading(true);
+    void fetchLog().finally(() => setLoading(false));
+  }, [open, fetchLog, refreshVersion]);
 
   // Derleme sürerken açık kayıt kendiliğinden tazelensin — sayfa açık
   // dursa bile donmuş görünmesin. Bittiğinde son hâlini yakalamak için
   // bir kez daha çekiliyor (poll aralığını beklemeden).
+  usePolling(() => void fetchLog(), 10000, open && running);
 
   const wasRunning = useRef(running);
   useEffect(() => {
@@ -74,6 +79,8 @@ function Elapsed({ startedAt }: { startedAt: string }) {
 
   return (
     <Card className="p-5 sm:p-6">
+      <p className="mt-1 text-xs text-panel-muted">
+      </p>
 
       <div className="mt-4">
             .slice(0, 10)

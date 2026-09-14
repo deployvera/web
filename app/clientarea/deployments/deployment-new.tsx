@@ -7,7 +7,7 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 
-  const { t } = usePreferences();
+export default function DeploymentNew() {
 
   return (
     <div className="space-y-8">
