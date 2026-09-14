@@ -53,6 +53,7 @@ export default function ResetPassword() {
 
   const shell = (children: React.ReactNode) => (
     <AuthShell
+      titleAriaLabel={`${t("auth.forgotTitleA")} ${t("auth.forgotTitleB")}`}
       title={
         <>
           {t("auth.forgotTitleA")}{" "}

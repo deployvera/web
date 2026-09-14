@@ -5,6 +5,9 @@ import type { Language } from "../i18n/config";
 import type { TranslationKey } from "../i18n/translations";
 import FooterWordmark from "./footer-wordmark";
 
+const NEWSLETTER_COPY = {
+};
+
 /** lucide bu sürümde marka ikonlarını içermiyor; basit inline SVG'ler kullanıyoruz. */
 type SocialLink = {
   label: string;
@@ -41,6 +44,19 @@ type SocialLink = {
 ];
 
   const { t, pick, lang } = usePreferences();
+  const newsletter = NEWSLETTER_COPY[lang];
+
+  const subscribe = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setNewsletterState("invalid");
+      return;
+    }
+    setNewsletterState("pending");
+    try {
+      setNewsletterState("success");
+    }
+  };
 
             </p>
           </div>
@@ -51,10 +67,15 @@ type SocialLink = {
               <input
                 id="newsletter-email"
                 type="email"
+                autoComplete="email"
                 placeholder={t("auth.emailPlaceholder")}
+                aria-invalid={newsletterState === "invalid" ? true : undefined}
+                aria-describedby="newsletter-message newsletter-privacy"
               />
               </button>
             </div>
+            </p>
+          </form>
 
             >
                 >

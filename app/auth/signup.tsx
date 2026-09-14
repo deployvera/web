@@ -4,6 +4,8 @@ import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import PasswordStrength from "./password-strength";
+import { formatPrice } from "../data/plans";
+import { useApi } from "../api/use-api";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 
@@ -31,6 +33,8 @@ export default function Signup() {
 
   const requestedPlan = searchParams.get("plan");
   const requestedCategory = searchParams.get("category");
+  const signupPlans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
+  const offer = catalog.data?.founderOffer;
   // Yalnızca ziyaretçi landing'de gerçekten bir paket seçtiyse onu işaretle.
   // Genel kayıt bağlantısı kimlik bilgisi zorunluluğu doğurmamalı.
   const [planId, setPlanId] = useState(explicitPlan);
@@ -43,6 +47,11 @@ export default function Signup() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!catalog.data || !planId) return;
+    if (!signupPlans.some((plan) => plan.id === planId)) setPlanId(NO_PLAN);
+  }, [catalog.data, planId, signupPlans]);
 
 
 
@@ -85,6 +94,7 @@ export default function Signup() {
 
   return (
     <AuthShell
+      titleAriaLabel={`${t("auth.registerTitleA")} ${t("auth.registerTitleB")}`}
       title={
         <>
           {t("auth.registerTitleA")}{" "}
@@ -111,7 +121,6 @@ export default function Signup() {
                     name="plan"
                     className="sr-only"
                   />
-                  <span className="block text-xs text-fg-subtle mt-0.5">
                   </span>
                 </label>
 

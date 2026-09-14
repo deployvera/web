@@ -6,6 +6,8 @@ import { LanguageSelect } from "../components/preference-controls";
 
 type AuthShellProps = {
   title: ReactNode;
+  /** Parçalı/italik başlıklarda ekran okuyucunun kelimeleri birleştirmesini önler. */
+  titleAriaLabel?: string;
   subtitle: string;
   children: ReactNode;
   /** Form altındaki yönlendirme satırı. */

@@ -1,13 +1,35 @@
 import type { Route } from "./+types/status";
+import { Activity, CircleCheck, CircleX, ExternalLink, Globe2, RefreshCw } from "lucide-react";
 import PageShell from "../components/page-shell";
 import { api } from "../api/client";
 import { useApi } from "../api/use-api";
 import { usePreferences } from "../i18n/context";
 
 }
+
 const copy = {
+  tr: { eyebrow: "Sistem durumu", title: "DeployVera servis erişimi", lead: "Web uygulamasını ve kontrol paneli API'sini canlı olarak kontrol edin; olay geçmişi ve bakım duyuruları için ayrıntılı durum merkezini açın.", web: "Web uygulaması", api: "Kontrol paneli API'si", history: "Olay geçmişi ve bakım duyuruları", ok: "Çalışıyor", bad: "Şu anda yanıt vermiyor", checking: "Kontrol ediliyor", refresh: "Tekrar kontrol et", checked: "Son kontrol", details: "Ayrıntılı durum merkezini aç" },
+  en: { eyebrow: "System status", title: "DeployVera service availability", lead: "Check the web application and control panel API live, then open the detailed status centre for incident history and maintenance notices.", web: "Web application", api: "Control panel API", history: "Incident history and maintenance", ok: "Operational", bad: "Not responding right now", checking: "Checking", refresh: "Check again", checked: "Last checked", details: "Open detailed status centre" },
+  zh: { eyebrow: "系统状态", title: "DeployVera 服务可用性", lead: "实时检查 Web 应用和控制面板 API，并在详细状态中心查看事件历史和维护通知。", web: "Web 应用", api: "控制面板 API", history: "事件历史与维护", ok: "运行正常", bad: "当前无响应", checking: "检查中", refresh: "重新检查", checked: "上次检查", details: "打开详细状态中心" },
 };
+
 export default function Status() {
+  const { lang } = usePreferences();
+  const c = copy[lang];
   const state = useApi(() => api.health(), []);
   const ok = Boolean(state.data) && !state.error;
+  const checkedAt = state.data?.timestamp ? new Date(state.data.timestamp) : state.lastLoadedAt ? new Date(state.lastLoadedAt) : null;
+
+  return (
+    <PageShell>
+      <div className="mx-auto min-h-[70vh] max-w-5xl px-5 py-24 sm:px-6 sm:py-32">
+        <h1 className="mt-5 text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{c.title}</h1>
+        <p className="mt-7 max-w-2xl text-lg leading-8 text-fg-muted">{c.lead}</p>
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        </div>
+          <div><p className="text-sm font-medium text-fg">{c.history}</p>{checkedLabel && <p className="mt-1 text-xs text-fg-subtle">{c.checked}: <time dateTime={checkedAt!.toISOString()}>{checkedLabel}</time></p>}</div>
+        </div>
+      </div>
+    </PageShell>
+  );
 }

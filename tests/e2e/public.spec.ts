@@ -1,4 +1,22 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+const LIVE_CATALOG = {
+  status: "ok",
+  founderOffer: { total: 10, claimed: 0, remaining: 10, discount_percent: "50" },
+  plans: [
+    { id: "container-basic", category: "container", kind: "CONTAINER", name: { tr: "Konteyner Başlangıç", en: "Container Starter", zh: "容器入门版" }, monthly_price: "129.00", yearly_price: "99.00", currency: "TRY", cpu_limit: "1.00", memory_mb: 2048, disk_gb: 5, app_quota: 1, active: true, trial_days: 14 },
+    { id: "container-standard", category: "container", kind: "CONTAINER", name: { tr: "Konteyner Standart", en: "Container Standard", zh: "容器标准版" }, monthly_price: "249.00", yearly_price: "189.00", currency: "TRY", cpu_limit: "2.00", memory_mb: 4096, disk_gb: 10, app_quota: 3, active: true, trial_days: null },
+    { id: "container-pro", category: "container", kind: "CONTAINER", name: { tr: "Konteyner Pro", en: "Container Pro", zh: "容器专业版" }, monthly_price: "549.00", yearly_price: "429.00", currency: "TRY", cpu_limit: "4.00", memory_mb: 8192, disk_gb: 15, app_quota: 10, active: true, trial_days: null },
+  ],
+};
+
+async function mockCatalog(page: Page, delay = 0) {
+  await page.route("**/api/plans**", async (route) => {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    await route.fulfill({ json: LIVE_CATALOG });
+  });
+}
 
 test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi saklanır", async ({ browser }) => {
   const context = await browser.newContext({ locale: "en-US" });
@@ -30,9 +48,10 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await wordmark.scrollIntoViewIfNeeded();
   await expect(wordmark).toBeVisible();
   await expect(wordmark).toContainText("DeployVera");
-
 });
 
+
+});
 
 
 });
@@ -63,6 +82,7 @@ test("kurumsal ve ödeme öncesi belge sayfaları gerçek içerikle açılır", 
   const pages = [
     ["/about", "DeployVera, dağıtımı daha anlaşılır kılma fikriyle başladı."],
     ["/contact", "Bize ulaşın."],
+    ["/blog", "Dağıtımı daha anlaşılır hâle getiren notlar."],
     ["/help", "Sorununuz için doğru yolu bulun."],
     ["/status", "DeployVera servis erişimi"],
     ["/legal/pre-information-form", "Ön Bilgilendirme Formu"],
@@ -123,4 +143,47 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await page.goto("/docker");
   await expect(page.getByText("Ölçüsüz trafik*")).toBeVisible();
   await expect(page.getByText("%99,9 hedef uptime")).toBeVisible();
+});
+
+  await mockCatalog(page);
+  await page.goto("/register?category=container&plan=container-standard&period=yearly");
+
+  await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
+});
+
+test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru hizalanır", async ({ page }) => {
+  await mockCatalog(page, 500);
+  await page.goto("/help");
+  await page.getByRole("link", { name: /Sık sorulanlar/ }).click();
+  await expect(page).toHaveURL(/#faq$/);
+  await expect.poll(async () => Math.round(await page.locator("#faq").evaluate((element) => element.getBoundingClientRect().top)), { timeout: 5_000 }).toBe(96);
+});
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockCatalog(page);
+
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+  await mockCatalog(page);
+});
+
+test("404 sayfası belge başlığı ve site navigasyonuyla açılır", async ({ page }) => {
+  await page.goto("/olmayan-sayfa");
+  await expect(page).toHaveTitle("Sayfa bulunamadı — DeployVera");
+  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+});
+
+test("bülten formu geçerli e-postayı API'ye gönderir ve sonucu duyurur", async ({ page }) => {
+  let requestBody: unknown;
+  await page.route("**/api/newsletter", async (route) => {
+    requestBody = route.request().postDataJSON();
+    await route.fulfill({ status: 202, json: { status: "Subscribed" } });
+  });
+
+  await page.goto("/");
+  await page.getByLabel("E-posta adresi").last().fill("okur@example.com");
+  await page.getByRole("button", { name: "Abone ol" }).click();
+
+  expect(requestBody).toEqual({ email: "okur@example.com", lang: "tr" });
 });
