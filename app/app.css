@@ -77,7 +77,24 @@ html {
 }
 
 /*
+ * Ücretsiz deneme vurgusu hem landing hem müşteri sipariş ekranında kullanılır.
+ * Kartın eski arka planı daima koyuydu fakat içindeki text-fg jetonları açık
+ * temada koyuya döndüğü için metin görünmez hale geliyordu. Yüzey ve metin
+ * renklerini birlikte tema değişkenlerinden yönetiyoruz.
  */
+.trial-spotlight {
+}
+
+.trial-spotlight__title {
+  color: var(--trial-title);
+}
+
+.trial-spotlight__copy {
+  color: var(--trial-copy);
+}
+
+.trial-spotlight__accent {
+  color: var(--trial-accent);
 }
 
 ::-webkit-scrollbar {

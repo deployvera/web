@@ -166,6 +166,13 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await mockCatalog(page);
+
+
+
+  await page.getByRole("radio", { name: "Koyu" }).click();
+});
+
+  await mockCatalog(page);
 });
 
 test("404 sayfası belge başlığı ve site navigasyonuyla açılır", async ({ page }) => {

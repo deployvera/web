@@ -232,6 +232,11 @@ type Period = "monthly" | "yearly";
 
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
+              <h2 className="trial-spotlight__title mt-3 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">{t("sv.trialSpotlightTitle", { days: trialDays })}</h2>
+              <p className="trial-spotlight__copy mt-2 max-w-2xl text-sm leading-relaxed">{t("sv.trialSpotlightLead", { plan: pick(trialPlan.name) })}</p>
+              <div className="trial-spotlight__copy mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+                <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} className="trial-spotlight__accent" />{t("sv.trialSpotlightLength", { days: trialDays })}</span>
+                <span className="inline-flex items-center gap-1.5"><CreditCard size={15} className="trial-spotlight__accent" />{t("sv.trialSpotlightCard")}</span>
               </div>
             </div>
             <button
