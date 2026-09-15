@@ -307,6 +307,10 @@ export const manageTr = {
   "ad.colPlan": "Paket",
   "ad.colCategory": "Kategori",
   "ad.colLimits": "Limitler",
+  "ad.monthlyPrice": "Aylık fiyat (TRY)",
+  "ad.yearlyPrice": "Yıllık fiyat (TRY/ay)",
+  "ad.monthlyPriceUsd": "Aylık fiyat (USD)",
+  "ad.yearlyPriceUsd": "Yıllık fiyat (USD/ay)",
   "ad.appQuota": "Uygulama kotası",
   "ad.cpuLimit": "vCPU",
   "ad.memoryMb": "RAM (MB)",
@@ -766,6 +770,8 @@ export const manageTr = {
     "Sipariş vermeden önce zorunlu fatura ve kimlik bilgilerinizi tamamlayın.",
   "pa.encryptionNotice":
   "pa.nationalIdPurchaseHint":
+  "pa.identityDocumentHint": "Türkiye dışı fatura adresleri için pasaport veya vergi kimliği girin.",
+  "err.planCurrencyUnavailable": "Bu paket için USD fiyatı henüz belirlenmedi.",
   "err.paymentProviderError":
     "Ödeme sağlayıcısına şu anda ulaşılamıyor. Lütfen birazdan tekrar deneyin.",
   "auth.checkingSession": "Oturum kontrol ediliyor…",
@@ -777,6 +783,8 @@ export const manageTr = {
   "auth.phoneHint": "Girerseniz doğrulama kodu SMS ile gelir.",
   "auth.phoneError": "Telefon numarası en az 10 haneli olmalı.",
   "auth.nationalId": "TC Kimlik No",
+  "auth.identityDocument": "Pasaport / Vergi Kimliği",
+  "auth.identityDocumentError": "Kimlik belgesi 4-30 harf veya rakamdan oluşmalı.",
 } as const;
 
 export type ManageKey = keyof typeof manageTr;
@@ -1074,6 +1082,10 @@ export const manageEn: ManageDict = {
   "ad.colPlan": "Plan",
   "ad.colCategory": "Category",
   "ad.colLimits": "Limits",
+  "ad.monthlyPrice": "Monthly price (TRY)",
+  "ad.yearlyPrice": "Yearly price (TRY/mo)",
+  "ad.monthlyPriceUsd": "Monthly price (USD)",
+  "ad.yearlyPriceUsd": "Yearly price (USD/mo)",
   "ad.appQuota": "App quota",
   "ad.cpuLimit": "vCPU",
   "ad.memoryMb": "RAM (MB)",

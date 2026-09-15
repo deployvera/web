@@ -105,6 +105,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.adminerNotConfigured" };
     case "PLAN_NOT_DEPLOYABLE":
       return { key: "err.planNotDeployable" };
+    case "PLAN_CURRENCY_UNAVAILABLE":
+      return { key: "err.planCurrencyUnavailable" };
     case "COOLIFY_UNAVAILABLE":
       return { key: "err.coolifyDown" };
     case "RESOURCE_DELETE_FAILED":
@@ -156,6 +158,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "auth.phoneError" };
     case "PROFILE_NATIONAL_ID_INVALID":
       return { key: "auth.nationalIdError" };
+    case "PROFILE_IDENTITY_DOCUMENT_INVALID":
+      return { key: "auth.identityDocumentError" };
     case "PROFILE_BIRTHDATE_INVALID":
       return { key: "err.profileBirthdate" };
     case "PROFILE_INVALID":

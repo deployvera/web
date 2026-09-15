@@ -689,6 +689,9 @@ export type GitLabRepository = {
 };
 
   outstanding: string;
+  revenue_month_usd: string;
+  revenue_total_usd: string;
+  outstanding_usd: string;
 };
 
 export type AdminService = {
@@ -748,6 +751,7 @@ export type AdminInvoice = {
 
 export type AdminRevenueMonth = {
   month: string;
+  currency: string;
   paid_total: string;
   invoice_count: string;
 };
@@ -759,6 +763,8 @@ export type AdminPlan = {
   kind: "CONTAINER" | "MANUAL";
   monthly_price: string;
   yearly_price: string;
+  monthly_price_usd: string | null;
+  yearly_price_usd: string | null;
   currency: string;
   cpu_limit: string | null;
   memory_mb: number | null;
@@ -782,6 +788,8 @@ export type AdminLoginEvent = {
 export type PlanUpdateInput = {
   monthlyPrice: number;
   yearlyPrice: number;
+  monthlyPriceUsd: number;
+  yearlyPriceUsd: number;
   active: boolean;
   cpuLimit?: number | null;
   memoryMb?: number | null;

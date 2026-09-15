@@ -104,8 +104,10 @@ export default function InvoiceDetail() {
                             {line.quantity}
                           </td>
                           <td className="px-5 py-4 text-right text-sm text-panel-muted">
+                            {formatPrice(money(line.unit_price), lang, invoice.currency)}
                           </td>
                           <td className="px-5 py-4 text-right text-sm text-fg">
+                            {formatPrice(money(line.total), lang, invoice.currency)}
                           </td>
                         </tr>
                       ))}
@@ -121,6 +123,7 @@ export default function InvoiceDetail() {
                               bile eski faturalar kendi oranıyla görünür. */}
                           {t("iv.vat")} (%{money(invoice.tax_rate)})
                         </td>
+                          {formatPrice(money(invoice.tax_amount), lang, invoice.currency)}
                         </td>
                       </tr>
                         <td colSpan={3} />

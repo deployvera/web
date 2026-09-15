@@ -57,6 +57,8 @@ export default function ProductCatalog() {
   const categoryId = productValid ? CATEGORY_BY_SLUG[product] : "container";
   const category = PRODUCT_CATEGORIES.find((item) => item.id === categoryId) as ProductCategory;
   const Icon = ICON_BY_CATEGORY[categoryId as keyof typeof ICON_BY_CATEGORY];
+  const state = useApi(
+  );
   const offer = state.data?.founderOffer;
 
   if (!productValid) {

@@ -112,6 +112,7 @@ type PayFormProps = {
             )}
             <div className="flex items-center justify-between">
               <dt className="text-panel-muted">{t("iv.total")}</dt>
+              <dd className="font-semibold text-fg">{formatPrice(total, lang, invoice.currency)}</dd>
             </div>
           </dl>
         </Card>
@@ -202,6 +203,7 @@ type PayFormProps = {
           <div className="mt-5 border-t border-panel-border pt-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-panel-muted">{t("iv.total")}</span>
+              <span className="text-lg font-semibold text-fg">{formatPrice(total, lang, invoice.currency)}</span>
             </div>
           </div>
         </Card>

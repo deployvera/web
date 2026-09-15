@@ -18,6 +18,7 @@ import { PRODUCT_CATEGORIES, type ProductIcon } from "../../data/products";
 import { api, type ApiPlan, type ApiProfile, type OrderResponse } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
+import { currencyForCountry, formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection } from "../ui";
 
@@ -149,6 +150,7 @@ type Period = "monthly" | "yearly";
             <div className="flex items-center justify-between gap-4">
               <dt className="text-panel-muted">{t("iv.total")}</dt>
               <dd className="font-semibold text-fg">
+                {formatPrice(Number(placed.invoice.total) || 0, lang, placed.service.currency)}
               </dd>
             </div>
             {placed.complimentary && (

@@ -6,6 +6,7 @@ import { useApi } from "../../api/use-api";
 import { DateText } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection, RefreshButton } from "../ui";
+import { currencyForCountry } from "../../data/plans";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("profile", langFromMatches(matches));

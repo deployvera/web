@@ -194,7 +194,14 @@ export const COMPARISON_GROUPS: ComparisonGroup[] = [
   },
 ];
 
+export function formatPrice(value: number, lang: Language = "tr", currency = "TRY"): string {
+  return `${symbol}${formatNumber(value, lang)}`;
 }
+
+export const currencyForCountry = (country?: string | null) =>
+  ["tr", "turkey", "turkiye", "türkiye"].includes(String(country || "").trim().toLocaleLowerCase("tr-TR"))
+    ? "TRY"
+    : "USD";
 
 /**
  * Yıllık ödemede en yüksek indirim oranı — pazarlama rozetinde gösterilir.

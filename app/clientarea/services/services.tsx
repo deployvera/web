@@ -101,6 +101,7 @@ export default function Services() {
                   </div>
 
                   <div className="shrink-0 lg:text-right">
+                      {formatPrice(Number(service.unit_price), lang, service.currency)}
                       <span className="text-panel-muted"> {t("pa.perMonth")}</span>
                       <p className="mt-1 text-xs text-panel-muted">
                       </p>

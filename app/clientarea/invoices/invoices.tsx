@@ -26,6 +26,11 @@ export default function Invoices() {
 
   const invoices = state.data ?? [];
   const unpaid = invoices.filter((invoice) => invoice.status === "UNPAID");
+  const unpaidTotal = ["TRY", "USD"]
+    .map((currency) => ({ currency, total: unpaid.filter((item) => item.currency === currency).reduce((sum, item) => sum + money(item.total), 0) }))
+    .filter((item) => item.total > 0)
+    .map((item) => formatPrice(item.total, lang, item.currency))
+    .join(" · ");
 
   return (
     <div className="space-y-8">
@@ -40,6 +45,7 @@ export default function Invoices() {
       {unpaid.length > 0 && (
           <p className="text-sm text-fg">
             {t("pa.pendingPayment")}{" "}
+            <span className="font-medium text-fg">{unpaidTotal}</span>
           </p>
           <Link
             to={`/clientarea/invoices/${unpaid[unpaid.length - 1].id}/pay`}
@@ -103,6 +109,7 @@ export default function Invoices() {
                       <td className="px-5 py-4 text-sm text-panel-muted">
                       </td>
                       <td className="px-5 py-4 text-sm text-fg">
+                        {formatPrice(money(invoice.total), lang, invoice.currency)}
                       </td>
                       <td className="px-5 py-4">
                         <StatusBadge status={badgeStatus(invoice.status)} />
