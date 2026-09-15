@@ -46,6 +46,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Hizmetlerin kullanımına ilişkin tarafların hak ve yükümlülüklerini düzenler.",
       "Sets out the rights and obligations of both parties when using our services.",
     ),
+    updated: "15 Eylül 2026",
     sections: [
       {
         heading: "1. Taraflar ve Konu",
@@ -68,6 +69,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "Yürürlükteki mevzuata, üçüncü kişilerin haklarına ve Kabul Edilebilir Kullanım Politikası'na uygun davranmak.",
           "Barındırdığı içerikten, uygulama ve eklentilerinin güvenliğinden bizzat sorumlu olmak.",
           "Kayıt sırasında verdiği bilgilerin doğru ve güncel olmasını sağlamak.",
+          "Ücretli sipariş öncesinde, uygulanabilir faturalama ve hesap güvenliği kontrolleri için istenen müşteri, iletişim, adres ve kimlik/vergi bilgilerini doğru ve güncel olarak sağlamak.",
         ],
       },
       {
@@ -75,6 +77,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         body: [
           "Hizmet bedelleri, sipariş sırasında belirtilen dönem (aylık/yıllık) için peşin tahsil edilir.",
           "Yenileme bedelleri, yenileme tarihinde geçerli olan liste fiyatları üzerinden uygulanır. Ödemenin yapılmaması hâlinde hizmet askıya alınabilir.",
+          "Ücretsiz deneme başlatılırken T.C. kimlik numarası veya ödeme bilgisi zorunlu değildir. Ücretli siparişlerde müşteri türüne ve uygulanabilir vergi/fatura kurallarına göre T.C. kimlik numarası, vergi kimlik numarası ya da yabancı kimlik/pasaport bilgisi istenebilir.",
         ],
       },
       {
@@ -109,26 +112,39 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "1. Toplanan Veriler",
         list: [
+          "Hesap ve iletişim verileri: ad, soyad, e-posta ve isteğe bağlı telefon bilgisi.",
+          "Ücretli hizmet verileri: müşteri türü, fatura adresi ve uygulanabilir olduğu ölçüde T.C. kimlik numarası, vergi kimlik numarası veya yabancı kimlik/pasaport bilgisi.",
+          "İşlem verileri: sipariş ve ödeme geçmişi, fatura kayıtları, destek talepleri, yönetimsel müdahale ve güvenlik olay kayıtları.",
+          "Teknik veriler: IP adresi, oturum ve tarayıcı bilgisi, erişim, dağıtım, derleme ve uygulama işlem kayıtları (log).",
+          "Ücretsiz deneme başlatmak için T.C. kimlik numarası veya ödeme bilgisi zorunlu değildir.",
         ],
       },
       {
         heading: "2. İşleme Amaçları",
         body: [
+          "Hesap ve işlem verileri; hizmetin kurulması ve yürütülmesi, destek verilmesi, ücretli siparişlerin ödeme ve fatura süreçlerinin yürütülmesi, müşteri türünün belirlenmesi ve vergi/muhasebe yükümlülüklerinin yerine getirilmesi amacıyla işlenir.",
+          "Kimlik/vergi bilgileri, her nihai tüketici faturası için koşulsuz bir zorunluluk olduğu varsayımıyla değil; müşteri türü ve uygulanabilir mevzuatın gerektirdiği hâllerde, ayrıca ölçülü hesap ve ödeme güvenliği kontrolleri için işlenir.",
+          "IP, oturum, erişim, dağıtım ve derleme kayıtları; sistemi ve diğer kullanıcıları korumak, kötüye kullanım ve dolandırıcılığı önlemek, güvenlik olaylarını incelemek ve hukuki taleplere cevap verebilmek amacıyla işlenir.",
         ],
       },
       {
         heading: "3. Saklama Süresi",
         body: [
+          "Veriler; işleme amacı için gerekli olan süre ve ilgili mevzuatta öngörülen zamanaşımı/saklama süreleri boyunca tutulur. Mali ve muhasebe kayıtları uygulanabilir mevzuatın gerektirdiği süreyle, güvenlik ve erişim kayıtları ise belirlenmiş güvenlik saklama takvimine göre saklanır; süre sonunda silinir, yok edilir veya anonim hâle getirilir.",
         ],
       },
       {
         heading: "4. Üçüncü Taraflarla Paylaşım",
         body: [
+          "Veriler; ödeme kuruluşları, mali müşavir/muhasebe hizmeti sağlayıcıları, alan adı tescil kurumları, veri merkezi ve teknik altyapı sağlayıcıları ile yalnızca ilgili hizmetin gerektirdiği ölçüde paylaşılabilir.",
+          "T.C. kimlik numarası dâhil kimlik ve işlem bilgileri; yetkili mahkeme, savcılık, kolluk veya diğer kamu kurumlarının doğrulanmış, hukuka uygun ve yazılı talep ya da kararları üzerine, yalnızca talebin kapsamıyla sınırlı olarak ilgili kuruma aktarılabilir (bkz. Kabul Edilebilir Kullanım Politikası m.4).",
         ],
       },
       {
         heading: "5. Güvenlik Önlemleri",
         body: [
+          "Aktarım sırasında TLS; telefon, açık adres ve kimlik/vergi numarası gibi hassas profil alanlarında AES-256-GCM ile uygulama düzeyinde şifreleme; anahtarların veriden ayrı yönetimi; rol tabanlı ve sınırlı erişim ile güvenlik olay kayıtları uygulanır.",
+          "Kimlik numarası olağan kullanıcı ve yönetici ekranlarında açık metin olarak gösterilmez. Yetkili bir iş akışında çözülmesi gerektiğinde erişim, amaç ve kapsamla sınırlandırılır ve denetim kaydı oluşturulur. İlgili kişinin KVKK kapsamındaki erişim hakları saklıdır.",
         ],
       },
       {
@@ -143,6 +159,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu aydınlatma metni.",
       "Data controller notice under Turkish Personal Data Protection Law No. 6698.",
     ),
+    updated: "15 Eylül 2026",
     sections: [
       {
         heading: "1. Veri Sorumlusu",
@@ -151,12 +168,31 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        heading: "2. İşlenen Veri Kategorileri ve Toplama Yöntemi",
+        body: [
+          "Hesap ve iletişim bilgileri kayıt/profil formlarından; sipariş, ödeme ve fatura bilgileri satın alma sürecinden; IP, oturum, erişim, dağıtım ve derleme kayıtları ise web sitesi, API ve barındırma altyapısının otomatik kayıtlarından elektronik ortamda elde edilir.",
+          "T.C. kimlik numarası veya eşdeğer yabancı kimlik/vergi bilgisi ücretsiz deneme için zorunlu değildir; ücretli sipariş öncesinde müşteri türü, uygulanabilir faturalama/vergi yükümlülükleri ve ölçülü hesap/ödeme güvenliği kontrolleri kapsamında istenebilir.",
+        ],
+      },
+      {
+        heading: "3. İşleme Amaçları ve Hukuki Sebepler",
         list: [
+          "Hesabın ve hizmetin kurulması, siparişin yürütülmesi ve destek verilmesi: sözleşmenin kurulması veya ifası için zorunluluk (m.5/2-c).",
+          "Fatura, vergi ve muhasebe kayıtlarının oluşturulması ve saklanması: veri sorumlusunun hukuki yükümlülüğü (m.5/2-ç).",
+          "IP/oturum/erişim ve teknik işlem kayıtlarıyla sistem güvenliği, kötüye kullanım ve dolandırıcılık önleme: temel hak ve özgürlüklere zarar vermemek kaydıyla meşru menfaat (m.5/2-f) ve uygulanabilir hukuki yükümlülükler.",
+          "Yetkili makam taleplerine ve hukuki uyuşmazlıklara cevap verilmesi: hukuki yükümlülük (m.5/2-ç) ve bir hakkın tesisi, kullanılması veya korunması (m.5/2-e).",
           "Ticari elektronik ileti gönderimi için açık rıza (m.5/1).",
           "Reklam performansının ölçülmesi ve davranışsal analiz için açık rıza (m.5/1).",
         ],
       },
       {
+        heading: "4. Alıcılar ve Aktarım Amaçları",
+        body: [
+          "Veriler; ödemenin alınması için ödeme kuruluşlarına, mali yükümlülüklerin yürütülmesi için mali müşavir/muhasebe hizmeti sağlayıcılarına, alan adı ve altyapı hizmetinin sunulması için ilgili tescil/veri merkezi/teknik hizmet sağlayıcılarına ve hukuki yükümlülükler kapsamında yetkili kamu kurumlarına, amaçla bağlantılı ve sınırlı olarak aktarılabilir.",
+        ],
+      },
+      {
+        heading: "5. Reklam Ölçümlemesi ve Profilleme",
         body: [
           "Açık rızanız bulunması hâlinde, site içindeki gezinme hareketleriniz reklam çalışmalarımızın sonuçlarını ölçmek ve size daha ilgili içerik sunmak amacıyla analiz edilebilir.",
           "Bu analiz sonucunda hakkınızda hukuki sonuç doğuran veya sizi önemli ölçüde etkileyen otomatik bir karar alınmaz; hizmet, fiyat ve destek koşullarınız bu analizden etkilenmez.",
@@ -164,15 +200,20 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        heading: "6. Yurt Dışına Aktarım",
         body: [
           "Sunucu lokasyonu olarak yurt dışı seçilmesi hâlinde veriler, KVKK m.9 kapsamında ve gerekli güvenlik tedbirleri alınarak ilgili ülkeye aktarılabilir.",
         ],
       },
       {
+        heading: "7. Resmi Kurumlarla Paylaşım ve Yetkili Erişim",
         body: [
+          "T.C. kimlik numarası dâhil kimlik ve işlem verileri olağan panel ekranlarında açık olarak gösterilmez. Yalnızca görev ve yetkisi bulunan kişilerce, kayıt altına alınan sınırlı bir süreçte; doğrulanmış mahkeme kararı veya yetkili savcılık, kolluk ya da kamu kurumu talebine cevap vermek, hukuki yükümlülüğü yerine getirmek ya da ilgili kişinin kanuni hakkını kullanmasını sağlamak için çözülebilir.",
+          "Resmi makamlara aktarım, talebin yetki ve kapsamı doğrulandıktan sonra yalnızca gerekli veriyle sınırlı tutulur. Bu hüküm, ilgili kişinin KVKK m.11 kapsamındaki haklarını ortadan kaldırmaz.",
         ],
       },
       {
+        heading: "8. İlgili Kişinin Hakları (m.11)",
         list: [
           "Kişisel verisinin işlenip işlenmediğini öğrenme.",
           "İşlenmişse buna ilişkin bilgi talep etme.",
@@ -183,6 +224,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        heading: "9. Başvuru Yöntemi",
         body: [
           `Taleplerinizi ${COMPANY.email} adresine veya ${COMPANY.kepAddress} KEP adresine iletebilirsiniz. Başvurular en geç otuz (30) gün içinde sonuçlandırılır.`,
         ],
@@ -428,6 +470,9 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "4. Yasa Dışı Kullanımda Kimlik Bilgisinin Paylaşılması",
         body: [
+          "Hizmetin bu maddede sayılan yasaklı bir amaçla ya da başka bir şekilde hukuka aykırı kullanıldığına dair makul şüphe oluşması durumunda ilgili hesap, IP/oturum, erişim, dağıtım, derleme ve uygulama işlem kayıtları güvenlik incelemesi için korunabilir ve hizmet tedbiren sınırlandırılabilir.",
+          "Hesap sahibinin kimlik bilgileri (mevcut olduğu ölçüde T.C. kimlik numarası, yabancı kimlik/vergi bilgisi, iletişim ve fatura bilgileri dâhil) ile ilgili işlem kayıtları; adli veya idari soruşturma yürüten yetkili mahkeme, savcılık, kolluk ya da diğer kamu kurumlarının doğrulanmış, yazılı ve hukuka uygun talep veya kararları doğrultusunda, yalnızca gerekli kapsamla sınırlı olarak ilgili kuruma aktarılır.",
+          "Ücretsiz denemede T.C. kimlik numarası zorunlu olmadığından, bu hesaplarda mevcut hesap bilgileri ile teknik kayıtlar üzerinden inceleme yürütülür. Veriler resmi talep dışında pazarlama amacıyla üçüncü kişilerle paylaşılmaz.",
         ],
       },
     ],

@@ -81,9 +81,6 @@ type Period = "monthly" | "yearly";
   };
 
   const startTrial = async (planId: string, planName: string, days: number) => {
-    if (!canPurchase) {
-      return;
-    }
     setTrialing(planId);
     setError(null);
     try {
@@ -243,9 +240,9 @@ type Period = "monthly" | "yearly";
             </div>
             <button
               type="button"
+              disabled={trialing === trialPlan.id}
               onClick={() => void startTrial(trialPlan.id, pick(trialPlan.name), trialDays)}
             >
-              {trialing === trialPlan.id ? t("auth.pending") : !canPurchase ? t("sv.profileRequiredCta") : t("sv.trialSpotlightCta")}
             </button>
           </div>
         </section>
@@ -299,6 +296,7 @@ type Period = "monthly" | "yearly";
                   {trialEligible && (
                     <button
                       type="button"
+                      disabled={trialBusy}
                       onClick={() =>
                       }
                     >
