@@ -116,6 +116,7 @@ test("geçersiz giriş bilgisi istemci tarafında engellenir", async ({ page }) 
 });
 
 test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", async ({ page }) => {
+  await page.route("**/api/plans?category=container&includeUnavailable=true&currency=TRY", (route) =>
     route.fulfill({
       json: {
         status: "ok",
