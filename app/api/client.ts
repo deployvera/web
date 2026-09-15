@@ -884,6 +884,7 @@ export type AdminUser = {
   action: string;
   target_type: string | null;
   target_id: string | null;
+  detail: unknown;
   ip: string | null;
   created_at: string;
 };
