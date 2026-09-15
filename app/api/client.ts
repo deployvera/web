@@ -722,6 +722,7 @@ export type AdminDeployment = {
   branch: string;
   port: number;
   domain: string | null;
+  custom_domain?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
   last_deployed_at: string | null;
@@ -729,6 +730,7 @@ export type AdminDeployment = {
   created_at: string;
   plan_id: string;
   service_label: string | null;
+  source_provider?: string | null;
 };
 
 export type AdminInvoice = {
@@ -783,6 +785,74 @@ export type AdminLoginEvent = {
   ip: string | null;
   user_agent: string | null;
   created_at: string;
+};
+
+export type AdminPayment = {
+  id: string;
+  invoice_id: string;
+  amount: string;
+  currency: string;
+  method: string;
+  provider: string | null;
+  provider_ref: string | null;
+  status: string;
+  paid_at: string;
+};
+
+export type AdminPaymentAttempt = {
+  id: string;
+  invoice_id: string;
+  provider: string;
+  amount: string;
+  currency: string;
+  status: string;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+export type AdminCustomerTicket = {
+  id: string;
+  subject: string;
+  department: string;
+  priority: string;
+  status: string;
+  service_id: string | null;
+  deployment_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AdminUserDetail = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  zip: string | null;
+  birthdate: string | null;
+  gender: string | null;
+  social_security_number: string | null;
+  updated_at: string;
+};
+
+export type AdminCustomerWorkspace = {
+  user: AdminUserDetail;
+  services: AdminService[];
+  deployments: AdminDeployment[];
+  invoices: AdminInvoice[];
+  payments: AdminPayment[];
+  payment_attempts: AdminPaymentAttempt[];
+  logins: AdminLoginEvent[];
+  tickets: AdminCustomerTicket[];
 };
 
 export type PlanUpdateInput = {
@@ -921,22 +991,87 @@ export const api = {
     request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
 
     request<ResendOtpResponse>("/resend-otp", {
+    }),
+
+  // Refresh token HttpOnly çerezden gider; erişim tokenını da ekleyerek
+  // sunucunun onu anında kara listeye alabilmesini sağlarız.
+
+  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
+  forgotPassword: (email: string) =>
+    request<{ status: string }>("/forgot-password", {
       body: { email, theme: currentMailTheme() },
     }),
 
+  resetPassword: (token: string, password: string) =>
+    request<{ status: string }>("/reset-password", {
+      body: { token, password },
+    }),
 
+  me: () => request<MeResponse>("/me", { auth: true }),
+
+
+  updateBuildFailureNotifications: (enabled: boolean) =>
+    request<MeResponse>("/me", {
+      method: "PATCH",
+      body: { buildFailureNotifications: enabled },
+      auth: true,
+    }),
+
+  sessions: () =>
+    request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
+
+  loginEvents: () =>
+    request<{ events: LoginEvent[] }>("/login-events", { auth: true }),
+
+  revokeSession: (id: string) =>
+    request<{ status: string }>(`/sessions/${id}`, {
       method: "DELETE",
       auth: true,
     }),
 
+  // --- katalog ve hizmetler ---
 
+    const query = new URLSearchParams();
+    if (options.category) query.set("category", options.category);
+    if (options.includeUnavailable) query.set("includeUnavailable", "true");
+    if (options.currency) query.set("currency", options.currency);
+    const suffix = query.size ? `?${query}` : "";
+  },
 
+  services: () =>
+    request<{ services: ApiService[] }>("/services", { auth: true }),
 
+  service: (id: string) =>
+    request<{ service: ApiService; deployments: ApiDeployment[] }>(
+      `/services/${id}`,
+      {
+        auth: true,
+      },
+    ),
+
+  /** Sipariş: yalnızca hangi paket istendiği gider, tutarı sunucu belirler. */
+  order: (input: {
+    billingCycle?: "MONTHLY" | "YEARLY";
+    label?: string;
+  }) =>
+    request<OrderResponse>("/services", {
+      body: { ...input, theme: currentMailTheme() },
       auth: true,
       unlock: true,
     }),
 
+  /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
+  trialStatus: () =>
+    request<{ claimed: boolean }>("/services/trial", { auth: true }),
 
+  /**
+   * 14 günlük ücretsiz deneme başlatır. Kimlik/adres istemez — yalnızca
+   * oturum açık ve daha önce deneme kullanılmamış olmalı (bkz. host-api
+   * lib/trial.js). Ödeme yalnızca deneme bitince, normal fatura akışıyla
+   * istenir.
+   */
+  startTrial: (input: { planId: string; label?: string }) =>
+    request<{ status: string; service: ApiService }>("/services/trial", {
       body: input,
       auth: true,
       unlock: true,
@@ -944,9 +1079,46 @@ export const api = {
 
       method: "POST",
       auth: true,
+      unlock: true,
     }),
 
+    request<{ service: ApiService }>(`/services/${id}`, {
+      method: "DELETE",
+      body: { confirmation: "DELETE" },
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Bir hizmete bağlı, operatör tarafından kaydedilmiş veritabanları. */
+  databaseConnections: (serviceId: string) =>
+    request<{ connections: ApiDatabaseConnection[] }>(
+      `/services/${serviceId}/database-connections`,
+      { auth: true },
+    ),
+
+  /**
+   * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
+   * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
+   */
+    request<{ url: string; expiresInSeconds: number }>(
+      `/database-connections/${connectionId}/session`,
+      { method: "POST", auth: true, unlock: true },
+    ),
+
+  // --- faturalar ---
+
+  invoices: () =>
+    request<{ invoices: ApiInvoice[] }>("/invoices", { auth: true }),
+
+  invoice: (id: string) =>
+    request<{ invoice: ApiInvoiceDetail }>(`/invoices/${id}`, { auth: true }),
+
+  /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
+  payInvoice: (id: string, agreementsAccepted = false) =>
       method: "POST",
+      body: { theme: currentMailTheme(), agreementsAccepted },
+      auth: true,
+      unlock: true,
     }),
 
   // --- destek talepleri ---
@@ -1117,6 +1289,13 @@ export const api = {
       { auth: true, unlock: true },
     ),
 
+  adminUserWorkspace: (id: string) =>
+    request<AdminCustomerWorkspace>(`/admin/users/${id}/workspace`, {
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
   adminSetUserStatus: (id: string, status: string) =>
     request<{ status: string }>(`/admin/users/${id}/status`, {
       body: { status },
@@ -1147,6 +1326,21 @@ export const api = {
 
       { auth: true, unlock: true },
     ),
+
+  adminDeploymentLogs: (id: string, lines = 300) =>
+    request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminDeploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
+    request<{ deployment: AdminDeployment }>(`/admin/deployments/${id}/${action}`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
   adminInvoices: (status?: string) =>
     request<{ invoices: AdminInvoice[] }>(
