@@ -131,12 +131,21 @@ type RequestOptions = {
   retry?: boolean;
   /** Yönetim kilidi jetonu — yalnızca /admin uçlarında. */
   unlock?: boolean;
+  /** Taze kimlik doğrulama jetonu — hassas veri okumaları ve yazımlarında. */
   reauth?: boolean;
 };
 
 
 
 
+
+
+
+
+
+
+};
+
 };
 
 };
@@ -146,7 +155,6 @@ type RequestOptions = {
 
 
 };
-
 
 async function rawRequest<T>(
   path: string,
@@ -640,54 +648,26 @@ export type ApiBuild = {
   log?: string;
 };
 
-export type ApiEnvVar = {
-  uuid: string;
-  key: string;
 };
 
-export type NewDeploymentInput = {
-  repoUrl: string;
-  branch?: string;
-  name?: string;
-  buildPack?: string;
-  port?: number;
-  isStatic?: boolean;
-  publishDirectory?: string;
 };
 
-export type GitHubStatus = {
-  configured: boolean;
-  connected: boolean;
-  login: string | null;
-  installUrl: string | null;
 };
 
-export type GitHubRepository = {
-  id: number;
-  installationId: number;
-  fullName: string;
-  htmlUrl: string;
-  private: boolean;
-  defaultBranch: string;
-  owner: string;
 };
 
-export type GitLabStatus = {
-  configured: boolean;
-  connected: boolean;
-  username: string | null;
-  origin: string | null;
 };
 
-export type GitLabRepository = {
-  id: number;
-  fullName: string;
-  htmlUrl: string;
-  sshUrl: string;
-  private: boolean;
-  defaultBranch: string;
 };
 
+  live_deployments: string;
+  building_deployments: string;
+  failed_deployments: string;
+  invoices: string;
+  unpaid_invoices: string;
+  overdue_invoices: string;
+  revenue_month: string;
+  revenue_total: string;
   outstanding: string;
   revenue_month_usd: string;
   revenue_total_usd: string;
@@ -1281,7 +1261,6 @@ export const api = {
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
       auth: true,
       unlock: true,
-
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
     }),
@@ -1289,6 +1268,7 @@ export const api = {
   adminLock: () =>
     request<{ status: string }>("/admin/lock", { method: "POST", auth: true }),
 
+  adminOverview: () =>
       auth: true,
       unlock: true,
     }),
