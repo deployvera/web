@@ -733,6 +733,13 @@ export type AdminDeployment = {
   source_provider?: string | null;
 };
 
+export type AdminDeploymentContext = {
+  userId: string;
+  deployment: AdminDeployment;
+  service: AdminService | null;
+  tickets: AdminCustomerTicket[];
+};
+
 export type AdminInvoice = {
   id: string;
   number: string;
@@ -1334,9 +1341,23 @@ export const api = {
       unlock: true,
     }),
 
+  adminDeployment: (id: string) =>
+    request<AdminDeploymentContext>(`/admin/deployments/${encodeURIComponent(id)}`, {
+      auth: true,
+      unlock: true,
+    }),
+
+  adminDeploymentContact: (id: string, subject: string, message: string) =>
+    request<{ delivered: true }>(`/admin/deployments/${encodeURIComponent(id)}/contact`, {
+      method: "POST",
+      body: { subject, message },
       auth: true,
       unlock: true,
       reauth: true,
+    }),
+
+      auth: true,
+      unlock: true,
     }),
 
   adminDeploymentBuild: (id: string, buildId: string) =>
