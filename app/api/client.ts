@@ -1331,8 +1331,17 @@ export const api = {
     request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
       auth: true,
       unlock: true,
+    }),
+
+      auth: true,
+      unlock: true,
       reauth: true,
     }),
+
+  adminDeploymentBuild: (id: string, buildId: string) =>
+    request<{ build: ApiBuild }>(
+      `/admin/deployments/${encodeURIComponent(id)}/builds/${encodeURIComponent(buildId)}`,
+    ),
 
   adminDeploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
     request<{ deployment: AdminDeployment }>(`/admin/deployments/${id}/${action}`, {
