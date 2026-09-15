@@ -915,16 +915,6 @@ export const api = {
   me: () => request<MeResponse>("/me", { auth: true }),
 
 
-  updateBuildFailureNotifications: (enabled: boolean) =>
-    request<MeResponse>("/me", {
-      method: "PATCH",
-      body: { buildFailureNotifications: enabled },
-      auth: true,
-    }),
-
-  sessions: () =>
-    request<{ sessions: DeviceSession[] }>("/sessions", { auth: true }),
-
 
       method: "DELETE",
       auth: true,
@@ -1027,6 +1017,19 @@ export const api = {
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/auto-deploy`, {
       method: "PATCH",
       body: { enabled },
+      auth: true,
+      unlock: true,
+    }),
+
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/domain`, {
+      method: "PATCH",
+      auth: true,
+      unlock: true,
+    }),
+
+  removeCustomDomain: (id: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/domain`, {
+      method: "DELETE",
       auth: true,
       unlock: true,
     }),

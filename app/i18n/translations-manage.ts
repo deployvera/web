@@ -174,6 +174,7 @@ export const manageTr = {
     "Dağıtım başlatıldı — derleme kaydını aşağıdan izleyebilirsiniz.",
   "dp.starting": "Başlatılıyor",
   "dp.created": "Oluşturuldu",
+  "dp.customDomainTrial": "Özel alan adı 14 günlük denemede kapalıdır. Ücretli ve yönetici tarafından ücretsiz verilen hizmetlerde kullanılabilir.",
   "pc.title": "Şifrenizi yenileyin",
   "pc.leadExpired":
     "Şifrenizin süresi doldu. Devam etmek için yeni bir şifre belirleyin.",
@@ -197,6 +198,11 @@ export const manageTr = {
   "pc.expiryWarning":
     "Kapatırsanız hesabınızın güvenliği sizin sorumluluğunuzdadır.",
   "err.currentPasswordWrong": "Mevcut şifre hatalı.",
+  "err.customDomainTrial": "Özel alan adı 14 günlük deneme paketinde kullanılamaz.",
+  "err.customDomainInvalid": "Geçerli bir alan adı girin (ör. example.com).",
+  "err.customDomainDns": "Alan adı ve www DNS kayıtları henüz dağıtım adresine yönlenmiyor.",
+  "err.customDomainInUse": "Bu alan adı başka bir dağıtımda kullanılıyor.",
+  "err.customDomainUnsupported": "Bu dağıtım türünde özel alan adı kullanılamıyor.",
   "err.reauthRequired": "Bu işlem için tekrar doğrulama gerekiyor.",
   "err.passwordSame": "Yeni şifre eskisiyle aynı olamaz.",
   "ad.resetPassword": "Şifre sıfırla",
@@ -905,6 +911,7 @@ export const manageEn: ManageDict = {
   "dp.deployStarted": "Deploy started — follow the build log below.",
   "dp.starting": "Starting",
   "dp.created": "Created",
+  "dp.customDomainTrial": "Custom domains are unavailable during the 14-day trial. Paid and complimentary services can use them.",
   "pc.title": "Set a new password",
   "pc.leadExpired": "Your password has expired. Choose a new one to continue.",
   "pc.leadAdmin":
@@ -927,6 +934,11 @@ export const manageEn: ManageDict = {
   "pc.expiryWarning":
     "If you turn this off, your account's security is your responsibility.",
   "err.currentPasswordWrong": "That current password is wrong.",
+  "err.customDomainTrial": "Custom domains are unavailable during the 14-day trial.",
+  "err.customDomainInvalid": "Enter a valid domain name (for example, example.com).",
+  "err.customDomainDns": "The domain and www DNS records do not point to the deployment address yet.",
+  "err.customDomainInUse": "This domain is already used by another deployment.",
+  "err.customDomainUnsupported": "Custom domains are unavailable for this deployment type.",
   "err.reauthRequired": "This action needs re-authentication.",
   "err.passwordSame": "The new password can't be the same as the old one.",
   "ad.resetPassword": "Reset password",

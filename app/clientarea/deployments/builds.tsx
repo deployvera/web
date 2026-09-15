@@ -5,6 +5,7 @@ import { formatDuration } from "../../i18n/datetime";
 import { TimeAgo } from "../../components/datetime";
 import type { TranslationKey } from "../../i18n/translations";
 import { Card } from "../ui";
+import { LogOutput } from "./log-output";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
 const RUNNING = new Set(["in_progress", "queued", "running"]);
@@ -70,6 +71,8 @@ function Elapsed({ startedAt }: { startedAt: string }) {
 
 
       {open && (
+        <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
+        </LogOutput>
       )}
     </div>
   );

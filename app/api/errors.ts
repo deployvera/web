@@ -79,6 +79,16 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.serviceSuspended" };
     case "TRIAL_PAYMENT_REQUIRED":
       return { key: "err.trialPaymentRequired" };
+    case "CUSTOM_DOMAIN_TRIAL_FORBIDDEN":
+      return { key: "err.customDomainTrial" };
+    case "CUSTOM_DOMAIN_INVALID":
+      return { key: "err.customDomainInvalid" };
+    case "CUSTOM_DOMAIN_DNS_NOT_READY":
+      return { key: "err.customDomainDns" };
+    case "CUSTOM_DOMAIN_IN_USE":
+      return { key: "err.customDomainInUse" };
+    case "CUSTOM_DOMAIN_UNSUPPORTED":
+      return { key: "err.customDomainUnsupported" };
     case "CONNECTION_NOT_FOUND":
       return { key: "err.databaseConnectionNotFound" };
     case "ADMINER_NOT_CONFIGURED":

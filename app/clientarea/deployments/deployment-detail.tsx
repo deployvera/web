@@ -23,7 +23,8 @@ export default function DeploymentDetail() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const deployment = state.data;
+
+  useEffect(() => {
 
   // Yeni oluşturulan dağıtımın ilk derlemesi bir kez tetiklenir.
   const triggered = useRef(false);
@@ -113,8 +114,8 @@ export default function DeploymentDetail() {
 
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
-          return (
-            />
+
+
           );
         }}
       </AsyncSection>
