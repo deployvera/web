@@ -466,6 +466,17 @@ export const manageTr = {
     "GitHub bağlantısı henüz sunucuda yapılandırılmadı.",
   "dp.githubNoRepos":
     "Erişilebilir depo bulunamadı. GitHub App kurulumundan en az bir depo seçin.",
+  "dp.gitlabRepository": "GitLab deposu",
+  "dp.gitlabRepoHint": "GitLab hesabınızda erişebildiğiniz depolar listelenir.",
+  "dp.gitlabConnectedAs": "Bağlı GitLab hesabı:",
+  "dp.gitlabUseAnother": "Bağlantıyı kes ve başka hesap kullan",
+  "dp.gitlabDisconnectConfirm":
+    "GitLab bağlantınız kesilecek. Mevcut dağıtımlarınız silinmez. Devam edilsin mi?",
+  "dp.gitlabConnectLead": "Özel depolarınızı listelemek için GitLab hesabınızı güvenli biçimde bağlayın.",
+  "dp.gitlabConnect": "GitLab'a bağlan",
+  "dp.gitlabNotConfigured": "GitLab bağlantısı henüz sunucuda yapılandırılmadı.",
+  "dp.gitlabNoRepos": "GitLab hesabınızda erişilebilir depo bulunamadı.",
+  "dp.gitlabRepoPasteHint": "Listeden seçebilir veya GitLab depo bağlantısını yapıştırabilirsiniz.",
   "dp.branchHint": "Boş bırakılırsa main kullanılır.",
   "dp.port": "Servis portu",
   "dp.portHint": "Uygulamanızın dinlediği port. Node için genelde 3000.",
@@ -536,6 +547,10 @@ export const manageTr = {
   "err.githubInstallationUnsupported":
     "Bu GitHub hesabının özel depo dağıtımı henüz sunucuda etkinleştirilmedi.",
   "err.githubUnavailable":
+  "err.gitlabNotConfigured": "GitLab bağlantısı henüz sunucuda yapılandırılmadı.",
+  "err.gitlabReconnect": "GitLab bağlantınızın süresi doldu. Lütfen yeniden bağlanın.",
+  "err.gitlabRepoForbidden": "Bu depoya bağlı GitLab hesabı üzerinden erişilemiyor.",
+  "err.gitlabUnavailable": "GitLab bağlantısı şu an tamamlanamadı. Lütfen tekrar deneyin.",
   "err.envKeyInvalid":
     "Değişken adı harf ya da alt çizgiyle başlamalı; harf, rakam ve alt çizgi içerebilir.",
   "common.loading": "Yükleniyor…",
@@ -1199,6 +1214,17 @@ export const manageEn: ManageDict = {
     "GitHub integration has not been configured on the server yet.",
   "dp.githubNoRepos":
     "No accessible repositories found. Select at least one in the GitHub App installation.",
+  "dp.gitlabRepository": "GitLab repository",
+  "dp.gitlabRepoHint": "Repositories accessible to your GitLab account are listed.",
+  "dp.gitlabConnectedAs": "Connected GitLab account:",
+  "dp.gitlabUseAnother": "Disconnect and use another account",
+  "dp.gitlabDisconnectConfirm":
+    "Your GitLab connection will be removed. Existing deployments will not be deleted. Continue?",
+  "dp.gitlabConnectLead": "Connect GitLab securely to list your private repositories.",
+  "dp.gitlabConnect": "Connect GitLab",
+  "dp.gitlabNotConfigured": "GitLab integration has not been configured on the server yet.",
+  "dp.gitlabNoRepos": "No accessible repositories were found in your GitLab account.",
+  "dp.gitlabRepoPasteHint": "Select a repository or paste its GitLab URL.",
   "dp.branchHint": "Defaults to main when left empty.",
   "dp.port": "Service port",
   "dp.portHint": "The port your app listens on. Usually 3000 for Node.",
@@ -1267,6 +1293,10 @@ export const manageEn: ManageDict = {
     "Private repository deployment has not been enabled for this GitHub account yet.",
   "err.githubUnavailable":
     "The GitHub connection could not be completed. Please try again.",
+  "err.gitlabNotConfigured": "GitLab integration has not been configured on the server yet.",
+  "err.gitlabReconnect": "Your GitLab connection expired. Please reconnect it.",
+  "err.gitlabRepoForbidden": "This repository is not accessible through the connected GitLab account.",
+  "err.gitlabUnavailable": "The GitLab connection could not be completed. Please try again.",
   "err.envKeyInvalid":
     "Variable names must start with a letter or underscore and contain only letters, digits and underscores.",
   "common.loading": "Loading…",

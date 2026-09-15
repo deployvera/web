@@ -672,6 +672,22 @@ export type GitHubRepository = {
   owner: string;
 };
 
+export type GitLabStatus = {
+  configured: boolean;
+  connected: boolean;
+  username: string | null;
+  origin: string | null;
+};
+
+export type GitLabRepository = {
+  id: number;
+  fullName: string;
+  htmlUrl: string;
+  sshUrl: string;
+  private: boolean;
+  defaultBranch: string;
+};
+
 };
 
 export type AdminService = {
@@ -907,14 +923,6 @@ export const api = {
       body: { email, theme: currentMailTheme() },
     }),
 
-  resetPassword: (token: string, password: string) =>
-    request<{ status: string }>("/reset-password", {
-      body: { token, password },
-    }),
-
-  me: () => request<MeResponse>("/me", { auth: true }),
-
-
 
       method: "DELETE",
       auth: true,
@@ -972,6 +980,19 @@ export const api = {
 
   githubRepositories: () =>
     request<{ repositories: GitHubRepository[] }>("/github/repositories", {
+      auth: true,
+      unlock: true,
+    }),
+
+
+  gitlabStatus: () =>
+    request<{ gitlab: GitLabStatus }>("/gitlab/status", { auth: true }),
+
+  gitlabConnect: () =>
+    request<{ url: string }>("/gitlab/connect", { method: "POST", auth: true, unlock: true }),
+
+  gitlabRepositories: () =>
+    request<{ repositories: GitLabRepository[] }>("/gitlab/repositories", {
       auth: true,
       unlock: true,
     }),

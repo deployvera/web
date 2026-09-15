@@ -112,6 +112,19 @@ export function apiMessage(error: unknown): ApiMessage {
     case "GITHUB_OAUTH_FAILED":
     case "GITHUB_STATE_INVALID":
     case "GITHUB_FAILED":
+    case "GITLAB_NOT_CONFIGURED":
+      return { key: "err.gitlabNotConfigured" };
+    case "GITLAB_NOT_CONNECTED":
+    case "GITLAB_RECONNECT_REQUIRED":
+      return { key: "err.gitlabReconnect" };
+    case "GITLAB_REPO_FORBIDDEN":
+      return { key: "err.gitlabRepoForbidden" };
+    case "GITLAB_UNAVAILABLE":
+    case "GITLAB_OAUTH_FAILED":
+    case "GITLAB_STATE_INVALID":
+    case "GITLAB_SETUP_FAILED":
+    case "GITLAB_FAILED":
+      return { key: "err.gitlabUnavailable" };
     case "ENV_KEY_INVALID":
       return { key: "err.envKeyInvalid" };
     case "RATE_LIMITED":
