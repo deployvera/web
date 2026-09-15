@@ -7,6 +7,7 @@ import { DateText } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection, RefreshButton } from "../ui";
 import { currencyForCountry } from "../../data/plans";
+import { LEGAL_DOCUMENTS } from "../../legal/documents";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("profile", langFromMatches(matches));
@@ -48,5 +49,53 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
 }
 
 export default function Profile() {
+  const { t, pick } = usePreferences();
   const state = useApi(() => api.me().then((result) => result.user), []);
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        title={t("pa.profileTitle")}
+        description={t("pa.profileLead")}
+        action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
+      />
+
+        <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("pa.profilePrivacyDesc")}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+            {t("pa.reviewKvkkConsent")}
+          </Link>
+          <Link to="/legal/privacy-policy" className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg transition-colors hover:bg-panel-hover">
+            {t("pa.reviewPrivacyPolicy")}
+          </Link>
+        </div>
+
+      <AsyncSection state={state}>
+        {(profile) => (
+            <Card className="p-5 sm:p-6">
+              <h2 className="text-sm font-semibold text-fg">{t("pa.accountInfo")}</h2>
+            </Card>
+            <Card className="h-fit p-5 sm:p-6">
+              <h2 className="text-sm font-semibold text-fg">{t("pa.accountSummary")}</h2>
+              <dl className="mt-4 space-y-3.5 text-sm">
+                <div><dt className="text-xs text-panel-muted">{t("pa.customerId")}</dt><dd className="mt-0.5 font-mono text-fg">DV-{profile.id.slice(0, 8).toUpperCase()}</dd></div>
+                <div><dt className="text-xs text-panel-muted">{t("pa.username")}</dt><dd className="mt-0.5 text-fg">{profile.email.split("@")[0]}</dd></div>
+                <div><dt className="text-xs text-panel-muted">{t("pa.memberSince")}</dt><dd className="mt-0.5 text-fg"><DateText value={profile.created_at ?? ""} /></dd></div>
+              </dl>
+            </Card>
+          </div>
+        )}
+      </AsyncSection>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {LEGAL_DOCUMENTS.map((doc) => (
+            <Link
+              key={doc.slug}
+              to={`/legal/${doc.slug}`}
+              className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted transition-colors hover:bg-panel-hover hover:text-fg"
+            >
+              {pick(doc.short)}
+            </Link>
+          ))}
+        </div>
+    </div>
+  );
 }

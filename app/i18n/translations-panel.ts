@@ -136,6 +136,10 @@ export const panelTr = {
   "pa.marketingEmailsDesc": "Ayda en fazla bir kez indirim ve yenilik duyurusu.",
   "pa.legalDocs": "Yasal belgeler",
   "pa.legalDocsDesc": "Hesabınız için geçerli sözleşme ve politikalar.",
+  "pa.profilePrivacyTitle": "Kişisel verileriniz ve tercihleriniz",
+  "pa.profilePrivacyDesc": "Profil bilgilerinizin hangi amaçlarla işlendiğini, hukuki dayanakları ve isteğe bağlı açık rıza kapsamını inceleyebilirsiniz.",
+  "pa.reviewKvkkConsent": "KVKK ve açık rıza kapsamını incele",
+  "pa.reviewPrivacyPolicy": "Gizlilik politikasını incele",
 
   // Durum etiketleri
   "st.active": "Aktif",
@@ -280,6 +284,10 @@ export const panelEn: PanelDict = {
   "pa.marketingEmailsDesc": "At most one offer or product announcement per month.",
   "pa.legalDocs": "Legal documents",
   "pa.legalDocsDesc": "The agreements and policies that apply to your account.",
+  "pa.profilePrivacyTitle": "Your personal data and preferences",
+  "pa.profilePrivacyDesc": "Review why your profile data is processed, the applicable legal bases, and the scope of optional consent.",
+  "pa.reviewKvkkConsent": "Review KVKK and consent scope",
+  "pa.reviewPrivacyPolicy": "Review privacy policy",
 
   "st.active": "Active",
   "st.pending": "Provisioning",
@@ -415,6 +423,10 @@ export const panelZh: PanelDict = {
   "pa.marketingEmailsDesc": "每月最多一封优惠或产品更新通知。",
   "pa.legalDocs": "法律文件",
   "pa.legalDocsDesc": "适用于您账户的协议与政策。",
+  "pa.profilePrivacyTitle": "您的个人数据与偏好",
+  "pa.profilePrivacyDesc": "查看个人资料的处理目的、法律依据以及可选同意的适用范围。",
+  "pa.reviewKvkkConsent": "查看 KVKK 与同意范围",
+  "pa.reviewPrivacyPolicy": "查看隐私政策",
 
   "st.active": "使用中",
   "st.pending": "开通中",

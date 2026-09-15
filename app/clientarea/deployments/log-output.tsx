@@ -1,6 +1,8 @@
 
 const BOTTOM_THRESHOLD_PX = 24;
 
+/**
+ */
 export function LogOutput({
   children,
   className,
