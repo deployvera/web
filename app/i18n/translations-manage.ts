@@ -376,7 +376,9 @@ export const manageTr = {
   "ad.colCreatedAt": "Oluşturma",
   "ad.audit": "İşlem kaydı",
   "ad.logins": "Girişler",
+  "ad.reauthTitle": "Kimliğinizi doğrulayın",
   "ad.reauthHint":
+    "Bu bölüm hassas bilgiler veya işlemler içeriyor. Devam etmek için şifrenizi ve authenticator kodunuzu tekrar girin.",
   "ad.reauthCode": "Authenticator kodu",
   "ad.reauthConfirm": "Onayla ve devam et",
   "ad.loginsLead":
@@ -957,7 +959,6 @@ export const manageEn: ManageDict = {
   "dp.deployStarted": "Deploy started — follow the build log below.",
   "dp.starting": "Starting",
   "dp.created": "Created",
-  "dp.projectSettings": "Project settings",
   "dp.projectName": "Project name",
   "dp.saveProjectSettings": "Save changes",
   "dp.projectSettingsSaved": "Project settings saved. Source changes apply on the next deployment.",
@@ -1150,7 +1151,9 @@ export const manageEn: ManageDict = {
   "ad.colCreatedAt": "Created",
   "ad.audit": "Audit log",
   "ad.logins": "Logins",
+  "ad.reauthTitle": "Verify your identity",
   "ad.reauthHint":
+    "This area contains sensitive information or actions. Enter your password and authenticator code again to continue.",
   "ad.reauthCode": "Authenticator code",
   "ad.reauthConfirm": "Confirm and continue",
   "ad.loginsLead":
