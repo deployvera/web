@@ -688,6 +688,7 @@ export type GitLabRepository = {
   defaultBranch: string;
 };
 
+  outstanding: string;
 };
 
 export type AdminService = {
@@ -912,14 +913,6 @@ export const api = {
     request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
 
     request<ResendOtpResponse>("/resend-otp", {
-    }),
-
-  // Refresh token HttpOnly çerezden gider; erişim tokenını da ekleyerek
-  // sunucunun onu anında kara listeye alabilmesini sağlarız.
-
-  /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
-  forgotPassword: (email: string) =>
-    request<{ status: string }>("/forgot-password", {
       body: { email, theme: currentMailTheme() },
     }),
 
@@ -1025,6 +1018,14 @@ export const api = {
         unlock: true,
       },
     ),
+
+  updateDeployment: (id: string, input: { name: string; repoUrl: string; branch: string }) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
+      method: "PATCH",
+      body: input,
+      auth: true,
+      unlock: true,
+    }),
 
   /** Yeniden derle ve yayına al. */
   redeploy: (id: string, force = false) =>

@@ -111,7 +111,7 @@ export default function DeploymentDetail() {
     }
   };
 
-
+  return (
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
 

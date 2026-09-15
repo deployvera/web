@@ -67,6 +67,16 @@ export function apiMessage(error: unknown): ApiMessage {
     case "REPO_INVALID":
     case "REPO_REQUIRED":
       return { key: "err.repoInvalid" };
+    case "REPO_HOST_FORBIDDEN":
+      return { key: "err.repoHostForbidden" };
+    case "DEPLOYMENT_NAME_INVALID":
+      return { key: "err.deploymentNameInvalid" };
+    case "BRANCH_INVALID":
+      return { key: "err.branchInvalid" };
+    case "SOURCE_MUTATION_BLOCKED":
+      return { key: "err.sourceMutationBlocked" };
+    case "REPOSITORY_CHANGE_UNSUPPORTED":
+      return { key: "err.repositoryChangeUnsupported" };
     case "PUBLISH_DIRECTORY_INVALID":
       return { key: "err.publishDirectoryInvalid" };
     case "STATIC_BUILD_PACK_INVALID":

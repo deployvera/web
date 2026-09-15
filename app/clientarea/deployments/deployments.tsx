@@ -9,6 +9,7 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 export default function Deployments() {
+  const [query, setQuery] = useState("");
 
   const refresh = useCallback(async () => {
     try {
@@ -19,6 +20,9 @@ export default function Deployments() {
   }, [state]);
 
   usePolling(refreshQuietly, busy ? 8000 : 30000);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
 
   return (
     <div className="space-y-8">
