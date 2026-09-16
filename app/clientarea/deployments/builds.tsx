@@ -36,6 +36,7 @@ function Elapsed({ startedAt }: { startedAt: string }) {
   const [loading, setLoading] = useState(false);
 
   const running = RUNNING.has(build.status);
+  const commitMessage = build.commitMessage?.replace(/\s+/g, " ").trim() || null;
 
   const fetchLog = useCallback(async () => {
     try {
@@ -65,9 +66,8 @@ function Elapsed({ startedAt }: { startedAt: string }) {
     <div className="border-t border-panel-border py-3 first:border-t-0 first:pt-0">
         >
 
+            </span>
           </span>
-        )}
-
 
 
       {open && (
@@ -78,6 +78,7 @@ function Elapsed({ startedAt }: { startedAt: string }) {
   );
 }
 
+  const { t, pick } = usePreferences();
 
 
   return (
