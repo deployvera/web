@@ -13,11 +13,13 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 export default function DeploymentDetail() {
+  const { t, pick } = usePreferences();
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const state = useApi(() => api.deployment(id).then((r) => r.deployment), [id]);
+  const servicesState = useApi(() => api.services().then((result) => result.services), []);
   const [busy, setBusy] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -111,7 +113,7 @@ export default function DeploymentDetail() {
     }
   };
 
-  return (
+
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
 

@@ -75,6 +75,12 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.branchInvalid" };
     case "SOURCE_MUTATION_BLOCKED":
       return { key: "err.sourceMutationBlocked" };
+    case "DEPLOYMENT_MOVE_BLOCKED":
+      return { key: "err.deploymentMoveBlocked" };
+    case "DEPLOYMENT_MOVE_UNSUPPORTED":
+      return { key: "err.deploymentMoveUnsupported" };
+    case "TARGET_SERVICE_INVALID":
+      return { key: "err.targetServiceInvalid" };
     case "REPOSITORY_CHANGE_UNSUPPORTED":
       return { key: "err.repositoryChangeUnsupported" };
     case "PUBLISH_DIRECTORY_INVALID":

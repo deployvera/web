@@ -143,7 +143,6 @@ type RequestOptions = {
 
 
 
-
 };
 
 };
@@ -611,6 +610,7 @@ export type ApiDeployment = {
   service_id: string;
   name: string;
   repo_url: string | null;
+  coolify_resource_kind?: "APPLICATION" | "SERVICE";
   branch: string;
   build_pack: string | null;
   port: number;
@@ -660,7 +660,6 @@ export type ApiBuild = {
 
 };
 
-  live_deployments: string;
   building_deployments: string;
   failed_deployments: string;
   invoices: string;
@@ -1048,23 +1047,6 @@ export const api = {
       unlock: true,
     }),
 
-  /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
-  trialStatus: () =>
-    request<{ claimed: boolean }>("/services/trial", { auth: true }),
-
-  /**
-   * 14 günlük ücretsiz deneme başlatır. Kimlik/adres istemez — yalnızca
-   * oturum açık ve daha önce deneme kullanılmamış olmalı (bkz. host-api
-   * lib/trial.js). Ödeme yalnızca deneme bitince, normal fatura akışıyla
-   * istenir.
-   */
-  startTrial: (input: { planId: string; label?: string }) =>
-    request<{ status: string; service: ApiService }>("/services/trial", {
-      body: input,
-      auth: true,
-      unlock: true,
-    }),
-
       method: "POST",
       auth: true,
       unlock: true,
@@ -1191,6 +1173,14 @@ export const api = {
     request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
       method: "PATCH",
       body: input,
+      auth: true,
+      unlock: true,
+    }),
+
+  moveDeployment: (id: string, serviceId: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/service`, {
+      method: "PATCH",
+      body: { serviceId },
       auth: true,
       unlock: true,
     }),
