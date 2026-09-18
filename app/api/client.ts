@@ -337,6 +337,8 @@ export type RegisterInput = {
   name?: string;
   surname?: string;
   phone?: string;
+  /** Optional, explicit consent to receive promotional e-mails. */
+  marketingConsent?: boolean;
   /** TC kimlik numarası; sunucuda şifrelenerek saklanır. */
   socialSecurityNumber?: string;
 };
@@ -660,7 +662,6 @@ export type ApiBuild = {
 
 };
 
-  building_deployments: string;
   failed_deployments: string;
   invoices: string;
   unpaid_invoices: string;

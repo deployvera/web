@@ -44,6 +44,7 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
@@ -73,6 +74,8 @@ export default function Signup() {
         name,
         surname,
         phone: phone || undefined,
+        marketingConsent,
+        lang,
       });
 
       // Maskelenmiş hedef state'te; satın alma niyeti güvenli bir iç yolda taşınır.
@@ -134,6 +137,7 @@ export default function Signup() {
               type="checkbox"
               className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
             />
+
 
         {formError && (
             {t(formError.key, formError.vars)}

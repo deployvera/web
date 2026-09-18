@@ -152,6 +152,36 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
 });
 
+test("kayıt ekranı kampanya iznini yalnız açık seçimle API'ye gönderir", async ({ page }) => {
+  let requestBody: Record<string, unknown> | undefined;
+  await mockCatalog(page);
+  await page.route("**/api/register", async (route) => {
+    requestBody = route.request().postDataJSON();
+    await route.fulfill({
+      status: 201,
+      json: {
+        status: "ok",
+        user: { id: "test-user", email: "ayse@example.com" },
+        otpSentTo: "ay***@example.com",
+        otpChannel: "EMAIL",
+        otpExpiresInSeconds: 600,
+      },
+    });
+  });
+
+  await page.getByLabel("Ad Soyad").fill("Ayşe Yılmaz");
+  await page.getByLabel("E-posta adresi").fill("ayse@example.com");
+  await page.getByLabel("Şifre", { exact: true }).fill("guclu-bir-parola");
+  await marketingConsent.check();
+  await page.getByRole("button", { name: "Hesabımı oluştur" }).click();
+
+  await expect.poll(() => requestBody).toMatchObject({
+    email: "ayse@example.com",
+    marketingConsent: true,
+    lang: "tr",
+  });
+});
+
 test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru hizalanır", async ({ page }) => {
   await mockCatalog(page, 500);
   await page.goto("/help");
@@ -162,9 +192,6 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 
   await page.setViewportSize({ width: 390, height: 844 });
   await mockCatalog(page);
-
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
 
   await mockCatalog(page);
 

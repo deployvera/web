@@ -162,6 +162,8 @@ const en: Dictionary = {
   "auth.passwordPlaceholder": "At least 8 characters",
   "auth.termsError": "Please accept the agreements to continue.",
   "auth.termsSentence": "I have read and accept the {docs}.",
+  "auth.marketingConsent":
+    "I would like to receive e-mails about campaigns, discounts and product updates. I can withdraw my consent at any time.",
   "auth.and": "and",
   "auth.registerButton": "Create my account",
   "auth.forgotTitleA": "Reset your",
@@ -377,6 +379,7 @@ const zh: Dictionary = {
   "auth.passwordPlaceholder": "至少 8 个字符",
   "auth.termsError": "请先同意相关协议。",
   "auth.termsSentence": "我已阅读并同意{docs}。",
+  "auth.marketingConsent": "我希望接收有关活动、折扣和产品更新的电子邮件，并可随时撤回同意。",
   "auth.and": "和",
   "auth.registerButton": "创建账户",
   "auth.forgotTitleA": "重置您的",
