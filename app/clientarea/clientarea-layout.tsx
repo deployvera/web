@@ -1,4 +1,5 @@
 import {
+  Compass,
   CreditCard,
   Globe,
   LayoutDashboard,
@@ -20,6 +21,7 @@ import { RequireSession, useAuth } from "../api/auth";
 import { LogoMark, LogoWordmark } from "../components/logo";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
+import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
 
 const NAV_SECTIONS: Array<{
   title: TranslationKey;
@@ -115,6 +117,7 @@ function ClientAreaChrome() {
 
         </div>
       </main>
+      <PanelTour />
     </div>
   );
 }
