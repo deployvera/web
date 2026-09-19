@@ -19,10 +19,16 @@ type SocialLink = {
 
   title: TranslationKey;
   links: Array<{ label: TranslationKey; to: string }>;
+}> => [
   {
     title: "footer.colPlatform",
     links: [
       { label: "footer.docker", to: "/docker" },
+    ],
+  },
+  {
+    title: "footer.colResources",
+    links: [
     ],
   },
   {
