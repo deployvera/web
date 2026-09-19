@@ -1,3 +1,4 @@
+import type { HTMLAttributes, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { formatNumber } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
@@ -15,9 +16,36 @@ export function StatusBadge({ status }: { status: string }) {
 export function Card({
   children,
   className = "",
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
+    <div
+      {...props}
+    >
       {children}
     </div>
+  );
+}
+
+export type MetricTone = "blue" | "emerald" | "amber" | "red" | "violet" | "cyan";
+
+};
+
+export function MetricCard({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: string | number;
+  detail?: string;
+  icon: LucideIcon;
+  tone: MetricTone;
+}) {
+  return (
+    </Card>
   );
 }
 

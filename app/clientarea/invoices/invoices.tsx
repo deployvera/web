@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2, Clock, FileText, Receipt } from "lucide-react";
 import type { Route } from "./+types/invoices";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiInvoice } from "../../api/client";
@@ -5,6 +6,15 @@ import { useApi } from "../../api/use-api";
 import { formatPrice } from "../../data/plans";
 import { DateText } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
+import {
+  Card,
+  PageHeader,
+  StatusBadge,
+  AsyncSection,
+  EmptyState,
+  MetricCard,
+  RefreshButton,
+} from "../ui";
 import { badgeStatus, money } from "./format";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -26,6 +36,12 @@ export default function Invoices() {
 
   const invoices = state.data ?? [];
   const unpaid = invoices.filter((invoice) => invoice.status === "UNPAID");
+  const paid = invoices.filter((invoice) => invoice.status === "PAID");
+  const overdue = unpaid.filter((invoice) => new Date(invoice.due_at).getTime() < Date.now());
+  const dueSoon = unpaid.filter((invoice) => {
+    const remaining = new Date(invoice.due_at).getTime() - Date.now();
+    return remaining >= 0 && remaining <= 7 * 86_400_000;
+  });
   const unpaidTotal = ["TRY", "USD"]
     .map((currency) => ({ currency, total: unpaid.filter((item) => item.currency === currency).reduce((sum, item) => sum + money(item.total), 0) }))
     .filter((item) => item.total > 0)
@@ -37,6 +53,22 @@ export default function Invoices() {
       <PageHeader
         action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
+
+          icon={FileText}
+          label={t("pa.metricTotalInvoices")}
+          value={state.data ? invoices.length : "—"}
+          tone="blue"
+          icon={Clock}
+          label={t("pa.metricDueSoon")}
+          value={state.data ? dueSoon.length : "—"}
+          icon={AlertTriangle}
+          label={t("pa.metricOverdueInvoices")}
+          value={state.data ? overdue.length : "—"}
+          icon={CheckCircle2}
+          label={t("pa.metricPaidInvoices")}
+          value={state.data ? paid.length : "—"}
+          tone="emerald"
+      </div>
 
       {/*
         Ödenmemiş fatura varsa en üstte toplu bir uyarı; "şimdi öde" en eski
