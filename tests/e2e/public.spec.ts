@@ -47,6 +47,19 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
 });
 
+  const pages = [
+  ] as const;
+
+  for (const [url, heading, canonical] of pages) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", url.startsWith("/tr/") ? "tr" : "en");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /DeployVera|PaaS/i);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+  }
+});
+
 test("hesap sayfaları arama motorlarına noindex bildirir", async ({ page }) => {
   await page.goto("/login");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
