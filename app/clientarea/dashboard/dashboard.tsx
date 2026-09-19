@@ -42,6 +42,7 @@ export function meta({ matches }: Route.MetaArgs) {
 export default function Dashboard() {
   const { t, lang, pick } = usePreferences();
   const { user } = useAuth();
+  const [actionsOpen, setActionsOpen] = useState(false);
 
   // Bu iki uç birbirinden bağımsızdır. Bir dağıtım sorgusu bozulduğunda
   // kullanıcının hizmetlerini de gizlemek, tek arızayı tüm panele yayıyordu.
@@ -155,30 +156,98 @@ export default function Dashboard() {
         }
       />
 
-          className={
-            trialService.status === "ACTIVE"
-          }
-        >
-          <div className="flex items-start gap-3">
-            <Clock
-              size={18}
-            />
-            <p className="text-sm text-fg">
-              {trialService.status === "ACTIVE"
-                ? t("panel.trialActive", { days: Math.max(0, trialDaysLeft ?? 0) })
-            </p>
-          </div>
-          <Link
-            to="/clientarea/invoices"
-            className={
-              trialService.status === "ACTIVE"
-            }
-          >
-            {t("dp.payNow")}
-          </Link>
-      )}
 
+      <Card
+        data-tour="health"
+        className={`p-5 ${
+          healthLoading
+        }`}
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span
+                healthLoading
+              }`}
+            >
+              {healthLoading ? (
+                <Clock size={20} />
+                <AlertTriangle size={20} />
+              ) : (
+                <CheckCircle2 size={20} />
+              )}
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-fg">
+                {healthLoading
+                  ? t("common.loading")
+                  ? t("panel.healthUnavailable")
+                  : actionCount > 0
+                    ? t("panel.attentionNeeded")
+                    : t("panel.systemHealthy")}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+                {healthLoading
+                  ? t("panel.healthLoadingLead")
+                  ? t("panel.healthUnavailableLead")
+                  : actionCount > 0
+                    ? t("panel.healthNeedsAttention", { count: actionCount })
+                    : t("panel.healthStable", { count: live.length })}
+              </p>
+            </div>
+          </div>
+            <button
+              type="button"
+              onClick={() => setActionsOpen((value) => !value)}
+              aria-expanded={actionsOpen}
+              aria-controls="dashboard-attention-items"
+            >
+              {actionsOpen ? t("panel.hideActions") : t("panel.reviewActions")}
+            </button>
+          )}
+        </div>
+
+          <div
+            id="dashboard-attention-items"
+            aria-label={t("panel.attentionList")}
           >
+            {failed.map((deployment) => (
+              <Link
+                key={`deployment-${deployment.id}`}
+                to={`/clientarea/deployments/${deployment.id}`}
+              >
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">
+                  {t("panel.failedAction", { name: deployment.name })}
+                </span>
+                  {t("panel.openAction")} →
+                </span>
+              </Link>
+            ))}
+              <Link
+                key={`invoice-${invoice.id}`}
+                to={`/clientarea/invoices/${invoice.id}/pay`}
+              >
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">
+                  {t("panel.invoiceAction", {
+                    number: invoice.number,
+                    amount: formatPrice(Number(invoice.total), lang, invoice.currency),
+                  })}
+                </span>
+                  {t("panel.payAction")} →
+                </span>
+              </Link>
+            ))}
+            {waitingForCustomer.map((ticket) => (
+              <Link
+                key={`ticket-${ticket.id}`}
+                to={`/clientarea/support/${ticket.id}`}
+              >
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">
+                  {t("panel.ticketAction", { subject: ticket.subject })}
+                </span>
+                  {t("panel.replyAction")} →
+                </span>
+              </Link>
+            ))}
           </div>
         )}
       </Card>
