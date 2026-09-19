@@ -1048,10 +1048,6 @@ export const api = {
       unlock: true,
     }),
 
-  /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
-  trialStatus: () =>
-    request<{ claimed: boolean }>("/services/trial", { auth: true }),
-
       method: "POST",
       auth: true,
       unlock: true,
@@ -1256,7 +1252,6 @@ export const api = {
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
       auth: true,
       unlock: true,
-
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
     }),

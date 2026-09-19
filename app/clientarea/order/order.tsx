@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Route } from "./+types/order";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { PRODUCT_CATEGORIES, type ProductIcon } from "../../data/products";
 import { api, type ApiPlan, type ApiProfile, type OrderResponse } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
@@ -36,11 +37,6 @@ const ICONS: Record<ProductIcon, typeof Server> = {
 
 type Period = "monthly" | "yearly";
 
-}
-
-  return [
-    t("plans.deployIncluded"),
-  ];
 }
 
   const { t, pick, lang } = usePreferences();
@@ -292,10 +288,8 @@ type Period = "monthly" | "yearly";
 
                   <ul className="mt-5 flex-1 space-y-2.5">
                       <li
-                        key={spec}
                         className="flex items-start gap-2 text-sm text-panel-muted"
                       >
-                        <span>{spec}</span>
                       </li>
                     ))}
                   </ul>
