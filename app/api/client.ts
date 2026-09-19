@@ -341,6 +341,13 @@ export type RegisterInput = {
   marketingConsent?: boolean;
   /** TC kimlik numarası; sunucuda şifrelenerek saklanır. */
   socialSecurityNumber?: string;
+  /** First-touch campaign attribution; all fields are optional and bounded server-side. */
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  content?: string;
+  term?: string;
+  landingPath?: string;
 };
 
 /** Kod gönderimiyle ilgili, register ve resend yanıtlarında ortak alanlar. */
@@ -662,13 +669,6 @@ export type ApiBuild = {
 
 };
 
-  failed_deployments: string;
-  invoices: string;
-  unpaid_invoices: string;
-  overdue_invoices: string;
-  revenue_month: string;
-  revenue_total: string;
-  outstanding: string;
   revenue_month_usd: string;
   revenue_total_usd: string;
   outstanding_usd: string;

@@ -7,6 +7,7 @@ import { LEGAL_DOCUMENTS } from "./documents";
 import { usePreferences } from "../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("legal", langFromMatches(matches), "/legal");
 }
 
 export default function LegalIndex() {

@@ -71,6 +71,7 @@ export default function VerifyOtp() {
         // de giriş ekranından geçirmenin anlamı yok. Kayıtta "beni hatırla"
         // sorulmadığı için oturum kalıcı değil (tarayıcı kapanınca düşer).
         adoptSession(response.user, response.token, response.expiresInSeconds, false);
+        trackMarketingEvent("signup_completed");
         setVerified(true);
         // Kısa bir onay anı bırakıp panele geçiyoruz.
         setTimeout(() => navigate(next), 1400);

@@ -1,10 +1,14 @@
 
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
+  // İndekslenebilir, dile sabitlenmiş ana sayfalar. Düz `/` x-default'tur.
   route("tr", "landing/landing-tr.tsx"),
+  route("en", "landing/landing-en.tsx"),
+  route("tr/docker-hosting", "marketing/docker-hosting.tsx"),
   route("about", "company/about.tsx"),
   route("contact", "company/contact.tsx"),
   route("blog", "company/blog.tsx"),
+  route("vercel-alternative", "company/vercel-alternative.tsx"),
   route("help", "company/help.tsx"),
   route("status", "company/status.tsx"),
   route("security", "company/security.tsx"),

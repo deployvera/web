@@ -8,6 +8,8 @@ import { usePreferences } from "../i18n/context";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "../data/products";
 import { formatPrice } from "../data/plans";
 import { useSessionHint } from "../api/auth";
+import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
+import StructuredData from "../components/structured-data";
 
 type ProductSlug = "hosting" | "docker" | "vps" | "vds";
 type BillingPeriod = "monthly" | "yearly";
@@ -42,6 +44,24 @@ function validProduct(value: string | undefined): value is ProductSlug {
   }
 }
 
+export function meta({ params, matches }: Route.MetaArgs) {
+  const slug = validProduct(params.product) ? params.product : "docker";
+  const lang = langFromMatches(matches);
+  const fallbackName = slug.toUpperCase();
+  const entries = slug === "docker" ? {
+  } : {
+    tr: { title: `${fallbackName} Paketleri — DeployVera`, description: `DeployVera ${fallbackName} paketleri, güncel fiyatlar ve kaynak limitleri.` },
+    en: { title: `${fallbackName} Plans — DeployVera`, description: `Current DeployVera ${fallbackName} plans, pricing and resource limits.` },
+    zh: { title: `${fallbackName} 套餐 — DeployVera`, description: `DeployVera ${fallbackName} 套餐、最新价格与资源限制。` },
+  };
+  const entry = entries[lang];
+  const path = `/${slug}`;
+  return [
+    { title: entry.title },
+    { name: "description", content: entry.description },
+    canonicalTag(path),
+    ...ogTags({ title: entry.title, description: entry.description, path, lang }),
+  ];
 }
 
   const items = [];
@@ -60,6 +80,7 @@ export default function ProductCatalog() {
   const state = useApi(
   );
   const offer = state.data?.founderOffer;
+  const activePlans = (state.data?.plans ?? []).filter((plan) => plan.active);
 
   if (!productValid) {
     return <PageShell><div className="mx-auto max-w-3xl px-5 py-32 text-center"><h1 className="text-4xl text-fg">404</h1></div></PageShell>;
@@ -67,6 +88,10 @@ export default function ProductCatalog() {
 
   return (
     <PageShell>
+      {categoryId === "container" && activePlans.length > 0 && (
+          name: "DeployVera PaaS",
+          url: "https://deployvera.com/docker",
+      )}
       <section className="relative overflow-hidden border-b border-line bg-bg-2">
         <div className="relative mx-auto max-w-7xl px-5 py-20 text-center sm:px-6 sm:py-28">
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-fg-muted sm:text-lg">{pick(category.description)}</p>

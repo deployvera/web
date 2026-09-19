@@ -84,6 +84,7 @@ type Period = "monthly" | "yearly";
     setTrialing(planId);
     setError(null);
     try {
+      trackMarketingEvent("trial_started", { plan_id: planId });
     } catch (caught) {
       setError(apiMessage(caught));
     } finally {

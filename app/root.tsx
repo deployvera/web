@@ -22,6 +22,7 @@ import {
 } from "./i18n/config";
 import { PreferencesProvider, usePreferences } from "./i18n/context";
 import PageShell from "./components/page-shell";
+import MarketingMeasurement from "./marketing/analytics";
 
 ];
 

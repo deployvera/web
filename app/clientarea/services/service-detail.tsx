@@ -1,3 +1,4 @@
+import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { useApi } from "../../api/use-api";
@@ -27,6 +28,7 @@ import { DeployStatus } from "../deployments/status";
 export default function ServiceDetail() {
   const { t, lang, pick } = usePreferences();
   const { id = "" } = useParams();
+  const navigate = useNavigate();
 
   const state = useApi(() => api.service(id), [id]);
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
@@ -40,6 +42,12 @@ export default function ServiceDetail() {
   const remove = async () => {
     if (confirmation !== "DELETE") return;
     setMutation("delete"); setMutationError(null);
+    try {
+      // Kalıcı silme hizmeti TERMINATED durumuna geçirir ve detay uç noktası
+      // artık bu kaydı döndürmez. Silinmiş detayı yeniden yüklemek 404 üretip
+      // başarılı işlemi yanlışlıkla hata gibi gösteriyordu.
+      navigate("/clientarea/services", { replace: true });
+    }
     catch (error) { setMutationError(apiMessage(error)); }
     finally { setMutation(null); }
   };
