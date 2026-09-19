@@ -54,6 +54,7 @@ export default function Invoices() {
         action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
 
+      <div data-tour="invoices-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           icon={FileText}
           label={t("pa.metricTotalInvoices")}
           value={state.data ? invoices.length : "—"}
@@ -107,6 +108,7 @@ export default function Invoices() {
           ),
         }}
       >
+          <Card data-tour="invoices-list" className="overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px]">
                 <caption className="sr-only">{t("pa.invoicesCaption")}</caption>

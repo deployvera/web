@@ -7,6 +7,7 @@ import type { TranslationKey } from "../i18n/translations";
 
 export const PANEL_TOUR_EVENT = "deployvera:start-panel-tour";
 
+const STORAGE_KEY = "deployvera:panel-tour:v3";
 
 type TargetRect = { top: number; left: number; width: number; height: number };
 type TourStep = {
@@ -17,6 +18,23 @@ type TourStep = {
 };
 
   { route: "/clientarea", target: "dashboard", title: "panel.dashboard", body: "tour.dashboardPageBody" },
+  { route: "/clientarea", target: "health", title: "tour.healthTitle", body: "tour.healthBody" },
+  { route: "/clientarea", target: "summary", title: "tour.summaryTitle", body: "tour.summaryBody" },
+  { route: "/clientarea/services", target: "services-summary", title: "tour.servicesSummaryTitle", body: "tour.servicesSummaryBody" },
+  { route: "/clientarea/services", target: "services-list", title: "tour.servicesTitle", body: "tour.servicesManageBody" },
+  { route: "/clientarea/deployments", target: "deployments-summary", title: "tour.deploymentsSummaryTitle", body: "tour.deploymentsSummaryBody" },
+  { route: "/clientarea/deployments", target: "deployments-list", title: "tour.deploymentsTitle", body: "tour.deploymentsManageBody" },
+  { route: "/clientarea/order", target: "order-category", title: "tour.orderCategoryTitle", body: "tour.orderCategoryBody" },
+  { route: "/clientarea/order", target: "order-plans", title: "tour.orderPlansTitle", body: "tour.orderPlansBody" },
+  { route: "/clientarea/domains", target: "domains-content", title: "panel.domains", body: "tour.domainsPageBody" },
+  { route: "/clientarea/invoices", target: "invoices-summary", title: "tour.invoicesSummaryTitle", body: "tour.invoicesSummaryBody" },
+  { route: "/clientarea/invoices", target: "invoices-list", title: "panel.invoices", body: "tour.invoicesManageBody" },
+  { route: "/clientarea/support", target: "support-summary", title: "tour.supportSummaryTitle", body: "tour.supportSummaryBody" },
+  { route: "/clientarea/support", target: "support-list", title: "panel.support", body: "tour.supportManageBody" },
+  { route: "/clientarea/profile", target: "profile-privacy", title: "tour.profilePrivacyTitle", body: "tour.profilePrivacyBody" },
+  { route: "/clientarea/profile", target: "profile-details", title: "panel.profile", body: "tour.profileManageBody" },
+  { route: "/clientarea/settings", target: "settings-security", title: "tour.settingsSecurityTitle", body: "tour.settingsSecurityBody" },
+  { route: "/clientarea/settings", target: "settings-notifications", title: "tour.settingsNotificationsTitle", body: "tour.settingsNotificationsBody" },
 ];
 
 /** Layout seviyesinde yaşar; rota değişirken kapanmadan bütün paneli tanıtır. */
@@ -37,6 +55,7 @@ export default function PanelTour() {
   useEffect(() => {
     const onStart = () => start();
     window.addEventListener(PANEL_TOUR_EVENT, onStart);
+    if (window.localStorage.getItem(STORAGE_KEY) !== "done") {
       start();
     }
     return () => window.removeEventListener(PANEL_TOUR_EVENT, onStart);
@@ -47,6 +66,9 @@ export default function PanelTour() {
   }, [current.route, location.pathname, navigate, open]);
 
   const measure = useCallback(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>(
+      `[data-tour="${current.target}"], [data-tour-nav="${current.target}"]`,
+    ));
     const element = elements.find((candidate) => {
       const rect = candidate.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
@@ -63,6 +85,21 @@ export default function PanelTour() {
       height: rect.height + 12,
     });
   }, [current.target]);
+
+  useEffect(() => {
+    if (!open) return;
+    const reveal = window.setTimeout(() => {
+      const element = document.querySelector<HTMLElement>(
+        `[data-tour="${current.target}"], [data-tour-nav="${current.target}"]`,
+      );
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      if (rect.top < 12 || rect.bottom > window.innerHeight - 12) {
+        element.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 120);
+    return () => window.clearTimeout(reveal);
+  }, [current.target, location.pathname, open]);
 
   useEffect(() => {
     if (!open) return;

@@ -121,6 +121,7 @@ export default function Settings() {
           </div>
         </Card>
 
+        <Card data-tour="settings-notifications" className="p-5 sm:p-6">
           <div className="mt-2 divide-y divide-panel-border">
             <AsyncSection state={profileState}>
               {(profile) => <BuildFailureToggle profile={profile} onChanged={profileState.setData} />}

@@ -80,6 +80,7 @@ export default function Services() {
         }
       />
 
+      <div data-tour="services-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard icon={Server} label={t("pa.metricTotalServices")} value={state.data ? services.length : "—"} tone="blue" />
         <MetricCard icon={CheckCircle2} label={t("pa.metricActiveServices")} value={state.data ? active.length : "—"} tone="emerald" />
       </div>
@@ -102,6 +103,7 @@ export default function Services() {
         }}
       >
         {(list: ApiService[]) => (
+          <div data-tour="services-list" className="space-y-3">
             {list.map((service) => (
               <Card key={service.id} className="p-5 sm:p-6">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">

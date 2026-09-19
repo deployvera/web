@@ -212,6 +212,7 @@ type Period = "monthly" | "yearly";
         </Card>
       )}
 
+      <div data-tour="order-category" className="flex flex-wrap gap-2">
         {PRODUCT_CATEGORIES.map((item) => {
           const Icon = ICONS[item.icon];
           const selected = item.id === categoryId;

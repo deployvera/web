@@ -11,6 +11,7 @@ export default function Domains() {
 
   return (
     <div className="space-y-8">
+      </div>
     </div>
   );
 }

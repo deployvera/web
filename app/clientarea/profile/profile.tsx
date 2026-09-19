@@ -70,6 +70,7 @@ export default function Profile() {
 
       <AsyncSection state={state}>
         {(profile) => (
+          <div data-tour="profile-details" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)]">
             <Card className="p-5 sm:p-6">
               <h2 className="text-sm font-semibold text-fg">{t("pa.accountInfo")}</h2>
             </Card>
