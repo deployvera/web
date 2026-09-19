@@ -37,12 +37,20 @@ const ICONS: Record<ProductIcon, typeof Server> = {
 
 type Period = "monthly" | "yearly";
 
+  return [
+    t("plans.deployIncluded"),
+  ];
+}
+
 }
 
   const { t, pick, lang } = usePreferences();
   const [searchParams] = useSearchParams();
 
   /*
+   * Kategori açıklamaları sunum metnidir ve yerelde kalır. Paket adı,
+   * fiyatı, kaynak limitleri, kota, deneme süresi ve satın alınabilirlik
+   * ise yalnızca API kataloğundan gelir.
    */
   const state = useApi(async () => {
 
@@ -59,7 +67,9 @@ type Period = "monthly" | "yearly";
   const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
   const [trialing, setTrialing] = useState<string | null>(null);
 
+  const categoryPlans = (state.data?.plans ?? []).filter((plan) => plan.category === categoryId);
   const trialDays = Number(trialPlan?.trial_days ?? 0);
+  const showTrialSpotlight = Boolean(trialPlan && state.data?.trialClaimed === false);
 
   const order = async (planId: string, planName: string) => {
       setError({ key: "err.purchaseProfileIncomplete" });
@@ -230,6 +240,7 @@ type Period = "monthly" | "yearly";
           </p>
         )}
 
+      {showTrialSpotlight && trialPlan && (
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="trial-spotlight__title mt-3 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">{t("sv.trialSpotlightTitle", { days: trialDays })}</h2>
@@ -267,19 +278,33 @@ type Period = "monthly" | "yearly";
 
 
         {() => (
+            {categoryPlans.length === 0 && (
+              <Card className="p-6 text-sm text-panel-muted sm:col-span-2 lg:col-span-3">
+                {t("sv.comingSoon")}
+              </Card>
+            )}
+            {categoryPlans.map((plan: ApiPlan) => {
+              const busy = ordering === plan.id;
+              const trialBusy = trialing === plan.id;
+              const popular = plan.id === "container-standard";
 
               return (
                 <Card
+                  key={plan.id}
                   className={`relative flex flex-col p-6 ${
+                    requestedPlan === plan.id
+                      : popular
                         : "hover:border-line-strong"
                   }`}
                 >
+                  {popular && (
                       <Sparkles size={12} />
                       {t("sv.popular")}
                     </span>
                   )}
 
                   <h2 className="text-base font-semibold tracking-[-0.02em] text-fg">
+                    {pick(plan.name)}
                   </h2>
 
                   <div className="mt-4">
@@ -288,8 +313,10 @@ type Period = "monthly" | "yearly";
 
                   <ul className="mt-5 flex-1 space-y-2.5">
                       <li
+                        key={spec}
                         className="flex items-start gap-2 text-sm text-panel-muted"
                       >
+                        <span>{spec}</span>
                       </li>
                     ))}
                   </ul>
@@ -299,6 +326,7 @@ type Period = "monthly" | "yearly";
                       type="button"
                       disabled={trialBusy}
                       onClick={() =>
+                        void startTrial(plan.id, pick(plan.name), plan.trial_days!)
                       }
                     >
                       {trialBusy
@@ -308,6 +336,7 @@ type Period = "monthly" | "yearly";
 
                   <button
                     type="button"
+                    onClick={() => void order(plan.id, pick(plan.name))}
                     className={`w-full rounded-full px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:scale-100 enabled:hover:scale-[1.02] enabled:active:scale-95 ${
                       trialEligible
                         ? "mt-2 border border-panel-border bg-panel-bg text-fg enabled:hover:bg-panel-hover"
@@ -318,6 +347,11 @@ type Period = "monthly" | "yearly";
                   >
                     {busy
                       ? t("auth.pending")
+                      : !canPurchase
+                        ? t("sv.profileRequiredCta")
+                        : trialEligible
+                          ? t("sv.buyDirectly")
+                          : t("sv.choose")}
                   </button>
                 </Card>
               );
