@@ -83,6 +83,22 @@ export default function Dashboard() {
     servicesState.data === undefined &&
     deploymentsState.data === undefined;
 
+  // Ana ekranda hizmet ile uygulama arasındaki ilişkiyi görünür kıl. Ayrı
+  // listeler aynı hesabın parçalarını birbirinden kopuk gösteriyordu.
+  const deploymentsByService = deployments.reduce<Map<string, ApiDeployment[]>>(
+    (groups, deployment) => {
+      const group = groups.get(deployment.service_id) ?? [];
+      group.push(deployment);
+      groups.set(deployment.service_id, group);
+      return groups;
+    },
+    new Map(),
+  );
+  const serviceIds = new Set(services.map((service) => service.id));
+  const unlinkedDeployments = deployments.filter(
+    (deployment) => !serviceIds.has(deployment.service_id),
+  );
+
   const summary: Array<{
     label: string;
     value: string | number;
@@ -260,6 +276,14 @@ export default function Dashboard() {
 
               <section data-tour="services">
                 <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-semibold tracking-[-0.02em] text-fg">
+                      {t("panel.yourServices")}
+                    </h2>
+                    <p className="mt-1 text-sm text-panel-muted">
+                      {t("panel.serviceGroupsLead")}
+                    </p>
+                  </div>
                   <Link
                     to="/clientarea/services"
                     className="text-sm text-panel-muted transition-colors hover:text-fg"
@@ -284,23 +308,83 @@ export default function Dashboard() {
                     />
                   </div>
                 ) : (
+                    {services.map((service: ApiService) => {
+                      const linkedDeployments = deploymentsByService.get(service.id) ?? [];
+                      const shownDeployments = linkedDeployments.slice(0, 3);
+                      const remaining = Math.max(0, linkedDeployments.length - shownDeployments.length);
+
+                      return (
+                                </span>
+                              </span>
+                              </span>
                           </div>
 
+                                {t("panel.linkedDeployments")}
+                              </p>
+                              {service.plan_kind === "CONTAINER" && service.status === "ACTIVE" && (
+                                <Link
+                                  to={`/clientarea/deployments/new?service=${service.id}`}
+                                >
+                                  + {t("dp.newApp")}
+                                </Link>
+                              )}
+                            </div>
+
+                            {deploymentsState.loading && deploymentsState.data === undefined ? (
+                            ) : linkedDeployments.length === 0 ? (
+                                {t("panel.noLinkedDeployments")}
+                              </p>
+                            ) : (
+                                {shownDeployments.map((deployment) => (
+                                    key={deployment.id}
+                                  >
+                                        {deployment.name}
+                                      </span>
+                                    </span>
+                                ))}
+                            )}
+                          </div>
+                        </Card>
+                      );
+                    })}
                   </div>
                 )}
               </section>
 
+              {deploymentsState.error && (
+                  {t(deploymentsState.error.key, deploymentsState.error.vars)}
+                </Card>
+              )}
+
+              {!deploymentsState.error && unlinkedDeployments.length > 0 && (
+                <section>
                   <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-base font-semibold text-fg">
+                        {t("panel.unlinkedDeployments")}
+                      </h2>
+                      <p className="mt-1 text-xs text-panel-muted">
+                        {t("panel.unlinkedDeploymentsLead")}
+                      </p>
+                    </div>
+                    <Link to="/clientarea/deployments" className="text-sm text-panel-muted hover:text-fg">
                       {t("panel.seeAll")}
                     </Link>
                   </div>
+                  <Card className="mt-3 p-5">
+                    {unlinkedDeployments.map((deployment) => (
                       <Link
                         key={deployment.id}
                         to={`/clientarea/deployments/${deployment.id}`}
+                        className="flex items-center gap-3 border-t border-panel-border py-3 first:border-t-0 first:pt-0"
                       >
+                          {deployment.name}
                         </span>
                       </Link>
                     ))}
+                  </Card>
+                </section>
+              )}
         </div>
       )}
     </div>
