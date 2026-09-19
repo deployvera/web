@@ -5,6 +5,7 @@
   route("tr", "landing/landing-tr.tsx"),
   route("en", "landing/landing-en.tsx"),
   route("tr/docker-hosting", "marketing/docker-hosting.tsx"),
+  route("tr/vercel-alternatifi", "marketing/vercel-alternatifi.tsx"),
   route("about", "company/about.tsx"),
   route("contact", "company/contact.tsx"),
   route("blog", "company/blog.tsx"),
