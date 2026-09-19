@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { api, type ApiBuild, type ApiRepositoryCommit } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { formatDuration } from "../../i18n/datetime";
@@ -143,24 +144,91 @@ export function BuildsSection({
   refreshVersion = 0,
   rollbackDisabled = false,
   onRollback,
+  onDeployCommit,
 }: {
   deploymentId: string;
   refreshVersion?: number;
   rollbackDisabled?: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
+  onDeployCommit?: (commit: ApiRepositoryCommit) => Promise<void>;
 }) {
   const { t, pick } = usePreferences();
+  const [commitPickerOpen, setCommitPickerOpen] = useState(false);
+  const [commitRef, setCommitRef] = useState("");
   const rollbackState = useApi(
     () => api.rollbackOptions(deploymentId).then((r) => r.options),
     [deploymentId, refreshVersion],
   );
   const rollbackOptions = rollbackState.data ?? [];
+  const commitsState = useApi(
+    () =>
+      onDeployCommit
+        ? api.repositoryCommits(deploymentId).then((r) => r.commits)
+        : Promise.resolve([] as ApiRepositoryCommit[]),
+    [deploymentId, refreshVersion, Boolean(onDeployCommit)],
+  );
+  const selectedCommit = commitsState.data?.find(
+    (commit) => commit.sha === commitRef || commit.shortSha === commitRef,
+  ) ?? {
+    sha: commitRef,
+    shortSha: commitRef.slice(0, 7),
+    message: "",
+    authorName: null,
+    authoredAt: null,
+    url: null,
+  };
+  const commitRefValid = /^[0-9a-f]{7,40}$/i.test(commitRef);
 
 
   return (
     <Card className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-sm font-medium text-fg">{t("dp.builds")}</h2>
+        {onDeployCommit && (
+          <button
+            type="button"
+            onClick={() => setCommitPickerOpen((value) => !value)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3 py-1.5 text-xs text-fg transition-colors hover:bg-panel-hover"
+          >
+            {commitPickerOpen ? <X size={13} /> : <GitCommit size={13} />}
+            {commitPickerOpen ? t("common.cancel") : t("dp.chooseCommit")}
+          </button>
+        )}
+      </div>
       <p className="mt-1 text-xs text-panel-muted">
       </p>
+
+      {commitPickerOpen && onDeployCommit && (
+          <p className="text-xs font-medium text-fg">{t("dp.deployCommit")}</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-panel-muted">
+            {t("dp.commitDeployHint")}
+          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <div className="min-w-0 flex-1">
+              <input
+                type="text"
+                value={commitRef}
+                onChange={(event) => setCommitRef(event.target.value.trim())}
+                placeholder={t("dp.commitPlaceholder")}
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={rollbackDisabled || !commitRefValid}
+              onClick={() => void onDeployCommit(selectedCommit)}
+            >
+              <GitCommit size={13} />
+              {t("dp.buildAndDeploy")}
+            </button>
+          </div>
+          {commitsState.loading && (
+            <p className="mt-2 text-[11px] text-panel-muted">{t("common.loading")}</p>
+          )}
+          )}
+        </div>
+      )}
 
       <div className="mt-4">
             .slice(0, 10)

@@ -664,6 +664,16 @@ export type ApiRollbackOption = {
   isCurrent: boolean;
 };
 
+/** Bağlı Git sağlayıcısından gelen doğrulanmış repository commit'i. */
+export type ApiRepositoryCommit = {
+  sha: string;
+  shortSha: string;
+  message: string;
+  authorName: string | null;
+  authoredAt: string | null;
+  url: string | null;
+};
+
 export type ApiEnvVar = {
   uuid: string;
   key: string;
@@ -672,11 +682,17 @@ export type ApiEnvVar = {
 };
 
 };
+
+};
+
 };
 
 };
 
-
+  users: string;
+  active_users: string;
+  pending_users: string;
+  suspended_users: string;
   new_users_30d: string;
   services: string;
   active_services: string;
@@ -1520,6 +1536,18 @@ export const api = {
   rollbackBuild: (id: string, buildId: string) =>
     request<{ deployment: ApiDeployment }>(
       `/deployments/${id}/builds/${encodeURIComponent(buildId)}/rollback`,
+      { method: "POST", auth: true, unlock: true },
+    ),
+
+  repositoryCommits: (id: string) =>
+    request<{ commits: ApiRepositoryCommit[] }>(`/deployments/${id}/repository-commits`, {
+      auth: true,
+      unlock: true,
+    }),
+
+  deployRepositoryCommit: (id: string, sha: string) =>
+    request<{ deployment: ApiDeployment }>(
+      `/deployments/${id}/repository-commits/${encodeURIComponent(sha)}/deploy`,
       { method: "POST", auth: true, unlock: true },
     ),
 

@@ -88,6 +88,12 @@ export function apiMessage(error: unknown): ApiMessage {
     case "ROLLBACK_BUILD_INVALID":
     case "ROLLBACK_IMAGE_UNAVAILABLE":
       return { key: "err.rollbackUnavailable" };
+    case "COMMIT_DEPLOY_UNSUPPORTED":
+      return { key: "err.commitDeployUnsupported" };
+    case "COMMIT_INVALID":
+      return { key: "err.commitInvalid" };
+    case "COMMIT_NOT_FOUND":
+      return { key: "err.commitNotFound" };
     case "PUBLISH_DIRECTORY_INVALID":
       return { key: "err.publishDirectoryInvalid" };
     case "STATIC_BUILD_PACK_INVALID":
