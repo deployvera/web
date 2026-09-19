@@ -142,7 +142,6 @@ type RequestOptions = {
 
 
 
-
 };
 
 };
@@ -657,18 +656,41 @@ export type ApiBuild = {
   log?: string;
 };
 
+/** Sunucuda imajı hâlâ tutulan ve yeniden yayına alınabilen commit. */
+export type ApiRollbackOption = {
+  commit: string;
+  shortCommit: string;
+  createdAt: string | null;
+  isCurrent: boolean;
+};
+
+export type ApiEnvVar = {
+  uuid: string;
+  key: string;
 };
 
 };
 
 };
-
 };
 
 };
 
-};
 
+  new_users_30d: string;
+  services: string;
+  active_services: string;
+  pending_services: string;
+  deployments: string;
+  live_deployments: string;
+  building_deployments: string;
+  failed_deployments: string;
+  invoices: string;
+  unpaid_invoices: string;
+  overdue_invoices: string;
+  revenue_month: string;
+  revenue_total: string;
+  outstanding: string;
   revenue_month_usd: string;
   revenue_total_usd: string;
   outstanding_usd: string;
@@ -1048,6 +1070,23 @@ export const api = {
       unlock: true,
     }),
 
+  /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
+  trialStatus: () =>
+    request<{ claimed: boolean }>("/services/trial", { auth: true }),
+
+  /**
+   * 14 günlük ücretsiz deneme başlatır. Kimlik/adres istemez — yalnızca
+   * oturum açık ve daha önce deneme kullanılmamış olmalı (bkz. host-api
+   * lib/trial.js). Ödeme yalnızca deneme bitince, normal fatura akışıyla
+   * istenir.
+   */
+  startTrial: (input: { planId: string; label?: string }) =>
+    request<{ status: string; service: ApiService }>("/services/trial", {
+      body: input,
+      auth: true,
+      unlock: true,
+    }),
+
       method: "POST",
       auth: true,
       unlock: true,
@@ -1252,6 +1291,7 @@ export const api = {
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
       auth: true,
       unlock: true,
+
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       auth: true,
     }),
@@ -1466,9 +1506,22 @@ export const api = {
       unlock: true,
     }),
 
+    request<{ build: ApiBuild }>(`/deployments/${id}/builds/${encodeURIComponent(buildId)}`, {
       auth: true,
       unlock: true,
     }),
+
+  rollbackOptions: (id: string) =>
+    request<{ options: ApiRollbackOption[] }>(`/deployments/${id}/rollback-options`, {
+      auth: true,
+      unlock: true,
+    }),
+
+  rollbackBuild: (id: string, buildId: string) =>
+    request<{ deployment: ApiDeployment }>(
+      `/deployments/${id}/builds/${encodeURIComponent(buildId)}/rollback`,
+      { method: "POST", auth: true, unlock: true },
+    ),
 
 
   /** `.env` yüklemesi: tek istekte çok değişken. */

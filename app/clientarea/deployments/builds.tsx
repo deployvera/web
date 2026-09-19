@@ -32,6 +32,21 @@ function Elapsed({ startedAt }: { startedAt: string }) {
   return <span className="tabular-nums">{formatDuration(seconds, lang)}</span>;
 }
 
+function BuildRow({
+  deploymentId,
+  build,
+  refreshVersion,
+  canRollback,
+  rollbackDisabled,
+  onRollback,
+}: {
+  deploymentId: string;
+  build: ApiBuild;
+  refreshVersion: number;
+  canRollback: boolean;
+  rollbackDisabled: boolean;
+  onRollback?: (build: ApiBuild) => Promise<void>;
+}) {
   const [log, setLog] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -64,11 +79,56 @@ function Elapsed({ startedAt }: { startedAt: string }) {
 
   return (
     <div className="border-t border-panel-border py-3 first:border-t-0 first:pt-0">
+        <button
+          type="button"
+          aria-expanded={open}
         >
+          {open ? (
+            <ChevronDown size={14} className="shrink-0 text-panel-muted" />
+          ) : (
+            <ChevronRight size={14} className="shrink-0 text-panel-muted" />
+          )}
 
+          <span
+          >
+          </span>
+
+            {(build.commit || commitMessage) && (
+                {build.commit && (
+                  </span>
+                )}
+                {commitMessage && (
+                  </span>
+                )}
+              </span>
+            )}
+            <span className="block truncate text-[11px] text-panel-muted">
+              {build.startedAt && <TimeAgo value={build.startedAt} />}
+              <span className="mx-1.5 text-fg-subtle">·</span>
+              {t(`dp.trigger.${build.trigger}` as TranslationKey)}
             </span>
           </span>
 
+            ) : build.durationSeconds !== null ? (
+              formatDuration(build.durationSeconds, lang)
+            ) : (
+              "—"
+            )}
+          </span>
+        </button>
+
+        {canRollback && onRollback && (
+          <button
+            type="button"
+            disabled={rollbackDisabled}
+            onClick={() => void onRollback(build)}
+            title={t("dp.rollbackThis")}
+          >
+            <History size={13} />
+            <span className="hidden sm:inline">{t("dp.rollbackThis")}</span>
+          </button>
+        )}
+      </div>
 
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
@@ -78,7 +138,23 @@ function Elapsed({ startedAt }: { startedAt: string }) {
   );
 }
 
+export function BuildsSection({
+  deploymentId,
+  refreshVersion = 0,
+  rollbackDisabled = false,
+  onRollback,
+}: {
+  deploymentId: string;
+  refreshVersion?: number;
+  rollbackDisabled?: boolean;
+  onRollback?: (build: ApiBuild) => Promise<void>;
+}) {
   const { t, pick } = usePreferences();
+  const rollbackState = useApi(
+    () => api.rollbackOptions(deploymentId).then((r) => r.options),
+    [deploymentId, refreshVersion],
+  );
+  const rollbackOptions = rollbackState.data ?? [];
 
 
   return (
@@ -88,11 +164,26 @@ function Elapsed({ startedAt }: { startedAt: string }) {
 
       <div className="mt-4">
             .slice(0, 10)
+            .map((build) => {
+              return (
+                <BuildRow
+                  key={build.id}
+                  deploymentId={deploymentId}
+                  build={build}
+                  refreshVersion={refreshVersion}
+                  canRollback={canRollback}
+                  rollbackDisabled={rollbackDisabled}
+                  onRollback={onRollback}
+                />
+              );
           <p className="text-xs text-panel-muted">
             {state.loading ? t("common.loading") : t("dp.buildsEmpty")}
           </p>
         )}
       </div>
+      {rollbackOptions.some((option) => !option.isCurrent) && (
+        <p className="mt-3 text-[11px] leading-relaxed text-panel-muted">{t("dp.rollbackHint")}</p>
+      )}
     </Card>
   );
 }

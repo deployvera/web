@@ -164,6 +164,9 @@ export const manageTr = {
   "dp.manageEnv": "Değişkenleri yönet",
   "dp.redeploy": "Yeniden dağıt",
   "dp.rollback": "Önceki sürüme dön",
+  "dp.rollbackThis": "Bu sürüme dön",
+  "dp.rollbackConfirm": "{commit} commit'ine dönülsün mü? Uygulama kodu değişir; veritabanı ve kalıcı dosyalar geri alınmaz.",
+  "dp.rollbackStarted": "{commit} sürümü yayına alınıyor — ilerlemeyi aşağıdan izleyebilirsiniz.",
   "dp.commit": "Commit",
   "dp.duration": "Süre",
   "dp.openSite": "Siteyi aç",
@@ -561,7 +564,8 @@ export const manageTr = {
   "err.sourceMutationBlocked": "Derleme sürerken depo veya dal değiştirilemez. Derleme bitince tekrar deneyin.",
   "err.deploymentMoveBlocked": "Derleme sürerken proje başka bir hizmete taşınamaz.",
   "err.deploymentMoveUnsupported": "Bu dağıtım türü henüz başka bir hizmete taşınamıyor.",
-  "err.targetServiceInvalid": "Hedef hizmet bulunamadı veya artık kullanılamıyor.",
+  "err.rollbackUnsupported": "Bu kaynak türünde eski sürüme dönüş desteklenmiyor.",
+  "err.rollbackUnavailable": "Bu sürüme artık dönülemiyor; imaj sunucuda tutulmuyor veya sürüm zaten yayında.",
   "err.publishDirectoryInvalid":
   "err.staticBuildPackInvalid":
     "Statik frontend modu yalnız Nixpacks veya Railpack ile kullanılabilir.",
@@ -959,6 +963,9 @@ export const manageEn: ManageDict = {
   "dp.manageEnv": "Manage variables",
   "dp.redeploy": "Redeploy",
   "dp.rollback": "Roll back",
+  "dp.rollbackThis": "Deploy this version",
+  "dp.rollbackConfirm": "Roll back to commit {commit}? Application code will change; databases and persistent files will not be restored.",
+  "dp.rollbackStarted": "Version {commit} is being deployed — follow progress below.",
   "dp.commit": "Commit",
   "dp.duration": "Duration",
   "dp.openSite": "Open site",
@@ -1350,6 +1357,8 @@ export const manageEn: ManageDict = {
   "err.sourceMutationBlocked": "The repository or branch cannot change during a build. Try again when it finishes.",
   "err.deploymentMoveBlocked": "A project cannot be moved while its build is running.",
   "err.deploymentMoveUnsupported": "This deployment type cannot be moved to another service yet.",
+  "err.rollbackUnsupported": "Rolling back is not supported for this resource type.",
+  "err.rollbackUnavailable": "This version can no longer be restored; its image is not retained or it is already live.",
   "err.targetServiceInvalid": "The target service was not found or is no longer available.",
   "err.publishDirectoryInvalid":
   "err.staticBuildPackInvalid":
@@ -1579,4 +1588,6 @@ export const manageEn: ManageDict = {
   "auth.phoneHint": "Add it and we'll send the code by SMS.",
   "auth.phoneError": "Phone number must be at least 10 digits.",
   "auth.nationalId": "National ID",
+  "auth.identityDocument": "Passport / Tax ID",
+  "auth.identityDocumentError": "The identity document must contain 4-30 letters or digits.",
 };
