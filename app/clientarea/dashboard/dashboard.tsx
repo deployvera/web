@@ -107,6 +107,7 @@ export default function Dashboard() {
       label: t("panel.failedDeployments"),
       value: deploymentsState.data ? failed.length : "—",
       icon: AlertTriangle,
+      tone: "red",
     },
       label: t("panel.unpaidInvoices"),
       value: invoicesState.data ? unpaid.length : "—",
@@ -116,6 +117,7 @@ export default function Dashboard() {
       value: ticketsState.data ? openTickets.length : "—",
       icon: LifeBuoy,
       to: "/clientarea/support",
+      tone: "violet",
     },
     {
       label: t("panel.quotaLeft"),

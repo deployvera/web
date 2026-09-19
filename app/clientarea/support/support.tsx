@@ -54,6 +54,8 @@ export default function Support() {
   return <div className="space-y-8">
     <div data-tour="support-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <MetricCard icon={MessageCircle} label={t("pa.metricTotalTickets")} value={state.data ? tickets.length : "—"} tone="blue" />
+      <MetricCard icon={Clock} label={t("pa.metricOpenTickets")} value={state.data ? openTickets.length : "—"} tone="violet" />
+      <MetricCard icon={MessageSquarePlus} label={t("pa.metricAnsweredTickets")} value={state.data ? answeredTickets.length : "—"} tone="amber" />
       <MetricCard icon={CheckCircle2} label={t("pa.metricClosedTickets")} value={state.data ? closedTickets.length : "—"} tone="emerald" />
     </div>
     </form></Card>}

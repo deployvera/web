@@ -62,9 +62,11 @@ export default function Invoices() {
           icon={Clock}
           label={t("pa.metricDueSoon")}
           value={state.data ? dueSoon.length : "—"}
+          tone="amber"
           icon={AlertTriangle}
           label={t("pa.metricOverdueInvoices")}
           value={state.data ? overdue.length : "—"}
+          tone="red"
           icon={CheckCircle2}
           label={t("pa.metricPaidInvoices")}
           value={state.data ? paid.length : "—"}

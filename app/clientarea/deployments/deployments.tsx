@@ -73,6 +73,7 @@ export default function Deployments() {
             { id: "all", label: t("dp.metricTotal"), value: list.length, icon: Layers3, tone: "blue" },
             { id: "live", label: t("dp.metricLive"), value: live, icon: CheckCircle2, tone: "emerald" },
             { id: "progress", label: t("dp.metricInProgress"), value: progress, icon: LoaderCircle, tone: "cyan" },
+            { id: "failed", label: t("dp.metricFailed"), value: failed, icon: AlertTriangle, tone: "red" },
           ];
 
           return <div className="space-y-6">
