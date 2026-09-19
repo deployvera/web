@@ -87,6 +87,11 @@ export const META: Record<string, MetaText> = {
     en: { title: "Support — DeployVera" },
     zh: { title: "支持 — DeployVera" },
   },
+  feedback: {
+    tr: { title: "Geri Bildirim — DeployVera" },
+    en: { title: "Feedback — DeployVera" },
+    zh: { title: "反馈 — DeployVera" },
+  },
   profile: {
     tr: { title: "Profil — DeployVera" },
     en: { title: "Profile — DeployVera" },
@@ -121,6 +126,18 @@ export const META: Record<string, MetaText> = {
 
 /** Kanonik alan adı — Open Graph/Twitter Card `url` ve `image` alanları için. */
 export const SITE_URL = "https://deployvera.com";
+
+export function canonicalTag(path: string): Record<string, string> {
+  return { tagName: "link", rel: "canonical", href: `${SITE_URL}${path}` };
+}
+
+/** Stable language URLs plus the visitor-language-aware x-default homepage. */
+export function homeAlternateTags(): Array<Record<string, string>> {
+  return [
+    { tagName: "link", rel: "alternate", hrefLang: "tr", href: `${SITE_URL}/tr` },
+    { tagName: "link", rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}/` },
+  ];
+}
 
 /**
  * Paylaşım kartı görseli (1200×630). `zh` için ayrı bir kart tasarlanmadı;
@@ -183,5 +200,7 @@ export function ogTags({
   if (entry.description) {
   }
   const cardEntry = META[page][cardLang] ?? META[page][DEFAULT_LANGUAGE];
+  if (path) tags.push(canonicalTag(path));
+
   return tags;
 }

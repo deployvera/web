@@ -18,6 +18,40 @@ async function mockCatalog(page: Page, delay = 0) {
   });
 }
 
+test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlanır", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/");
+
+  await page.goto("/vercel-alternative");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
+});
+
+test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktısında bulunur", async ({ page }) => {
+  await page.goto("/tr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr");
+  await expect.poll(() => page.locator('script[type="application/ld+json"]').textContent()).toContain("Organization");
+
+  await page.goto("/en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+  await mockCatalog(page);
+  await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
+  await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
+
+  await page.goto("/blog");
+
+  await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
+  await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
+});
+
+test("hesap sayfaları arama motorlarına noindex bildirir", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});
+
 test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi saklanır", async ({ browser }) => {
   const context = await browser.newContext({ locale: "en-US" });
   const page = await context.newPage();
@@ -49,7 +83,6 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await expect(wordmark).toBeVisible();
   await expect(wordmark).toContainText("DeployVera");
 });
-
 
 });
 
@@ -192,6 +225,9 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 
   await page.setViewportSize({ width: 390, height: 844 });
   await mockCatalog(page);
+
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
 
   await mockCatalog(page);
 

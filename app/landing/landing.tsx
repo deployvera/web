@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import SiteNav from "../components/site-nav";
 import SiteFooter from "../components/site-footer";
+import StructuredData from "../components/structured-data";
 
   // `location.pathname`, `/tr` ve `/en` takma adlarında paylaşım kartının
   // (`og:url`) gerçek adresi göstermesi için kullanılıyor.
@@ -64,6 +65,11 @@ export default function Landing() {
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       <SiteNav variant="overlay" />
+      <StructuredData value={{
+        "@context": "https://schema.org",
+        "@graph": [
+        ],
+      }} />
       <SiteFooter />
     </div>
   );
