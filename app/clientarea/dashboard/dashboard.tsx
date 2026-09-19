@@ -27,6 +27,7 @@ import {
 } from "../ui";
 import { ServiceStatusBadge } from "../services/status";
 import { DeployStatus } from "../deployments/status";
+import { PANEL_TOUR_EVENT } from "../panel-tour";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("dashboard", langFromMatches(matches));
