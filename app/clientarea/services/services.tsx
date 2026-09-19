@@ -1,4 +1,15 @@
 import { Link } from "react-router";
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  Cpu,
+  HardDrive,
+  MemoryStick,
+  Rocket,
+  Server,
+  Settings2,
+} from "lucide-react";
 import type { Route } from "./+types/services";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiService } from "../../api/client";
@@ -6,6 +17,7 @@ import { useApi } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { formatPrice } from "../../data/plans";
 import { DateText } from "../../components/datetime";
+import { Card, PageHeader, AsyncSection, EmptyState, MetricCard, RefreshButton } from "../ui";
 import { ServiceStatusBadge } from "./status";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -43,6 +55,16 @@ export default function Services() {
     () => api.services().then((r) => r.services.filter((service) => service.status !== "TERMINATED")),
     [],
   );
+  const services = state.data ?? [];
+  const active = services.filter((service) => service.status === "ACTIVE");
+  const renewingSoon = services.filter((service) => {
+    if (!service.period_ends_at) return false;
+    const remaining = new Date(service.period_ends_at).getTime() - Date.now();
+    return remaining > 0 && remaining <= 30 * 86_400_000;
+  });
+  const needsAttention = services.filter(
+    (service) => service.status === "SUSPENDED" || service.status === "CANCELLED",
+  );
 
   return (
     <div className="space-y-8">
@@ -57,6 +79,10 @@ export default function Services() {
           </div>
         }
       />
+
+        <MetricCard icon={Server} label={t("pa.metricTotalServices")} value={state.data ? services.length : "—"} tone="blue" />
+        <MetricCard icon={CheckCircle2} label={t("pa.metricActiveServices")} value={state.data ? active.length : "—"} tone="emerald" />
+      </div>
 
       <AsyncSection
         state={state}

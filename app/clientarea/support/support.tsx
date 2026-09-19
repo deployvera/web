@@ -1,9 +1,11 @@
 import type { Route } from "./+types/support";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { CheckCircle2, Clock, MessageCircle, MessageSquarePlus, Send } from "lucide-react";
 import { api, type ApiDeployment, type ApiService, type ApiTicket, type TicketDepartment, type TicketPriority } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi } from "../../api/use-api";
 import { DateText } from "../../components/datetime";
+import { Card, PageHeader, StatusBadge, AsyncSection, MetricCard, RefreshButton } from "../ui";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
 
@@ -44,8 +46,15 @@ export default function Support() {
   const services = resources.data?.services ?? [];
   const deployments = (resources.data?.deployments ?? []).filter((deployment) => !serviceId || deployment.service_id === serviceId);
   const serviceName = (service: ApiService) => service.label?.trim() || pick(service.plan_name);
+  const tickets = state.data ?? [];
+  const openTickets = tickets.filter((ticket) => ticket.status === "WAITING_SUPPORT");
+  const answeredTickets = tickets.filter((ticket) => ticket.status === "WAITING_CUSTOMER");
+  const closedTickets = tickets.filter((ticket) => ticket.status === "CLOSED");
 
   return <div className="space-y-8">
+      <MetricCard icon={MessageCircle} label={t("pa.metricTotalTickets")} value={state.data ? tickets.length : "—"} tone="blue" />
+      <MetricCard icon={CheckCircle2} label={t("pa.metricClosedTickets")} value={state.data ? closedTickets.length : "—"} tone="emerald" />
+    </div>
     </form></Card>}
   </div>;
 }
