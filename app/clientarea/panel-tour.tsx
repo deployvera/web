@@ -22,6 +22,7 @@ type TourStep = {
   { route: "/clientarea", target: "summary", title: "tour.summaryTitle", body: "tour.summaryBody" },
   { route: "/clientarea/services", target: "services-summary", title: "tour.servicesSummaryTitle", body: "tour.servicesSummaryBody" },
   { route: "/clientarea/services", target: "services-list", title: "tour.servicesTitle", body: "tour.servicesManageBody" },
+  { route: "/clientarea/databases", target: "databases-list", title: "panel.databases", body: "tour.databasesBody" },
   { route: "/clientarea/deployments", target: "deployments-summary", title: "tour.deploymentsSummaryTitle", body: "tour.deploymentsSummaryBody" },
   { route: "/clientarea/deployments", target: "deployments-list", title: "tour.deploymentsTitle", body: "tour.deploymentsManageBody" },
   { route: "/clientarea/order", target: "order-category", title: "tour.orderCategoryTitle", body: "tour.orderCategoryBody" },

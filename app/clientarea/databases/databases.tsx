@@ -1,0 +1,146 @@
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import {
+  CircleAlert,
+  Database,
+  ExternalLink,
+  Play,
+  Plus,
+  RefreshCw,
+  Server,
+  Square,
+  Trash2,
+} from "lucide-react";
+import type { Route } from "./+types/databases";
+import { apiMessage, type ApiMessage } from "../../api/errors";
+import { useApi, usePolling } from "../../api/use-api";
+import { usePreferences } from "../../i18n/context";
+import { langFromMatches, metaFor } from "../../i18n/meta";
+
+type Filter = "ALL" | ApiManagedDatabase["status"];
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("services", langFromMatches(matches));
+}
+
+export default function Databases() {
+  const { t, pick } = usePreferences();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const state = useApi(async () => {
+    const [services, managed, external] = await Promise.all([
+      api.services(),
+      api.managedDatabasesAll(),
+      api.databaseConnectionsAll(),
+    ]);
+    return { services: services.services, managed, external: external.connections };
+  }, []);
+  const [showCreate, setShowCreate] = useState(searchParams.get("create") === "1");
+  const [serviceId, setServiceId] = useState(searchParams.get("service") || "");
+  const [name, setName] = useState("");
+  const [filter, setFilter] = useState<Filter>("ALL");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [error, setError] = useState<ApiMessage | null>(null);
+
+  const services = useMemo(
+    () => (state.data?.services || []).filter((service) => service.plan_kind === "CONTAINER"),
+    [state.data?.services],
+  );
+  const selectedServiceId = serviceId || services.find((service) => service.status === "ACTIVE")?.id || services[0]?.id || "";
+  const databases = state.data?.managed.databases || [];
+  const filtered = filter === "ALL" ? databases : databases.filter((database) => database.status === filter);
+  const counts = {
+    ALL: databases.length,
+    RUNNING: databases.filter((database) => database.status === "RUNNING").length,
+    PROVISIONING: databases.filter((database) => database.status === "PROVISIONING").length,
+    FAILED: databases.filter((database) => database.status === "FAILED").length,
+  };
+
+
+  const create = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedServiceId) return;
+    setBusy("create"); setError(null);
+    try {
+      await api.createManagedDatabase(selectedServiceId, { name: name.trim(), engine });
+      setName(""); setShowCreate(false);
+      setSearchParams((current) => {
+        current.delete("create"); current.set("service", selectedServiceId); return current;
+      });
+      await state.reload();
+    } catch (caught) { setError(apiMessage(caught)); }
+    finally { setBusy(null); }
+  };
+
+  const control = async (id: string, action: "start" | "stop" | "restart") => {
+    setBusy(`${id}:${action}`); setError(null);
+    try { await api.controlManagedDatabase(id, action); await state.reload(); }
+    catch (caught) { setError(apiMessage(caught)); }
+    finally { setBusy(null); }
+  };
+
+  };
+
+  const remove = async (id: string) => {
+    setBusy(`${id}:delete`); setError(null);
+    try { await api.deleteManagedDatabase(id); await state.reload(); }
+    catch (caught) { setError(apiMessage(caught)); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        action={
+            <Plus size={16} />{t("svc.addDatabase")}
+          </button>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("db.filterLabel")}>
+        {([
+          ["ALL", t("db.metricTotal"), counts.ALL, Database, "blue"],
+          ["RUNNING", t("db.metricRunning"), counts.RUNNING, Server, "emerald"],
+          ["PROVISIONING", t("db.metricPreparing"), counts.PROVISIONING, RefreshCw, "amber"],
+          ["FAILED", t("db.metricFailed"), counts.FAILED, CircleAlert, "red"],
+        ] as const).map(([value, label, count, icon, tone]) => (
+            <MetricCard label={label} value={count} icon={icon} tone={tone} />
+          </button>
+        ))}
+      </div>
+
+      {showCreate && (
+        <Card className="p-5 sm:p-6">
+          <form onSubmit={(event) => void create(event)} className="grid gap-4 lg:grid-cols-[1.1fr_1fr_200px_auto] lg:items-end">
+            <label className="text-xs font-medium text-panel-muted">{t("db.service")}
+              <select required value={selectedServiceId} onChange={(event) => setServiceId(event.target.value)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-2.5 text-sm text-fg">
+              </select>
+            </label>
+            <label className="text-xs font-medium text-panel-muted">{t("svc.databaseName")}
+              <input required maxLength={48} value={name} onChange={(event) => setName(event.target.value)} placeholder={t("svc.databaseNamePlaceholder")} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-2.5 text-sm text-fg" />
+            </label>
+            <label className="text-xs font-medium text-panel-muted">{t("svc.databaseEngine")}
+            </label>
+          </form>
+        </Card>
+      )}
+
+
+      <section className="space-y-4" data-tour="databases-list">
+        {state.data && filtered.length === 0 && <Card className="p-8 text-center"><Database className="mx-auto text-panel-muted" /><p className="mt-3 text-sm font-medium text-fg">{t("db.empty")}</p><p className="mt-1 text-xs text-panel-muted">{t("db.emptyLead")}</p></Card>}
+          {filtered.map((database) => {
+            const running = database.status === "RUNNING";
+            const pending = database.status === "PROVISIONING";
+            const serviceActive = database.service_status === "ACTIVE";
+                {running ? <button type="button" disabled={busy !== null} onClick={() => void control(database.id, "stop")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Square size={13} />{t("svc.stopDatabase")}</button> : <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "start")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Play size={13} />{t("svc.startDatabase")}</button>}
+                <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "restart")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><RefreshCw size={13} />{t("svc.restartDatabase")}</button>
+              </div>
+            </Card>;
+          })}
+        </div>
+      </section>
+
+      {state.data && state.data.external.length > 0 && <section><h2 className="text-sm font-semibold text-fg">{t("svc.externalDatabases")}</h2><div className="mt-3 space-y-3">{state.data.external.map((connection) => <Card key={connection.id} className="flex items-center gap-3 p-4"><Database size={17} className="text-panel-muted" /><div className="min-w-0 flex-1"><p className="truncate text-sm text-fg">{connection.label || connection.database_name}</p><p className="text-xs text-panel-muted">{connection.engine === "pgsql" ? "PostgreSQL" : "MySQL"} · {serviceNames.get(connection.service_id || "") || t("db.unknownService")}</p></div><button type="button" disabled={opening === connection.id} onClick={() => void openUrl(connection.id, false)} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-xs text-fg"><ExternalLink size={13} />{opening === connection.id ? t("auth.pending") : t("svc.manageDatabase")}</button></Card>)}</div></section>}
+    </div>
+  );
+}

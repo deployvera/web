@@ -38,6 +38,8 @@
     route("services", "clientarea/services/services.tsx"),
     route("services/:id", "clientarea/services/service-detail.tsx"),
 
+    route("databases", "clientarea/databases/databases.tsx"),
+
     route("deployments", "clientarea/deployments/deployments.tsx"),
     route("deployments/new", "clientarea/deployments/deployment-new.tsx"),
     route("deployments/:id", "clientarea/deployments/deployment-detail.tsx"),

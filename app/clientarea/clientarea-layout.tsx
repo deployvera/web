@@ -1,6 +1,7 @@
 import {
   Compass,
   CreditCard,
+  Database,
   Globe,
   LayoutDashboard,
   LifeBuoy,

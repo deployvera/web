@@ -520,6 +520,8 @@ export type ApiManagedDatabase = {
   status: "PROVISIONING" | "RUNNING" | "STOPPED" | "FAILED";
   created_at: string;
   updated_at: string;
+  service_label?: string | null;
+  service_status?: ApiService["status"];
 };
 
 export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
@@ -703,8 +705,6 @@ export type NewDeploymentInput = {
 
 };
 
-  htmlUrl: string;
-  private: boolean;
   defaultBranch: string;
   owner: string;
 };
@@ -1160,6 +1160,11 @@ export const api = {
       { auth: true },
     ),
 
+  databaseConnectionsAll: () =>
+    request<{ connections: ApiDatabaseConnection[] }>("/database-connections", {
+      auth: true,
+    }),
+
   /**
    * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
    * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
@@ -1174,6 +1179,12 @@ export const api = {
       quota: { used: number; limit: number };
     }>(`/services/${serviceId}/managed-databases`, { auth: true }),
 
+  managedDatabasesAll: () =>
+    request<{
+      databases: ApiManagedDatabase[];
+      quotaPerService: number;
+    }>("/managed-databases", { auth: true }),
+
   createManagedDatabase: (
     serviceId: string,
   ) =>
@@ -1184,6 +1195,9 @@ export const api = {
 
     request<{ uri: string; variable: string }>(
       `/managed-databases/${databaseId}/connection`,
+    ),
+
+    request<{ url: string; expiresInSeconds: number }>(
     ),
 
   controlManagedDatabase: (
