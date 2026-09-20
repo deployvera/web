@@ -8,8 +8,10 @@ import { formatPrice } from "../../data/plans";
 import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
 
-  );
-  const [error, setError] = useState<ApiMessage | null>(null);
+
+
+
+
 
     setError(null);
     try {
@@ -20,6 +22,7 @@ import { DeployStatus } from "../deployments/status";
   };
 
   return (
+      )}
           </div>
       )}
   );

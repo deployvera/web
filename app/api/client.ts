@@ -142,6 +142,7 @@ type RequestOptions = {
 
 
 
+
 };
 
 };
@@ -510,6 +511,17 @@ export type ApiDatabaseConnection = {
   created_at: string;
 };
 
+/** DeployVera tarafından aynı proje ağına kurulan yönetilen veritabanı. */
+export type ApiManagedDatabase = {
+  id: string;
+  service_id: string;
+  name: string;
+  database_name: string;
+  status: "PROVISIONING" | "RUNNING" | "STOPPED" | "FAILED";
+  created_at: string;
+  updated_at: string;
+};
+
 export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
 
 /** Fatura satırı. Tutarlar NUMERIC olduğundan API'de metin döner. */
@@ -679,16 +691,42 @@ export type ApiEnvVar = {
   key: string;
 };
 
+export type NewDeploymentInput = {
+  repoUrl: string;
+  branch?: string;
+  name?: string;
+  buildPack?: string;
+  port?: number;
+  isStatic?: boolean;
+  publishDirectory?: string;
 };
 
 };
 
+  htmlUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  owner: string;
 };
 
+export type GitLabStatus = {
+  configured: boolean;
+  connected: boolean;
+  username: string | null;
+  origin: string | null;
 };
 
+export type GitLabRepository = {
+  id: number;
+  fullName: string;
+  htmlUrl: string;
+  sshUrl: string;
+  private: boolean;
+  defaultBranch: string;
 };
 
+/** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
+export type AdminCounts = {
   users: string;
   active_users: string;
   pending_users: string;
@@ -1128,8 +1166,42 @@ export const api = {
    */
     request<{ url: string; expiresInSeconds: number }>(
       `/database-connections/${connectionId}/session`,
+    ),
+
+  managedDatabases: (serviceId: string) =>
+    request<{
+      databases: ApiManagedDatabase[];
+      quota: { used: number; limit: number };
+    }>(`/services/${serviceId}/managed-databases`, { auth: true }),
+
+  createManagedDatabase: (
+    serviceId: string,
+  ) =>
+    request<{ database: ApiManagedDatabase }>(
+      `/services/${serviceId}/managed-databases`,
+      { body: input, auth: true, unlock: true },
+    ),
+
+    request<{ uri: string; variable: string }>(
+      `/managed-databases/${databaseId}/connection`,
+    ),
+
+  controlManagedDatabase: (
+    databaseId: string,
+    action: "start" | "stop" | "restart",
+  ) =>
+    request<{ database: ApiManagedDatabase }>(
+      `/managed-databases/${databaseId}/${action}`,
       { method: "POST", auth: true, unlock: true },
     ),
+
+  deleteManagedDatabase: (databaseId: string) =>
+    request<{ status: string }>(`/managed-databases/${databaseId}`, {
+      method: "DELETE",
+      body: { confirmation: "DELETE" },
+      auth: true,
+      unlock: true,
+    }),
 
   // --- faturalar ---
 
