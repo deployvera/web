@@ -6,6 +6,11 @@ interface ImportMetaEnv {
   /** Loaded only after explicit analytics/advertising consent. */
   readonly VITE_GA4_MEASUREMENT_ID?: string;
   readonly VITE_GOOGLE_ADS_ID?: string;
+  /** Card checkout is hidden unless the approved provider is explicitly enabled. */
+  readonly VITE_CARD_PAYMENTS_ENABLED?: string;
+  readonly VITE_BANK_NAME?: string;
+  readonly VITE_BANK_ACCOUNT_HOLDER?: string;
+  readonly VITE_BANK_IBAN?: string;
 }
 
 interface ImportMeta {

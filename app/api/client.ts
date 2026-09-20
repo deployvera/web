@@ -1560,7 +1560,9 @@ export const api = {
     }),
 
   /** Yönetici banka hareketini doğruladıktan sonra kullanılır. */
+  adminApproveTransfer: (id: string, reference: string, transferDescription: string) =>
     request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/approve-transfer`, {
+      body: { reference, transferDescription },
       auth: true,
       unlock: true,
       reauth: true,

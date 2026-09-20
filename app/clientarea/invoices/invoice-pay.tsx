@@ -63,6 +63,7 @@ type PayFormProps = {
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
   const reference = invoice.payments[0]?.id ?? null;
+  const cardPaymentsEnabled = import.meta.env.VITE_CARD_PAYMENTS_ENABLED === "true";
 
     try {
     }
@@ -192,6 +193,7 @@ type PayFormProps = {
                 {t("iv.secure")}
               </p>
             )}
+          </form>}
         </Card>
 
         <Card className="h-fit p-5">
