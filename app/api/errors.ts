@@ -117,7 +117,21 @@ export function apiMessage(error: unknown): ApiMessage {
     case "CUSTOM_DOMAIN_UNSUPPORTED":
       return { key: "err.customDomainUnsupported" };
     case "CONNECTION_NOT_FOUND":
+    case "DATABASE_NOT_FOUND":
       return { key: "err.databaseConnectionNotFound" };
+    case "DATABASE_QUOTA_EXCEEDED":
+      return { key: "err.databaseQuota" };
+    case "DATABASE_NAME_INVALID":
+    case "DATABASE_NAME_TAKEN":
+      return { key: "err.databaseName" };
+    case "DATABASE_ENGINE_INVALID":
+      return { key: "err.databaseEngine" };
+    case "DATABASE_CONNECTION_PENDING":
+      return { key: "err.databasePending" };
+    case "DATABASE_BACKEND_UNAVAILABLE":
+    case "DATABASE_OPERATION_FAILED":
+    case "DATABASE_PROVIDER_ERROR":
+      return { key: "err.databaseBackend" };
     case "ADMINER_NOT_CONFIGURED":
       return { key: "err.adminerNotConfigured" };
     case "PLAN_NOT_DEPLOYABLE":
