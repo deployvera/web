@@ -1,0 +1,57 @@
+import { Check, Container, GitBranch, ListChecks, ScrollText } from "lucide-react";
+import type { Route } from "./+types/docker-hosting-en";
+import PageShell from "../components/page-shell";
+import StructuredData from "../components/structured-data";
+import { api } from "../api/client";
+import { useApi } from "../api/use-api";
+import { formatPrice } from "../data/plans";
+import { canonicalTag, ogTags } from "../i18n/meta";
+
+const path = "/en/docker-hosting";
+
+export function meta(_: Route.MetaArgs) {
+  return [
+    { title }, { name: "description", content: description }, canonicalTag(path),
+    { tagName: "link", rel: "alternate", hrefLang: "en", href: `https://deployvera.com${path}` },
+    { tagName: "link", rel: "alternate", hrefLang: "tr", href: "https://deployvera.com/tr/docker-hosting" },
+    ...ogTags({ title, description, path, lang: "en" }),
+  ];
+}
+
+const benefits = [
+  [Container, "Build the container", "Use your Dockerfile or a supported automatic build flow."],
+  [ScrollText, "Follow logs", "Inspect build progress and recent application logs from the panel."],
+] as const;
+
+export default function DockerHostingEnglish() {
+  const plans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
+
+  return (
+    <PageShell>
+      <StructuredData value={{ "@context": "https://schema.org", "@type": "WebPage", name: title, url: `https://deployvera.com${path}`, description, inLanguage: "en" }} />
+      <article>
+        <header className="border-b border-line bg-bg-2">
+          <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
+            <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] tracking-[-0.055em] text-fg sm:text-7xl">Deploy your Docker project without managing the server</h1>
+            <p className="mt-7 max-w-3xl text-lg leading-8 text-fg-muted">{description}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+            </div>
+          </div>
+        </header>
+        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
+          <section>
+            <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">From repository to a managed container</h2>
+            <div className="mt-9 grid gap-4 md:grid-cols-2">
+            </div>
+          </section>
+          <section className="mt-24">
+            <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">Current container plans</h2>
+            <p className="mt-5 max-w-3xl leading-7 text-fg-muted">Prices and limits below come from the live public plan catalog.</p>
+            <div className="mt-9 grid gap-4 md:grid-cols-3">
+            </div>
+          </section>
+        </div>
+      </article>
+    </PageShell>
+  );
+}

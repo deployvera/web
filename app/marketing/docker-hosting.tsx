@@ -15,6 +15,7 @@ export function meta(_: Route.MetaArgs) {
     { name: "description", content: description },
     canonicalTag(path),
     { tagName: "link", rel: "alternate", hrefLang: "tr", href: `https://deployvera.com${path}` },
+    { tagName: "link", rel: "alternate", hrefLang: "en", href: "https://deployvera.com/en/docker-hosting" },
     ...ogTags({ title, description, path, lang: "tr" }),
   ];
 }

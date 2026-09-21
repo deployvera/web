@@ -36,6 +36,23 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+  await page.goto("/tr");
+  await expect.poll(async () => {
+  }).toBe(true);
+
+  await page.goto("/en");
+});
+
+test("İngilizce Docker hosting sayfası İngilizce içerik ve karşılıklı hreflang sunar", async ({ page }) => {
+  await mockCatalog(page);
+  await page.goto("/en/docker-hosting");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: "Deploy your Docker project without managing the server" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/en/docker-hosting");
+  await expect(page.locator('link[rel="alternate"][hreflang="tr"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
+  await expect(page.getByRole("heading", { name: "Container Starter" })).toBeVisible();
+});
+
   await mockCatalog(page);
   await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
   await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
@@ -243,7 +260,6 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await mockCatalog(page);
-
 
 
   await page.getByRole("radio", { name: "Koyu" }).click();
