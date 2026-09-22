@@ -11,6 +11,7 @@ import {
   Card, PageHeader, AsyncSection, EmptyState, MetricCard, RefreshButton,
   type MetricTone,
 } from "../ui";
+import { safeExternalUrl } from "../../lib/safe-external-url";
 
 type DeploymentFilter = "all" | "live" | "progress" | "failed";
 
@@ -108,6 +109,9 @@ export default function Deployments() {
                 description={query.trim() ? t("dp.searchPlaceholder") : t("dp.filteredEmptyLead")}
               />
             ) : (
+                    ? safeExternalUrl(deployment.custom_domain, true)
+                    : safeExternalUrl(deployment.domain);
+                  const repositoryUrl = safeExternalUrl(deployment.repo_url);
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <h2 className="min-w-0 flex-1 truncate text-lg font-medium tracking-[-0.02em] text-fg">{deployment.name}</h2>
                     </div>
@@ -129,6 +133,7 @@ export default function Deployments() {
                     <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
                       <Link to={`/clientarea/deployments/${deployment.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-panel-border px-3 py-2.5 text-xs font-medium text-fg hover:bg-panel-hover">{t("dp.viewDetail")} <ArrowRight size={13} /></Link>
                     </div>
+                    {repositoryUrl && <a href={repositoryUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center justify-center gap-1.5 text-xs text-panel-muted hover:text-fg"><GitBranch size={13} /> {t("dp.openRepository")}</a>}
                   </Card>;
                 })}
               </div>

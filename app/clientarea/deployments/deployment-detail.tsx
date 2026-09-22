@@ -5,6 +5,7 @@ import { useApi, usePolling } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
 import { EnvSection } from "./env";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("deployments", langFromMatches(matches));
@@ -24,6 +25,7 @@ export default function DeploymentDetail() {
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deleteReauthOpen, setDeleteReauthOpen] = useState(false);
 
 
   useEffect(() => {
@@ -104,8 +106,12 @@ export default function DeploymentDetail() {
   };
 
   const remove = async () => {
+  };
+
+  const removeAuthorized = async (token: string) => {
     setBusy(true);
     try {
+      await api.removeDeployment(id, token);
       navigate("/clientarea/deployments");
     } catch (caught) {
       setError(apiMessage(caught));
@@ -122,6 +128,17 @@ export default function DeploymentDetail() {
           );
         }}
       </AsyncSection>
+      {deleteReauthOpen && (
+        <DatabaseReauthDialog
+          purpose="security"
+          intent={databaseReauthIntent.deploymentDelete(id)}
+          onClose={() => setDeleteReauthOpen(false)}
+          onAuthorized={async (token) => {
+            await removeAuthorized(token);
+            setDeleteReauthOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }
