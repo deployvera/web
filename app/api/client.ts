@@ -722,8 +722,26 @@ export type NewDeploymentInput = {
   publishDirectory?: string;
 };
 
+export type GitHubStatus = {
+  configured: boolean;
+  connected: boolean;
+  login: string | null;
+  installUrl: string | null;
 };
 
+export type GitHubRepository = {
+  id: number;
+  installationId: number;
+  fullName: string;
+  htmlUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  owner: string;
+};
+
+export type GitLabStatus = {
+  configured: boolean;
+  connected: boolean;
   username: string | null;
   origin: string | null;
 };
@@ -1009,6 +1027,7 @@ export const databaseReauthIntent = {
   serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
   serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
   deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
+  deploymentLogs: (id: string) => intent("GET", `/deployments/${id}/logs`),
   mfaSetup: () => intent("POST", "/mfa/setup"),
   envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
   envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
@@ -1031,7 +1050,6 @@ export const api = {
     lang: string;
   }) => request<{ status: string }>("/contact", { body: input }),
 
-    request<{ status: string }>("/newsletter", { body: input }),
 
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
@@ -1451,11 +1469,13 @@ export const api = {
       unlock: true,
     }),
 
+  deploymentLogs: (id: string, lines = 200, accountReauthToken?: string) =>
     request<{ logs: { logs?: string } | string }>(
       `/deployments/${id}/logs?lines=${lines}`,
       {
         auth: true,
         unlock: true,
+        accountReauthToken,
       },
     ),
 
@@ -1692,9 +1712,11 @@ export const api = {
       unlock: true,
     }),
 
+  build: (id: string, buildId: string, accountReauthToken?: string) =>
     request<{ build: ApiBuild }>(`/deployments/${id}/builds/${encodeURIComponent(buildId)}`, {
       auth: true,
       unlock: true,
+      accountReauthToken,
     }),
 
   rollbackOptions: (id: string) =>
