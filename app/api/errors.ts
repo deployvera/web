@@ -47,6 +47,7 @@ export function apiMessage(error: unknown): ApiMessage {
     case "WRONG_PASSWORD":
       return { key: "err.currentPasswordWrong" };
     case "REAUTH_REQUIRED":
+    case "ACCOUNT_REAUTH_REQUIRED":
       return { key: "err.reauthRequired" };
     case "PASSWORD_SAME":
       return { key: "err.passwordSame" };

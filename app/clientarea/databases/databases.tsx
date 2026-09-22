@@ -79,6 +79,18 @@ export default function Databases() {
     finally { setBusy(null); }
   };
 
+  const copy = (id: string) => {
+      intent: databaseReauthIntent.managedConnection(id),
+      onAuthorized: async (token) => {
+        setBusy(`${id}:copy`);
+        try {
+          const { uri } = await api.managedDatabaseConnection(id, token);
+          await navigator.clipboard.writeText(uri);
+          setCopied(id);
+          window.setTimeout(() => setCopied((value) => value === id ? null : value), 2500);
+        } finally { setBusy(null); }
+      },
+    });
   };
 
   const remove = async (id: string) => {

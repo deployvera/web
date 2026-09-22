@@ -133,6 +133,8 @@ type RequestOptions = {
   unlock?: boolean;
   /** Taze kimlik doğrulama jetonu — hassas veri okumaları ve yazımlarında. */
   reauth?: boolean;
+  /** Veritabanı sırrı/oturumu için tek kullanımlık hesap onayı. */
+  accountReauthToken?: string;
 };
 
 
@@ -152,6 +154,7 @@ type RequestOptions = {
 
 };
 
+};
 
 };
 
@@ -164,6 +167,7 @@ async function rawRequest<T>(
     auth = false,
   } = options;
   const token = auth ? getAccessToken() : null;
+  const requestIntent = { method: method.toUpperCase(), path: path.split("?", 1)[0] };
   let response: Response;
 
   try {
@@ -175,6 +179,11 @@ async function rawRequest<T>(
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
+        ...(reauth
+          ? { "X-Admin-Reauth": reauth.token }
+          : {}),
+        ...(options.accountReauthToken
+          ? { "X-Account-Reauth": options.accountReauthToken }
           : {}),
       },
     });
@@ -186,6 +195,9 @@ async function rawRequest<T>(
       message: error instanceof Error ? error.message : "Network error",
     });
   }
+
+  // Hedefe bağlı jeton sunucu tarafında ilk denemede tüketilir; yanıt başarılı
+  // olmasa bile istemci tekrar kullanmaya çalışmamalı.
 
   let payload: Record<string, unknown> = {};
   try {
@@ -286,6 +298,8 @@ export function ensureAccessToken(force = false): Promise<boolean> {
     const unauthorized =
       error instanceof HostingApiError &&
       error.httpStatus === 401 &&
+      options.auth &&
+      (!error.code || ["NO_SESSION", "SESSION_REVOKED"].includes(error.code));
 
     if (!unauthorized || options.retry) throw error;
 
@@ -705,9 +719,6 @@ export type NewDeploymentInput = {
 
 };
 
-  defaultBranch: string;
-  owner: string;
-};
 
 export type GitLabStatus = {
   configured: boolean;
@@ -970,6 +981,31 @@ export type LoginEvent = {
   created_at: string;
 };
 
+const intent = (method: string, path: string): ReauthIntent => ({ method, path });
+
+export const adminActionIntent = {
+  userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
+  userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
+  complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
+  identityDisclosure: (id: string) => intent("POST", `/admin/users/${id}/identity-disclosure`),
+  deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
+  deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
+    intent("POST", `/admin/deployments/${id}/${action}`),
+  planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
+  serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
+  invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
+  invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
+  invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
+  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
+  ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
+  billingCron: () => intent("POST", "/admin/cron/run"),
+};
+
+export const databaseReauthIntent = {
+  externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
+  managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
+};
+
 export const api = {
   health: () => request<{ status: string; timestamp: string }>("/health"),
 
@@ -1169,8 +1205,12 @@ export const api = {
    * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
    * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
    */
+        auth: true,
+
+  openDatabaseSession: (connectionId: string, accountReauthToken: string) =>
     request<{ url: string; expiresInSeconds: number }>(
       `/database-connections/${connectionId}/session`,
+      { method: "POST", auth: true, unlock: true, accountReauthToken },
     ),
 
   managedDatabases: (serviceId: string) =>
@@ -1193,11 +1233,14 @@ export const api = {
       { body: input, auth: true, unlock: true },
     ),
 
+  managedDatabaseConnection: (databaseId: string, accountReauthToken: string) =>
     request<{ uri: string; variable: string }>(
       `/managed-databases/${databaseId}/connection`,
+      { auth: true, unlock: true, accountReauthToken },
     ),
 
     request<{ url: string; expiresInSeconds: number }>(
+      { method: "POST", auth: true, unlock: true, accountReauthToken },
     ),
 
   controlManagedDatabase: (
@@ -1401,7 +1444,6 @@ export const api = {
   adminLock: () =>
     request<{ status: string }>("/admin/lock", { method: "POST", auth: true }),
 
-  adminOverview: () =>
       auth: true,
       unlock: true,
     }),

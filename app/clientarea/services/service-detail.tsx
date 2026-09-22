@@ -6,12 +6,12 @@ import { usePreferences } from "../../i18n/context";
 import { formatPrice } from "../../data/plans";
 import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
 
+  );
+  const [error, setError] = useState<ApiMessage | null>(null);
 
-
-
-
-
+    event.preventDefault();
     setError(null);
     try {
     } catch (caught) {
@@ -35,7 +35,6 @@ export default function ServiceDetail() {
   const state = useApi(() => api.service(id), [id]);
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
 
-  const cancel = async () => {
     setMutation("cancel"); setMutationError(null);
     catch (error) { setMutationError(apiMessage(error)); }
     finally { setMutation(null); }
