@@ -74,6 +74,8 @@ export type ApiProfile = ApiUser & {
   gender: string | null;
   /** TC kimlik numarası — veritabanında şifreli tutulur. */
   social_security_number: string | null;
+  /** Kimlik belgesi mevcut mu; numaranın kendisi normal yanıtta dönmez. */
+  has_identity_record: boolean;
   email_verified: boolean;
   phone_verified: boolean;
   build_failure_notifications: boolean;
@@ -136,6 +138,8 @@ type RequestOptions = {
   /** Veritabanı sırrı/oturumu için tek kullanımlık hesap onayı. */
   accountReauthToken?: string;
 };
+
+
 
 
 
@@ -452,6 +456,7 @@ export type UpdateProfileInput = {
   zip: string;
   birthdate: string;
   gender: "" | "MALE" | "FEMALE" | "OTHER";
+  socialSecurityNumber?: string;
 };
 
 /** Katalogdaki paket — ticari gerçekler API'den gelir, fiyat istemcide belirlenmez. */
@@ -719,10 +724,6 @@ export type NewDeploymentInput = {
 
 };
 
-
-export type GitLabStatus = {
-  configured: boolean;
-  connected: boolean;
   username: string | null;
   origin: string | null;
 };
@@ -1002,6 +1003,12 @@ export const adminActionIntent = {
 };
 
 export const databaseReauthIntent = {
+  profileIdentityUpdate: () => intent("PATCH", "/me"),
+  githubDisconnect: () => intent("DELETE", "/github"),
+  gitlabDisconnect: () => intent("DELETE", "/gitlab"),
+  serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
+  serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
+  deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
   mfaSetup: () => intent("POST", "/mfa/setup"),
   envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
   envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
@@ -1117,6 +1124,12 @@ export const api = {
 
   me: () => request<MeResponse>("/me", { auth: true }),
 
+    request<MeResponse>("/me", {
+      method: "PATCH",
+      body: input,
+      auth: true,
+      accountReauthToken,
+    }),
 
   updateBuildFailureNotifications: (enabled: boolean) =>
     request<MeResponse>("/me", {
@@ -1185,16 +1198,20 @@ export const api = {
       unlock: true,
     }),
 
+  cancelService: (id: string, accountReauthToken?: string) =>
       method: "POST",
       auth: true,
       unlock: true,
+      accountReauthToken,
     }),
 
+  deleteServiceResources: (id: string, accountReauthToken?: string) =>
     request<{ service: ApiService }>(`/services/${id}`, {
       method: "DELETE",
       body: { confirmation: "DELETE" },
       auth: true,
       unlock: true,
+      accountReauthToken,
     }),
 
   /** Bir hizmete bağlı, operatör tarafından kaydedilmiş veritabanları. */
@@ -1320,6 +1337,10 @@ export const api = {
       unlock: true,
     }),
 
+  githubDisconnect: (accountReauthToken?: string) =>
+    request<{ status: string }>("/github", {
+      method: "DELETE", auth: true, unlock: true, accountReauthToken,
+    }),
 
   gitlabStatus: () =>
     request<{ gitlab: GitLabStatus }>("/gitlab/status", { auth: true }),
@@ -1333,6 +1354,10 @@ export const api = {
       unlock: true,
     }),
 
+  gitlabDisconnect: (accountReauthToken?: string) =>
+    request<{ status: string }>("/gitlab", {
+      method: "DELETE", auth: true, unlock: true, accountReauthToken,
+    }),
 
   /**
    * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
@@ -1434,10 +1459,12 @@ export const api = {
       },
     ),
 
+  removeDeployment: (id: string, accountReauthToken?: string) =>
     request<{ status: string }>(`/deployments/${id}`, {
       method: "DELETE",
       auth: true,
       unlock: true,
+      accountReauthToken,
     }),
 
   // --- yönetim ---

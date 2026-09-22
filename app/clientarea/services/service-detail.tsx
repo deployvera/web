@@ -34,16 +34,27 @@ export default function ServiceDetail() {
 
   const state = useApi(() => api.service(id), [id]);
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
+  const [dangerReauth, setDangerReauth] = useState<"cancel" | "delete" | null>(null);
 
+    setDangerReauth("cancel");
+  };
+
+  const cancelAuthorized = async (token: string) => {
     setMutation("cancel"); setMutationError(null);
+    try { await api.cancelService(id, token); await state.reload(); }
     catch (error) { setMutationError(apiMessage(error)); }
     finally { setMutation(null); }
   };
 
   const remove = async () => {
     if (confirmation !== "DELETE") return;
+    setDangerReauth("delete");
+  };
+
+  const removeAuthorized = async (token: string) => {
     setMutation("delete"); setMutationError(null);
     try {
+      await api.deleteServiceResources(id, token);
       // Kalıcı silme hizmeti TERMINATED durumuna geçirir ve detay uç noktası
       // artık bu kaydı döndürmez. Silinmiş detayı yeniden yüklemek 404 üretip
       // başarılı işlemi yanlışlıkla hata gibi gösteriyordu.
@@ -72,5 +83,19 @@ export default function ServiceDetail() {
           );
         }}
       </AsyncSection>
+      {dangerReauth && (
+        <DatabaseReauthDialog
+          purpose="security"
+          intent={dangerReauth === "cancel"
+            ? databaseReauthIntent.serviceCancel(id)
+            : databaseReauthIntent.serviceDelete(id)}
+          onClose={() => setDangerReauth(null)}
+          onAuthorized={async (token) => {
+            if (dangerReauth === "cancel") await cancelAuthorized(token);
+            else await removeAuthorized(token);
+            setDangerReauth(null);
+          }}
+        />
+      )}
   );
 }

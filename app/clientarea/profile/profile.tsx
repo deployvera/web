@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Route } from "./+types/profile";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, databaseReauthIntent, type ApiProfile, type UpdateProfileInput } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi } from "../../api/use-api";
 import { DateText } from "../../components/datetime";
@@ -8,6 +9,7 @@ import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection, RefreshButton } from "../ui";
 import { currencyForCountry } from "../../data/plans";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("profile", langFromMatches(matches));
@@ -28,6 +30,7 @@ const initialForm = (profile: ApiProfile): UpdateProfileInput => ({
 });
 
 function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (profile: ApiProfile) => void }) {
+  const { t, pick } = usePreferences();
   const [form, setForm] = useState(() => initialForm(profile));
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -42,10 +45,40 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
 
     setBusy(true); setError(null); setSaved(false);
     try {
+      const { user } = await api.updateProfile(payload, accountReauthToken);
     finally { setBusy(false); }
   };
 
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const phoneDigits = form.phone.replace(/\D/g, "");
+    const turkey = currencyForCountry(form.country) === "TRY";
+    const rawIdentity = form.socialSecurityNumber ?? "";
+    const identity = turkey
+      ? rawIdentity.replace(/\D/g, "")
+      : rawIdentity.trim().replace(/[\s-]+/g, "");
+      setError({ key: "auth.phoneError" }); return;
+    }
+      setError({ key: turkey ? "auth.nationalIdError" : "auth.identityDocumentError" }); return;
+    }
+    if (rawIdentity) {
+      setPendingSensitiveUpdate(payload);
+      return;
+    }
+    await save(payload);
+  };
+
     <label className="text-xs font-medium text-panel-muted">{t("pa.email")}<input value={profile.email} type="email" disabled className={`${inputClass} cursor-not-allowed opacity-60`} /><span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.emailLocked")}</span></label>
+    {pendingSensitiveUpdate && (
+      <DatabaseReauthDialog
+        purpose="security"
+        intent={databaseReauthIntent.profileIdentityUpdate()}
+        onClose={() => setPendingSensitiveUpdate(null)}
+        onAuthorized={async (token) => {
+          setPendingSensitiveUpdate(null);
+        }}
+      />
+    )}
 }
 
 export default function Profile() {
