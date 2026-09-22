@@ -26,9 +26,21 @@ export default function DeploymentDetail() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [deleteReauthOpen, setDeleteReauthOpen] = useState(false);
+  const [logReauthOpen, setLogReauthOpen] = useState(false);
+  const [logAccessToken, setLogAccessToken] = useState<string | null>(null);
+  const logAccessTimerRef = useRef<number | null>(null);
 
 
   useEffect(() => {
+    // A short-lived grant is bound to exactly one deployment. Never carry it
+    // across client-side navigation to another project's detail page.
+    if (logAccessTimerRef.current !== null) window.clearTimeout(logAccessTimerRef.current);
+    setLogAccessToken(null);
+    setLogReauthOpen(false);
+    return () => {
+      if (logAccessTimerRef.current !== null) window.clearTimeout(logAccessTimerRef.current);
+    };
+  }, [id]);
 
   // Yeni oluşturulan dağıtımın ilk derlemesi bir kez tetiklenir.
   const triggered = useRef(false);
@@ -136,6 +148,21 @@ export default function DeploymentDetail() {
           onAuthorized={async (token) => {
             await removeAuthorized(token);
             setDeleteReauthOpen(false);
+          }}
+        />
+      )}
+      {logReauthOpen && (
+        <DatabaseReauthDialog
+          purpose="secrets"
+          intent={databaseReauthIntent.deploymentLogs(id)}
+          onAuthorized={async (token) => {
+            setLogAccessToken(token);
+            if (logAccessTimerRef.current !== null) window.clearTimeout(logAccessTimerRef.current);
+            logAccessTimerRef.current = window.setTimeout(() => {
+              setLogAccessToken(null);
+              logAccessTimerRef.current = null;
+            }, 4 * 60 * 1000 + 45 * 1000);
+            setLogReauthOpen(false);
           }}
         />
       )}

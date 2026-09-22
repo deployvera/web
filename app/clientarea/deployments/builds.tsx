@@ -40,6 +40,8 @@ function BuildRow({
   canRollback,
   rollbackDisabled,
   onRollback,
+  sensitiveAccessToken,
+  onRequestSensitiveAccess,
 }: {
   deploymentId: string;
   build: ApiBuild;
@@ -47,7 +49,9 @@ function BuildRow({
   canRollback: boolean;
   rollbackDisabled: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
+  sensitiveAccessToken?: string | null;
 }) {
+  const [open, setOpen] = useState(() => RUNNING.has(build.status) && Boolean(sensitiveAccessToken));
   const [log, setLog] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -56,10 +60,13 @@ function BuildRow({
 
   const fetchLog = useCallback(async () => {
     try {
+      if (!sensitiveAccessToken) return;
+      const { build: full } = await api.build(deploymentId, build.id, sensitiveAccessToken);
       setLog(full.log ?? "");
     } catch (error) {
       console.warn("[builds] kayıt alınamadı", error);
     }
+  }, [deploymentId, build.id, sensitiveAccessToken]);
 
   useEffect(() => {
     if (!open) return;
@@ -82,6 +89,12 @@ function BuildRow({
     <div className="border-t border-panel-border py-3 first:border-t-0 first:pt-0">
         <button
           type="button"
+          onClick={() => {
+            if (!open && !sensitiveAccessToken) {
+              return;
+            }
+            setOpen((value) => !value);
+          }}
           aria-expanded={open}
         >
           {open ? (
@@ -145,12 +158,15 @@ export function BuildsSection({
   rollbackDisabled = false,
   onRollback,
   onDeployCommit,
+  sensitiveAccessToken,
+  onRequestSensitiveAccess,
 }: {
   deploymentId: string;
   refreshVersion?: number;
   rollbackDisabled?: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
   onDeployCommit?: (commit: ApiRepositoryCommit) => Promise<void>;
+  sensitiveAccessToken?: string | null;
 }) {
   const { t, pick } = usePreferences();
   const [commitPickerOpen, setCommitPickerOpen] = useState(false);
@@ -242,6 +258,8 @@ export function BuildsSection({
                   canRollback={canRollback}
                   rollbackDisabled={rollbackDisabled}
                   onRollback={onRollback}
+                  sensitiveAccessToken={sensitiveAccessToken}
+                  onRequestSensitiveAccess={onRequestSensitiveAccess}
                 />
               );
           <p className="text-xs text-panel-muted">
