@@ -1002,6 +1002,12 @@ export const adminActionIntent = {
 };
 
 export const databaseReauthIntent = {
+  mfaSetup: () => intent("POST", "/mfa/setup"),
+  envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
+  envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
+  envBulk: (id: string) => intent("POST", `/deployments/${id}/envs/bulk`),
+  envRemove: (id: string, envUuid: string) =>
+    intent("DELETE", `/deployments/${id}/envs/${envUuid}`),
   externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
   managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
 };
@@ -1073,9 +1079,11 @@ export const api = {
 
   mfaState: () => request<MfaState>("/mfa", { auth: true }),
 
+  mfaSetup: (accountReauthToken: string) =>
     request<{ secret: string; uri: string }>("/mfa/setup", {
       method: "POST",
       auth: true,
+      accountReauthToken,
     }),
 
   mfaEnable: (code: string) =>
@@ -1392,6 +1400,10 @@ export const api = {
       unlock: true,
     }),
 
+      auth: true,
+      unlock: true,
+    }),
+
   removeCustomDomain: (id: string) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/domain`, {
       method: "DELETE",
@@ -1444,6 +1456,7 @@ export const api = {
   adminLock: () =>
     request<{ status: string }>("/admin/lock", { method: "POST", auth: true }),
 
+  adminOverview: () =>
       auth: true,
       unlock: true,
     }),
@@ -1681,18 +1694,29 @@ export const api = {
       { method: "POST", auth: true, unlock: true },
     ),
 
+  envs: (id: string, accountReauthToken: string) =>
+    request<{ envs: ApiEnvVar[] }>(`/deployments/${id}/envs`, {
+      auth: true,
+      unlock: true,
+      accountReauthToken,
+    }),
 
   /** `.env` yüklemesi: tek istekte çok değişken. */
       `/deployments/${id}/envs/bulk`,
+      { body: { vars }, auth: true, unlock: true, accountReauthToken },
     ),
 
       auth: true,
       unlock: true,
+      accountReauthToken,
     }),
 
+  removeEnv: (id: string, envUuid: string, accountReauthToken: string) =>
+    request<{ status: string; envs: ApiEnvVar[] }>(`/deployments/${id}/envs/${envUuid}`, {
       method: "DELETE",
       auth: true,
       unlock: true,
+      accountReauthToken,
     }),
 };
 

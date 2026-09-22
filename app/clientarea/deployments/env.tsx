@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { parseDotenv, type ParsedEnv } from "../../api/dotenv";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
 
 const inputClass =
 
@@ -122,28 +124,86 @@ function EnvUpload({
   );
 }
 
+  const [envs, setEnvs] = useState<ApiEnvVar[] | null>(null);
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [saving, setSaving] = useState(false);
+  const [authorization, setAuthorization] = useState<{
+    intent: ReauthIntent;
+    run: (token: string) => Promise<void>;
+  } | null>(null);
+
+  // Dağıtım veya dış yenileme değiştiğinde önceki hassas değerleri ekranda
+  // tutma; yeniden doğrulama iste.
+  useEffect(() => {
+    setEnvs(null);
+    setAuthorization(null);
+  }, [deploymentId, refreshVersion]);
+
+  const authorize = (intent: ReauthIntent, run: (token: string) => Promise<void>) => {
+    setAuthorization({ intent, run });
+  };
 
   const add = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!key.trim()) return;
 
+    const nextKey = key.trim();
+    authorize(databaseReauthIntent.envCreate(deploymentId), async (token) => {
+      setSaving(true);
+      setError(null);
+      try {
+        setEnvs(result.envs);
+        setKey("");
+      } finally {
+        setSaving(false);
+      }
+    });
   };
 
+    authorize(databaseReauthIntent.envBulk(deploymentId), async (token) => {
+      setSaving(true);
+      setError(null);
+      try {
+        const result = await api.setEnvBulk(deploymentId, vars, token);
+        setEnvs(result.envs);
+        const parts = [t("dp.envSavedCount", { count: result.saved })];
+        if (result.skipped.length > 0) {
+          parts.push(t("dp.envSkippedCount", { count: result.skipped.length }));
+        }
+      } finally {
+        setSaving(false);
       }
+    });
   };
 
   const remove = async (uuid: string) => {
+    authorize(databaseReauthIntent.envRemove(deploymentId, uuid), async (token) => {
+      const result = await api.removeEnv(deploymentId, uuid, token);
+      setEnvs(result.envs);
+    });
   };
 
   return (
       <h2 className="text-sm font-medium text-fg">{t("dp.env")}</h2>
 
+        {envs === null ? (
+          <button
+            type="button"
+            onClick={() =>
+              authorize(databaseReauthIntent.envList(deploymentId), async (token) => {
+                const result = await api.envs(deploymentId, token);
+                setEnvs(result.envs);
+              })
+            }
+            className="rounded-full border border-panel-border px-4 py-2 text-xs font-medium text-fg transition-colors hover:bg-panel-hover"
+          >
+          </button>
+        ) : envs.length > 0 ? (
           <div>
+            {envs.map((env) => (
             ))}
           </div>
         ) : (
@@ -169,6 +229,22 @@ function EnvUpload({
 
       <EnvUpload onSave={saveMany} saving={saving} />
 
+
+      {authorization && (
+        <DatabaseReauthDialog
+          purpose="secrets"
+          intent={authorization.intent}
+          onClose={() => setAuthorization(null)}
+          onAuthorized={async (token) => {
+            try {
+              await authorization.run(token);
+            } catch (caught) {
+              setError(apiMessage(caught));
+              throw caught;
+            }
+          }}
+        />
+      )}
     </Card>
   );
 }

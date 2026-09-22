@@ -113,6 +113,9 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.customDomainInvalid" };
     case "CUSTOM_DOMAIN_DNS_NOT_READY":
       return { key: "err.customDomainDns" };
+    case "CUSTOM_DOMAIN_OWNERSHIP_REQUIRED":
+    case "CUSTOM_DOMAIN_OWNERSHIP_NOT_READY":
+      return { key: "err.customDomainDns" };
     case "CUSTOM_DOMAIN_IN_USE":
       return { key: "err.customDomainInUse" };
     case "CUSTOM_DOMAIN_UNSUPPORTED":

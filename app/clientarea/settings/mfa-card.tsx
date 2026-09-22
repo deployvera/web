@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Check, Copy, ShieldCheck, ShieldOff } from "lucide-react";
+import { api, databaseReauthIntent, type MfaState } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useAuth } from "../../api/auth";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
 
 /** Kurulum QR'ı — otpauth adresini görsele çeviriyor. */
 function SetupQr({ uri }: { uri: string }) {
@@ -63,6 +65,7 @@ export default function MfaCard() {
   const [recovery, setRecovery] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
+  const [reauthOpen, setReauthOpen] = useState(false);
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -151,9 +154,21 @@ export default function MfaCard() {
         <button
           type="button"
           disabled={busy}
+          onClick={() => setReauthOpen(true)}
         >
           {t("mfa.start")}
         </button>
+      )}
+
+      {reauthOpen && (
+        <DatabaseReauthDialog
+          purpose="security"
+          intent={databaseReauthIntent.mfaSetup()}
+          onClose={() => setReauthOpen(false)}
+          onAuthorized={async (token) => {
+            setSetup(await api.mfaSetup(token));
+          }}
+        />
       )}
 
       {/* Etkinken: durum ve kapatma */}

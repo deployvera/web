@@ -8,6 +8,7 @@ export function DatabaseReauthDialog({
   onAuthorized,
   onClose,
   prepareWindow,
+  purpose = "database",
 }: {
   intent: ReauthIntent;
   onAuthorized: (token: string, preparedWindow: Window | null) => Promise<void>;
@@ -38,8 +39,19 @@ export function DatabaseReauthDialog({
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
             <div>
+                  : purpose === "secrets"
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+                  ? pick({
+                      tr: "Bağlantı bilgileri hassastır. Devam etmek için parolanızı, iki adımlı doğrulama açıksa kodunuzu girin.",
+                      en: "Database credentials are sensitive. Enter your password and, if enabled, your two-factor code.",
+                      zh: "数据库凭据属于敏感信息。请输入密码；若已启用双重验证，也请输入验证码。",
+                    })
+                  : pick({
+                      tr: "Bu işlem hesabınızın güvenliğini etkiler. Parolanızı, iki adımlı doğrulama açıksa kodunuzu girin.",
+                      en: "This action affects account security. Enter your password and, if enabled, your two-factor code.",
+                      zh: "此操作会影响账户安全。请输入密码；若已启用双重验证，也请输入验证码。",
+                    })}
               </p>
             </div>
           </div>
