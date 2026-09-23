@@ -22,6 +22,10 @@ export default defineConfig({
     url: baseURL,
     env: {
       ...process.env,
+      // Local live-API opt-in files must not redirect the default test server
+      // to production. Proxy tests can explicitly select a fixture/staging API.
+      DEV_API_PROXY_TARGET: process.env.E2E_API_PROXY_TARGET ?? "",
+      VITE_API_URL: process.env.E2E_API_URL ?? (process.env.E2E_API_PROXY_TARGET ? "/api" : "http://127.0.0.1:8000/api"),
     },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
