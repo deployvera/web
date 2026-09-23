@@ -36,6 +36,7 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+  await mockCatalog(page);
   await page.goto("/tr");
   await expect.poll(async () => {
   }).toBe(true);
@@ -114,6 +115,11 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await expect(wordmark).toContainText("DeployVera");
 });
 
+test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
+  await mockCatalog(page);
+  await page.goto("/tr");
+  await primary.click();
+  await expect(page).toHaveURL(/#plans$/);
 });
 
 
@@ -207,12 +213,19 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await page.goto("/docker");
   await expect(page.getByText("Ölçüsüz trafik*")).toBeVisible();
   await expect(page.getByText("%99,9 hedef uptime")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "14 gün ücretsiz dene" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ücretsiz denemeyi başlat" })).toHaveCount(0);
 });
 
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
+  await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
+});
+
+  await mockCatalog(page);
+  await page.goto("/register?category=container&plan=container-basic&period=monthly");
 });
 
 test("kayıt ekranı kampanya iznini yalnız açık seçimle API'ye gönderir", async ({ page }) => {
@@ -260,8 +273,26 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await mockCatalog(page);
+  await page.goto("/tr#plans");
+  const plans = page.locator("#plans");
+  const starter = plans.getByRole("article").filter({ has: page.getByRole("heading", { name: "Konteyner Başlangıç", exact: true }) });
 
 
+});
+
+  await page.route("**/api/plans**", (route) => route.fulfill({ json: {
+    ...LIVE_CATALOG,
+    founderOffer: { ...LIVE_CATALOG.founderOffer, remaining: 0, claimed: 10 },
+    plans: [{ ...LIVE_CATALOG.plans[1], trial_days: 14 }],
+  } }));
+  await page.goto("/tr#plans");
+  const plans = page.locator("#plans");
+  await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
+});
+
+  await page.goto("/#plans");
+  await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
 

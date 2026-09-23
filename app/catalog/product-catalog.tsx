@@ -73,6 +73,7 @@ export default function ProductCatalog() {
   const { product } = useParams();
   const { pick, lang } = usePreferences();
   const sessionUser = useSessionHint();
+  const [period, setPeriod] = useState<BillingPeriod>("monthly");
   const productValid = validProduct(product);
   const categoryId = productValid ? CATEGORY_BY_SLUG[product] : "container";
   const category = PRODUCT_CATEGORIES.find((item) => item.id === categoryId) as ProductCategory;
@@ -80,6 +81,9 @@ export default function ProductCatalog() {
   const state = useApi(
   );
   const offer = state.data?.founderOffer;
+  const terms = offerCopy(lang);
+  const offerPercent = directPurchaseOffer(offer);
+  const offerOpen = offerPercent > 0;
   const activePlans = (state.data?.plans ?? []).filter((plan) => plan.active);
 
   if (!productValid) {
@@ -102,12 +106,17 @@ export default function ProductCatalog() {
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
 
             {(state.data?.plans ?? []).map((plan, index) => {
+              const price = planPrice(plan, period);
+              const discounted = planPrice(plan, period, offerPercent);
               const href = sessionUser ? `/clientarea/order?${query}` : `/register?${query}`;
                 <h2 className="pr-20 text-xl font-semibold text-fg">{pick(plan.name)}</h2>
+                <div className="mt-7">
+                </div>
               </article></Reveal>;
             })}
           </div>
         )}
+        {state.data && <div className="mx-auto mt-6 max-w-6xl space-y-2 text-sm leading-relaxed text-fg-muted"><p>{terms.taxNote}</p>{offerOpen && <p>{terms.offerTerms}</p>}</div>}
         {state.data && state.data.plans.every((plan) => !plan.active) && <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-fg-muted">{pick(copy.unavailable)}</p>}
         <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-fg-subtle">{pick(copy.fairUse)}</p>
       </section>

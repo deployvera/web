@@ -33,11 +33,18 @@ export default function Signup() {
 
   const requestedPlan = searchParams.get("plan");
   const requestedCategory = searchParams.get("category");
+  const yearly = searchParams.get("period") === "yearly";
   const signupPlans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
   const offer = catalog.data?.founderOffer;
+  const copy = offerCopy(lang);
+  const offerPercent = directPurchaseOffer(offer);
+  const offerOpen = offerPercent > 0;
+  const trialPlan = availableTrialPlan(signupPlans);
   // Yalnızca ziyaretçi landing'de gerçekten bir paket seçtiyse onu işaretle.
   // Genel kayıt bağlantısı kimlik bilgisi zorunluluğu doğurmamalı.
   const [planId, setPlanId] = useState(explicitPlan);
+  const selectedPlan = signupPlans.find((plan) => plan.id === planId);
+  const selectedOffer = selectedPlan ? planPrice(selectedPlan, yearly ? "yearly" : "monthly", offerPercent) : undefined;
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -61,8 +68,8 @@ export default function Signup() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    setErrors(nextErrors);
-    setFormError(null);
+
+    }
 
     setPending(true);
 
@@ -126,6 +133,7 @@ export default function Signup() {
                   />
                   </span>
                 </label>
+          </div>}
 
           <Field
           />

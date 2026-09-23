@@ -45,6 +45,7 @@ type Period = "monthly" | "yearly";
 }
 
   const { t, pick, lang } = usePreferences();
+  const copy = offerCopy(lang);
   const [searchParams] = useSearchParams();
 
   /*
@@ -53,6 +54,7 @@ type Period = "monthly" | "yearly";
    * ise yalnızca API kataloğundan gelir.
    */
   const state = useApi(async () => {
+  const offerOpen = offerPercent > 0;
 
   const requestedCategory = searchParams.get("category");
   const requestedPlan = searchParams.get("plan");
@@ -61,6 +63,7 @@ type Period = "monthly" | "yearly";
       : "container",
   );
   const [period, setPeriod] = useState<Period>(
+    searchParams.get("period") === "yearly" ? "yearly" : "monthly",
   );
   const [ordering, setOrdering] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -68,6 +71,7 @@ type Period = "monthly" | "yearly";
   const [trialing, setTrialing] = useState<string | null>(null);
 
   const categoryPlans = (state.data?.plans ?? []).filter((plan) => plan.category === categoryId);
+  const trialPlan = categoryId === "container" ? availableTrialPlan(categoryPlans) : undefined;
   const trialDays = Number(trialPlan?.trial_days ?? 0);
   const showTrialSpotlight = Boolean(trialPlan && state.data?.trialClaimed === false);
 
@@ -195,6 +199,8 @@ type Period = "monthly" | "yearly";
     <div className="space-y-8">
       <PageHeader title={t("sv.orderTitle")} description={t("sv.orderLead")} />
 
+      {offerOpen && (
+          <p>{copy.offerTerms}</p>
         </Card>
       )}
 
@@ -246,6 +252,12 @@ type Period = "monthly" | "yearly";
             <div>
               <h2 className="trial-spotlight__title mt-3 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">{t("sv.trialSpotlightTitle", { days: trialDays })}</h2>
               <p className="trial-spotlight__copy mt-2 max-w-2xl text-sm leading-relaxed">{t("sv.trialSpotlightLead", { plan: pick(trialPlan.name) })}</p>
+              <div className="trial-spotlight__copy mt-3 max-w-2xl space-y-2 text-sm leading-relaxed">
+                <p>{copy.trialScope(trialPlan.app_quota)}</p>
+                <p className="font-medium">{copy.trialRenewal(formatPrice(Number(trialPlan.monthly_price), lang, trialPlan.currency))}</p>
+                <p>{copy.trialPayment}</p>
+                <Link to="/#offer-scope" className="inline-block underline underline-offset-4">{copy.scopeLink}</Link>
+              </div>
               <div className="trial-spotlight__copy mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
                 <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} className="trial-spotlight__accent" />{t("sv.trialSpotlightLength", { days: trialDays })}</span>
                 <span className="inline-flex items-center gap-1.5"><CreditCard size={15} className="trial-spotlight__accent" />{t("sv.trialSpotlightCard")}</span>
@@ -278,6 +290,7 @@ type Period = "monthly" | "yearly";
       </div>
 
 
+
         {() => (
             {categoryPlans.length === 0 && (
               <Card className="p-6 text-sm text-panel-muted sm:col-span-2 lg:col-span-3">
@@ -285,9 +298,12 @@ type Period = "monthly" | "yearly";
               </Card>
             )}
             {categoryPlans.map((plan: ApiPlan) => {
+              const price = planPrice(plan, period);
+              const discounted = planPrice(plan, period, offerPercent);
               const busy = ordering === plan.id;
               const trialBusy = trialing === plan.id;
               const popular = plan.id === "container-standard";
+              const trialEligible = plan.id === trialPlan?.id && state.data?.trialClaimed === false;
 
               return (
                 <Card
@@ -309,6 +325,8 @@ type Period = "monthly" | "yearly";
                   </h2>
 
                   <div className="mt-4">
+                    <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                      <span className="text-sm text-panel-muted">{period === "yearly" ? copy.monthlyEquivalent : t("plans.perMonth")}</span>
                     </div>
                   </div>
 
@@ -322,6 +340,7 @@ type Period = "monthly" | "yearly";
                     ))}
                   </ul>
 
+                  {trialEligible && <p className="mt-5 text-xs leading-relaxed text-panel-muted">{copy.afterTrial(formatPrice(Number(plan.monthly_price), lang, plan.currency))}</p>}
                   {trialEligible && (
                     <button
                       type="button"
@@ -332,6 +351,7 @@ type Period = "monthly" | "yearly";
                     >
                       {trialBusy
                         ? t("auth.pending")
+                        : t("sv.startTrial", { days: plan.trial_days! })}
                     </button>
                   )}
 

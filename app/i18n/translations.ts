@@ -50,6 +50,7 @@ const en: Dictionary = {
   "features.lead":
   "features.nvme.title": "Defined resource limits",
   "features.nvme.body":
+    "Compare CPU, memory, storage and application limits across plans, then choose for your project’s needs.",
   "features.ssl.title": "Automatic image builds",
   "features.ssl.body":
   "features.backup.title": "Build and application logs",
@@ -73,10 +74,13 @@ const en: Dictionary = {
   "plans.monthly": "Monthly",
   "plans.yearly": "Yearly",
   "plans.discount": "Save {percent}%",
+  "plans.popular": "Recommended",
   "plans.perMonth": "/ mo",
   "plans.billedYearly": "Billed annually at {amount}",
   "plans.select": "Choose plan",
   "plans.footnote": "Every active plan includes Git deployments, environment variables, and build/application logs.",
+  "plans.founderOffer": "{percent}% founder discount on eligible direct paid orders · {count} spots",
+  "plans.founderOfferApplied": "A {percent}% founder discount has been applied to this order.",
   "plans.containerTagline": "A managed container built, monitored and shipped on push.",
   "plans.deployIncluded": "Git deploys · environment variables · logs",
   "plans.compareLink": "Compare plans in detail →",
@@ -278,6 +282,7 @@ const zh: Dictionary = {
   "features.lead":
   "features.nvme.title": "明确的资源限制",
   "features.nvme.body":
+    "比较各套餐的 CPU、内存、存储和应用数量限制，根据项目需求选择。",
   "features.ssl.title": "自动构建镜像",
   "features.ssl.body":
   "features.backup.title": "构建与应用日志",
@@ -301,10 +306,12 @@ const zh: Dictionary = {
   "plans.monthly": "按月",
   "plans.yearly": "按年",
   "plans.discount": "立减 {percent}%",
+  "plans.popular": "推荐",
   "plans.perMonth": "/ 月",
   "plans.billedYearly": "按年收取 {amount}",
   "plans.select": "选择套餐",
   "plans.footnote": "所有启用的套餐均包含 Git 部署、环境变量和构建/应用日志。",
+  "plans.founderOfferApplied": "此订单已应用 {percent}% 创始用户优惠。",
   "plans.containerTagline": "每次 push 自动构建、监控并发布的托管容器。",
   "plans.deployIncluded": "Git 部署 · 环境变量 · 日志",
   "plans.compareLink": "查看详细对比 →",
