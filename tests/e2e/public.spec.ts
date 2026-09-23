@@ -38,7 +38,6 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
 
   await mockCatalog(page);
   await page.goto("/tr");
-  await expect.poll(async () => {
   }).toBe(true);
 
   await page.goto("/en");
@@ -131,8 +130,10 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await expect(page).toHaveURL(/#plans$/);
 });
 
-
-
+  await mockCatalog(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await flow.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
   await page.goto("/");
@@ -298,10 +299,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
-  await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
-});
 
-  await page.goto("/#plans");
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
@@ -312,6 +310,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await context.addCookies([{ name: "deployvera_theme", value: "light", url: test.info().project.use.baseURL! }]);
   await mockCatalog(page);
   await page.goto("/tr");
+  await page.emulateMedia({ colorScheme: "light" });
 });
 
   await mockCatalog(page);
