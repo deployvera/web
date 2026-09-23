@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from "react-router";
 import { AlertTriangle, CheckCircle2, Clock, FileText, Receipt } from "lucide-react";
 import type { Route } from "./+types/invoices";
 import { langFromMatches, metaFor } from "../../i18n/meta";
@@ -31,7 +32,16 @@ const HEADINGS = [
   "",
 ] as const;
 
+type InvoiceFilter = "all" | "unpaid" | "due-soon" | "overdue" | "paid";
+const INVOICE_FILTERS = new Set<InvoiceFilter>(["all", "unpaid", "due-soon", "overdue", "paid"]);
+
+function invoiceFilterFrom(value: string | null): InvoiceFilter {
+  return value && INVOICE_FILTERS.has(value as InvoiceFilter) ? value as InvoiceFilter : "all";
+}
+
 export default function Invoices() {
+  const [searchParams] = useSearchParams();
+  const filter = invoiceFilterFrom(searchParams.get("status"));
   const state = useApi(() => api.invoices().then((r) => r.invoices), []);
 
   const invoices = state.data ?? [];
@@ -41,6 +51,13 @@ export default function Invoices() {
   const dueSoon = unpaid.filter((invoice) => {
     const remaining = new Date(invoice.due_at).getTime() - Date.now();
     return remaining >= 0 && remaining <= 7 * 86_400_000;
+  });
+  const visibleInvoices = invoices.filter((invoice) => {
+    if (filter === "unpaid") return invoice.status === "UNPAID";
+    if (filter === "paid") return invoice.status === "PAID";
+    if (filter === "overdue") return overdue.some((item) => item.id === invoice.id);
+    if (filter === "due-soon") return dueSoon.some((item) => item.id === invoice.id);
+    return true;
   });
   const unpaidTotal = ["TRY", "USD"]
     .map((currency) => ({ currency, total: unpaid.filter((item) => item.currency === currency).reduce((sum, item) => sum + money(item.total), 0) }))
@@ -55,22 +72,34 @@ export default function Invoices() {
       />
 
       <div data-tour="invoices-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <MetricCard
           icon={FileText}
           label={t("pa.metricTotalInvoices")}
           value={state.data ? invoices.length : "—"}
           tone="blue"
+          />
+        </Link>
+          <MetricCard
           icon={Clock}
           label={t("pa.metricDueSoon")}
           value={state.data ? dueSoon.length : "—"}
           tone="amber"
+          />
+        </Link>
+          <MetricCard
           icon={AlertTriangle}
           label={t("pa.metricOverdueInvoices")}
           value={state.data ? overdue.length : "—"}
           tone="red"
+          />
+        </Link>
+          <MetricCard
           icon={CheckCircle2}
           label={t("pa.metricPaidInvoices")}
           value={state.data ? paid.length : "—"}
           tone="emerald"
+          />
+        </Link>
       </div>
 
       {/*
@@ -110,6 +139,9 @@ export default function Invoices() {
           ),
         }}
       >
+        {() => visibleInvoices.length === 0 ? (
+          <EmptyState icon={<Receipt size={26} />} title={t("iv.empty")} description={t("iv.emptyLead")} />
+        ) : (
           <Card data-tour="invoices-list" className="overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px]">
@@ -127,6 +159,7 @@ export default function Invoices() {
                   </tr>
                 </thead>
                 <tbody>
+                  {visibleInvoices.map((invoice) => (
                     <tr
                       key={invoice.id}
                       className="border-b border-panel-border transition-colors last:border-0 hover:bg-panel-hover/40"

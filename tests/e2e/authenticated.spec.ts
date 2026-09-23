@@ -18,6 +18,11 @@ test.describe("gerçek kullanıcı oturumu", () => {
     await login(page);
     await expect(page.getByRole("navigation")).toBeVisible();
 
+    const failedDeployments = page.locator('a[href="/clientarea/deployments?status=failed"]');
+    await expect(failedDeployments).toBeVisible();
+    await failedDeployments.click();
+    await expect(page).toHaveURL(/\/clientarea\/deployments\?status=failed$/);
+
     await page.getByRole("button", { name: /çıkış/i }).click();
     await expect(page).toHaveURL(/\/login$/);
   });

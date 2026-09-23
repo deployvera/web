@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from "react-router";
 import {
   AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, GitBranch,
   Layers3, LoaderCircle, Plus, Rocket, Search,
@@ -15,6 +16,14 @@ import { safeExternalUrl } from "../../lib/safe-external-url";
 
 type DeploymentFilter = "all" | "live" | "progress" | "failed";
 
+const DEPLOYMENT_FILTERS = new Set<DeploymentFilter>(["all", "live", "progress", "failed"]);
+
+function deploymentFilterFrom(value: string | null): DeploymentFilter {
+  return value && DEPLOYMENT_FILTERS.has(value as DeploymentFilter)
+    ? value as DeploymentFilter
+    : "all";
+}
+
 function matchesFilter(deployment: ApiDeployment, filter: DeploymentFilter) {
   if (filter === "all") return true;
   if (filter === "live") return deployment.status === "LIVE";
@@ -28,6 +37,14 @@ export function meta({ matches }: Route.MetaArgs) {
 
 export default function Deployments() {
   const [query, setQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filter = deploymentFilterFrom(searchParams.get("status"));
+
+  const setFilter = (next: DeploymentFilter) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === "all") params.delete("status");
+    else params.set("status", next);
+  };
 
   const refresh = useCallback(async () => {
     try {
