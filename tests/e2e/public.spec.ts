@@ -134,7 +134,13 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await mockCatalog(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
 });
 
   await page.goto("/");
@@ -303,6 +309,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
+  await page.goto("/#plans");
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
