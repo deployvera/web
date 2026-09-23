@@ -973,12 +973,19 @@ export type AdminUser = {
   service_count: string;
 };
 
+export type ActivityEntry = {
   id: string;
+  actor_id: string | null;
+  actor_email: string;
+  actor_role: string;
+  source: "USER" | "LOGIN" | "ADMIN";
   action: string;
   target_type: string | null;
   target_id: string | null;
   detail: unknown;
+  success: boolean;
   ip: string | null;
+  user_agent: string | null;
   created_at: string;
 };
 
