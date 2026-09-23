@@ -1,14 +1,39 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { useEffect, useState } from "react";
+import {
+  Ban,
+  CheckCircle2,
+  CircleDot,
+  Clock3,
+  PauseCircle,
+  RefreshCw,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { formatNumber } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 
 export function StatusBadge({ status }: { status: string }) {
   const { t } = usePreferences();
+  // API durumları büyük harfle, sözlük ve renk paleti küçük harfle tutulur.
+  // Normalizasyon yapılmadığında kullanıcıya `st.PAID` gibi ham anahtarlar
+  // görünüyordu ve tüm rozetler nötr renge düşüyordu.
+  const normalized = status.trim().toLowerCase().replaceAll("-", "_");
+    ? CheckCircle2
+    : normalized === "failed" || normalized === "unpaid" || normalized === "banned"
+      ? XCircle
+      : normalized === "suspended" || normalized === "stopped"
+        ? PauseCircle
+        : normalized === "cancelled" || normalized === "terminated" || normalized === "deleted"
+          ? Ban
+          : normalized === "pending" || normalized === "pending_verification" || normalized === "queued" || normalized === "provisioning"
+            ? Clock3
+            : CircleDot;
   return (
     <span
     >
+      <Icon size={12} aria-hidden="true" />
     </span>
   );
 }

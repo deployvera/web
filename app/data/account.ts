@@ -135,5 +135,9 @@ export const SERVICES: Service[] = [
 /** Rozet renkleri — panel genelinde tutarlı olsun diye tek yerde. */
 export const STATUS_TONES: Record<string, string> = {
   closed: "bg-elev text-fg-muted border-line",
+  stopped: "bg-elev text-fg-muted border-line",
+  cancelled: "bg-elev text-fg-muted border-line",
+  terminated: "bg-elev text-fg-muted border-line",
+  deleted: "bg-elev text-fg-muted border-line",
   refunded: "bg-elev text-fg-muted border-line",
 };
