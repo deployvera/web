@@ -51,6 +51,7 @@ export const manageTr = {
   "sv.monthly": "Aylık",
   "sv.yearly": "Yıllık",
   "sv.choose": "Bu paketi al",
+  "sv.popular": "Önerilen",
   "sv.orderedTitle": "Siparişiniz oluşturuldu",
   "sv.orderedLead":
     "{plan} için sipariş alındı. Ödemeyi tamamlayınca hizmet birkaç dakika içinde kurulur.",
@@ -909,6 +910,7 @@ export const manageEn: ManageDict = {
   "sv.monthly": "Monthly",
   "sv.yearly": "Yearly",
   "sv.choose": "Choose this plan",
+  "sv.popular": "Recommended",
   "sv.orderedTitle": "Your order is placed",
   "sv.orderedLead":
     "We received your order for {plan}. Once payment clears, the service is provisioned within minutes.",
