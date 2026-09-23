@@ -38,6 +38,7 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
 
   await mockCatalog(page);
   await page.goto("/tr");
+  await expect.poll(async () => {
   }).toBe(true);
 
   await page.goto("/en");
@@ -299,6 +300,8 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
+});
 
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
@@ -317,6 +320,9 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr");
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
   }
 });
 
