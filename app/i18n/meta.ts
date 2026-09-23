@@ -163,25 +163,47 @@ export function ogTags({
   description,
   path = "/",
   lang = DEFAULT_LANGUAGE,
+  type = "website",
+  image,
+  imageAlt,
+  imageWidth = 1200,
+  imageHeight = 630,
 }: {
   title: string;
   description?: string;
   path?: string;
   lang?: Language;
+  type?: "website" | "article";
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }): Array<Record<string, string>> {
   const url = `${SITE_URL}${path}`;
+  const imageUrl = image
+    ? image.startsWith("http") ? image : `${SITE_URL}${image}`
+    : OG_IMAGE[lang] ?? OG_IMAGE[DEFAULT_LANGUAGE];
   const tags: Array<Record<string, string>> = [
     { property: "og:site_name", content: "DeployVera" },
+    { property: "og:type", content: type },
     { property: "og:url", content: url },
     { property: "og:locale", content: OG_LOCALE[lang] ?? OG_LOCALE[DEFAULT_LANGUAGE] },
     { property: "og:title", content: title },
+    { property: "og:image", content: imageUrl },
+    { property: "og:image:width", content: String(imageWidth) },
+    { property: "og:image:height", content: String(imageHeight) },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:site", content: "@deployvera" },
     { name: "twitter:title", content: title },
+    { name: "twitter:image", content: imageUrl },
   ];
   if (description) {
     tags.push({ property: "og:description", content: description });
     tags.push({ name: "twitter:description", content: description });
+  }
+  if (imageAlt) {
+    tags.push({ property: "og:image:alt", content: imageAlt });
+    tags.push({ name: "twitter:image:alt", content: imageAlt });
   }
   return tags;
 }

@@ -61,10 +61,14 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
   await page.goto("/blog");
+  const covers = page.locator('main article img[src^="/content/blog/"]');
   await expect(articleLinks).toHaveCount(5);
+  await expect(covers).toHaveCount(5);
+  await expect.poll(async () => new Set(await covers.evaluateAll((images) => images.map((image) => image.getAttribute("src")))).size).toBe(5);
 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
 });
 
   await mockCatalog(page);
