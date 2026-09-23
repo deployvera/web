@@ -54,15 +54,24 @@ test("İngilizce Docker hosting sayfası İngilizce içerik ve karşılıklı hr
   await expect(page.getByRole("heading", { name: "Container Starter" })).toBeVisible();
 });
 
+test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
   await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
   await page.goto("/blog");
+  await expect(articleLinks).toHaveCount(5);
 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
+});
+
+  await mockCatalog(page);
+  await page.goto("/tr");
+  const proof = page.locator("#live-proof");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
+  await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
 });
 
   const pages = [
@@ -121,6 +130,7 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await primary.click();
   await expect(page).toHaveURL(/#plans$/);
 });
+
 
 
 });
@@ -297,6 +307,18 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await mockCatalog(page);
+});
+
+  await context.addCookies([{ name: "deployvera_theme", value: "light", url: test.info().project.use.baseURL! }]);
+  await mockCatalog(page);
+  await page.goto("/tr");
+});
+
+  await mockCatalog(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/tr");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
 });
 
 test("404 sayfası belge başlığı ve site navigasyonuyla açılır", async ({ page }) => {

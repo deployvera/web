@@ -4,6 +4,7 @@ import { PreferenceControls } from "./preference-controls";
 import { usePreferences } from "../i18n/context";
 import { PRODUCT_CATEGORIES } from "../data/products";
 import { useSessionHint } from "../api/auth";
+import "./site-nav.css";
 
 // Karşılaştırma tablosu sayfa içinde kalır; tek ürünlü MVP'de ana
 // navigasyonu gereksiz bir bağlantıyla kalabalıklaştırmıyoruz.
@@ -41,6 +42,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
   const sessionUser = useSessionHint();
   const [scrolled, setScrolled] = useState(variant === "solid");
   const [menuOpen, setMenuOpen] = useState(false);
+  const onHero = variant === "overlay" && !scrolled && !menuOpen;
 
   useEffect(() => {
     if (variant === "solid") return;
