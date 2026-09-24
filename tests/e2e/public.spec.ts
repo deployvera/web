@@ -310,6 +310,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.getByText("14 gün ücretsiz dene")).toHaveCount(0);
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 

@@ -778,6 +778,31 @@ export type AdminCounts = {
   revenue_month_usd: string;
   revenue_total_usd: string;
   outstanding_usd: string;
+  stale_pending_users: string;
+  pilot_claimed: string;
+  pilot_remaining: string;
+};
+
+export type DesignPartnerPilotStatus = {
+  total: number;
+  claimed: number;
+  remaining: number;
+};
+
+export type DesignPartnerPilot = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  github_login: string | null;
+  service_id: string;
+  project_name: string;
+  repo_url: string;
+  stack: string | null;
+  target_launch_date: string | null;
+  starts_at: string;
+  ends_at: string;
+  service_status: string;
+  created_at: string;
 };
 
 export type AdminService = {
@@ -971,6 +996,7 @@ export type AdminUser = {
   phone_verified: boolean;
   created_at: string;
   service_count: string;
+  github_login: string | null;
 };
 
 export type ActivityEntry = {
@@ -1013,6 +1039,7 @@ export const adminActionIntent = {
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
   complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
+  designPartnerPilot: (id: string) => intent("POST", `/admin/users/${id}/design-partner-pilot`),
   identityDisclosure: (id: string) => intent("POST", `/admin/users/${id}/identity-disclosure`),
   deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
   deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
@@ -1041,8 +1068,6 @@ export const databaseReauthIntent = {
   envBulk: (id: string) => intent("POST", `/deployments/${id}/envs/bulk`),
   envRemove: (id: string, envUuid: string) =>
     intent("DELETE", `/deployments/${id}/envs/${envUuid}`),
-  externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
-  managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
 };
 
 export const api = {
@@ -1057,6 +1082,10 @@ export const api = {
     lang: string;
   }) => request<{ status: string }>("/contact", { body: input }),
 
+    request<{ status: string }>("/newsletter", { body: input }),
+
+  designPartnerPilot: () =>
+    request<{ pilot: DesignPartnerPilotStatus }>("/design-partner-pilot"),
 
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
@@ -1515,9 +1544,36 @@ export const api = {
       unlock: true,
     }),
 
+    const query = new URLSearchParams({ scope });
+    if (search) query.set("q", search);
+    return (
     request<{ users: AdminUser[] }>(
+      `/admin/users?${query.toString()}`,
+      { auth: true, unlock: true },
+    ));
+  },
+
+  adminDesignPartnerPilots: () =>
+    request<{ pilot: DesignPartnerPilotStatus; customers: DesignPartnerPilot[] }>(
+      "/admin/design-partner-pilots",
       { auth: true, unlock: true },
     ),
+
+  adminGrantDesignPartnerPilot: (
+    userId: string,
+    input: { projectName: string; repoUrl: string; stack?: string; targetLaunchDate?: string },
+  ) => request<{
+    service: AdminService;
+    pilot: DesignPartnerPilot;
+    total: number;
+    claimed: number;
+    remaining: number;
+  }>(`/admin/users/${userId}/design-partner-pilot`, {
+    body: input,
+    auth: true,
+    unlock: true,
+    reauth: true,
+  }),
 
   adminUserWorkspace: (id: string) =>
     request<AdminCustomerWorkspace>(`/admin/users/${id}/workspace`, {
