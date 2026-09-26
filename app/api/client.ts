@@ -148,7 +148,6 @@ type RequestOptions = {
 
 
 
-
 };
 
 };
@@ -1060,14 +1059,6 @@ export const databaseReauthIntent = {
   gitlabDisconnect: () => intent("DELETE", "/gitlab"),
   serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
   serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
-  deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
-  deploymentLogs: (id: string) => intent("GET", `/deployments/${id}/logs`),
-  mfaSetup: () => intent("POST", "/mfa/setup"),
-  envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
-  envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
-  envBulk: (id: string) => intent("POST", `/deployments/${id}/envs/bulk`),
-  envRemove: (id: string, envUuid: string) =>
-    intent("DELETE", `/deployments/${id}/envs/${envUuid}`),
 };
 
 export const api = {
@@ -1211,6 +1202,13 @@ export const api = {
     if (options.includeUnavailable) query.set("includeUnavailable", "true");
     if (options.currency) query.set("currency", options.currency);
     const suffix = query.size ? `?${query}` : "";
+    const result = await request<{ plans: ApiPlan[]; founderOffer: FounderOffer }>(`/plans${suffix}`);
+    if (options.currency !== "USD" || result.plans.length) return result;
+
+    // USD fiyatları tanımlanana kadar İngilizce vitrini boş bırakma.
+    // Dönen planların currency alanı TRY olduğundan arayüz fiyatı ₺ olarak gösterir.
+    query.set("currency", "TRY");
+    return request<{ plans: ApiPlan[]; founderOffer: FounderOffer }>(`/plans?${query}`);
   },
 
   services: () =>
