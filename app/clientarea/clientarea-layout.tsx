@@ -7,6 +7,7 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  MessageSquarePlus,
   Rocket,
   ShieldCheck,
   ShoppingCart,
@@ -15,6 +16,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { FeedbackDialog } from "./feedback/feedback-dialog";
 import "./com.css";
 import "./client-panel.css";
 import { ACCOUNT } from "../data/account";
@@ -89,6 +91,7 @@ const NAV_SECTIONS: Array<{
  */
 function ClientAreaChrome() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const location = useLocation();
 
   // Sayfa değişince mobil menüyü kapat.
@@ -118,6 +121,7 @@ function ClientAreaChrome() {
 
         </div>
       </main>
+      {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
       <PanelTour />
     </div>
   );
