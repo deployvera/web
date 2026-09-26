@@ -23,6 +23,8 @@ const en: Dictionary = {
   "nav.closeMenu": "Close menu",
   "nav.about": "About",
   "nav.help": "Help",
+  "fb.title": "Send feedback", "fb.lead": "Tell our team about an idea or a problem.",
+  "fb.placeholder": "What could we improve? Include the result you expected when possible.", "fb.counter": "{count} / {max}", "fb.submit": "Send", "fb.sending": "Sending…", "fb.question": "How would you rate your experience?", "fb.privacy": "Do not include passwords, tokens, or secrets.",
 
   "prefs.theme": "Theme",
   "prefs.themeLight": "Light",
@@ -255,6 +257,8 @@ const zh: Dictionary = {
   "nav.closeMenu": "关闭菜单",
   "nav.about": "关于我们",
   "nav.help": "帮助",
+  "fb.title": "发送反馈", "fb.lead": "告诉团队您的建议或遇到的问题。",
+  "fb.placeholder": "我们可以改进什么？如可以，请说明您期待的结果。", "fb.counter": "{count} / {max}", "fb.submit": "发送", "fb.sending": "发送中…", "fb.question": "您如何评价这次体验？", "fb.privacy": "请勿填写密码、令牌或其他机密信息。",
 
   "prefs.theme": "主题",
   "prefs.themeLight": "浅色",

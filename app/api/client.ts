@@ -1049,6 +1049,7 @@ export const adminActionIntent = {
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
   invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
   invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
+  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
 };
 
 export const api = {
@@ -1672,7 +1673,6 @@ export const api = {
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
       body: { message, theme: currentMailTheme() },
       auth: true,
-      unlock: true,
     }),
 
   adminSetTicketStatus: (id: string, status: TicketStatus) =>
