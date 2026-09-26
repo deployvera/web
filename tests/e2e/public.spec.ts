@@ -52,6 +52,11 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
 
   await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  await page.goto("/zh");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/zh");
+  await expect(page.locator('link[rel="alternate"][hreflang="zh"]')).toHaveAttribute("href", "https://deployvera.com/zh");
 });
 
   await mockCatalog(page);

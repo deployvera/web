@@ -135,6 +135,7 @@ export function canonicalTag(path: string): Record<string, string> {
 export function homeAlternateTags(): Array<Record<string, string>> {
   return [
     { tagName: "link", rel: "alternate", hrefLang: "tr", href: `${SITE_URL}/tr` },
+    { tagName: "link", rel: "alternate", hrefLang: "zh", href: `${SITE_URL}/zh` },
     { tagName: "link", rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}/` },
   ];
 }
@@ -217,10 +218,16 @@ export function ogTags({
  * KASITLI olarak bağımsız: X/Discord/LinkedIn/Reddit gibi paylaşım
  * botları ziyaretçi gibi bir Accept-Language taşımaz, bu yüzden `lang`'e
  * bırakılırsa hepsi sunucunun varsayılan diline (tr) düşerdi. Kural basit:
+ * Dile sabitlenmiş yollar her zaman kendi kart dilini kullanır.
  */
   const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
   if (entry.description) {
   }
+  const cardLang: Language = path === "/tr" || path?.startsWith("/tr/")
+    ? "tr"
+    : path === "/zh" || path?.startsWith("/zh/")
+      ? "zh"
+      : "en";
   const cardEntry = META[page][cardLang] ?? META[page][DEFAULT_LANGUAGE];
   if (path) tags.push(canonicalTag(path));
 
