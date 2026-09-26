@@ -1053,13 +1053,6 @@ export const adminActionIntent = {
   ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
   billingCron: () => intent("POST", "/admin/cron/run"),
 };
-
-export const databaseReauthIntent = {
-  profileIdentityUpdate: () => intent("PATCH", "/me"),
-  githubDisconnect: () => intent("DELETE", "/github"),
-  gitlabDisconnect: () => intent("DELETE", "/gitlab"),
-  serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
-  serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
 };
 
 export const api = {
@@ -1319,6 +1312,12 @@ export const api = {
 
     request<{ url: string; expiresInSeconds: number }>(
       { method: "POST", auth: true, unlock: true, accountReauthToken },
+    ),
+
+  browseManagedMongoDatabase: (databaseId: string, accountReauthToken: string, collection?: string) =>
+    request<{ collections: string[]; collection: string | null; documents: string[]; limit: number }>(
+      `/managed-databases/${databaseId}/explorer${collection ? `?collection=${encodeURIComponent(collection)}` : ""}`,
+      { auth: true, unlock: true, accountReauthToken },
     ),
 
   controlManagedDatabase: (
