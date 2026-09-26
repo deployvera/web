@@ -5,4 +5,7 @@ export type BlogPost = {
 
 ];
 
-export const findBlogPost = (slug: string | undefined) => BLOG_POSTS.find((post) => post.slug === slug);
+
+
+export function localizedBlogPost(post: BlogPost, lang: Language): BlogPost {
+}

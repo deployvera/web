@@ -1,4 +1,5 @@
 import { Check, Globe, Monitor, Moon, Sun } from "lucide-react";
+import { useLocation, useNavigate, useRevalidator } from "react-router";
 import { LANGUAGES, LANGUAGE_LABELS, THEMES, type Theme } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 
@@ -60,6 +61,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 /** Dil seçici — küçük açılır menü. */
 export function LanguageSelect({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = usePreferences();
+  const revalidator = useRevalidator();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);

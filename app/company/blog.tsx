@@ -1,14 +1,39 @@
 import { ArrowRight, CalendarDays } from "lucide-react";
 import type { Route } from "./+types/blog";
 import PageShell from "../components/page-shell";
+import { BLOG_POSTS, localizedBlogPost } from "./blog-posts";
+import { usePreferences } from "../i18n/context";
+import { LOCALES } from "../i18n/config";
+import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 
+const copy = {
+} as const;
+
+export function meta({ matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  const { title, description } = copy[lang];
 }
 
 export default function Blog() {
+  const { lang } = usePreferences();
+  const t = copy[lang];
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
+        <h1 className="mt-5 max-w-4xl text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{t.heading}</h1>
+        <p className="mt-7 max-w-2xl text-lg leading-8 text-fg-muted">{t.lead}</p>
         <div className="mt-14 grid gap-5 md:grid-cols-2">
+          {BLOG_POSTS.map((source, index) => {
+            const post = localizedBlogPost(source, lang);
+            return (
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-fg-subtle"><span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${post.published}T12:00:00Z`))}</span><span>{post.minutes} {t.minutes}</span></div>
+                  <h2 className="mt-5 text-2xl font-semibold tracking-[-0.035em] text-fg">{post.title}</h2>
+                  <p className="mt-3 flex-1 text-sm leading-7 text-fg-muted">{post.description}</p>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </PageShell>

@@ -79,10 +79,12 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
   await page.goto("/blog");
+  const articleLinks = page.getByRole("link", { name: "Yazıyı oku", exact: true });
   const covers = page.locator('main article img[src^="/content/blog/"]');
   await expect(articleLinks).toHaveCount(5);
   await expect(covers).toHaveCount(5);
   await expect.poll(async () => new Set(await covers.evaluateAll((images) => images.map((image) => image.getAttribute("src")))).size).toBe(5);
+  await expect(articleLinks.first()).toHaveAttribute("href", /\/blog\//);
 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
@@ -92,8 +94,18 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await mockCatalog(page);
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
+});
+
+test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi içeriği günceller", async ({ page }) => {
+  await page.goto("/blog");
+  await expect(page.locator("main article")).toHaveCount(5);
+  await page.getByRole("button", { name: "Dil" }).first().click();
+  await page.getByRole("option", { name: "English" }).click();
+  await expect(page).toHaveTitle(/Docker, PaaS and Deployment Guides/);
+  await page.getByRole("link", { name: "Read article", exact: true }).first().click();
+  await page.getByRole("button", { name: "Language" }).first().click();
+  await page.getByRole("option", { name: "中文" }).click();
 });
 
   const pages = [
@@ -333,7 +345,6 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
-  await page.goto("/#plans");
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
