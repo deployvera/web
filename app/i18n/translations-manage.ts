@@ -827,6 +827,7 @@ export const manageTr = {
   "err.deploymentsUnavailable":
     "Dağıtımlarınız şu anda yüklenemedi. Hizmetleriniz etkilenmedi; biraz sonra yenileyin.",
   "err.rateLimited":
+    "Çok fazla deneme yapıldı. {duration} sonra tekrar deneyin.",
   "err.sessionExpired": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
   "err.sessionRevoked":
     "Güvenlik nedeniyle tüm oturumlarınız kapatıldı. Lütfen tekrar giriş yapın.",
@@ -1673,6 +1674,7 @@ export const manageEn: ManageDict = {
     "Your services could not be loaded right now. You can continue using the other panel sections.",
   "err.deploymentsUnavailable":
     "Your deployments could not be loaded right now. Your services are unaffected; refresh shortly.",
+  "err.rateLimited": "Too many attempts. Try again in {duration}.",
   "err.sessionExpired": "Your session has expired. Please sign in again.",
   "err.sessionRevoked":
     "All your sessions were closed for security reasons. Please sign in again.",

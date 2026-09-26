@@ -716,6 +716,7 @@ export type NewDeploymentInput = {
   branch?: string;
   name?: string;
   buildPack?: string;
+  nodeVersion?: "auto" | "20" | "22";
   port?: number;
   isStatic?: boolean;
   publishDirectory?: string;

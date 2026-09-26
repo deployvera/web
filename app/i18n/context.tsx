@@ -16,6 +16,7 @@ import {
   type Localized,
   type Theme,
 } from "./config";
+import { formatDuration } from "./datetime";
 
 type PreferencesValue = {
   lang: Language;
@@ -75,6 +76,9 @@ export function PreferencesProvider({
       theme,
       setTheme,
       t: (key, vars) => {
+        if (key === "err.rateLimited" && typeof vars?.seconds === "number") {
+          vars = { ...vars, duration: formatDuration(vars.seconds, lang) };
+        }
         if (vars) {
           for (const [name, replacement] of Object.entries(vars)) {
             text = text.replaceAll(`{${name}}`, String(replacement));

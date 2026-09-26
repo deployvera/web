@@ -26,6 +26,7 @@ export default function DeploymentDetail() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [deleteReauthOpen, setDeleteReauthOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [logReauthOpen, setLogReauthOpen] = useState(false);
   const [logAccessToken, setLogAccessToken] = useState<string | null>(null);
   const logAccessTimerRef = useRef<number | null>(null);
@@ -118,6 +119,7 @@ export default function DeploymentDetail() {
   };
 
   const remove = async () => {
+    setDeleteConfirmOpen(true);
   };
 
   const removeAuthorized = async (token: string) => {
@@ -150,6 +152,8 @@ export default function DeploymentDetail() {
             setDeleteReauthOpen(false);
           }}
         />
+      )}
+      {deleteConfirmOpen && deployment && (
       )}
       {logReauthOpen && (
         <DatabaseReauthDialog

@@ -106,9 +106,12 @@ export function formatRelative(
 /** Saniyeyi "1 sa 12 dk" gibi süreye çevirir (derleme süreleri için). */
 export function formatDuration(seconds: number | null | undefined, lang: Language): string {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "—";
+  if (seconds < 60) return `${Math.round(seconds)} ${labels[2]}`;
 
   const minutes = Math.floor(seconds / 60);
   const rest = Math.round(seconds % 60);
+  if (minutes < 60) return rest ? `${minutes} ${labels[1]} ${rest} ${labels[2]}` : `${minutes} ${labels[1]}`;
 
   const hours = Math.floor(minutes / 60);
+  return `${hours} ${labels[0]} ${minutes % 60} ${labels[1]}`;
 }
