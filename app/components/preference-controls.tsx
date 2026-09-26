@@ -60,6 +60,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 /** Dil seçici — küçük açılır menü. */
 export function LanguageSelect({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = usePreferences();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -104,6 +106,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                 onClick={() => {
                   setLang(option);
                   setOpen(false);
+                  }
                 }}
                 className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-elev ${
                   option === lang ? "text-fg" : "text-fg-muted"
