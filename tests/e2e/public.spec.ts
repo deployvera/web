@@ -26,6 +26,24 @@ test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlan
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
 });
 
+  await page.goto("/vercel-alternative", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Language" }).click();
+  await page.getByRole("option", { name: "中文" }).click();
+  await expect(page).toHaveURL(/\/zh\/vercel-alternative$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
+  await expect(page.getByRole("heading", { name: "何时适合使用托管 Docker？" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "DeployVera 目前不承诺什么？" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Vercel 替代方案" })).toHaveAttribute("href", "/zh/vercel-alternative");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/zh/vercel-alternative");
+
+  await page.getByRole("button", { name: "语言" }).click();
+  await page.getByRole("option", { name: "Türkçe" }).click();
+  await expect(page).toHaveURL(/\/tr\/vercel-alternatifi$/);
+  await expect(page.getByRole("heading", { name: "Yönetilen Docker ne zaman uygun?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "DeployVera’nın henüz sunmadıkları" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/vercel-alternatifi");
+});
+
 test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktısında bulunur", async ({ page }) => {
   await page.goto("/tr");
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
@@ -138,8 +156,9 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
-  }
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
