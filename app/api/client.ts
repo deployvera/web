@@ -1049,10 +1049,6 @@ export const adminActionIntent = {
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
   invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
   invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
-  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
-  ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
-  billingCron: () => intent("POST", "/admin/cron/run"),
-};
 };
 
 export const api = {
@@ -1311,6 +1307,11 @@ export const api = {
     ),
 
     request<{ url: string; expiresInSeconds: number }>(
+      { method: "POST", auth: true, unlock: true, accountReauthToken },
+    ),
+  openManagedMongoSession: (databaseId: string, accountReauthToken: string) =>
+    request<{ url: string; expiresInSeconds: number }>(
+      `/managed-databases/${databaseId}/mongo-session`,
       { method: "POST", auth: true, unlock: true, accountReauthToken },
     ),
 
