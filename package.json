@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "react-router build",
     "dev": "react-router dev",
     "test:e2e": "playwright test",
     "test:e2e:public": "playwright test --project=public",
