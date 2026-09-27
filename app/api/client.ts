@@ -1047,9 +1047,6 @@ export const adminActionIntent = {
   planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
   serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
-  invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
-  invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
-  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
 };
 
 export const api = {
@@ -1310,6 +1307,10 @@ export const api = {
     request<{ url: string; expiresInSeconds: number }>(
       { method: "POST", auth: true, unlock: true, accountReauthToken },
     ),
+  compassStatus: (id: string) => request<{ active: boolean; expiresAt: string | null }>(`/managed-databases/${id}/compass`, { auth: true, unlock: true }),
+  openCompass: (id: string, accountReauthToken: string) => request<{ uri: string; expiresAt: string; ip: string }>(`/managed-databases/${id}/compass`, { method: "POST", auth: true, unlock: true, accountReauthToken }),
+  closeCompass: (id: string) => request<{ closed: boolean }>(`/managed-databases/${id}/compass`, { method: "DELETE", auth: true, unlock: true }),
+
   openManagedMongoSession: (databaseId: string, accountReauthToken: string) =>
     request<{ url: string; expiresInSeconds: number }>(
       `/managed-databases/${databaseId}/mongo-session`,

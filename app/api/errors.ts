@@ -132,6 +132,7 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.databaseEngine" };
     case "DATABASE_CONNECTION_PENDING":
       return { key: "err.databasePending" };
+    case "COMPASS_UNAVAILABLE":
     case "DATABASE_BACKEND_UNAVAILABLE":
     case "DATABASE_OPERATION_FAILED":
     case "DATABASE_PROVIDER_ERROR":
