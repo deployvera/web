@@ -721,6 +721,7 @@ export type NewDeploymentInput = {
   name?: string;
   buildPack?: string;
   nodeVersion?: "auto" | "20" | "22";
+  phpVersion?: "auto" | "8.2" | "8.3" | "8.4";
   port?: number;
   isStatic?: boolean;
   publishDirectory?: string;

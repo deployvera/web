@@ -114,6 +114,7 @@ export default function Services() {
                       <h2 className="text-lg font-medium tracking-[-0.02em] text-fg">
                         {service.label || pick(service.plan_name)}
                       </h2>
+                      <span className="font-mono text-xs text-panel-muted">DV-{service.id.slice(0, 8).toUpperCase()}</span>
                       <ServiceStatusBadge status={service.status} />
                     </div>
                     <p className="mt-1.5 text-sm text-panel-muted">

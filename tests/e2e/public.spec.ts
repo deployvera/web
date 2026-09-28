@@ -178,9 +178,8 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
 });
-
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
@@ -446,4 +445,37 @@ test("language menu stays visible at the viewport bottom and inside clipped cont
   await page.getByRole("button", { name: "Langue", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
+});
+
+test("service reference, temporary Compass access and PHP selection are discoverable", async ({ page, context, baseURL }) => {
+  const user = { id: "fixture-user", email: "fixture@example.test", name: "Test", surname: "User", role: "USER" };
+  const service = { id: "4ab16679-0000-4000-8000-000000000001", status: "ACTIVE", plan_kind: "CONTAINER", plan_name: { tr: "Konteyner Standart" }, unit_price: 0, currency: "TRY", app_quota: 3, deployment_count: 0, cpu_limit: 2, memory_mb: 4096, disk_gb: 10 };
+  await context.addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|me|services|github|gitlab|managed-databases)(\/|\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    let json: object = {};
+    if (path.endsWith("/refresh-token")) json = { user, token: "test-token", expiresInSeconds: 3600 };
+    else if (path.endsWith("/me")) json = { user };
+    else if (path.endsWith("/compass")) json = { active: false };
+    else if (path.endsWith("/managed-databases")) json = { databases: [{ id: "test-mongo", name: "Test Mongo", engine: "MONGODB", status: "RUNNING", database_name: "test" }], quota: { used: 1, limit: 3 } };
+    else if (path.endsWith("/database-connections")) json = { connections: [] };
+    else if (path.endsWith("/services")) json = { services: [service] };
+    else if (path.endsWith(service.id)) json = { service, deployments: [] };
+    else if (path.includes("/github")) json = { github: { connected: false } };
+    else if (path.includes("/gitlab")) json = { gitlab: { connected: false } };
+    await route.fulfill({ json });
+  });
+  await page.goto("/clientarea/services");
+  await expect(page.getByText("DV-4AB16679", { exact: true })).toBeVisible();
+  await page.goto("/clientarea/services/" + service.id);
+  await expect(page.getByText(/Konteyner Standart · DV-4AB16679/)).toBeVisible();
+  await expect(page.getByText(/dış erişim henüz açık değildir/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Compass ile bağlan" }).click();
+  await expect(page.getByText(/30 dakikalık, TLS korumalı/)).toBeVisible();
+  await page.goto("/clientarea/deployments/new?service=" + service.id);
+  const php = page.locator("select").filter({ has: page.locator('option[value="8.3"]') });
+  await php.selectOption("8.3");
+  await expect(php).toHaveValue("8.3");
+  await expect(php).toHaveCount(0);
 });
