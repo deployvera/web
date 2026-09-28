@@ -355,6 +355,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
+  await page.goto("/#plans");
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
@@ -418,3 +419,31 @@ for (const language of ["de", "fr"] as const) {
     } finally { await context.close(); }
   });
 }
+
+test("language menu stays visible at the viewport bottom and inside clipped containers", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/login", { waitUntil: "networkidle" });
+  const trigger = page.getByRole("button", { name: "Dil", exact: true });
+  await expect(trigger).toBeVisible();
+  // Reproduce a footer control within a sidebar that clips overflowing content.
+  await trigger.evaluate((button) => {
+    const container = button.parentElement!;
+    Object.assign(container.style, {
+      position: "fixed", bottom: "8px", left: "16px",
+      height: "40px", overflow: "hidden", zIndex: "50",
+    });
+  });
+  await trigger.click();
+  const menu = page.getByRole("listbox");
+  await expect(menu).toBeVisible();
+  const bounds = await menu.boundingBox();
+  const buttonBounds = await trigger.boundingBox();
+  expect(bounds!.y).toBeGreaterThanOrEqual(0);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(buttonBounds!.y);
+  await expect(page.getByRole("option", { name: "Français" })).toBeInViewport();
+  await page.getByRole("option", { name: "Français" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await page.getByRole("button", { name: "Langue", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+});

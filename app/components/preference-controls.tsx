@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Check, Globe, Monitor, Moon, Sun } from "lucide-react";
 import { useLocation, useNavigate, useRevalidator } from "react-router";
 import { LANGUAGES, LANGUAGE_LABELS, THEMES, type Theme } from "../i18n/config";
@@ -66,10 +67,38 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+  const [position, setPosition] = useState({ top: 0, left: 0, maxHeight: 0 });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      if (!ref.current || !menuRef.current) return;
+      const anchor = ref.current.getBoundingClientRect();
+      const below = window.innerHeight - anchor.bottom - 16;
+      const above = anchor.top - 16;
+      const height = menuRef.current.scrollHeight;
+      const upwards = below < height && above > below;
+      const maxHeight = Math.max(0, upwards ? above : below);
+      setPosition({
+        top: upwards ? anchor.top - 8 - Math.min(height, maxHeight) : anchor.bottom + 8,
+        left: Math.max(8, Math.min(anchor.right - 144, window.innerWidth - 152)),
+        maxHeight,
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node) && !menuRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -97,6 +126,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
       </button>
 
         <ul
+          ref={menuRef}
           role="listbox"
           aria-label={t("prefs.language")}
         >
@@ -120,6 +150,8 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
               </button>
             </li>
           ))}
+        </ul>,
+        document.body,
       )}
     </div>
   );
