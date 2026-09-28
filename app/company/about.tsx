@@ -3,7 +3,12 @@ import { Link } from "react-router";
 import type { Route } from "./+types/about";
 import PageShell from "../components/page-shell";
 import { usePreferences } from "../i18n/context";
+import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+export function meta({ matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  const description = copy[lang].lead;
+  return [{ title }, { name: "description", content: description }, canonicalTag("/about"), ...ogTags({ title, description, path: "/about", lang })];
 }
 
 const copy = {
@@ -46,6 +51,21 @@ const copy = {
       "DeployVera is developed in Türkiye by Yusuf Celal Çelik. Business and tax registration is in progress; official information will be updated on the relevant pages as it is completed.",
     landingLink: "See the platform approach on the homepage",
     dockerLink: "Explore Docker",
+  },
+ de: {
+    kicker: "UNSERE GESCHICHTE",
+    lead:
+    timeline: [
+    ],
+    noteBody:
+    dockerLink: "Docker erkunden",
+  },
+ fr: {
+    kicker: "NOTRE HISTOIRE",
+    lead:
+    timeline: [
+    ],
+    noteBody:
   },
   zh: {
     kicker: "我们的历程",

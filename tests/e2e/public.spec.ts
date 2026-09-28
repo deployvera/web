@@ -22,10 +22,13 @@ test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlan
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/");
 
+  await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: page.url() }]);
   await page.goto("/vercel-alternative");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
 });
 
+test("Vercel karşılaştırmasının tamamı dil seçimiyle üç dilde açılır", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: baseURL! }]);
   await page.goto("/vercel-alternative", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Language" }).click();
   await page.getByRole("option", { name: "中文" }).click();
@@ -113,6 +116,8 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await page.getByRole("option", { name: "中文" }).click();
 });
 
+test("ana SEO arama niyetleri bağımsız ve indekslenebilir sayfalarda açılır", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: baseURL! }]);
   const pages = [
   ] as const;
 
@@ -392,3 +397,24 @@ test("bülten formu geçerli e-postayı API'ye gönderir ve sonucu duyurur", asy
 
   expect(requestBody).toEqual({ email: "okur@example.com", lang: "tr" });
 });
+
+for (const language of ["de", "fr"] as const) {
+  test(`${language}: tarayıcı dili, blog seçimi ve tercih kalıcılığı`, async ({ browser }) => {
+    const context = await browser.newContext({ locale: language === "de" ? "de-CH" : "fr-CA" });
+    const page = await context.newPage();
+    try {
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
+        await expect(page.locator("h1")).toBeVisible();
+      }
+      const heading = await page.locator("h1").innerText();
+      await page.getByRole("button", { name: language === "de" ? "Sprache" : "Langue", exact: true }).first().click();
+      await page.getByRole("option", { name: language === "de" ? "Français" : "Deutsch", exact: true }).click();
+      await expect(page.locator("h1")).not.toHaveText(heading);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", language === "de" ? "fr" : "de");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    } finally { await context.close(); }
+  });
+}

@@ -39,17 +39,30 @@ export function DatabaseReauthDialog({
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
             <div>
+                  ? pick({ tr: "Veritabanı erişimini doğrula", en: "Verify database access",
+ de: "Datenbankzugriff überprüfen",
+ fr: "Vérifier l'accès à la base de données", zh: "验证数据库访问" })
                   : purpose === "secrets"
+                    ? pick({ tr: "Gizli değer erişimini doğrula", en: "Verify secret access",
+ de: "Geheimen Zugang überprüfen",
+ fr: "Vérifier l'accès secret", zh: "验证机密访问" })
+                    : pick({ tr: "Güvenlik değişikliğini doğrula", en: "Verify security change",
+ de: "Sicherheitsänderung überprüfen",
+ fr: "Vérifier le changement de sécurité", zh: "验证安全更改" })}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-panel-muted">
                   ? pick({
                       tr: "Bağlantı bilgileri hassastır. Devam etmek için parolanızı, iki adımlı doğrulama açıksa kodunuzu girin.",
                       en: "Database credentials are sensitive. Enter your password and, if enabled, your two-factor code.",
+ de: "Datenbank-Zugangsdaten sind vertraulich. Geben Sie Ihr Passwort und, falls aktiviert, Ihren Zwei-Faktor-Code ein.",
+ fr: "Les identifiants de la base de données sont confidentiels. Saisissez votre mot de passe et, si elle est activée, votre code de double authentification.",
                       zh: "数据库凭据属于敏感信息。请输入密码；若已启用双重验证，也请输入验证码。",
                     })
                   : pick({
                       tr: "Bu işlem hesabınızın güvenliğini etkiler. Parolanızı, iki adımlı doğrulama açıksa kodunuzu girin.",
                       en: "This action affects account security. Enter your password and, if enabled, your two-factor code.",
+ de: "Diese Aktion wirkt sich auf die Kontosicherheit aus. Geben Sie Ihr Passwort und, falls aktiviert, Ihren Zwei-Faktor-Code ein.",
+ fr: "Cette action affecte la sécurité du compte. Saisissez votre mot de passe et, si activé, votre code à deux facteurs.",
                       zh: "此操作会影响账户安全。请输入密码；若已启用双重验证，也请输入验证码。",
                     })}
               </p>
@@ -62,6 +75,11 @@ export function DatabaseReauthDialog({
           <label className="block text-xs font-medium text-panel-muted">
             {t("pc.current")}
           </label>
+ de: "Authentifizierungscode (wenn 2FA aktiviert ist)",
+ fr: "Code de l'authentification (si 2FA est activé)", zh: "验证器代码（若已启用双重验证）" })}
+            {busy ? t("auth.pending") : pick({ tr: "Doğrula ve devam et", en: "Verify and continue",
+ de: "Prüfen und fortsetzen",
+ fr: "Vérifier et poursuivre", zh: "验证并继续" })}
           </button>
         </form>
       </div>

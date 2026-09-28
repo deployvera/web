@@ -200,6 +200,9 @@ function EnvUpload({
             }
             className="rounded-full border border-panel-border px-4 py-2 text-xs font-medium text-fg transition-colors hover:bg-panel-hover"
           >
+            {pick({ tr: "Gizli değerleri doğrula ve göster", en: "Verify and show secrets",
+ de: "Geheimnisse überprüfen und zeigen",
+ fr: "Vérifier et montrer les secrets", zh: "验证并显示机密" })}
           </button>
         ) : envs.length > 0 ? (
           <div>

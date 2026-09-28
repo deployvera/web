@@ -32,6 +32,22 @@ const copy = {
     scopeLink: "Review application and database scope",
     invoiceBeforePayment: "Creating an order does not charge you. Review the final total and applied discount on your invoice in the next step.",
   },
+  de: {
+    monthlyBilling: "Monatliche Abrechnung.",
+    monthlyEquivalent: "monatlicher Gegenwert",
+    trialScope: (count: number) => `${count} Anwendungsbereitstellungen. Ein separat bereitgestelltes Frontend und eine API belegen jeweils einen Anwendungsplatz.`,
+    trialPayment: "Keine Karte erforderlich. Wird die Rechnung für die Fortsetzung nach der Testphase nicht bezahlt, wird der Dienst gesperrt.",
+    scopeLink: "Anwendungs- und Datenbankumfang ansehen",
+    invoiceBeforePayment: "Durch das Erstellen einer Bestellung wird keine Zahlung ausgelöst. Prüfen Sie im nächsten Schritt den Endbetrag und den angewendeten Rabatt auf Ihrer Rechnung.",
+  },
+  fr: {
+    monthlyBilling: "Facturation mensuelle.",
+    monthlyEquivalent: "équivalent mensuel",
+    trialScope: (count: number) => `${count} déploiements d’applications. Un frontend et une API déployés séparément occupent chacun un emplacement d’application.`,
+    trialPayment: "Aucune carte requise. Si la facture de continuation reste impayée après l’essai, le service est suspendu.",
+    scopeLink: "Consulter les limites des applications et des bases de données",
+    invoiceBeforePayment: "Créer une commande ne déclenche aucun paiement. Consultez le montant final et la remise appliquée sur votre facture à l’étape suivante.",
+  },
   zh: {
     monthlyEquivalent: "月均价格",
     trialScope: (count: number) => `可部署 ${count} 个应用。独立部署的前端和 API 分别占用一个应用名额。`,

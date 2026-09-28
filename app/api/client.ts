@@ -148,6 +148,7 @@ type RequestOptions = {
 
 
 
+
 };
 
 };
@@ -356,6 +357,7 @@ export type RegisterInput = {
   phone?: string;
   /** Optional, explicit consent to receive promotional e-mails. */
   marketingConsent?: boolean;
+  lang?: "tr" | "en" | "zh" | "de" | "fr";
   /** TC kimlik numarası; sunucuda şifrelenerek saklanır. */
   socialSecurityNumber?: string;
   /** First-touch campaign attribution; all fields are optional and bounded server-side. */
@@ -463,6 +465,7 @@ export type ApiPlan = {
   id: string;
   category: string;
   kind: "CONTAINER" | "MANUAL";
+  name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   monthly_price: string;
   yearly_price: string;
   currency: string;
@@ -506,6 +509,7 @@ export type ApiService = {
   started_at: string | null;
   period_ends_at: string | null;
   created_at: string;
+  plan_name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
@@ -811,6 +815,7 @@ export type AdminService = {
   user_email: string;
   user_name: string | null;
   plan_id: string;
+  plan_name: { tr: string; en: string; zh: string; de?: string; fr?: string } | null;
   plan_kind: string | null;
   label: string | null;
   status: ServiceStatus;
@@ -881,6 +886,7 @@ export type AdminPlan = {
   id: string;
   category: string;
   kind: "CONTAINER" | "MANUAL";
+  name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   monthly_price: string;
   yearly_price: string;
   monthly_price_usd: string | null;
@@ -1047,6 +1053,12 @@ export const adminActionIntent = {
   planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
   serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
+  invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
+  invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
+  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
+  ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
+};
+
 };
 
 export const api = {
@@ -1855,7 +1867,9 @@ export function currentMailTheme(): "light" | "dark" | undefined {
   return undefined;
 }
 
+export function currentMailLanguage(): "tr" | "en" | "zh" | "de" | "fr" {
   if (typeof document === "undefined") return "tr";
   const raw = document.cookie.match(/(?:^|; )deployvera_lang=([^;]*)/)?.[1];
   const value = raw ? decodeURIComponent(raw) : "";
+  return value === "en" || value === "zh" || value === "de" || value === "fr" ? value : "tr";
 }

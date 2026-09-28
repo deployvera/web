@@ -68,6 +68,7 @@ export default function Landing() {
       <StructuredData value={{
         "@context": "https://schema.org",
         "@graph": [
+          { "@type": "WebSite", "@id": "https://deployvera.com/#website", url: "https://deployvera.com/", name: "DeployVera", publisher: { "@id": "https://deployvera.com/#organization" }, inLanguage: ["tr", "en", "zh", "de", "fr"] },
         ],
       }} />
       <SiteFooter />

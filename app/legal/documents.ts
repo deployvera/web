@@ -20,6 +20,7 @@ export const COMPANY = {
 
 import type { Localized } from "../i18n/config";
 
+const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
 
 export type LegalSection = {
   heading: string;
@@ -42,9 +43,12 @@ export type LegalDocument = {
 export const LEGAL_DOCUMENTS: LegalDocument[] = [
   {
     slug: "terms-of-service",
+    title: L("Kullanıcı Sözleşmesi", "Terms of Service", "用户协议", "Bedingungen für die Erbringung von Dienstleistungen", "Conditions d'utilisation"),
+    short: L("Kullanıcı Sözleşmesi", "Terms of Service", "用户协议", "Bedingungen für die Erbringung von Dienstleistungen", "Conditions d'utilisation"),
     summary: L(
       "Hizmetlerin kullanımına ilişkin tarafların hak ve yükümlülüklerini düzenler.",
       "Sets out the rights and obligations of both parties when using our services.",
+      "规定双方在使用服务时的权利与义务。", "Legt die Rechte und Pflichten beider Parteien bei der Nutzung unserer Dienste fest.", "Énonce les droits et obligations des deux parties lorsqu'elles utilisent nos services.",
     ),
     updated: "15 Eylül 2026",
     sections: [
@@ -104,9 +108,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "privacy-policy",
+    title: L("Gizlilik Politikası", "Privacy Policy", "隐私政策", "Datenschutzerklärung", "Politique de confidentialité"),
+    short: L("Gizlilik Politikası", "Privacy Policy", "隐私政策", "Datenschutzerklärung", "Politique de confidentialité"),
     summary: L(
       "Hangi verileri, hangi amaçla topladığımızı ve nasıl koruduğumuzu açıklar.",
       "Explains what data we collect, why, and how we protect it.",
+      "说明我们收集哪些数据、用途以及如何保护。", "Erklärt, welche Daten wir erheben, warum und wie wir sie schützen.", "Explique les données que nous recueillons, pourquoi et comment nous les protégeons.",
     ),
     sections: [
       {
@@ -155,9 +162,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "kvkk-notice",
+    title: L("KVKK Aydınlatma Metni", "KVKK Privacy Notice", "KVKK 告知声明", "KVKK-Datenschutzhinweis", "Avis de confidentialité de KVKK"),
+    short: L("KVKK Aydınlatma Metni", "KVKK Notice", "KVKK 声明", "KVKK-Meldung", "Avis de KVKK"),
     summary: L(
       "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu aydınlatma metni.",
       "Data controller notice under Turkish Personal Data Protection Law No. 6698.",
+      "依据土耳其第 6698 号个人数据保护法的数据控制者告知。", "Mitteilung des für die Verarbeitung Verantwortlichen gemäß dem türkischen Datenschutzgesetz Nr. 6698.", "Avis au responsable du traitement en vertu de la loi turque no 6698 sur la protection des données à caractère personnel.",
     ),
     updated: "15 Eylül 2026",
     sections: [
@@ -233,9 +243,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "distance-sales-agreement",
+    title: L("Mesafeli Satış Sözleşmesi", "Distance Sales Agreement", "远程销售协议", "Fernabsatzvertrag", "Contrat de vente à distance"),
+    short: L("Mesafeli Satış Sözleşmesi", "Distance Sales", "远程销售协议", "Fernverkäufe", "Ventes à distance"),
     summary: L(
       "Elektronik ortamda kurulan satış ilişkisinin 6502 sayılı Kanun kapsamındaki koşulları.",
       "Terms of the sale concluded electronically under Turkish Law No. 6502.",
+      "依据土耳其第 6502 号法律，以电子方式订立的销售条款。", "Verkaufsbedingungen, die elektronisch nach türkischem Gesetz Nr. 6502 abgeschlossen werden.", "Conditions de vente conclues par voie électronique en vertu de la loi turque no 6502.",
     ),
     updated: "1 Eylül 2026",
     sections: [
@@ -277,9 +290,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "refund-policy",
+    title: L("İptal ve İade Koşulları", "Cancellation and Refund Policy", "取消与退款政策", "Annullierungs- und Rückerstattungspolitik", "Politique d'annulation et de remboursement"),
+    short: L("İptal ve İade", "Refunds", "退款政策", "Erstattungsbetrag", "Montant des restitutions"),
     summary: L(
       "Hizmet iptali, para iadesi ve istisnaların kapsamı.",
       "Service cancellation, refunds and the exclusions that apply.",
+      "服务取消、退款及适用的除外情形。", "Service-Storno, Rückerstattungen und die Ausschlüsse, die gelten.", "Annulation du service, remboursements et exclusions qui s'appliquent.",
     ),
     sections: [
       {
@@ -303,9 +319,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "delivery-and-provisioning",
+    title: L("Dijital Teslimat ve Kurulum Koşulları", "Digital Delivery and Provisioning", "数字交付与开通条款", "Digitale Lieferung und Bereitstellung", "Livraison et fourniture numériques"),
+    short: L("Teslimat ve Kurulum", "Delivery & Provisioning", "交付与开通", "Lieferung & Bereitstellung", "Livraison et fourniture"),
     summary: L(
       "Dijital hizmetin ne zaman, nasıl ve hangi koşullarda kullanıma açıldığını açıklar.",
       "Explains when and how the digital service is provisioned and made available.",
+      "说明数字服务何时、如何以及在何种条件下开通。", "Erklärt, wann und wie der digitale Dienst bereitgestellt und zur Verfügung gestellt wird.", "Explique quand et comment le service numérique est fourni et rendu disponible.",
     ),
     updated: "10 Eylül 2026",
     sections: [
@@ -337,9 +356,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "pre-information-form",
+    title: L("Mesafeli Satış Ön Bilgilendirme Formu", "Pre-contract Information Form", "远程销售合同前信息表", "Vorvertragliches Informationsformular", "Formulaire de renseignements précontrat"),
+    short: L("Ön Bilgilendirme Formu", "Pre-contract Information", "合同前信息", "Vorvertragliche Informationen", "Information préalable au contrat"),
     summary: L(
       "Sipariş öncesi satıcı, hizmet, toplam bedel, ifa ve başvuru yollarına ilişkin temel bilgiler.",
       "Key information about the seller, service, total price, performance and complaint channels before ordering.",
+      "下单前有关卖方、服务、总价、履行及申诉渠道的关键信息。", "Wichtige Informationen über den Verkäufer, Service, Gesamtpreis, Leistung und Beschwerdekanäle vor der Bestellung.", "Informations clés sur le vendeur, le service, le prix total, la performance et les canaux de plainte avant la commande.",
     ),
     updated: "10 Eylül 2026",
     sections: [
@@ -375,9 +397,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "cookie-policy",
+    title: L("Çerez Politikası", "Cookie Policy", "Cookie 政策", "Cookie-Richtlinie", "Politique relative aux cookies"),
+    short: L("Çerez Politikası", "Cookies", "Cookie 政策", "Cookies", "Cookies"),
     summary: L(
       "Sitede kullanılan çerez türleri ve tercihlerinizi nasıl yöneteceğiniz.",
       "The cookie types we use and how to manage your preferences.",
+      "本站使用的 Cookie 类型以及如何管理偏好。", "Die von uns verwendeten Cookie-Typen und wie Sie Ihre Präferenzen verwalten.", "Les types de cookies que nous utilisons et comment gérer vos préférences.",
     ),
     sections: [
       {
@@ -404,9 +429,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "sla",
+    title: L("Hizmet Seviyesi Hedefleri", "Service Level Targets", "服务水平目标", "Dienstleistungsebenen-Ziele", "Objectifs en matière de niveau de service"),
+    short: L("Hizmet Hedefleri", "Service Targets", "服务目标", "Dienstleistungsziele", "Objectifs de service"),
     summary: L(
       "Erişilebilirlik hedefi, ölçüm yöntemi ve kapsam dışı durumlar.",
       "Availability targets, measurement and exclusions.",
+      "可用性目标、衡量方法和排除情况。", "Verfügbarkeitsziele, Messungen und Ausschlüsse.", "Objectifs de disponibilité, mesures et exclusions.",
     ),
     updated: "1 Eylül 2026",
     sections: [
@@ -440,9 +468,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   },
   {
     slug: "acceptable-use",
+    title: L("Kabul Edilebilir Kullanım Politikası", "Acceptable Use Policy", "可接受使用政策", "Zulässige Nutzungsrichtlinie", "Politique d'utilisation acceptable"),
+    short: L("Kullanım Politikası", "Acceptable Use", "使用政策", "Annehmbare Verwendung", "Utilisation acceptable"),
     summary: L(
       "Paylaşımlı altyapıda yasak olan kullanım biçimleri ve kaynak sınırları.",
       "Prohibited uses and resource limits on our shared infrastructure.",
+      "共享架构上禁止的使用方式与资源限制。", "Verbotene Nutzungen und Ressourcengrenzen für unsere gemeinsame Infrastruktur.", "Les utilisations interdites et les limites de ressources de notre infrastructure partagée.",
     ),
     sections: [
       {

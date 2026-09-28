@@ -6,7 +6,12 @@ import { apiMessage, type ApiMessage } from "../api/errors";
 import PageShell from "../components/page-shell";
 import { COMPANY } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
+import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+export function meta({ matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  const description = copy[lang].lead;
+  return [{ title }, { name: "description", content: description }, canonicalTag("/contact"), ...ogTags({ title, description, path: "/contact", lang })];
 }
 
 const copy = {

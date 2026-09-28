@@ -87,6 +87,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
+        disabled={revalidator.state !== "idle"}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("prefs.language")}
@@ -107,6 +108,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                 aria-selected={option === lang}
                 onClick={() => {
                   setLang(option);
+                  revalidator.revalidate();
                   setOpen(false);
                   }
                 }}

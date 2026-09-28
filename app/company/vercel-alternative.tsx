@@ -4,6 +4,7 @@ import type { Route } from "./+types/vercel-alternative";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
 import { usePreferences } from "../i18n/context";
+import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
 const content = {
   tr: {
@@ -43,6 +44,22 @@ const content = {
     limitsHeading: "What DeployVera does not promise",
     ctaHeading: "Try DeployVera on a real project.",
   },
+ de: {
+    fitHeading: "Wann ist verwaltetes Docker die richtige Wahl?",
+    category: "Kategorie",
+    rows: [
+    ],
+    sources: "Vercel-Quellen:", dockerSource: "Unterstützung von Dockerfiles", pricingSource: "Preisgestaltung", deploymentsSource: "Bereitstellungen",
+    limitsHeading: "Was DeployVera nicht verspricht",
+  },
+ fr: {
+    fitHeading: "Quand choisir un hébergement Docker géré ?",
+    category: "Catégorie",
+    rows: [
+    ],
+    limitsHeading: "Ce que DeployVera ne promet pas",
+    ctaHeading: "Essayez DeployVera sur un vrai projet.",
+  },
   zh: {
     title: "DeployVera：定价清晰的 PaaS 与 Vercel 替代方案",
     description: "比较 DeployVera 与 Vercel 的 Docker 部署方式、资源限制、构建日志和月付套餐。",
@@ -65,8 +82,12 @@ const content = {
   },
 } as const;
 
+export function meta({ matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  const { title, description } = content[lang];
   return [
     { title }, { name: "description", content: description }, canonicalTag("/vercel-alternative"),
+    ...ogTags({ title, description, path: "/vercel-alternative", lang }),
   ];
 }
 

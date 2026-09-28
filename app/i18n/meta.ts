@@ -22,6 +22,12 @@ export const META: Record<string, MetaText> = {
     en: {
       description:
     },
+ de: {
+      description:
+    },
+ fr: {
+      description:
+    },
     zh: {
       description:
     },
@@ -29,21 +35,29 @@ export const META: Record<string, MetaText> = {
   login: {
     tr: { title: "Giriş Yap — DeployVera" },
     en: { title: "Sign in — DeployVera" },
+ de: { title: "Anmelden — DeployVera" },
+ fr: { title: "Connexion — DeployVera" },
     zh: { title: "登录 — DeployVera" },
   },
   register: {
     tr: { title: "Kayıt Ol — DeployVera" },
     en: { title: "Sign up — DeployVera" },
+ de: { title: "Registrieren — DeployVera" },
+ fr: { title: "Inscription — DeployVera" },
     zh: { title: "注册 — DeployVera" },
   },
   verifyOtp: {
     tr: { title: "Hesap Doğrulama — DeployVera" },
     en: { title: "Verify account — DeployVera" },
+ de: { title: "Prüfen des Kontos — DeployVera" },
+ fr: { title: "Vérifier le compte — DeployVera" },
     zh: { title: "账户验证 — DeployVera" },
   },
   forgot: {
     tr: { title: "Şifremi Unuttum — DeployVera" },
     en: { title: "Forgot password — DeployVera" },
+ de: { title: "Passwort vergessen — DeployVera" },
+ fr: { title: "Mot de passe oublié — DeployVera" },
     zh: { title: "忘记密码 — DeployVera" },
   },
   legal: {
@@ -57,6 +71,16 @@ export const META: Record<string, MetaText> = {
       description:
         "DeployVera terms of service, privacy policy, KVKK notice, distance sales agreement and other legal documents.",
     },
+ de: {
+      title: "Vereinbarungen und Politiken — DeployVera",
+      description:
+        "DeployVera Nutzungsbedingungen, Datenschutzerklärung, KVKK-Meldung, Fernabsatzvertrag und andere rechtliche Dokumente.",
+    },
+ fr: {
+      title: "Accords et politiques — DeployVera",
+      description:
+        "DeployVera conditions de service, politique de confidentialité, avis KVKK, contrat de vente à distance et autres documents juridiques.",
+    },
     zh: {
       title: "协议与政策 — DeployVera",
       description: "DeployVera 用户协议、隐私政策、KVKK 声明、远程销售协议及其他法律文件。",
@@ -65,61 +89,85 @@ export const META: Record<string, MetaText> = {
   dashboard: {
     tr: { title: "Panel — DeployVera" },
     en: { title: "Dashboard — DeployVera" },
+ de: { title: "Dashboard — DeployVera" },
+ fr: { title: "Tableau de bord — DeployVera" },
     zh: { title: "控制台 — DeployVera" },
   },
   services: {
     tr: { title: "Hizmetlerim — DeployVera" },
     en: { title: "My services — DeployVera" },
+ de: { title: "Meine Dienste — DeployVera" },
+ fr: { title: "Mes services — DeployVera" },
     zh: { title: "我的服务 — DeployVera" },
   },
   domains: {
     tr: { title: "Alan Adları — DeployVera" },
     en: { title: "Domains — DeployVera" },
+ de: { title: "Domänen — DeployVera" },
+ fr: { title: "Domaines — DeployVera" },
     zh: { title: "域名 — DeployVera" },
   },
   invoices: {
     tr: { title: "Faturalar — DeployVera" },
     en: { title: "Invoices — DeployVera" },
+ de: { title: "Rechnungen — DeployVera" },
+ fr: { title: "Factures — DeployVera" },
     zh: { title: "账单 — DeployVera" },
   },
   support: {
     tr: { title: "Destek — DeployVera" },
     en: { title: "Support — DeployVera" },
+ de: { title: "Unterstützung — DeployVera" },
+ fr: { title: "Soutien — DeployVera" },
     zh: { title: "支持 — DeployVera" },
   },
   feedback: {
     tr: { title: "Geri Bildirim — DeployVera" },
     en: { title: "Feedback — DeployVera" },
+ de: { title: "Rückkopplung — DeployVera" },
+ fr: { title: "Commentaires — DeployVera" },
     zh: { title: "反馈 — DeployVera" },
   },
   profile: {
     tr: { title: "Profil — DeployVera" },
     en: { title: "Profile — DeployVera" },
+ de: { title: "Profil — DeployVera" },
+ fr: { title: "Profil — DeployVera" },
     zh: { title: "个人资料 — DeployVera" },
   },
   settings: {
     tr: { title: "Ayarlar — DeployVera" },
     en: { title: "Settings — DeployVera" },
+ de: { title: "Einstellungen — DeployVera" },
+ fr: { title: "Paramètres — DeployVera" },
     zh: { title: "设置 — DeployVera" },
   },
   deployments: {
     tr: { title: "Dağıtımlar — DeployVera" },
     en: { title: "Deployments — DeployVera" },
+ de: { title: "Einsatzmöglichkeiten — DeployVera" },
+ fr: { title: "Déploiement — DeployVera" },
     zh: { title: "部署 — DeployVera" },
   },
   domainRegister: {
     tr: { title: "Alan Adı Kaydet — DeployVera" },
     en: { title: "Register a Domain — DeployVera" },
+ de: { title: "Eine Domain registrieren — DeployVera" },
+ fr: { title: "Enregistrer un domaine — DeployVera" },
     zh: { title: "注册域名 — DeployVera" },
   },
   order: {
     tr: { title: "Yeni Hizmet Al — DeployVera" },
     en: { title: "Add a Service — DeployVera" },
+ de: { title: "Einen Dienst hinzufügen — DeployVera" },
+ fr: { title: "Ajouter un service — DeployVera" },
     zh: { title: "新增服务 — DeployVera" },
   },
   notFound: {
     tr: { title: "Belge bulunamadı — DeployVera" },
     en: { title: "Document not found — DeployVera" },
+ de: { title: "Nicht gefundenes Dokument — DeployVera" },
+ fr: { title: "Document introuvable — DeployVera" },
     zh: { title: "未找到文件 — DeployVera" },
   },
 };
@@ -150,6 +198,8 @@ const OG_IMAGE: Record<Language, string> = {
 const OG_LOCALE: Record<Language, string> = {
   tr: "tr_TR",
   en: "en_US",
+ de: "de_DE",
+ fr: "fr_FR",
   zh: "zh_CN",
 };
 

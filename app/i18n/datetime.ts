@@ -22,6 +22,8 @@ const LOCALES: Record<Language, string> = {
   tr: "tr-TR",
   en: "en-US",
   zh: "zh-CN",
+  de: "de-DE",
+  fr: "fr-FR",
 };
 
 const locale = (lang: Language) => LOCALES[lang] ?? "tr-TR";
@@ -106,6 +108,7 @@ export function formatRelative(
 /** Saniyeyi "1 sa 12 dk" gibi süreye çevirir (derleme süreleri için). */
 export function formatDuration(seconds: number | null | undefined, lang: Language): string {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "—";
+  const labels = lang === "de" ? ["Std.", "Min.", "Sek."] : lang === "fr" ? ["h", "min", "s"] : lang === "en" ? ["h", "min", "sec"] : lang === "zh" ? ["小时", "分钟", "秒"] : ["sa", "dk", "sn"];
   if (seconds < 60) return `${Math.round(seconds)} ${labels[2]}`;
 
   const minutes = Math.floor(seconds / 60);

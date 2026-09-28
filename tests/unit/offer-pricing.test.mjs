@@ -32,6 +32,7 @@ test("annual quotes charge twelve months and match API period-level rounding", (
 });
 
 test("every supported locale has non-empty offer terms", () => {
+  for (const lang of ["tr", "en", "zh", "de", "fr"]) {
     const copy = offerCopy(lang);
     assert.ok(copy.taxNote.length > 20);
     assert.ok(copy.trialRenewal("129").includes("129"));

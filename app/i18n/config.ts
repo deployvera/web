@@ -1,3 +1,4 @@
+export const LANGUAGES = ["tr", "en", "zh", "de", "fr"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "tr";
 
@@ -5,6 +6,8 @@ export const LANGUAGE_LABELS: Record<Language, { name: string; short: string }> 
   tr: { name: "Türkçe", short: "TR" },
   en: { name: "English", short: "EN" },
   zh: { name: "中文", short: "ZH" },
+  de: { name: "Deutsch", short: "DE" },
+  fr: { name: "Français", short: "FR" },
 };
 
 export const THEMES = ["light", "dark", "system"] as const;
@@ -19,6 +22,8 @@ export const DEFAULT_THEME: Theme = "system";
 export const LANGUAGE_COOKIE = "deployvera_lang";
 export const THEME_COOKIE = "deployvera_theme";
 
+/** Yerel metinler beş dili içerir; eski API verilerinde yeni diller isteğe bağlıdır. */
+export type Localized = Record<"tr" | "en" | "zh", string> & Partial<Record<"de" | "fr", string>>;
 
 /**
  * Sayı/tarih biçimlendirmesi için BCP-47 kodları. Tek kaynak: hem fiyatlar
@@ -30,6 +35,8 @@ export const LOCALES: Record<Language, string> = {
   tr: "tr-TR",
   en: "en-US",
   zh: "zh-CN",
+  de: "de-DE",
+  fr: "fr-FR",
 };
 
 /** Dile göre sayı biçimlendirir. */

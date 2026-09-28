@@ -4,7 +4,12 @@ import type { Route } from "./+types/security";
 import PageShell from "../components/page-shell";
 import { COMPANY } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
+import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+export function meta({ matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  const description = copy[lang].lead;
+  return [{ title }, { name: "description", content: description }, canonicalTag("/security"), ...ogTags({ title, description, path: "/security", lang })];
 }
 
 const copy = {
@@ -53,6 +58,39 @@ const copy = {
     privacyCta: "Read privacy policy",
     technical: "Technical reporting details for security researchers are available in security.txt.",
     technicalLink: "Technical reporting details",
+  },
+ de: {
+    eyebrow: "SICHERHEITSZENTRUM",
+    title: "Ihr Konto und Ihr Projekt sicher zu halten, ist eine gemeinsame Anstrengung.",
+    lead: "DeployVera betreibt Infrastruktur- und Zugriffskontrollen; starke Passwörter, Zwei-Faktor-Authentifizierung und Schutz Ihrer Geheimnisse bleiben in Ihren Händen.",
+    protectTitle: "Schützen Sie Ihr Konto",
+    protect: [
+      ["Verwenden Sie ein einzigartiges, starkes Passwort", "Verwenden Sie Ihr DeployVera-Passwort nicht anderswo; verwenden Sie, wenn möglich, einen Passwort-Manager."],
+      ["Verifizierungscodes niemals teilen", "Support wird nie nach Ihrem Passwort, TOTP-Code oder Token fragen."],
+      ["Halten Sie Geheimnisse aus Ihrem Repository heraus", "Verwenden Sie Umgebungsvariablen für Passwörter und API-Schlüssel und drehen Sie sie, wenn Sie die Exposition vermuten."],
+    ],
+    controls: [
+      "Der Traffic zwischen Anwendung und Panel nutzt verschlüsselte Verbindungen.",
+    ],
+    reportTitle: "Haben Sie etwas Verdächtiges bemerkt?",
+    reportCta: "Sicherheitsteam kontaktieren",
+  },
+ fr: {
+    eyebrow: "CENTRE DE SÉCURITÉ",
+    lead: "DeployVera exploite l'infrastructure et les contrôles d'accès; les mots de passe forts, l'authentification à deux facteurs et la protection de vos secrets restent entre vos mains.",
+    protectTitle: "Protégez votre compte",
+    protect: [
+      ["Utilisez un mot de passe unique et fort", "N'utilisez pas votre mot de passe DeployVera ailleurs; utilisez un gestionnaire de mots de passe lorsque c'est possible."],
+      ["Ne jamais partager les codes de vérification", "Le support ne demandera jamais votre mot de passe, code TOTP, ou jeton d'accès."],
+    ],
+    controlsTitle: "Contrôles que nous appliquons sur la plateforme",
+    controls: [
+      "Le trafic entre l'application et le panneau utilise des connexions cryptées.",
+      "Les actions sensibles sont protégées par des contrôles de rôle et de vérification supplémentaires.",
+      "Les événements de sécurité et de gestion sont enregistrés afin qu'ils puissent être examinés.",
+    ],
+    reportCta: "Contacter l’équipe de sécurité",
+    privacyCta: "Lire la politique de confidentialité",
   },
   zh: {
     eyebrow: "安全中心",

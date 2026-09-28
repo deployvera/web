@@ -4,7 +4,13 @@ import PageShell from "../components/page-shell";
 import { api } from "../api/client";
 import { useApi } from "../api/use-api";
 import { usePreferences } from "../i18n/context";
+import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+export function meta({ matches }: Route.MetaArgs) {
+  const lang = langFromMatches(matches);
+  const title = `${copy[lang].title} — DeployVera`;
+  const description = copy[lang].lead;
+  return [{ title }, { name: "description", content: description }, canonicalTag("/status"), ...ogTags({ title, description, path: "/status", lang })];
 }
 
 const copy = {
@@ -19,6 +25,7 @@ export default function Status() {
   const state = useApi(() => api.health(), []);
   const ok = Boolean(state.data) && !state.error;
   const checkedAt = state.data?.timestamp ? new Date(state.data.timestamp) : state.lastLoadedAt ? new Date(state.lastLoadedAt) : null;
+  const checkedLabel = checkedAt ? new Intl.DateTimeFormat(lang === "de" ? "de-DE" : lang === "fr" ? "fr-FR" : lang === "zh" ? "zh-CN" : lang === "en" ? "en-GB" : "tr-TR", { dateStyle: "medium", timeStyle: "medium" }).format(checkedAt) : null;
 
   return (
     <PageShell>
