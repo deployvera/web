@@ -161,11 +161,17 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await context.close();
 });
 
+test("landing footer imzası kırpılmadan kendi alanına sığar", async ({ page }) => {
   await page.goto("/");
   const wordmark = page.locator("[data-scroll-wordmark]");
   await wordmark.scrollIntoViewIfNeeded();
   await expect(wordmark).toBeVisible();
   await expect(wordmark).toContainText("DeployVera");
+  const fits = await wordmark.evaluate(node => {
+    const word = node.getBoundingClientRect();
+    const box = node.parentElement!.getBoundingClientRect();
+  });
+  expect(fits).toBe(true);
 });
 
 test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
@@ -186,6 +192,7 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
   await page.goto("/");
@@ -378,11 +385,14 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await mockCatalog(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr");
+  await expect(page.getByRole("button", { name: /Akıcı kaydırma/ })).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
   for (const width of [1440, 390, 375]) {
     await expect(page.locator("h1")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
     expect(response.status()).toBe(200);
@@ -492,4 +502,33 @@ test("service reference, temporary Compass access and PHP selection are discover
   await php.selectOption("8.3");
   await expect(php).toHaveValue("8.3");
   await expect(php).toHaveCount(0);
+});
+
+
+  await mockCatalog(page);
+  await page.goto("/tr");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+});
+
+  await mockCatalog(page);
+  await page.goto("/tr");
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
+    for (const width of [375, 1440, 2300]) {
+      await page.setViewportSize({ width, height: 900 });
+      await cta.scrollIntoViewIfNeeded();
+      await expect(cta).toBeVisible();
+      const box = await cta.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      const wordmark = page.locator("[data-scroll-wordmark]");
+      await wordmark.scrollIntoViewIfNeeded();
+      const word = await wordmark.boundingBox();
+      const parent = await page.locator(".footer-wordmark").boundingBox();
+      expect(word!.x).toBeGreaterThanOrEqual(parent!.x);
+      expect(word!.x + word!.width).toBeLessThanOrEqual(parent!.x + parent!.width);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  }
 });
