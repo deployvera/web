@@ -178,8 +178,9 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
-  }
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
@@ -360,21 +361,34 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await mockCatalog(page);
+  await page.goto("/tr");
+  await expect(page.locator("h1")).toHaveCount(1);
 });
 
+test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, context }) => {
   await context.addCookies([{ name: "deployvera_theme", value: "light", url: test.info().project.use.baseURL! }]);
   await mockCatalog(page);
   await page.goto("/tr");
+  await page.getByRole("radio", { name: "Koyu", exact: true }).click();
   await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("radio", { name: "Sistem", exact: true }).click();
 });
 
+test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async ({ page }) => {
   await mockCatalog(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr");
+  for (const width of [1440, 390, 375]) {
+    await expect(page.locator("h1")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 });
 
+    expect(response.status()).toBe(200);
+    expect((html.match(/<h1\b/g) || []).length).toBe(1);
+    expect(html).toContain('rel="canonical"');
+    expect(html).not.toContain('content="noindex');
   }
 });
 
