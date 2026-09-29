@@ -54,6 +54,8 @@ type SocialLink = {
 
   const subscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const email = String(new FormData(form).get("email") ?? "").trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       setNewsletterState("invalid");
       return;
@@ -61,6 +63,7 @@ type SocialLink = {
     setNewsletterState("pending");
     try {
       setNewsletterState("success");
+      form.reset();
     }
   };
 
@@ -73,6 +76,8 @@ type SocialLink = {
               <input
                 id="newsletter-email"
                 type="email"
+                name="email"
+                onChange={() => setNewsletterState("idle")}
                 autoComplete="email"
                 placeholder={t("auth.emailPlaceholder")}
                 aria-invalid={newsletterState === "invalid" ? true : undefined}

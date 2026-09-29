@@ -16,6 +16,8 @@ import {
   type Localized,
   type Theme,
 } from "./config";
+import type { Dictionary, TranslationKey } from "./translations";
+import { tr as fallback } from "./base-tr";
 import { formatDuration } from "./datetime";
 
 type PreferencesValue = {
@@ -40,12 +42,15 @@ function writeCookie(name: string, value: string) {
 export function PreferencesProvider({
   initialLang,
   initialTheme,
+  dictionary,
   children,
 }: {
   initialLang: Language;
   initialTheme: Theme;
+  dictionary?: Partial<Dictionary>;
   children: ReactNode;
 }) {
+  const lang = initialLang;
   const [theme, setThemeState] = useState<Theme>(initialTheme);
 
   // İlk ziyarette sunucu tarayıcının Accept-Language başlığından seçim
@@ -70,6 +75,7 @@ export function PreferencesProvider({
   }, []);
 
   const value = useMemo<PreferencesValue>(() => {
+    const texts: Partial<Dictionary> = dictionary ?? fallback;
     return {
       lang,
       setLang,
@@ -87,6 +93,7 @@ export function PreferencesProvider({
         return text;
       },
     };
+  }, [lang, theme, setLang, setTheme, dictionary]);
 
   return (
     <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>

@@ -6,9 +6,11 @@ import { manageEn, manageTr, manageZh, manageDe, manageFr } from "./translations
  * Arayüz metinleri. Anahtarlar `bolum.alan` biçiminde.
  * Türkçe sözlük referanstır; diğer diller aynı anahtar kümesini kullanır.
  */
+import { tr } from "./base-tr";
 
 
 export type TranslationKey = keyof typeof trAll;
+export type Dictionary = Record<TranslationKey, string>;
 
 const en: Dictionary = {
   ...panelEn,

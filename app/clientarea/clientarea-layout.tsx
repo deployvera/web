@@ -64,6 +64,7 @@ const NAV_SECTIONS: Array<{
                 return (
                   <li key={item.to}>
                     <NavLink
+                      prefetch="intent"
                       to={item.to}
                       end={item.end}
                       onClick={onNavigate}

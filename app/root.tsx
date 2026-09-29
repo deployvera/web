@@ -11,6 +11,8 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import appStyles from "./app.css?inline";
+import { dictionaryFor } from "./i18n/dictionary.server";
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,
@@ -52,6 +54,8 @@ export function loader({ request }: Route.LoaderArgs) {
   }
 
   return {
+    lang,
+    dictionary: dictionaryFor(lang),
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
     sessionUser,
   };
@@ -111,12 +115,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Paint SSR content without a second render-blocking request for base styles. */}
+        <style dangerouslySetInnerHTML={{ __html: appStyles }} />
         <Links />
         {/* JavaScript kapalıyken giriş animasyonları içeriği gizlemesin */}
         <noscript>
         </noscript>
       </head>
       <body>
+        <PreferencesProvider initialLang={lang} initialTheme={theme} dictionary={data?.dictionary}>
         </PreferencesProvider>
         <ScrollRestoration />
         <Scripts />

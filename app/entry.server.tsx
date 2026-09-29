@@ -42,6 +42,19 @@ export default function handleRequest(
   const nonce = randomBytes(16).toString("base64");
   responseHeaders.set("Content-Security-Policy", documentCsp(nonce, responseHeaders.get("Content-Security-Policy")));
 
+  // Start render-blocking styles from the response headers, before React's
+  // modulepreload hints can compete for bandwidth on a slow connection.
+  if (import.meta.env.PROD) {
+    const styles = new Set(routerContext.staticHandlerContext.matches.flatMap(
+      match => routerContext.manifest.routes[match.route.id]?.css ?? [],
+    ));
+    for (const href of styles) responseHeaders.append("Link", `<${href}>; rel=preload; as=style; fetchpriority=high`);
+
+    const hasSessionHint = /(?:^|;\s*)deployvera_user=/.test(request.headers.get("Cookie") ?? "");
+    if (request.method === "GET" && responseStatusCode === 200 && marketingPage && !hasSessionHint && !request.headers.has("Authorization")) {
+    }
+  }
+
   if (request.method.toUpperCase() === "HEAD") {
     return new Response(null, { status: responseStatusCode, headers: responseHeaders });
   }

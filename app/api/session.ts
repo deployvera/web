@@ -22,6 +22,8 @@ import type { ApiUser } from "./client";
  */
 
 /** Panelde gösterilen asgari kullanıcı bilgisi. */
+import { clearReadCache } from "./read-cache";
+
 export type SessionUser = {
   id: string;
   email: string;
@@ -53,6 +55,7 @@ let accessTokenExpiresAt = 0;
 const EXPIRY_MARGIN_MS = 30_000;
 
 export function setAccessToken(token: string, expiresInSeconds: number) {
+  if (token !== accessToken) clearReadCache();
   accessToken = token;
   accessTokenExpiresAt = Date.now() + expiresInSeconds * 1000;
 }
@@ -71,6 +74,7 @@ export function millisUntilRefresh(): number {
 }
 
 export function clearAccessToken() {
+  clearReadCache();
   accessToken = null;
   accessTokenExpiresAt = 0;
 }

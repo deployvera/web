@@ -40,16 +40,22 @@ type RevealProps = {
  */
 export default function Reveal({ children, delay = 0, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    // SSR and the first viewport stay visible even before JavaScript arrives.
+    if (el.getBoundingClientRect().top < window.innerHeight ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const observer = getRevealObserver();
     if (!observer) {
       setVisible(true);
       return;
     }
+    setVisible(false);
     const observedElement = el;
     const activeObserver = observer;
 
@@ -90,6 +96,7 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
   return (
     <div
       ref={ref}
+      className={`reveal ${visible ? "is-visible" : "is-pending"} ${className}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

@@ -21,6 +21,7 @@
  * kullanıcıya gösterilmez, çeviriler koda göre seçilir.
  */
 
+import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
 import {
   adoptSession,
   forgetSession,
@@ -288,6 +289,7 @@ export function ensureAccessToken(force = false): Promise<boolean> {
   return refreshInFlight;
 }
 
+async function requestUncached<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
@@ -313,6 +315,19 @@ export function ensureAccessToken(force = false): Promise<boolean> {
 
     return rawRequest<T>(path, { ...options, retry: true });
   }
+}
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    clearReadCache();
+    try { return await requestUncached<T>(path, options); }
+    finally { clearReadCache(); }
+  }
+  const ttl = readCacheTtl(path, Boolean(options.auth));
+  if (typeof window === "undefined" || !ttl) return requestUncached<T>(path, options);
+  if (options.auth && !getAccessToken()) await ensureAccessToken();
+  const token = options.auth ? getAccessToken() : null;
+  if (options.auth && !token) return requestUncached<T>(path, options);
+  return cachedRead(`${token ?? "public"}:${path}`, ttl, () => requestUncached<T>(path, options));
 }
 
 /**

@@ -140,6 +140,9 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                   setLang(option);
                   revalidator.revalidate();
                   setOpen(false);
+                  if (["/", "/tr", "/en", "/zh"].includes(pathname)) {
+                    void navigate({ tr: "/tr", en: "/en", zh: "/zh", de: "/", fr: "/" }[option]);
+                  }
                   }
                 }}
                 className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-elev ${

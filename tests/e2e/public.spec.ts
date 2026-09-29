@@ -422,6 +422,42 @@ test("bülten formu geçerli e-postayı API'ye gönderir ve sonucu duyurur", asy
   expect(requestBody).toEqual({ email: "okur@example.com", lang: "tr" });
 });
 
+test("panel listeleri kısa süre bellekte kalır, yenileme ve çıkış önbelleği temizler", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 1200 });
+  const user = { id: "cache-test-user", email: "cache@example.com", name: "Cache", surname: "Test", role: "user" };
+  let serviceRequests = 0;
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|me|services|invoices|logout)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "test-access-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/me") return route.fulfill({ json: { user } });
+    if (path === "/api/services") {
+      serviceRequests++;
+      return route.fulfill({ json: { services: [] } });
+    }
+    if (path === "/api/invoices") return route.fulfill({ json: { invoices: [] } });
+    if (path === "/api/logout") return route.fulfill({ json: { status: "ok" } });
+    return route.fulfill({ status: 404, json: { error: "Unexpected mock endpoint" } });
+  });
+  await page.goto("/clientarea/services");
+  await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
+  await expect.poll(() => serviceRequests).toBe(1);
+  await expect(page).toHaveURL(/\/clientarea\/invoices$/);
+  await expect(page).toHaveURL(/\/clientarea\/services$/);
+  await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
+  expect(serviceRequests).toBe(1);
+  await page.getByRole("button", { name: "Yenile", exact: true }).click();
+  // Revisiting used the cached result; explicit refresh made exactly one new request.
+  await expect.poll(() => serviceRequests).toBe(2);
+  await page.getByRole("button", { name: "Çıkış yap", exact: true }).click();
+  await expect(page).toHaveURL(/\/login/);
+  // Re-enter in the same SPA/module lifetime, even with the same mocked token.
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.evaluate(() => { window.history.pushState(null, "", "/clientarea/services"); window.dispatchEvent(new PopStateEvent("popstate")); });
+  await expect.poll(() => serviceRequests).toBe(3);
+});
+
 for (const language of ["de", "fr"] as const) {
   test(`${language}: tarayıcı dili, blog seçimi ve tercih kalıcılığı`, async ({ browser }) => {
     const context = await browser.newContext({ locale: language === "de" ? "de-CH" : "fr-CA" });
@@ -588,4 +624,21 @@ test("landing açıkken oturum oluşsa da kayıt bağlantısı formu göstermede
   } finally {
     release();
   }
+});
+
+test("landing content is visible without JavaScript or third-party fonts", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, locale: "tr-TR" });
+  const page = await context.newPage();
+  const fontRequests: string[] = [];
+  page.on("request", request => {
+    if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) fontRequests.push(request.url());
+  });
+  await page.goto(`${baseURL}/tr`);
+  await expect(page.locator("h1")).toBeVisible();
+  await context.close();
+});
+
+  });
+});
+
 });

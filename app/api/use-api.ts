@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HostingApiError } from "./client";
 import { apiMessage, type ApiMessage } from "./errors";
+import { clearReadCache } from "./read-cache";
 
 /**
  * Panel sayfalarının veri çekme kancası.
@@ -57,6 +58,10 @@ export function useApi<T>(
   // taze olduğunu görebilsin, elle mi otomatik mi geldiği fark etmesin.
   const setData = useCallback((value: T) => {
   }, []);
+
+  const reload = useCallback(async () => {
+    clearReadCache();
+  }, [load]);
 
 }
 

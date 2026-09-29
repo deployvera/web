@@ -49,7 +49,6 @@ type AuthShellProps = {
         </div>
       </div>
 
-        </div>
             </p>
           </blockquote>
               </li>
