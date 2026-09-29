@@ -532,3 +532,11 @@ test("service reference, temporary Compass access and PHP selection are discover
     }
   }
 });
+
+  await mockCatalog(page);
+  await page.goto("/tr");
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
