@@ -14,6 +14,13 @@ import PasswordChangeStep from "./password-change-step";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
+import { authDestination, withNext } from "./next-path";
+
+import { guestLoader } from "./guest-loader.server";
+
+export function loader(args: Route.LoaderArgs) {
+  return guestLoader(args);
+}
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("login", langFromMatches(matches));
@@ -22,6 +29,7 @@ export function meta({ matches }: Route.MetaArgs) {
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const next = authDestination(searchParams);
 
   // Doğrulama ekranından dönüldüğünde e-posta hazır gelir.
   const [email, setEmail] = useState(searchParams.get("email") ?? "");

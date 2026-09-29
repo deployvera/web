@@ -8,6 +8,13 @@ import { formatPrice } from "../data/plans";
 import { useApi } from "../api/use-api";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
+import { authDestination, withNext } from "./next-path";
+
+import { guestLoader } from "./guest-loader.server";
+
+export function loader(args: Route.LoaderArgs) {
+  return guestLoader(args);
+}
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("register", langFromMatches(matches));
@@ -61,6 +68,7 @@ export default function Signup() {
     if (!signupPlans.some((plan) => plan.id === planId)) setPlanId(NO_PLAN);
   }, [catalog.data, planId, signupPlans]);
 
+  const intendedNext = authDestination(searchParams, planId);
 
 
 
@@ -68,8 +76,8 @@ export default function Signup() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-
-    }
+    setErrors(nextErrors);
+    setFormError(null);
 
     setPending(true);
 

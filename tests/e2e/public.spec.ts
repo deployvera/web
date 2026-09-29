@@ -540,3 +540,52 @@ test("service reference, temporary Compass access and PHP selection are discover
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+const SESSION_HINT = encodeURIComponent(JSON.stringify({ id: "e2e-user", email: "user@example.com", name: "Test", surname: "User", role: "user" }));
+
+test("oturum ipucuyla login ve register form çizmeden sunucudan panele yönlenir", async ({ request }) => {
+  for (const [path, target] of [
+    ["/login", "/clientarea"],
+    ["/register", "/clientarea"],
+    ["/register?category=container&plan=container-standard&period=yearly", "/clientarea/order?category=container&plan=container-standard&period=yearly"],
+    ["/login?next=%2Fclientarea%2Fservices", "/clientarea/services"],
+    ["/login?next=https%3A%2F%2Fexample.com", "/clientarea"],
+  ]) {
+    const response = await request.get(path, { headers: { Cookie: `deployvera_user=${SESSION_HINT}` }, maxRedirects: 0 });
+    expect(response.status()).toBe(302);
+    expect(response.headers().location).toBe(target);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(await response.text()).not.toContain('type="password"');
+  }
+  const anonymous = await request.get("/login", { headers: { Cookie: "deployvera_user=broken" }, maxRedirects: 0 });
+  expect(anonymous.status()).toBe(200);
+  expect(await anonymous.text()).toContain('type="password"');
+});
+
+test("süresi dolmuş oturum ipucu giriş yönlendirme döngüsü oluşturmaz", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "deployvera_user", value: SESSION_HINT, url: baseURL! }]);
+  let refreshes = 0;
+  await page.route("**/api/refresh-token", async route => {
+    refreshes++;
+    await route.fulfill({ status: 401, json: { status: "error", code: "INVALID_REFRESH", message: "Session expired" } });
+  });
+  await page.goto("/register?pilot=design-partner");
+  await expect(page).toHaveURL(/\/login\?reason=expired/);
+  await expect(page.getByLabel("Şifre", { exact: true })).toBeVisible();
+});
+
+test("landing açıkken oturum oluşsa da kayıt bağlantısı formu göstermeden yönlenir", async ({ page, baseURL }) => {
+  await mockCatalog(page);
+  await page.goto("/tr");
+  await page.context().addCookies([{ name: "deployvera_user", value: SESSION_HINT, url: baseURL! }]);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/refresh-token", async route => { await gate; await route.abort(); });
+  try {
+    await page.getByRole("navigation").getByRole("link", { name: "Kayıt Ol", exact: true }).click();
+    await expect(page).toHaveURL(/\/clientarea$/);
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  } finally {
+    release();
+  }
+});
