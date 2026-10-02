@@ -149,6 +149,7 @@ type RequestOptions = {
 
 
 
+
 };
 
 };
@@ -875,6 +876,22 @@ export type AdminDeployment = {
   plan_id: string;
   service_label: string | null;
   source_provider?: string | null;
+};
+
+export type AdminDatabase = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  name: string;
+  engine: string;
+  source: "MANAGED" | "DEPLOYMENT" | "CONNECTION";
+  service_id: string | null;
+  service_label: string | null;
+  service_status: string | null;
+  deployment_id: string | null;
+  deployment_name: string | null;
+  status: string;
+  created_at: string;
 };
 
 export type AdminDeploymentContext = {
@@ -1730,8 +1747,11 @@ export const api = {
       { auth: true, unlock: true },
     ),
 
-      { auth: true, unlock: true },
+  adminDatabases: () =>
+      "/admin/databases", { auth: true, unlock: true },
     ),
+
+      { auth: true, unlock: true },
 
   adminDeploymentLogs: (id: string, lines = 300) =>
     request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
