@@ -69,6 +69,8 @@ export function apiMessage(error: unknown): ApiMessage {
     case "REPO_REQUIRED":
       return { key: "err.repoInvalid" };
     case "REPO_HOST_FORBIDDEN":
+    case "INTERNAL_GIT_ACCESS_FORBIDDEN":
+    case "ADMIN_PRIVATE_SOURCE_FORBIDDEN":
       return { key: "err.repoHostForbidden" };
     case "DEPLOYMENT_NAME_INVALID":
       return { key: "err.deploymentNameInvalid" };
