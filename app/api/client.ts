@@ -1613,6 +1613,7 @@ export const api = {
 
   adminMobileDevicePairing: () =>
     request<{ pairing: { code: string; expiresAt: string } }>("/admin/mobile-devices/pairing", {
+      method: "POST",
       auth: true,
       unlock: true,
       reauth: true,
