@@ -1060,21 +1060,6 @@ export type LoginEvent = {
 const intent = (method: string, path: string): ReauthIntent => ({ method, path });
 
 export const adminActionIntent = {
-  userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
-  userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
-  complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
-  designPartnerPilot: (id: string) => intent("POST", `/admin/users/${id}/design-partner-pilot`),
-  identityDisclosure: (id: string) => intent("POST", `/admin/users/${id}/identity-disclosure`),
-  deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
-  deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
-    intent("POST", `/admin/deployments/${id}/${action}`),
-  planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
-  serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
-  invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
-  invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
-  invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
-  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
-  ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
 };
 
 };
@@ -1610,8 +1595,26 @@ export const api = {
     request<AdminCustomerWorkspace>(`/admin/users/${id}/workspace`, {
       auth: true,
       unlock: true,
+    }),
+
+  adminCreateCustomerDeployment: (userId: string, serviceId: string, input: NewDeploymentInput) =>
+    request<{ deployment: ApiDeployment }>(`/admin/users/${userId}/deployments`, {
+      body: { ...input, serviceId },
+      auth: true,
+      unlock: true,
       reauth: true,
     }),
+
+  adminUpdateDeploymentSource: (
+    id: string,
+    input: Pick<NewDeploymentInput, "name" | "repoUrl" | "branch">,
+  ) => request<{ deployment: ApiDeployment }>(`/admin/deployments/${id}/source`, {
+    method: "PATCH",
+    body: input,
+    auth: true,
+    unlock: true,
+    reauth: true,
+  }),
 
   adminSetUserStatus: (id: string, status: string) =>
     request<{ status: string }>(`/admin/users/${id}/status`, {
