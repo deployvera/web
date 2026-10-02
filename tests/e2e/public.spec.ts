@@ -363,7 +363,6 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await page.goto("/#plans");
-  await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
 
@@ -583,6 +582,7 @@ test("oturum ipucuyla login ve register form çizmeden sunucudan panele yönleni
   for (const [path, target] of [
     ["/login", "/clientarea"],
     ["/register", "/clientarea"],
+    ["/register?pilot=design-partner", "/clientarea/support?new=1&pilot=design-partner"],
     ["/register?category=container&plan=container-standard&period=yearly", "/clientarea/order?category=container&plan=container-standard&period=yearly"],
     ["/login?next=%2Fclientarea%2Fservices", "/clientarea/services"],
     ["/login?next=https%3A%2F%2Fexample.com", "/clientarea"],
@@ -608,6 +608,7 @@ test("süresi dolmuş oturum ipucu giriş yönlendirme döngüsü oluşturmaz", 
   await page.goto("/register?pilot=design-partner");
   await expect(page).toHaveURL(/\/login\?reason=expired/);
   await expect(page.getByLabel("Şifre", { exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/clientarea/support?new=1&pilot=design-partner");
 });
 
 test("landing açıkken oturum oluşsa da kayıt bağlantısı formu göstermeden yönlenir", async ({ page, baseURL }) => {

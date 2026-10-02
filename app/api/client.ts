@@ -255,6 +255,7 @@ export function onSessionLost(handler: SessionLostHandler | null) {
  */
 let refreshInFlight: Promise<boolean> | null = null;
 
+async function performRefresh(): Promise<boolean> {
   try {
       method: "POST",
     adoptSession(
@@ -1089,6 +1090,7 @@ export const adminActionIntent = {
   ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
   ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
   billingCron: () => intent("POST", "/admin/cron/run"),
+  mobileDevicePairing: () => intent("POST", "/admin/mobile-devices/pairing"),
 };
 
 export const databaseReauthIntent = {
@@ -1127,6 +1129,13 @@ export const api = {
 
   designPartnerPilot: () =>
     request<{ pilot: DesignPartnerPilotStatus }>("/design-partner-pilot"),
+
+  claimDesignPartnerPilot: (input: {
+    projectName: string;
+    repoUrl: string;
+    stack?: string;
+    targetLaunchDate?: string;
+  }) => request<{ pilot: DesignPartnerPilot; service: AdminService }>("/design-partner-pilot/claim", { body: input }),
 
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
@@ -1601,6 +1610,13 @@ export const api = {
 
   adminLock: () =>
     request<{ status: string }>("/admin/lock", { method: "POST", auth: true }),
+
+  adminMobileDevicePairing: () =>
+    request<{ pairing: { code: string; expiresAt: string } }>("/admin/mobile-devices/pairing", {
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
   adminOverview: () =>
       auth: true,

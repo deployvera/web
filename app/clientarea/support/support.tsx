@@ -1,5 +1,6 @@
 import type { Route } from "./+types/support";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { CheckCircle2, Clock, MessageCircle, MessageSquarePlus, Send } from "lucide-react";
 import { api, type ApiDeployment, type ApiService, type ApiTicket, type TicketDepartment, type TicketPriority } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
@@ -23,21 +24,44 @@ const badgeStatus = (status: ApiTicket["status"]) => status === "CLOSED" ? "clos
 
 export default function Support() {
   const { t, pick } = usePreferences();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const pilotApplication = searchParams.get("pilot") === "design-partner";
+  const pilotCopy = {
+    title: pick({ tr: "30 günlük tasarım ortağı pilotu", en: "30-day design partner pilot", de: "30-tägiger Design-Partner-Pilot", fr: "Pilote partenaire de conception de 30 jours", zh: "30 天设计合作伙伴试点" }),
+    lead: pick({ tr: "Doğrulanmış hesabınız ve bağlı GitHub deponuz uygunsa pilot hemen başlar. Kart veya yönetici onayı gerekmez.", en: "If your verified account and connected GitHub repository are eligible, the pilot starts immediately. No card or administrator approval is required.", de: "Wenn Ihr verifiziertes Konto und verbundenes GitHub-Repository geeignet sind, startet der Pilot sofort. Keine Karte oder Administratorfreigabe erforderlich.", fr: "Si votre compte vérifié et le dépôt GitHub connecté sont éligibles, le pilote démarre immédiatement. Aucune carte ni approbation administrateur requise.", zh: "如果您的已验证账户和已连接的 GitHub 仓库符合条件，试点将立即开始。无需银行卡或管理员批准。" }),
+    project: pick({ tr: "Proje adı", en: "Project name", de: "Projektname", fr: "Nom du projet", zh: "项目名称" }),
+    repo: pick({ tr: "GitHub depo adresi", en: "GitHub repository URL", de: "GitHub-Repository-URL", fr: "URL du dépôt GitHub", zh: "GitHub 仓库 URL" }),
+    stack: pick({ tr: "Teknoloji yığını (isteğe bağlı)", en: "Technology stack (optional)", de: "Technologie-Stack (optional)", fr: "Pile technologique (facultatif)", zh: "技术栈（可选）" }),
+    launch: pick({ tr: "Hedef yayın tarihi (isteğe bağlı)", en: "Target launch date (optional)", de: "Geplantes Startdatum (optional)", fr: "Date de lancement souhaitée (facultatif)", zh: "预计上线日期（可选）" }),
+    start: pick({ tr: "Pilotu başlat", en: "Start pilot", de: "Pilot starten", fr: "Démarrer le pilote", zh: "启动试点" }),
+    started: pick({ tr: "Pilotunuz başlatıldı. Hizmetler bölümünden uygulamanızı oluşturmaya devam edebilirsiniz.", en: "Your pilot has started. Continue by creating your application from Services.", de: "Ihr Pilot wurde gestartet. Erstellen Sie Ihre Anwendung im Bereich Dienste.", fr: "Votre pilote a démarré. Continuez en créant votre application dans Services.", zh: "您的试点已启动。请在“服务”中创建您的应用程序。" }),
+  };
   const state = useApi(() => api.tickets().then((result) => result.tickets), []);
   const resources = useApi(() => Promise.all([api.services(), api.deployments()]).then(([services, deployments]) => ({ services: services.services, deployments: deployments.deployments })), []);
   const [composing, setComposing] = useState(() => searchParams.get("new") === "1");
   const [priority, setPriority] = useState<TicketPriority>("NORMAL");
+  const [projectName, setProjectName] = useState("");
+  const [repoUrl, setRepoUrl] = useState("");
+  const [stack, setStack] = useState("");
+  const [targetLaunchDate, setTargetLaunchDate] = useState("");
   const [serviceId, setServiceId] = useState("");
   const [deploymentId, setDeploymentId] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [pilotStarted, setPilotStarted] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pilotApplication ? (!projectName.trim() || !repoUrl.trim()) : (!subject.trim() || !message.trim())) return;
     setBusy(true); setError(null);
     try {
+      if (pilotApplication) {
+        await api.claimDesignPartnerPilot({ projectName: projectName.trim(), repoUrl: repoUrl.trim(), stack: stack.trim() || undefined, targetLaunchDate: targetLaunchDate || undefined });
+        setPilotStarted(true); setComposing(false); setSearchParams({}, { replace: true });
+        return;
+      }
       await state.reload();
     } catch (caught) { setError(apiMessage(caught)); }
     finally { setBusy(false); }
@@ -58,6 +82,10 @@ export default function Support() {
       <MetricCard icon={MessageSquarePlus} label={t("pa.metricAnsweredTickets")} value={state.data ? answeredTickets.length : "—"} tone="amber" />
       <MetricCard icon={CheckCircle2} label={t("pa.metricClosedTickets")} value={state.data ? closedTickets.length : "—"} tone="emerald" />
     </div>
+    {composing && <Card className="p-5 sm:p-6"><h2 className="text-sm font-semibold text-fg">{pilotApplication ? pilotCopy.title : t("pa.newTicketHeading")}</h2>{pilotApplication && <p className="mt-2 text-xs leading-5 text-panel-muted">{pilotCopy.lead}</p>}<form onSubmit={(event) => void handleSubmit(event)} className="mt-5 space-y-4">
+      {pilotApplication ? <>
+      </> : <>
+      </>}
     </form></Card>}
   </div>;
 }

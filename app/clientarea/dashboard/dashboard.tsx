@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   AlertTriangle,
   ArrowRight,
@@ -42,7 +44,15 @@ export function meta({ matches }: Route.MetaArgs) {
 export default function Dashboard() {
   const { t, lang, pick } = usePreferences();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [actionsOpen, setActionsOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("pilot") === "design-partner") {
+      navigate("/clientarea/support?new=1&pilot=design-partner", { replace: true });
+    }
+  }, [navigate, searchParams]);
 
   // Bu iki uç birbirinden bağımsızdır. Bir dağıtım sorgusu bozulduğunda
   // kullanıcının hizmetlerini de gizlemek, tek arızayı tüm panele yayıyordu.

@@ -18,4 +18,7 @@ export function authDestination(params: URLSearchParams, selectedPlan?: string):
     return `/clientarea/order?${order}`;
   }
   if (params.has("next")) return safeClientPath(params.get("next"));
+  return params.get("pilot") === "design-partner"
+    ? "/clientarea/support?new=1&pilot=design-partner"
+    : "/clientarea";
 }

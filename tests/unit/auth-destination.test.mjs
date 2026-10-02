@@ -6,6 +6,7 @@ test("auth destinations preserve offers and reject destinations outside the pane
     assert.equal(safeClientPath(path), "/clientarea");
   }
   assert.equal(safeClientPath("/clientarea/services?status=active#list"), "/clientarea/services?status=active#list");
+  assert.equal(authDestination(new URLSearchParams("pilot=design-partner")), "/clientarea/support?new=1&pilot=design-partner");
   const offer = new URLSearchParams("category=container&plan=container-standard&period=yearly");
   assert.equal(authDestination(offer), "/clientarea/order?category=container&plan=container-standard&period=yearly");
   assert.equal(authDestination(offer, ""), "/clientarea");

@@ -1,3 +1,4 @@
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   CalendarDays,
   Check,
@@ -45,6 +46,7 @@ type Period = "monthly" | "yearly";
 }
 
   const { t, pick, lang } = usePreferences();
+  const navigate = useNavigate();
   const copy = offerCopy(lang);
   const [searchParams] = useSearchParams();
 
@@ -94,7 +96,12 @@ type Period = "monthly" | "yearly";
     }
   };
 
+  // A trial creates a real service and is therefore subject to the same
+  // identity and contact requirements as a paid order.
   const startTrial = async (planId: string, planName: string, days: number) => {
+    if (!canPurchase) {
+      return;
+    }
     setTrialing(planId);
     setError(null);
     try {
@@ -268,6 +275,7 @@ type Period = "monthly" | "yearly";
               disabled={trialing === trialPlan.id}
               onClick={() => void startTrial(trialPlan.id, pick(trialPlan.name), trialDays)}
             >
+              {trialing === trialPlan.id ? t("auth.pending") : !canPurchase ? t("sv.profileRequiredCta") : t("sv.trialSpotlightCta")}
             </button>
           </div>
         </section>

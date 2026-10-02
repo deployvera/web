@@ -46,7 +46,9 @@ export const manageTr = {
   "sv.orderTitle": "Yeni hizmet al",
   "sv.orderLead":
     "Panelden çıkmadan yeni bir paket alın. Sipariş oluşturulunca faturanız hazırlanır ve ödemeyi tamamlayabilirsiniz.",
+  "sv.profileRequiredTitle": "Pilot veya sipariş başvurusundan önce bilgilerinizi tamamlayın",
   "sv.profileRequiredLead":
+    "Ad, soyad, telefon, adres ve uygulanabilir kimlik/vergi bilgisi, ücretsiz pilot veya ücretli hizmet başvurusu için zorunludur. İşleme amaçları ve haklarınız için KVKK Aydınlatma Metni'ni inceleyin.",
   "sv.profileRequiredCta": "Bilgileri tamamla",
   "sv.monthly": "Aylık",
   "sv.yearly": "Yıllık",
@@ -406,6 +408,7 @@ export const manageTr = {
   "ad.colCreatedAt": "Oluşturma",
   "ad.audit": "İşlem kaydı",
   "ad.logins": "Girişler",
+  "ad.mobileDevices": "Mobil cihaz",
   "ad.reauthTitle": "Kimliğinizi doğrulayın",
   "ad.reauthHint":
     "Bu bölüm hassas bilgiler veya işlemler içeriyor. Devam etmek için şifrenizi ve authenticator kodunuzu tekrar girin.",
@@ -786,6 +789,7 @@ export const manageTr = {
   "dm.addedLead":
     "{domain} kaydı için sipariş oluşturuldu. Faturanızdan ödemeyi tamamlayabilirsiniz.",
   "dm.comingSoonLead":
+    "Yakında.",
 
   // --- Kimlik doğrulama: OTP ekranı ---
   "otp.titleA": "Hesabınızı",
@@ -853,6 +857,7 @@ export const manageTr = {
   "err.purchaseProfileIncomplete":
     "Sipariş vermeden önce zorunlu fatura ve kimlik bilgilerinizi tamamlayın.",
   "pa.encryptionNotice":
+    "Telefon, açık adres ve kimlik/vergi numarası AES-256-GCM ile şifrelenerek saklanır. * işaretli alanlar ücretsiz pilot veya ücretli hizmet başvurusu için zorunludur. Kimlik numarası normal panel yanıtında gösterilmez; işleme amaçları ve haklarınız için KVKK Aydınlatma Metni'ni inceleyin.",
   "pa.nationalIdPurchaseHint":
   "pa.identityDocumentHint": "Türkiye dışı fatura adresleri için pasaport veya vergi kimliği girin.",
   "err.planCurrencyUnavailable": "Bu paket için USD fiyatı henüz belirlenmedi.",
@@ -912,7 +917,9 @@ export const manageEn: ManageDict = {
   "sv.orderTitle": "Add a service",
   "sv.orderLead":
     "Order a new plan without leaving the panel. Once the order is placed we prepare your invoice so you can complete payment.",
+  "sv.profileRequiredTitle": "Complete your details before applying for a pilot or order",
   "sv.profileRequiredLead":
+    "Your name, phone, address and applicable identity or tax details are required for a free pilot or paid service application. Review the KVKK privacy notice for processing purposes and your rights.",
   "sv.profileRequiredCta": "Complete details",
   "sv.monthly": "Monthly",
   "sv.yearly": "Yearly",
@@ -1264,6 +1271,7 @@ export const manageEn: ManageDict = {
   "ad.colCreatedAt": "Created",
   "ad.audit": "Audit log",
   "ad.logins": "Logins",
+  "ad.mobileDevices": "Mobile device",
   "ad.reauthTitle": "Verify your identity",
   "ad.reauthHint":
     "This area contains sensitive information or actions. Enter your password and authenticator code again to continue.",
@@ -1639,6 +1647,7 @@ export const manageEn: ManageDict = {
   "dm.addedLead":
     "An order was created for {domain}. Complete the payment from your invoices.",
   "dm.comingSoonLead":
+    "Coming soon.",
 
   "otp.titleA": "Verify your",
   "otp.titleB": "account",
@@ -1703,6 +1712,7 @@ export const manageEn: ManageDict = {
   "err.purchaseProfileIncomplete":
     "Complete your required billing and identity details before placing an order.",
   "pa.encryptionNotice":
+    "Your phone, street address and identity or tax number are stored with AES-256-GCM encryption. Fields marked * are required for a free pilot or paid service application. Your identity number is not included in normal panel responses; review the KVKK privacy notice for processing purposes and your rights.",
   "pa.nationalIdPurchaseHint":
   "pa.identityDocumentHint": "Enter a passport or tax ID for billing addresses outside Türkiye.",
   "err.planCurrencyUnavailable": "USD pricing has not been configured for this plan yet.",
@@ -1717,6 +1727,140 @@ export const manageEn: ManageDict = {
   "auth.nationalId": "National ID",
   "auth.identityDocument": "Passport / Tax ID",
   "auth.identityDocumentError": "The identity document must contain 4-30 letters or digits.",
+};
+export const manageDe: ManageDict = {
+  "mt.ram": "Speicher",
+  "mt.network": "Netzwerk",
+  "mt.lastHour": "Letzte Stunde",
+  "mt.hint":
+    "Die Metrics werden alle 30 Sekunden gesammelt und Sie werden benachrichtigt, wenn eine Schwelle überschritten wird.",
+  "mt.comingSoonLead":
+    "CPU-, Speicher- und Netzwerkdaten in Echtzeit erscheinen hier, nachdem der Telemetriedienst angeschlossen ist.",
+  "tk.back": "Alle Tickets",
+  "tk.reply": "Schreiben Sie eine Antwort",
+  "tk.replyPlaceholder": "Geben Sie Ihre Nachricht ein...",
+  "tk.send": "Senden",
+  "tk.attach": "Eine Datei anhängen",
+  "tk.justNow": "Gerade eben.",
+  "tk.closedHint":
+    "Dieses Ticket ist geschlossen. Öffnen Sie ein neues Ticket für ein anderes Problem.",
+  "tk.open": "Ticket öffnen",
+  "tk.replySent": "Ihre Antwort wurde gesendet.",
+  "tk.customer": "Kunde",
+  "tk.support": "Support",
+  "tk.close": "Ticket schließen",
+  "tk.reopen": "Ticket erneut öffnen",
+  "ad.tickets": "Support-Tickets",
+  "ad.ticketsLead":
+    "Antworten Sie auf Kunden-Support-Tickets und verwalten Sie ihren Status.",
+  "ad.noTickets": "Keine Support-Tickets.",
+  "ad.customer": "Kunde",
+  "ad.action.TICKET_REPLY": "Support-Ticket antwortete auf",
+  "ad.action.TICKET_STATUS": "Status des Support-Tickets geändert",
+  "sv.menu": "Unsere Dienstleistungen",
+  "sv.allPlans": "Alle Pläne sehen",
+  "sv.from": "von",
+  "sv.orderTitle": "Einen Dienst hinzufügen",
+  "sv.orderLead":
+    "Bestellen Sie einen neuen Plan, ohne das Panel zu verlassen. Sobald die Bestellung aufgegeben ist, bereiten wir Ihre Rechnung vor, damit Sie die Zahlung abschließen können.",
+  "sv.profileRequiredTitle": "Vervollständigen Sie Ihre Angaben vor einer Pilot- oder Serviceanfrage",
+  "sv.profileRequiredLead":
+    "Name, Telefon, Adresse und anwendbare Identitäts- oder Steuerdaten sind für eine kostenlose Pilot- oder kostenpflichtige Serviceanfrage erforderlich. Hinweise zu Verarbeitungszwecken und Ihren Rechten finden Sie in der KVKK-Datenschutzerklärung.",
+  "sv.profileRequiredCta": "Vollständige Details",
+  "sv.monthly": "Monatlich",
+  "sv.yearly": "Jährlich",
+  "sv.choose": "Wählen Sie diesen Plan",
+  "sv.popular": "Empfohlen",
+  "sv.orderedTitle": "Ihre Bestellung wird aufgegeben",
+  "sv.orderedLead":
+    "Wir haben Ihre Bestellung für {plan}. Sobald die Zahlung löscht, wird der Service innerhalb von Minuten zur Verfügung gestellt.",
+  "sv.goToInvoice": "Zur Rechnung",
+  "sv.orderedPaidLead":
+    "{plan} Die Rechnung wurde ausgestellt und ist bereits beglichen; der Service wird in wenigen Minuten fertig sein.",
+  "sv.complimentary":
+    "Es wurde keine Gebühr erhoben, weil es sich um ein Administratorkonto handelt; eine Rechnung von 0 wurde ausgestellt, so dass es immer noch einen Datensatz gibt.",
+  "sv.comingSoon": "Demnächst verfügbar",
+  "sv.orderMore": "Wählen Sie einen anderen Plan",
+  "sv.startTrial": "Versuchen Sie kostenlos für {days} Tage",
+  "sv.buyDirectly": "oder direkt kaufen",
+  "sv.trialSpotlightEyebrow": "Kostenlos starten",
+  "sv.trialSpotlightTitle": "Versuchen Sie kostenlos für {days} Tage",
+  "sv.trialSpotlightLead": "Starten Sie Ihr Projekt auf echte Infrastruktur mit {plan}; keine Bezahlung während der Testphase erfolgt.",
+  "sv.trialSpotlightLength": "{days} Tag des Zugangs",
+  "sv.trialSpotlightCard": "Keine Karte erforderlich",
+  "sv.trialSpotlightCta": "Kostenlose Testversion starten",
+  "sv.trialStartedTitle": "Ihre Testphase hat begonnen",
+  "sv.trialStartedLead":
+    "{plan} ist frei zu verwenden für {days} zahlen, bevor es endet und der Service ohne Unterbrechung weitergeht.",
+  "sv.goToServices": "Gehen Sie zu meinen Diensten",
+  "sv.serversTitle": "Server",
+  "sv.serversLeadA": "Stellen Sie Ihr Projekt bereit",
+  "sv.serversLeadB": "mit Docker",
+  "sv.serversLeadC": "und überlassen Sie uns die Verwaltung",
+  "sv.serversBody":
+    "Unsere VPS und VDS Server versenden mit Docker und Docker Compose installiert. Bauen Sie Ihren eigenen Stack oder bringen Sie Ihren Container mit einem einzigen Befehl hoch.",
+  "dk.eyebrow": "Einsatz mit Git",
+  "dk.titleA": "Überlassen Sie die Servereinrichtung",
+  "dk.titleB": "uns",
+  "dk.lead":
+    "Sie sollten keinen VPS mieten, Docker installieren, Firewall-Ports öffnen oder einen Reverse-Proxy konfigurieren müssen. Verbinden Sie Ihr GitHub-Repository: Jeder Push holt die Quelle ab, erstellt ein Bild und meldet den Bereitstellungsstatus im Panel.",
+  "dk.step1Title": "Repository verbinden",
+  "dk.step1Body":
+    "Autorisieren Sie Ihr GitHub- oder GitLab-Konto und wählen Sie dann das Projektarchiv und den Zweig aus, den Sie bereitstellen möchten.",
+  "dk.step2Title": "Wir bauen es",
+  "dk.step2Body":
+    "Wenn es ein Dockerfile gibt, verwenden wir es. Wenn nicht, erkennen wir Ihr Node-, Python-, PHP-, Go- oder Ruby-Projekt und bauen das Bild für Sie.",
+  "dk.step3Title": "In Sekunden online",
+  "dk.step3Body":
+    "Verfolgen Sie den Bau- und Laufzeitstatus im Panel. Wenn etwas kaputt geht, überprüfen Sie das Protokoll, beheben Sie es und stellen Sie es wieder ein.",
+  "dk.storyEyebrow": "Live-Ausführungsfluss",
+  "dk.storyRunning": "Wird ausgeführt",
+  "dk.storyReady": "Live",
+  "dk.storyDeployment": "Einsatz",
+  "dk.storyRepoTitle": "Push empfangen",
+  "dk.storyRepoBody":
+    "Der an Ihren ausgewählten GitHub-Zweig gesendete Commit tritt über ein sicheres Webhook in die Bereitstellungswarteschlange ein.",
+  "dk.storyDetectTitle": "Projekt erkannt",
+  "dk.storyDetectBody":
+    "Wir finden Ihre Dockerfile- oder Compose-Konfiguration oder identifizieren automatisch eine unterstützte Laufzeit.",
+  "dk.storyBuildTitle": "Bild erstellt",
+  "dk.storyBuildBody":
+    "Abhängigkeiten werden aus dem Cache wiederhergestellt, Ebenen werden isoliert aufgebaut und das Bild wird mit seinem Commit markiert.",
+  "dk.storyCheckTitle": "Container läuft",
+  "dk.storyCheckBody":
+    "Der eingebaute Container startet und seine Laufzeit und der Routing-Status werden im Panel aktualisiert.",
+  "dk.storyLiveTitle": "Ihr Projekt ist live",
+  "dk.storyLiveBody":
+    "Die Live-URL und Protokolle bleiben im Panel sichtbar. Sie können denselben Zweig bei Bedarf neu einsetzen.",
+  "dk.cta": "Mein Repository verbinden",
+  "dk.secondary": "Wie es funktioniert",
+  "dk.vsTitle": "Wie es mit dem Betrieb Ihres eigenen VPS verglichen wird",
+  "dk.vsCol1": "Ihr eigener VPS",
+  "dk.vsCol2": "DeployVera-Container",
+  "dk.vs1": "Einrichtung des Servers",
+  "dk.vs1a": "Stunden — SSH, Pakete, Benutzer",
+  "dk.vs1b": "Such dir einen Repo aus, fertig",
+  "dk.vs2": "SSL-Zertifikat",
+  "dk.vs2a": "Certbot installieren, Cron schreiben, Erneuerungen beobachten",
+  "dk.vs2b": "Automatisch, für immer",
+  "dk.vs3": "Neue Version veröffentlichen",
+  "dk.vs3a": "Per SSH verbinden, pull, build, neu starten",
+  "dk.vs3b": "git push",
+  "dk.vs4": "Fehlerhafte Bereitstellung zurücksetzen",
+  "dk.vs4a": "Wiederherstellen von einem Backup von Hand",
+  "dk.vs4b": "Inspizieren, fixieren und neu einsetzen",
+  "dk.vs5": "Updates und Patches",
+  "dk.vs5a": "Ihre Verantwortung",
+  "dk.vs5b": "Unserer",
+
+  "dp.nav": "Einsatzmöglichkeiten",
+  "dp.title": "Einsatzmöglichkeiten",
+  "dp.lead":
+    "Ihre Container-Apps mit GitHub verbunden. Jeder Push baut und versendet automatisch.",
+  "dp.newApp": "Neue App",
+  "dp.appPlaceholder": "my-service",
+  "dp.live": "Live",
+  "dp.building": "Build läuft",
   "dp.failed": "fehlgeschlagen",
   "dp.queued": "In Warteschlange",
   "dp.repo": "Repository",
@@ -1974,6 +2118,7 @@ export const manageEn: ManageDict = {
   "ad.colCreatedAt": "Erstellt",
   "ad.audit": "Prüfprotokoll",
   "ad.logins": "Logins",
+  "ad.mobileDevices": "Mobilgerät",
   "ad.reauthTitle": "Überprüfen Sie Ihre Identität",
   "ad.reauthHint":
     "Dieser Bereich enthält sensible Informationen oder Aktionen. Geben Sie Ihr Passwort und Authentifizierungscode erneut ein, um fortzufahren.",
@@ -2348,6 +2493,7 @@ export const manageEn: ManageDict = {
   "dm.addedLead":
     "Ein Auftrag wurde erstellt für {domain}. Füllen Sie die Zahlung aus Ihren Rechnungen.",
   "dm.comingSoonLead":
+    "Demnächst verfügbar.",
 
   "otp.titleA": "Prüfen Sie Ihre",
   "otp.titleB": "Konto",
@@ -2413,6 +2559,7 @@ export const manageEn: ManageDict = {
   "err.purchaseProfileIncomplete":
     "Ergänzen Sie Ihre erforderlichen Rechnungs- und Identitätsangaben vor der Bestellung.",
   "pa.encryptionNotice":
+    "Telefon, Straßenadresse und Identitäts- oder Steuernummer werden mit AES-256-GCM verschlüsselt gespeichert. Mit * markierte Felder sind für eine kostenlose Pilot- oder kostenpflichtige Serviceanfrage erforderlich. Die Identitätsnummer wird nicht in normalen Panel-Antworten ausgegeben.",
   "pa.nationalIdPurchaseHint":
   "pa.identityDocumentHint": "Geben Sie einen Reisepass oder Steuer-ID für Rechnungsadressen außerhalb Türkiye.",
   "err.planCurrencyUnavailable": "Die USD-Preise wurden für diesen Plan noch nicht konfiguriert.",
@@ -2466,7 +2613,9 @@ export const manageFr: ManageDict = {
   "sv.orderTitle": "Ajouter un service",
   "sv.orderLead":
     "Commandez un nouveau plan sans quitter le panneau. Une fois la commande passée, nous préparons votre facture afin que vous puissiez effectuer le paiement.",
+  "sv.profileRequiredTitle": "Complétez vos informations avant une demande de pilote ou de service",
   "sv.profileRequiredLead":
+    "Le nom, le téléphone, l'adresse et les informations d'identité ou fiscales applicables sont requis pour une demande de pilote gratuit ou de service payant. Consultez l'avis KVKK pour les finalités de traitement et vos droits.",
   "sv.profileRequiredCta": "Détails complets",
   "sv.monthly": "Mensuel",
   "sv.yearly": "Annuelle",
@@ -2819,6 +2968,7 @@ export const manageFr: ManageDict = {
   "ad.colCreatedAt": "Créé",
   "ad.audit": "Registre d'audit",
   "ad.logins": "Connexions",
+  "ad.mobileDevices": "Appareil mobile",
   "ad.reauthTitle": "Vérifiez votre identité",
   "ad.reauthHint":
     "Cette zone contient des informations ou des actions sensibles. Entrez à nouveau votre mot de passe et code authentificateur pour continuer.",
@@ -3192,6 +3342,7 @@ export const manageFr: ManageDict = {
   "dm.addedLead":
     "Un ordre a été créé pour {domain}. Remplir le paiement à partir de vos factures.",
   "dm.comingSoonLead":
+    "Bientôt disponible.",
 
   "otp.titleA": "Vérifiez votre",
   "otp.titleB": "compte",
@@ -3257,6 +3408,7 @@ export const manageFr: ManageDict = {
   "err.purchaseProfileIncomplete":
     "Remplissez les détails de facturation et d'identité requis avant de passer une commande.",
   "pa.encryptionNotice":
+    "Le téléphone, l'adresse et le numéro d'identité ou fiscal sont chiffrés avec AES-256-GCM. Les champs marqués * sont requis pour une demande de pilote gratuit ou de service payant. Le numéro d'identité n'apparaît pas dans les réponses ordinaires du panneau.",
   "pa.nationalIdPurchaseHint":
   "pa.identityDocumentHint": "Entrez un passeport ou une pièce d'identité fiscale pour les adresses de facturation à l'extérieur de Türkiye.",
   "err.planCurrencyUnavailable": "Les prix USD n'ont pas encore été configurés pour ce plan.",
@@ -3307,7 +3459,9 @@ export const manageZh: ManageDict = {
   "sv.orderTitle": "新增服务",
   "sv.orderLead":
     "无需离开面板即可订购新套餐。下单后我们会生成账单，您可以直接完成支付。",
+  "sv.profileRequiredTitle": "申请试点或订购服务前请完善资料",
   "sv.profileRequiredLead":
+    "免费试点或付费服务申请均需要姓名、电话、地址以及适用的身份或税务资料。请查阅 KVKK 告知文本了解处理目的和您的权利。",
   "sv.profileRequiredCta": "完善资料",
   "sv.monthly": "按月",
   "sv.yearly": "按年",
@@ -3638,6 +3792,7 @@ export const manageZh: ManageDict = {
   "ad.colCreatedAt": "创建时间",
   "ad.audit": "操作日志",
   "ad.logins": "登录记录",
+  "ad.mobileDevices": "移动设备",
   "ad.reauthTitle": "验证您的身份",
   "ad.reauthHint": "此区域包含敏感信息或操作。请再次输入密码和身份验证器代码以继续。",
   "ad.reauthCode": "身份验证器代码",
@@ -3978,6 +4133,7 @@ export const manageZh: ManageDict = {
   "dm.addedTitle": "已加入购物车",
   "dm.addedLead": "已为 {domain} 创建订单。可在账单中完成支付。",
   "dm.comingSoonLead":
+    "即将推出。",
 
   "otp.titleA": "验证您的",
   "otp.titleB": "账户",
@@ -4033,6 +4189,7 @@ export const manageZh: ManageDict = {
   "err.authorizationUnavailable": "暂时无法完成权限验证。出于安全原因，该操作未启动。",
   "err.purchaseProfileIncomplete": "下单前请完善必填的账单及身份资料。",
   "pa.encryptionNotice":
+    "电话、详细地址及身份或税号使用 AES-256-GCM 加密保存。标有 * 的字段为免费试点或付费服务申请所必填。身份号码不会出现在普通面板响应中。",
   "pa.identityDocumentHint": "土耳其境外账单地址请输入护照号或税号。",
   "err.planCurrencyUnavailable": "该套餐尚未设置美元价格。",
   "err.paymentProviderError": "暂时无法连接支付服务商，请稍后重试。",
