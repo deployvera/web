@@ -669,6 +669,8 @@ export type ApiDeployment = {
   service_id: string;
   name: string;
   repo_url: string | null;
+  /** API'nin doğruladığı, commit listesinden yeniden dağıtılabilen kaynak. */
+  commit_deploy_supported?: boolean;
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
   branch: string;
   build_pack: string | null;
