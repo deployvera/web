@@ -149,7 +149,6 @@ type RequestOptions = {
 
 
 
-
 };
 
 };
@@ -256,7 +255,6 @@ export function onSessionLost(handler: SessionLostHandler | null) {
  */
 let refreshInFlight: Promise<boolean> | null = null;
 
-async function performRefresh(): Promise<boolean> {
   try {
       method: "POST",
     adoptSession(
@@ -694,6 +692,17 @@ export type ApiDeployment = {
   user_is_admin?: boolean;
 };
 
+export type AdminSourceMigration = {
+  id: string;
+  deployment_id: string;
+  candidate_app_uuid: string;
+  source_repo_url: string;
+  source_branch: string;
+  temporary_domain?: string | null;
+  status: "BUILDING" | "READY" | "CUTTING_OVER" | "COMPLETED" | "FAILED" | "CANCELLED";
+  last_error?: string | null;
+};
+
 /** Coolify'daki bir derleme kaydı. */
 export type ApiBuild = {
   id: string;
@@ -1060,8 +1069,46 @@ export type LoginEvent = {
 const intent = (method: string, path: string): ReauthIntent => ({ method, path });
 
 export const adminActionIntent = {
+  userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
+  userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
+  complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
+  designPartnerPilot: (id: string) => intent("POST", `/admin/users/${id}/design-partner-pilot`),
+  identityDisclosure: (id: string) => intent("POST", `/admin/users/${id}/identity-disclosure`),
+  deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
+  deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
+    intent("POST", `/admin/deployments/${id}/${action}`),
+  customerDeploymentCreate: (userId: string) => intent("POST", `/admin/users/${userId}/deployments`),
+  deploymentSourceUpdate: (id: string) => intent("PATCH", `/admin/deployments/${id}/source`),
+  deploymentSourceMigrationStart: (id: string) => intent("POST", `/admin/deployments/${id}/source-migrations`),
+  deploymentSourceMigrationCutover: (id: string) => intent("POST", `/admin/deployments/${id}/source-migration/cutover`),
+  planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
+  serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
+  invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
+  invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
+  invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
+  ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
+  ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
+  billingCron: () => intent("POST", "/admin/cron/run"),
 };
 
+export const databaseReauthIntent = {
+  profileIdentityUpdate: () => intent("PATCH", "/me"),
+  githubDisconnect: () => intent("DELETE", "/github"),
+  gitlabDisconnect: () => intent("DELETE", "/gitlab"),
+  serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
+  serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
+  deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
+  deploymentLogs: (id: string) => intent("GET", `/deployments/${id}/logs`),
+  mfaSetup: () => intent("POST", "/mfa/setup"),
+  envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
+  envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
+  envBulk: (id: string) => intent("POST", `/deployments/${id}/envs/bulk`),
+  envRemove: (id: string, envUuid: string) =>
+    intent("DELETE", `/deployments/${id}/envs/${envUuid}`),
+  externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
+  managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
+  managedCompass: (id: string) => intent("POST", `/managed-databases/${id}/compass`),
+  managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 
 export const api = {
@@ -1615,6 +1662,28 @@ export const api = {
     unlock: true,
     reauth: true,
   }),
+
+  adminStartDeploymentSourceMigration: (id: string, input: Pick<NewDeploymentInput, "repoUrl" | "branch">) =>
+    request<{ migration: AdminSourceMigration }>(`/admin/deployments/${id}/source-migrations`, {
+      body: input,
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminDeploymentSourceMigration: (id: string) =>
+    request<{ migration: AdminSourceMigration | null }>(`/admin/deployments/${id}/source-migration`, {
+      auth: true,
+      unlock: true,
+    }),
+
+  adminCompleteDeploymentSourceMigration: (id: string) =>
+    request<{ deployment: ApiDeployment }>(`/admin/deployments/${id}/source-migration/cutover`, {
+      body: {},
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
   adminSetUserStatus: (id: string, status: string) =>
     request<{ status: string }>(`/admin/users/${id}/status`, {
