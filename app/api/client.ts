@@ -68,11 +68,15 @@ export type ApiUser = {
 /** Yalnızca `/me` yanıtında dönen, şifresi çözülmüş kişisel alanlar. */
 export type ApiProfile = ApiUser & {
   address: string | null;
+  has_address: boolean;
   city: string | null;
   country: string | null;
   zip: string | null;
   birthdate: string | null;
+  has_birthdate: boolean;
   gender: string | null;
+  has_gender: boolean;
+  has_phone: boolean;
   /** TC kimlik numarası — veritabanında şifreli tutulur. */
   social_security_number: string | null;
   /** Kimlik belgesi mevcut mu; numaranın kendisi normal yanıtta dönmez. */
@@ -139,7 +143,6 @@ type RequestOptions = {
   /** Veritabanı sırrı/oturumu için tek kullanımlık hesap onayı. */
   accountReauthToken?: string;
 };
-
 
 
 
@@ -1245,6 +1248,7 @@ export const api = {
 
   me: () => request<MeResponse>("/me", { auth: true }),
 
+  updateProfile: (input: Partial<UpdateProfileInput>, accountReauthToken?: string) =>
     request<MeResponse>("/me", {
       method: "PATCH",
       body: input,

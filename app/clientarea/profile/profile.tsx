@@ -35,10 +35,13 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
+  const [changed, setChanged] = useState<Partial<UpdateProfileInput>>({});
+  const [pendingSensitiveUpdate, setPendingSensitiveUpdate] = useState<Partial<UpdateProfileInput> | null>(null);
   const field = (name: keyof UpdateProfileInput) => ({
     value: form[name],
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       setForm((current) => ({ ...current, [name]: event.target.value }));
+      setChanged((current) => ({ ...current, [name]: event.target.value }));
       setSaved(false);
     },
   });
@@ -46,6 +49,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     setBusy(true); setError(null); setSaved(false);
     try {
       const { user } = await api.updateProfile(payload, accountReauthToken);
+      onSaved(user); setChanged({}); setSaved(true);
     finally { setBusy(false); }
   };
 
@@ -57,9 +61,16 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     const identity = turkey
       ? rawIdentity.replace(/\D/g, "")
       : rawIdentity.trim().replace(/[\s-]+/g, "");
+    if (changed.phone && form.phone && (phoneDigits.length < 10 || phoneDigits.length > 15)) {
       setError({ key: "auth.phoneError" }); return;
     }
       setError({ key: turkey ? "auth.nationalIdError" : "auth.identityDocumentError" }); return;
+    }
+    const payload = { ...changed };
+    if (!changed.socialSecurityNumber || !rawIdentity) delete payload.socialSecurityNumber;
+    if (!Object.keys(payload).length) {
+      setSaved(true);
+      return;
     }
     if (rawIdentity) {
       setPendingSensitiveUpdate(payload);
@@ -72,6 +83,8 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     <label className="text-xs font-medium text-panel-muted">{t("pa.lastName")}<RequiredMark /><input maxLength={100} {...field("surname")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.email")}<input value={profile.email} type="email" disabled className={`${inputClass} cursor-not-allowed opacity-60`} /><span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.emailLocked")}</span></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.country")}<RequiredMark /><input maxLength={100} {...field("country")} className={inputClass} /></label>
+    <label className="text-xs font-medium text-panel-muted">{t("pa.birthdate")}<input type="date" max={new Date().toISOString().slice(0, 10)} {...field("birthdate")} className={inputClass} />{profile.has_birthdate && <span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.savedValueHidden")}</span>}</label>
+    <label className="text-xs font-medium text-panel-muted">{t("pa.gender")}<select {...field("gender")} className={inputClass}><option value="">{profile.has_gender ? t("pa.savedValueHidden") : t("pa.genderNone")}</option><option value="MALE">{t("pa.genderMale")}</option><option value="FEMALE">{t("pa.genderFemale")}</option><option value="OTHER">{t("pa.genderOther")}</option></select></label>
  de: "Gespeichert — geben Sie einen neuen zu ersetzenden Wert ein",
  fr: "Enregistrer — saisissez une nouvelle valeur à remplacer", zh: "已保存 — 输入新值以替换" }) : ""} {...field("socialSecurityNumber")} className={inputClass} /><span className="mt-1 block text-[11px] text-fg-subtle">{profile.has_identity_record ? pick({ tr: "Numara güvenlik nedeniyle gösterilmez.", en: "The number is hidden for security.",
  de: "Die Nummer ist für die Sicherheit versteckt.",
