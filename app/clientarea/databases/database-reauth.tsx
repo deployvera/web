@@ -14,6 +14,7 @@ export function DatabaseReauthDialog({
   onAuthorized: (token: string, preparedWindow: Window | null) => Promise<void>;
   onClose: () => void;
   prepareWindow?: () => Window | null;
+  purpose?: "database" | "security" | "secrets" | "logs";
 }) {
   const { t, pick } = usePreferences();
   const [password, setPassword] = useState("");
@@ -39,6 +40,9 @@ export function DatabaseReauthDialog({
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
             <div>
+                {purpose === "logs"
+                  ? pick({ tr: "Log erişimini doğrula", en: "Verify log access", de: "Protokollzugriff bestätigen", fr: "Vérifier l’accès aux journaux", zh: "验证日志访问" })
+                  : purpose === "database"
                   ? pick({ tr: "Veritabanı erişimini doğrula", en: "Verify database access",
  de: "Datenbankzugriff überprüfen",
  fr: "Vérifier l'accès à la base de données", zh: "验证数据库访问" })
@@ -51,6 +55,9 @@ export function DatabaseReauthDialog({
  fr: "Vérifier le changement de sécurité", zh: "验证安全更改" })}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+                {purpose === "logs"
+                  ? pick({ tr: "Loglar hassas bilgi içerebilir. Parolanızla kısa süreli erişimi açın.", en: "Logs may contain sensitive information. Verify your password for temporary access.", de: "Protokolle können vertrauliche Daten enthalten. Bestätigen Sie Ihr Passwort für einen zeitlich begrenzten Zugriff.", fr: "Les journaux peuvent contenir des informations sensibles. Vérifiez votre mot de passe pour un accès temporaire.", zh: "日志可能包含敏感信息。请验证密码以获得临时访问权限。" })
+                  : purpose === "database"
                   ? pick({
                       tr: "Bağlantı bilgileri hassastır. Devam etmek için parolanızı, iki adımlı doğrulama açıksa kodunuzu girin.",
                       en: "Database credentials are sensitive. Enter your password and, if enabled, your two-factor code.",

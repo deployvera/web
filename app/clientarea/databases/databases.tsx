@@ -1,3 +1,4 @@
+import { ManagedDatabaseLogs } from "./database-logs";
 import { CompassAccess } from "./compass-access";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -151,6 +152,7 @@ export default function Databases() {
                 <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "restart")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><RefreshCw size={13} />{t("svc.restartDatabase")}</button>
               </div>
 
+              <ManagedDatabaseLogs id={database.id} />
               {database.engine === "MONGODB" && <CompassAccess id={database.id} disabled={!running || !serviceActive} />}
             </Card>;
           })}

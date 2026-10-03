@@ -25,6 +25,7 @@ type State<T> = {
 export function useApi<T>(
   fetcher: () => Promise<T>,
   deps: React.DependencyList = [],
+  const showUnauthorizedError = options.showUnauthorizedError ?? false;
     error: null,
     lastLoadedAt: null,
 

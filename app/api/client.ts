@@ -153,6 +153,7 @@ type RequestOptions = {
 
 
 
+
 };
 
 };
@@ -1128,6 +1129,7 @@ export const databaseReauthIntent = {
   envRemove: (id: string, envUuid: string) =>
     intent("DELETE", `/deployments/${id}/envs/${envUuid}`),
   externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
+  managedLogs: (id: string) => intent("GET", `/managed-databases/${id}/logs`),
   managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
   managedCompass: (id: string) => intent("POST", `/managed-databases/${id}/compass`),
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
@@ -1390,6 +1392,11 @@ export const api = {
       { body: input, auth: true, unlock: true },
     ),
 
+  managedDatabaseLogs: (databaseId: string, accountReauthToken: string) =>
+    request<{ logs: string; lines: number; fetchedAt: string }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/logs`,
+      { auth: true, unlock: true, accountReauthToken },
+    ),
   managedDatabaseConnection: (databaseId: string, accountReauthToken: string) =>
     request<{ uri: string; variable: string }>(
       `/managed-databases/${databaseId}/connection`,
@@ -1751,7 +1758,14 @@ export const api = {
       { auth: true, unlock: true },
     ),
 
+  adminPlatformDatabaseLogs: () => request<{ logs: string; lines: number; fetchedAt: string }>(
+  ),
+  adminManagedDatabaseLogs: (databaseId: string) =>
+    request<{ logs: string; lines: number; fetchedAt: string }>(
+      `/admin/managed-databases/${encodeURIComponent(databaseId)}/logs`,
+    ),
   adminDatabases: () =>
+    request<{ databases: AdminDatabase[]; total: number; engines: Record<string, number>; platformLogsAvailable: boolean }>(
       "/admin/databases", { auth: true, unlock: true },
     ),
 
