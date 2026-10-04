@@ -27,6 +27,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.credentials" };
     case "IDENTITY_TAKEN":
       return { key: "err.identityTaken" };
+    case "NATIONAL_ID_TAKEN":
+      return { key: "err.nationalIdTaken" };
     case "SUSPENDED":
       return { key: "err.suspended" };
     case "BANNED":
