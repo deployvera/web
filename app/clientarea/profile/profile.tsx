@@ -47,6 +47,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     },
   });
 
+  const save = async (payload: Partial<UpdateProfileInput>, accountReauthToken?: string, rethrow = false) => {
     setBusy(true); setError(null); setSaved(false);
     try {
       const { user } = await api.updateProfile(payload, accountReauthToken);
@@ -99,6 +100,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
         intent={databaseReauthIntent.profileIdentityUpdate()}
         onClose={() => setPendingSensitiveUpdate(null)}
         onAuthorized={async (token) => {
+          await save(pendingSensitiveUpdate, token, true);
           setPendingSensitiveUpdate(null);
         }}
       />
