@@ -81,6 +81,8 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     await save(payload);
   };
 
+  return <>
+    <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-4 sm:grid-cols-2">
     <label className="text-xs font-medium text-panel-muted">{t("pa.firstName")}<RequiredMark /><input maxLength={100} {...field("name")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.lastName")}<RequiredMark /><input maxLength={100} {...field("surname")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.email")}<input value={profile.email} type="email" disabled className={`${inputClass} cursor-not-allowed opacity-60`} /><span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.emailLocked")}</span></label>
@@ -90,6 +92,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
  de: "Gespeichert — geben Sie einen neuen zu ersetzenden Wert ein",
  fr: "Enregistrer — saisissez une nouvelle valeur à remplacer", zh: "已保存 — 输入新值以替换" }) : ""} {...field("socialSecurityNumber")} className={inputClass} /><span className="mt-1 block text-[11px] text-fg-subtle">{profile.has_identity_record ? pick({ tr: "Numara güvenlik nedeniyle gösterilmez.", en: "The number is hidden for security.",
  de: "Die Nummer ist für die Sicherheit versteckt.",
+    </form>
     {pendingSensitiveUpdate && (
       <DatabaseReauthDialog
         purpose="security"
@@ -100,6 +103,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
         }}
       />
     )}
+  </>;
 }
 
 export default function Profile() {
