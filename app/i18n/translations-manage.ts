@@ -872,6 +872,7 @@ export const manageTr = {
   "auth.phoneHint": "Girerseniz doğrulama kodu SMS ile gelir.",
   "auth.phoneError": "Telefon numarası en az 10 haneli olmalı.",
   "auth.nationalId": "TC Kimlik No",
+  "auth.nationalIdError": "Geçerli bir T.C. kimlik numarası girin.",
   "auth.identityDocument": "Pasaport / Vergi Kimliği",
   "auth.identityDocumentError": "Kimlik belgesi 4-30 harf veya rakamdan oluşmalı.",
 } as const;
@@ -1725,10 +1726,14 @@ export const manageEn: ManageDict = {
   "auth.phoneHint": "Add it and we'll send the code by SMS.",
   "auth.phoneError": "Phone number must be at least 10 digits.",
   "auth.nationalId": "National ID",
+  "auth.nationalIdError": "Enter a valid national ID.",
   "auth.identityDocument": "Passport / Tax ID",
   "auth.identityDocumentError": "The identity document must contain 4-30 letters or digits.",
 };
 export const manageDe: ManageDict = {
+  "mt.title": "Serverüberwachung",
+  "mt.live": "Live",
+  "mt.cpu": "CPU",
   "mt.ram": "Speicher",
   "mt.network": "Netzwerk",
   "mt.lastHour": "Letzte Stunde",
@@ -2572,6 +2577,7 @@ export const manageDe: ManageDict = {
   "auth.phoneHint": "Fügen Sie es hinzu und wir senden den Code per SMS.",
   "auth.phoneError": "Die Telefonnummer muss mindestens 10 Stellen betragen.",
   "auth.nationalId": "Nationale Kennziffer",
+  "auth.nationalIdError": "Geben Sie eine gültige nationale ID ein.",
   "auth.identityDocument": "Reisepass / Steuer-Identifikationsnummer",
   "auth.identityDocumentError": "Das Identitätsdokument muss 4-30 Buchstaben oder Ziffern enthalten.",
 };
@@ -3421,6 +3427,7 @@ export const manageFr: ManageDict = {
   "auth.phoneHint": "Ajoutez-le et nous enverrons le code par SMS.",
   "auth.phoneError": "Le numéro de téléphone doit être d'au moins 10 chiffres.",
   "auth.nationalId": "Numéro d'identification national",
+  "auth.nationalIdError": "Saisissez une pièce d’identité nationale valide.",
   "auth.identityDocument": "Passeport / carte d'identité fiscale",
   "auth.identityDocumentError": "Le document d'identité doit contenir 4 à 30 lettres ou chiffres.",
 };
@@ -4200,6 +4207,7 @@ export const manageZh: ManageDict = {
   "auth.phoneHint": "填写后验证码将通过短信发送。",
   "auth.phoneError": "手机号至少 10 位。",
   "auth.nationalId": "身份证号",
+  "auth.nationalIdError": "请输入有效的身份证号。",
   "auth.identityDocument": "护照号 / 税号",
   "auth.identityDocumentError": "身份证件须由 4-30 个字母或数字组成。",
 };

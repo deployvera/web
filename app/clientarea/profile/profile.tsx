@@ -10,6 +10,7 @@ import { Card, PageHeader, AsyncSection, RefreshButton } from "../ui";
 import { currencyForCountry } from "../../data/plans";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
+import { isValidTurkishNationalId } from "../../lib/turkish-national-id";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("profile", langFromMatches(matches));
@@ -64,6 +65,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     if (changed.phone && form.phone && (phoneDigits.length < 10 || phoneDigits.length > 15)) {
       setError({ key: "auth.phoneError" }); return;
     }
+    if (rawIdentity && (turkey ? !isValidTurkishNationalId(identity) : !/^[a-z0-9]{4,30}$/i.test(identity))) {
       setError({ key: turkey ? "auth.nationalIdError" : "auth.identityDocumentError" }); return;
     }
     const payload = { ...changed };
