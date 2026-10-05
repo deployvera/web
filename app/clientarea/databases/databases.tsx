@@ -18,6 +18,7 @@ import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { Card, MetricCard, PageHeader, SectionSkeleton } from "../ui";
 
 
 
@@ -143,6 +144,7 @@ export default function Databases() {
 
 
       <section className="space-y-4" data-tour="databases-list">
+        {state.loading && !state.data && <SectionSkeleton rows={4} />}
         {state.data && filtered.length === 0 && <Card className="p-8 text-center"><Database className="mx-auto text-panel-muted" /><p className="mt-3 text-sm font-medium text-fg">{t("db.empty")}</p><p className="mt-1 text-xs text-panel-muted">{t("db.emptyLead")}</p></Card>}
           {filtered.map((database) => {
             const running = database.status === "RUNNING";
