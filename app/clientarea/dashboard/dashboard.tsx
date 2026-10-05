@@ -21,6 +21,7 @@ import { formatPrice } from "../../data/plans";
 import { TimeAgo } from "../../components/datetime";
 import {
   Card,
+  DashboardSkeleton,
   PageHeader,
   EmptyState,
   MetricCard,
@@ -284,6 +285,7 @@ export default function Dashboard() {
       </Card>
 
       {initialLoading ? (
+        <DashboardSkeleton />
       ) : (
               </div>
 
@@ -344,6 +346,10 @@ export default function Dashboard() {
                             </div>
 
                             {deploymentsState.loading && deploymentsState.data === undefined ? (
+                              <div role="status" aria-label={t("common.loading")} className="space-y-2 py-2">
+                                <span className="block h-3 w-2/3 rounded bg-elev motion-safe:animate-pulse" />
+                                <span className="block h-3 w-1/2 rounded bg-elev motion-safe:animate-pulse" />
+                              </div>
                             ) : linkedDeployments.length === 0 ? (
                                 {t("panel.noLinkedDeployments")}
                               </p>
