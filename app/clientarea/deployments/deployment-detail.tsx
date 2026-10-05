@@ -11,6 +11,7 @@ export function meta({ matches }: Route.MetaArgs) {
   return metaFor("deployments", langFromMatches(matches));
 }
 
+  useEffect(() => {
 }
 
 export default function DeploymentDetail() {
@@ -133,7 +134,7 @@ export default function DeploymentDetail() {
     }
   };
 
-
+  return (
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
 
