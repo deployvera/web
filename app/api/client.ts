@@ -588,6 +588,7 @@ export type ApiPayment = {
 };
 
 export type ApiInvoice = {
+  billing_kind?: "INITIAL" | "RENEWAL";
   id: string;
   number: string;
   status: ApiInvoiceStatus;
@@ -694,6 +695,7 @@ export type ApiDeployment = {
    */
   service_status: "PENDING" | "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CANCELLED" | "TERMINATED";
   service_is_trial: boolean;
+  service_payment_overdue?: boolean;
   /** Yalnız adminin kendi, ödeme cron'unca askıya alınmış ücretli hizmeti. */
   user_is_admin?: boolean;
 };
@@ -1089,8 +1091,6 @@ export type LoginEvent = {
 };
 
 const intent = (method: string, path: string): ReauthIntent => ({ method, path });
-
-export const adminActionIntent = {
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
   complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
@@ -1107,6 +1107,7 @@ export const adminActionIntent = {
   serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
   invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
+  invoiceMarkUnpaid: (id: string) => intent("POST", `/admin/invoices/${id}/mark-unpaid`),
   invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
   ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
   ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
@@ -1891,6 +1892,10 @@ export const api = {
     }),
 
   /** Yalnızca PAID bir faturada geçerli; ödeme kaydını da REFUNDED yapar. */
+  adminMarkInvoiceUnpaid: (id: string, reason: string) =>
+    request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/mark-unpaid`, {
+      method: "POST", body: { reason }, auth: true, unlock: true, reauth: true,
+    }),
   adminRefundInvoice: (id: string) =>
       method: "POST",
       auth: true,

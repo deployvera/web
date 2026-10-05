@@ -137,6 +137,7 @@ export default function DeploymentDetail() {
   return (
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
+          const paymentBlocked = item.service_payment_overdue === true || (item.service_status !== "ACTIVE" && !adminSuspensionOverride);
 
 
             />

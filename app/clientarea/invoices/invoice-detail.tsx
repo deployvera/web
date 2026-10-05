@@ -18,6 +18,7 @@ export function meta({ matches }: Route.MetaArgs) {
 const COLUMNS = ["iv.description", "iv.period", "iv.qty", "iv.unitPrice", "iv.lineTotal"] as const;
 
 export default function InvoiceDetail() {
+  const { t, lang, pick } = usePreferences();
   const { id = "" } = useParams();
   const { user } = useAuth();
 
@@ -59,6 +60,11 @@ export default function InvoiceDetail() {
               )}
             </div>
 
+            {invoice.status === "UNPAID" && invoice.billing_kind && <p className="rounded-xl border border-panel-border bg-panel p-4 text-sm text-panel-muted">
+              {invoice.billing_kind === "INITIAL"
+                ? pick({ tr: "Yeni hizmet için ödeme süresi 48 saattir. Son ödeme tarihine kadar ödenmezse sipariş ve fatura iptal edilir.", en: "New services have 48 hours to pay. The order and invoice are cancelled if unpaid by the due date.", de: "Für neue Dienste bleiben 48 Stunden zur Zahlung. Ohne Zahlung bis zur Fälligkeit werden Bestellung und Rechnung storniert.", fr: "Les nouveaux services disposent de 48 heures pour payer. La commande et la facture sont annulées en l’absence de paiement à l’échéance.", zh: "新服务须在48小时内付款，逾期未付款将取消订单和发票。" })
+                : pick({ tr: "Yenilemenin son ödeme tarihi dönem bitişinden 24 saat sonradır. Ödenmezse hizmet askıya alınır; ödeme sonrası yeniden kullanılabilir.", en: "Renewal payment is due 24 hours after the period ends. Unpaid services are suspended and become available again after payment.", de: "Verlängerungen sind 24 Stunden nach Periodenende fällig. Unbezahlte Dienste werden bis zur Zahlung gesperrt.", fr: "Le renouvellement est dû 24 heures après la fin de la période. Les services impayés sont suspendus jusqu’au paiement.", zh: "续费须在周期结束后24小时内支付，逾期服务将暂停，付款后恢复使用。" })}
+            </p>}
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)]">
               {/* Satır dökümü — tutarlar sunucuda hesaplandı, burada yalnızca gösterim. */}
               <Card className="overflow-hidden">
@@ -148,6 +154,7 @@ export default function InvoiceDetail() {
                     <div>
                       <dt className="text-xs text-panel-muted">{t("iv.due")}</dt>
                       <dd className="mt-0.5 text-fg">
+                        <DateText value={invoice.due_at} withTime />
                       </dd>
                     </div>
                     {invoice.paid_at && (
@@ -158,8 +165,10 @@ export default function InvoiceDetail() {
                         </dd>
                       </div>
                     )}
+                    {invoice.payments.find((payment) => payment.status === "SUCCEEDED") && (
                       <div>
                         <dt className="text-xs text-panel-muted">{t("iv.paidWith")}</dt>
+                        <dd className="mt-0.5 text-fg">{invoice.payments.find((payment) => payment.status === "SUCCEEDED")?.method}</dd>
                       </div>
                     )}
                   </dl>

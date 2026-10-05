@@ -176,6 +176,7 @@ export default function Invoices() {
                         <DateText value={invoice.issued_at} />
                       </td>
                       <td className="px-5 py-4 text-sm text-panel-muted">
+                        <DateText value={invoice.due_at} withTime />
                       </td>
                       <td className="px-5 py-4 text-sm text-fg">
                         {formatPrice(money(invoice.total), lang, invoice.currency)}
