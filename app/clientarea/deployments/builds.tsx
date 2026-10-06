@@ -7,6 +7,7 @@ import { TimeAgo } from "../../components/datetime";
 import type { TranslationKey } from "../../i18n/translations";
 import { Card } from "../ui";
 import { LogOutput } from "./log-output";
+import { BuildFailureNotice } from "./build-failure";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
 const RUNNING = new Set(["in_progress", "queued", "running"]);
@@ -57,6 +58,7 @@ function BuildRow({
 }) {
   const [open, setOpen] = useState(() => RUNNING.has(build.status) && Boolean(sensitiveAccessToken));
   const [log, setLog] = useState<string | null>(null);
+  const [diagnosis, setDiagnosis] = useState<ApiBuild["failureDiagnosis"]>(null);
   const [loading, setLoading] = useState(false);
 
   const running = RUNNING.has(build.status);
@@ -67,6 +69,7 @@ function BuildRow({
       if (!sensitiveAccessToken) return;
       const { build: full } = await api.build(deploymentId, build.id, sensitiveAccessToken);
       setLog(full.log ?? "");
+      setDiagnosis(full.failureDiagnosis);
     } catch (error) {
       console.warn("[builds] kayıt alınamadı", error);
     }
@@ -158,6 +161,7 @@ function BuildRow({
           </button>
         )}
       </div>
+
 
 
       {open && (
