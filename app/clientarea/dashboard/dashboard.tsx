@@ -399,6 +399,7 @@ export default function Dashboard() {
                       >
                           {deployment.name}
                         </span>
+                        <DeployStatus status={deployment.status} lastError={deployment.last_error} />
                       </Link>
                     ))}
                   </Card>

@@ -40,6 +40,8 @@ function BuildRow({
   canRollback,
   rollbackDisabled,
   onRollback,
+  onCancel,
+  cancelDisabled = false,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
 }: {
@@ -49,6 +51,8 @@ function BuildRow({
   canRollback: boolean;
   rollbackDisabled: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
+  onCancel?: (build: ApiBuild) => Promise<void>;
+  cancelDisabled?: boolean;
   sensitiveAccessToken?: string | null;
 }) {
   const [open, setOpen] = useState(() => RUNNING.has(build.status) && Boolean(sensitiveAccessToken));
@@ -131,6 +135,17 @@ function BuildRow({
           </span>
         </button>
 
+        {running && onCancel && (
+          <button
+            type="button"
+            disabled={cancelDisabled}
+            onClick={() => void onCancel(build)}
+          >
+            <Square size={13} />
+            {t("dp.cancelBuild")}
+          </button>
+        )}
+
         {canRollback && onRollback && (
           <button
             type="button"
@@ -143,6 +158,7 @@ function BuildRow({
           </button>
         )}
       </div>
+
 
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
@@ -157,6 +173,8 @@ export function BuildsSection({
   refreshVersion = 0,
   rollbackDisabled = false,
   onRollback,
+  onCancel,
+  cancelDisabled = false,
   onDeployCommit,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
@@ -165,6 +183,8 @@ export function BuildsSection({
   refreshVersion?: number;
   rollbackDisabled?: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
+  onCancel?: (build: ApiBuild) => Promise<void>;
+  cancelDisabled?: boolean;
   onDeployCommit?: (commit: ApiRepositoryCommit) => Promise<void>;
   sensitiveAccessToken?: string | null;
 }) {
@@ -258,6 +278,8 @@ export function BuildsSection({
                   canRollback={canRollback}
                   rollbackDisabled={rollbackDisabled}
                   onRollback={onRollback}
+                  onCancel={onCancel}
+                  cancelDisabled={cancelDisabled}
                   sensitiveAccessToken={sensitiveAccessToken}
                   onRequestSensitiveAccess={onRequestSensitiveAccess}
                 />

@@ -636,10 +636,50 @@ test("landing content is visible without JavaScript or third-party fonts", async
   });
   await page.goto(`${baseURL}/tr`);
   await expect(page.locator("h1")).toBeVisible();
+  expect(fontRequests).toEqual([]);
   await context.close();
 });
 
-  });
-});
 
+
+  const user = { id: "runtime-test-user", email: "runtime@example.com", name: "Runtime", role: "user" };
+  let cancelled = false;
+  const deployment = {
+    id: "runtime-app", service_id: "runtime-service", name: "demo-app",
+    repo_url: "https://github.com/example/app", branch: "main", build_pack: "nixpacks", port: 3000,
+    domain: "https://example.apps.deployvera.com", custom_domain: null, auto_deploy: false,
+    last_deployed_at: null, service_status: "ACTIVE", service_is_trial: false,
+  };
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(?:refresh-token|me|services|invoices|deployments)(?:\/|\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/refresh-token")) return route.fulfill({ json: { token: "runtime-test-token", expiresInSeconds: 3600, user } });
+    if (path.endsWith("/me")) return route.fulfill({ json: { user } });
+    if (path.endsWith("/services")) return route.fulfill({ json: { services: [] } });
+    if (path.endsWith("/invoices")) return route.fulfill({ json: { invoices: [] } });
+    if (path.endsWith("/rollback-options")) return route.fulfill({ json: { options: [] } });
+    if (path.endsWith("/builds/queued-build/cancel")) {
+      expect(route.request().method()).toBe("POST");
+      cancelled = true;
+      return route.fulfill({ json: { deployment } });
+    }
+    if (path.endsWith("/builds")) return route.fulfill({ json: { builds: [{
+      id: "queued-build", status: cancelled ? "cancelled-by-user" : "queued", commit: "abc1234",
+      startedAt: "2026-10-06T10:00:00Z", durationSeconds: null, trigger: "MANUAL", forceRebuild: false,
+    }] } });
+    if (path.includes("/deployments/runtime-app")) return route.fulfill({ json: { deployment } });
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/clientarea/deployments/runtime-app");
+  const project = page.getByRole("link", { name: "Projeye git", exact: true });
+  await expect(project).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Uygulama yeniden başlatma döngüsünde" })).toBeVisible();
+  await page.getByRole("button", { name: "Derlemeyi durdur", exact: true }).click();
+  await expect(page.getByText("Derleme iptal edildi.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Derlemeyi durdur", exact: true })).toHaveCount(0);
+  expect(cancelled).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(project).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
