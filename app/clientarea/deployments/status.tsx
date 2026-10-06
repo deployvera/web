@@ -32,3 +32,12 @@ export const isTransitional = (status: DeploymentStatus) =>
     </span>
   );
 }
+
+
+  if (lastError !== "runtime_crash_loop" && lastError !== "runtime_unhealthy") return null;
+  return (
+      <p className="font-medium">{t(lastError === "runtime_crash_loop" ? "dp.crashLoop" : "dp.runtimeUnhealthy")}</p>
+      {!compact && <p className="mt-1 text-xs leading-relaxed">{t("dp.runtimeFailureHint")}</p>}
+    </div>
+  );
+}

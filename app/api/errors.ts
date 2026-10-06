@@ -88,6 +88,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.targetServiceInvalid" };
     case "REPOSITORY_CHANGE_UNSUPPORTED":
       return { key: "err.repositoryChangeUnsupported" };
+    case "BUILD_NOT_RUNNING":
+      return { key: "dp.buildNotRunning" };
     case "ROLLBACK_UNSUPPORTED":
       return { key: "err.rollbackUnsupported" };
     case "ROLLBACK_BUILD_INVALID":

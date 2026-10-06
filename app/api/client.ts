@@ -713,6 +713,7 @@ export type AdminSourceMigration = {
 
 /** Coolify'daki bir derleme kaydı. */
 export type ApiBuild = {
+  startupWarning?: "missing_start" | "development_start" | null;
   id: string;
   status: string;
   commit: string | null;
@@ -1090,7 +1091,7 @@ export type LoginEvent = {
   created_at: string;
 };
 
-const intent = (method: string, path: string): ReauthIntent => ({ method, path });
+export const adminActionIntent = {
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
   complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
@@ -1932,6 +1933,11 @@ export const api = {
     ),
 
   // --- ortam değişkenleri ---
+
+  cancelBuild: (id: string, buildId: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/builds/${buildId}/cancel`, {
+      method: "POST", auth: true, unlock: true,
+    }),
 
       auth: true,
       unlock: true,
