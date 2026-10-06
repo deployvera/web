@@ -11,6 +11,7 @@ import { currencyForCountry } from "../../data/plans";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 import { isValidTurkishNationalId } from "../../lib/turkish-national-id";
+import { trackJourney } from "../../marketing/analytics";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("profile", langFromMatches(matches));
@@ -49,9 +50,12 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
 
   const save = async (payload: Partial<UpdateProfileInput>, accountReauthToken?: string, rethrow = false) => {
     setBusy(true); setError(null); setSaved(false);
+    trackJourney("profile", "attempted");
     try {
       const { user } = await api.updateProfile(payload, accountReauthToken);
+      trackJourney("profile", "completed");
       onSaved(user); setChanged({}); setSaved(true);
+    } catch (caught) { trackJourney("profile", "failed"); setError(apiMessage(caught)); if (rethrow) throw caught; }
     finally { setBusy(false); }
   };
 

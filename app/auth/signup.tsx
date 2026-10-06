@@ -9,6 +9,7 @@ import { useApi } from "../api/use-api";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
+import { readAttribution, trackJourney } from "../marketing/analytics";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -80,6 +81,7 @@ export default function Signup() {
     setFormError(null);
 
     setPending(true);
+    trackJourney("registration_submit", "attempted");
 
     try {
       const { name, surname } = splitName(fullName);
@@ -92,6 +94,7 @@ export default function Signup() {
         marketingConsent,
         lang,
       });
+      trackJourney("registration_submit", "completed");
 
       // Maskelenmiş hedef state'te; satın alma niyeti güvenli bir iç yolda taşınır.
       navigate(
@@ -106,6 +109,7 @@ export default function Signup() {
         },
       );
     } catch (caught) {
+      trackJourney("registration_submit", "failed");
       setPending(false);
     }
   };

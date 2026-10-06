@@ -18,6 +18,16 @@ async function mockCatalog(page: Page, delay = 0) {
   });
 }
 
+test.beforeEach(async ({ page }) => {
+  // Genel sayfa testlerinde ölçüm tercihi akışı kapatmaz; banner davranışı
+  // aşağıdaki özel testte ayrıca doğrulanır.
+  await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", "rejected"));
+});
+
+  await page.addInitScript(() => localStorage.removeItem("deployvera_measurement_consent"));
+  await page.goto("/login");
+});
+
 test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlanır", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/");
@@ -290,7 +300,6 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
-  await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
 });
 

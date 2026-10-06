@@ -22,6 +22,7 @@ import { apiMessage, type ApiMessage } from "../../api/errors";
 import { currencyForCountry, formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection } from "../ui";
+import { trackJourney, trackMarketingEvent } from "../../marketing/analytics";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("order", langFromMatches(matches));
@@ -83,13 +84,17 @@ type Period = "monthly" | "yearly";
     }
     setOrdering(planId);
     setError(null);
+    trackJourney("plan_selection", "completed");
+    trackJourney("service_creation", "attempted");
     try {
       const response = await api.order({
         planId,
         billingCycle: period === "yearly" ? "YEARLY" : "MONTHLY",
       });
+      trackJourney("service_creation", "completed");
       setPlaced({ ...response, planName });
     } catch (caught) {
+      trackJourney("service_creation", "failed");
       setError(apiMessage(caught));
     } finally {
       setOrdering(null);
@@ -104,9 +109,13 @@ type Period = "monthly" | "yearly";
     }
     setTrialing(planId);
     setError(null);
+    trackJourney("plan_selection", "completed");
+    trackJourney("service_creation", "attempted");
     try {
+      trackJourney("service_creation", "completed");
       trackMarketingEvent("trial_started", { plan_id: planId });
     } catch (caught) {
+      trackJourney("service_creation", "failed");
       setError(apiMessage(caught));
     } finally {
       setTrialing(null);

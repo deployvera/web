@@ -10,6 +10,7 @@ import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import { safeClientPath, withNext } from "./next-path";
+import { trackJourney, trackMarketingEvent } from "../marketing/analytics";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("verifyOtp", langFromMatches(matches));
@@ -64,6 +65,7 @@ export default function VerifyOtp() {
       setPending(true);
       setError(null);
       setNotice(null);
+      trackJourney("email_verification", "attempted");
 
       try {
         const response = await api.verifyOtp(email, code);
@@ -72,10 +74,12 @@ export default function VerifyOtp() {
         // sorulmadığı için oturum kalıcı değil (tarayıcı kapanınca düşer).
         adoptSession(response.user, response.token, response.expiresInSeconds, false);
         trackMarketingEvent("signup_completed");
+        trackJourney("email_verification", "completed");
         setVerified(true);
         // Kısa bir onay anı bırakıp panele geçiyoruz.
         setTimeout(() => navigate(next), 1400);
       } catch (caught) {
+        trackJourney("email_verification", "failed");
         // Hesap zaten doğrulanmışsa burada kalmanın anlamı yok.
         if (caught instanceof HostingApiError && caught.code === "ALREADY_VERIFIED") {
           navigate(withNext(`/login?verified=1&email=${encodeURIComponent(email)}`, next));

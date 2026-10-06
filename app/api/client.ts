@@ -795,6 +795,48 @@ export type GitLabRepository = {
   defaultBranch: string;
 };
 
+export const PRODUCT_JOURNEY_STEPS = [
+  "landing", "pricing", "registration", "registration_submit",
+  "email_verification", "sign_in", "dashboard", "profile", "order",
+  "plan_selection", "service_creation", "invoice", "payment",
+  "source_connection", "repository_selection", "deployment_setup",
+  "deployment_creation", "build_start", "first_live_deploy", "return_visit",
+] as const;
+
+export type ProductJourneyStep = (typeof PRODUCT_JOURNEY_STEPS)[number];
+export type ProductJourneyState = "entered" | "attempted" | "completed" | "failed" | "left";
+export type ProductJourneyEvent = {
+  consent: true;
+  id: string;
+  sessionId: string;
+  step: ProductJourneyStep;
+  state: ProductJourneyState;
+  durationMs?: number;
+};
+export type ProductJourneyReport = {
+  days: number;
+  generatedAt: string;
+  steps: Array<{
+    index: number;
+    step: ProductJourneyStep;
+    entered: number;
+    attempted: number;
+    completed: number;
+    failed: number;
+    completionRate: number;
+    medianDurationMs: number | null;
+  }>;
+  stuckUsers: Array<{
+    userId: string;
+    email: string;
+    name: string | null;
+    step: ProductJourneyStep;
+    state: ProductJourneyState;
+    lastEventAt: string;
+    minutesSinceLastEvent: number;
+  }>;
+};
+
 /** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
 export type AdminCounts = {
   users: string;
@@ -1050,11 +1092,6 @@ export type AdminUser = {
   surname: string | null;
   role: string;
   status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
-  service_count: string;
-  github_login: string | null;
 };
 
 export type ActivityEntry = {
@@ -1090,6 +1127,8 @@ export type LoginEvent = {
   user_agent: string | null;
   created_at: string;
 };
+
+const intent = (method: string, path: string): ReauthIntent => ({ method, path });
 
 export const adminActionIntent = {
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
@@ -1139,6 +1178,11 @@ export const databaseReauthIntent = {
 
 export const api = {
   health: () => request<{ status: string; timestamp: string }>("/health"),
+
+  recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
+    request<Record<string, never>>(
+      authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",
+    ),
 
   contact: (input: {
     name: string;
@@ -1650,6 +1694,11 @@ export const api = {
     }),
 
   adminOverview: () =>
+      auth: true,
+      unlock: true,
+    }),
+
+  adminProductJourney: (days: 7 | 14 | 30 | 90) =>
       auth: true,
       unlock: true,
     }),

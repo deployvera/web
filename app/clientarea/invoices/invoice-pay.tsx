@@ -7,6 +7,7 @@ import { formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
 import { Card, AsyncSection } from "../ui";
 import { money } from "./format";
+import { trackJourney } from "../../marketing/analytics";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("invoices", langFromMatches(matches));
@@ -73,6 +74,7 @@ type PayFormProps = {
     event.preventDefault();
     setPending(true);
     setError(null);
+    trackJourney("payment", "attempted");
     try {
       const result = await api.payInvoice(invoice.id, free || agreementsAccepted);
       if (result.paymentPageUrl) {
@@ -84,7 +86,9 @@ type PayFormProps = {
         return;
       }
       setPaid(true);
+      trackJourney("payment", "completed");
     } catch (caught) {
+      trackJourney("payment", "failed");
       setError(apiMessage(caught));
       setPending(false);
     }

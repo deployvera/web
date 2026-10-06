@@ -15,6 +15,7 @@ import { apiMessage, type ApiMessage } from "../api/errors";
 import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
+import { trackJourney } from "../marketing/analytics";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -76,6 +77,7 @@ export default function Login() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setPending(true);
+    trackJourney("sign_in", "attempted");
 
     try {
       const response = await api.login(email, password, remember);
@@ -101,8 +103,10 @@ export default function Login() {
         response.expiresInSeconds,
         response.remembered ?? remember,
       );
+      trackJourney("sign_in", "completed");
       navigate(next);
     } catch (caught) {
+      trackJourney("sign_in", "failed");
       // Hesap doğrulanmamışsa hata göstermek yerine akışı tamamlatıyoruz.
       if (caught instanceof HostingApiError && caught.code === "PENDING_VERIFICATION") {
         return;
