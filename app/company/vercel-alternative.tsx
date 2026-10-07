@@ -123,6 +123,9 @@ const faqByLanguage = {
   },
 } as const;
 
+const migrationByLanguage = {
+} as const;
+
 export function meta({ matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
   const { title, description } = content[lang];
@@ -136,6 +139,7 @@ export function VercelAlternativePage() {
   const { lang } = usePreferences();
   const { pathname } = useLocation();
   const copy = content[lang];
+  const migration = migrationByLanguage[lang];
   return (
     <PageShell>
       <StructuredData value={{
@@ -180,6 +184,14 @@ export function VercelAlternativePage() {
             <div className="rounded-3xl border border-line bg-surface p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.limitsHeading}</h2>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-fg-muted">{copy.limits.map((item) => <li key={item} className="flex gap-3"><Minus className="mt-0.5 shrink-0 text-fg-subtle" size={17} />{item}</li>)}</ul>
+            </div>
+          </section>
+          <section className="mt-24 rounded-3xl border border-line bg-surface p-6 sm:p-9" aria-labelledby="migration-heading">
+            <h2 id="migration-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{migration.heading}</h2>
+            <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{migration.intro}</p>
+            <ol className="mt-8 grid gap-4 sm:grid-cols-2">
+            </ol>
+            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
             </div>
           </section>
           <section className="mt-24" aria-labelledby="vercel-faq-heading">
