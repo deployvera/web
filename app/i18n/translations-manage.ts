@@ -840,6 +840,7 @@ export const manageTr = {
   "err.userNotFound": "Bu e-posta ile bir hesap bulunamadı.",
   "err.resendCooldown": "Yeni kod istemek için {seconds} saniye bekleyin.",
   "err.unknown": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
+  "err.buildInProgress":
   "err.servicesUnavailable":
     "Hizmetleriniz şu anda yüklenemedi. Diğer panel bölümlerini kullanmaya devam edebilirsiniz.",
   "err.deploymentsUnavailable":
@@ -1709,6 +1710,7 @@ export const manageEn: ManageDict = {
   "err.userNotFound": "No account found for this email.",
   "err.resendCooldown": "Wait {seconds} seconds before requesting a new code.",
   "err.unknown": "Something went wrong. Please try again.",
+  "err.buildInProgress":
   "err.servicesUnavailable":
     "Your services could not be loaded right now. You can continue using the other panel sections.",
   "err.deploymentsUnavailable":
@@ -2573,6 +2575,7 @@ export const manageDe: ManageDict = {
   "err.userNotFound": "Kein Konto für diese E-Mail gefunden.",
   "err.resendCooldown": "Warte. {seconds} Sekunden vor der Anforderung eines neuen Codes.",
   "err.unknown": "Bitte versuchen Sie es noch mal.",
+  "err.buildInProgress":
   "err.servicesUnavailable":
     "Ihre Dienste konnten im Moment nicht geladen werden. Sie können die anderen Panel-Abschnitte weiter verwenden.",
   "err.deploymentsUnavailable":
@@ -3436,6 +3439,7 @@ export const manageFr: ManageDict = {
   "err.userNotFound": "Aucun compte trouvé pour ce courriel.",
   "err.resendCooldown": "Attendez. {seconds} secondes avant de demander un nouveau code.",
   "err.unknown": "Quelque chose s'est mal passé.",
+  "err.buildInProgress":
   "err.servicesUnavailable":
     "Vos services n'ont pas pu être chargés en ce moment. Vous pouvez continuer à utiliser les autres sections du panneau.",
   "err.deploymentsUnavailable":
