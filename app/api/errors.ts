@@ -107,6 +107,8 @@ export function apiMessage(error: unknown): ApiMessage {
       return { key: "err.staticBuildPackInvalid" };
     case "QUOTA_EXCEEDED":
       return { key: "err.quotaExceeded" };
+    case "BUILD_IN_PROGRESS":
+      return { key: "err.buildInProgress" };
     case "SERVICE_INACTIVE":
       return { key: "err.serviceInactive" };
     case "SERVICE_SUSPENDED":
