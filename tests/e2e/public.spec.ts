@@ -37,6 +37,30 @@ test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlan
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
 });
 
+test("Vercel karşılaştırma adresleri dili sabitler ve SEO dosyaları yayınlanır", async ({ page, request, baseURL }) => {
+  await page.context().addCookies([{ name: "deployvera_lang", value: "tr", url: baseURL! }]);
+  await page.goto("/vercel-alternative");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
+  await expect(page.locator('link[rel="alternate"][hreflang="tr"]')).toHaveAttribute("href", "https://deployvera.com/tr/vercel-alternatifi");
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
+  await expect.poll(() => page.locator('script[type="application/ld+json"]').textContent()).toContain("FAQPage");
+
+  await page.goto("/tr/vercel-alternatifi");
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.getByRole("heading", { name: "Vercel alternatifi hakkında sık sorulan sorular" })).toBeVisible();
+
+  const [robots, sitemap, llms] = await Promise.all([
+    request.get("/robots.txt"), request.get("/sitemap.xml"), request.get("/llms.txt"),
+  ]);
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain("Sitemap: https://deployvera.com/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  expect(await sitemap.text()).toContain("/tr/vercel-alternatifi");
+  expect(llms.ok()).toBeTruthy();
+  expect(await llms.text()).toContain("# DeployVera");
+});
+
 test("Vercel karşılaştırmasının tamamı dil seçimiyle üç dilde açılır", async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: baseURL! }]);
   await page.goto("/vercel-alternative", { waitUntil: "networkidle" });
@@ -300,6 +324,7 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
+  await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
 });
 
@@ -372,6 +397,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
 });
 
   await page.goto("/#plans");
+  await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
 
@@ -471,6 +497,7 @@ for (const language of ["de", "fr"] as const) {
     const context = await browser.newContext({ locale: language === "de" ? "de-CH" : "fr-CA" });
     const page = await context.newPage();
     try {
+      const vercelAlternativePath = language === "de" ? "/de/vercel-alternative" : "/fr/vercel-alternative";
         await page.goto(path);
         await expect(page.locator("html")).toHaveAttribute("lang", language);
         await expect(page.locator("h1")).toBeVisible();

@@ -14,6 +14,8 @@
   route("contact", "company/contact.tsx"),
   route("blog", "company/blog.tsx"),
   route("vercel-alternative", "company/vercel-alternative.tsx"),
+  route("de/vercel-alternative", "company/vercel-alternative-de.tsx"),
+  route("fr/vercel-alternative", "company/vercel-alternative-fr.tsx"),
   route("help", "company/help.tsx"),
   route("status", "company/status.tsx"),
   route("security", "company/security.tsx"),

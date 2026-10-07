@@ -143,6 +143,14 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                   if (["/", "/tr", "/en", "/zh"].includes(pathname)) {
                     void navigate({ tr: "/tr", en: "/en", zh: "/zh", de: "/", fr: "/" }[option]);
                   }
+                  if (["/tr/vercel-alternatifi", "/vercel-alternative", "/de/vercel-alternative", "/fr/vercel-alternative", "/zh/vercel-alternative"].includes(pathname)) {
+                    void navigate({
+                      tr: "/tr/vercel-alternatifi",
+                      en: "/vercel-alternative",
+                      de: "/de/vercel-alternative",
+                      fr: "/fr/vercel-alternative",
+                      zh: "/zh/vercel-alternative",
+                    }[option]);
                   }
                 }}
                 className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-elev ${

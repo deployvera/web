@@ -82,6 +82,47 @@ const content = {
   },
 } as const;
 
+const faqByLanguage = {
+  tr: {
+    heading: "Vercel alternatifi hakkında sık sorulan sorular",
+    items: [
+      ["DeployVera hangi durumda Vercel alternatifi olabilir?", "Sürekli çalışan Node.js veya Python API’niz, Dockerfile’ınız ya da belirli CPU ve RAM sınırlarıyla çalıştırmak istediğiniz bir web uygulamanız varsa yönetilen Docker modeli uygun olabilir."],
+      ["DeployVera doğrudan Dockerfile çalıştırıyor mu?", "Evet. Git deposundaki Dockerfile ile dağıtım yapabilir veya desteklenen projelerde otomatik paketleme seçeneklerinden birini kullanabilirsiniz."],
+      ["Vercel’den DeployVera’ya geçerken kodu değiştirmek gerekir mi?", "Projeye göre değişir. Dockerfile kullanan bir HTTP uygulamasında çoğunlukla depo, port ve ortam değişkenlerini tanımlamak yeterlidir. Vercel’e özel Functions veya platform API’leri kullanıyorsanız bunları uzun yaşayan uygulama modeline uyarlamanız gerekebilir."],
+    ],
+  },
+  en: {
+    heading: "Frequently asked questions about Vercel alternatives",
+    items: [
+      ["When can DeployVera be a Vercel alternative?", "Managed Docker can fit when you run a continuously available Node.js or Python API, already use a Dockerfile, or want explicit CPU and memory limits for a web application."],
+      ["Does DeployVera run a Dockerfile directly?", "Yes. You can deploy the Dockerfile in your Git repository or use an automatic packaging option for a supported project."],
+      ["Do I need to change code when moving from Vercel?", "It depends on the project. A Dockerized HTTP application usually needs its repository, port and environment variables configured. Vercel-specific Functions or platform APIs may need to be adapted to a long-running application model."],
+    ],
+  },
+  de: {
+    heading: "Häufige Fragen zu Vercel-Alternativen",
+    items: [
+      ["Wann kann DeployVera eine Vercel-Alternative sein?", "Managed Docker passt zu dauerhaft laufenden APIs, Dockerfile-Projekten und Anwendungen mit klaren CPU- und RAM-Grenzen."],
+      ["Führt DeployVera ein Dockerfile direkt aus?", "Ja. Sie können das Dockerfile im Git-Repository bereitstellen oder eine automatische Paketierung für unterstützte Projekte verwenden."],
+      ["Muss ich beim Wechsel Code ändern?", "Das hängt vom Projekt ab. Vercel-spezifische Functions oder Plattform-APIs müssen möglicherweise an ein dauerhaft laufendes Anwendungsmodell angepasst werden."],
+    ],
+  },
+  fr: {
+    heading: "Questions fréquentes sur les alternatives à Vercel",
+    items: [
+      ["Quand DeployVera peut-il remplacer Vercel ?", "Docker géré convient aux API toujours actives, aux projets Dockerfile et aux applications qui nécessitent des limites CPU et RAM explicites."],
+      ["DeployVera exécute-t-il directement un Dockerfile ?", "Oui. Vous pouvez déployer le Dockerfile du dépôt Git ou utiliser l’empaquetage automatique d’un projet pris en charge."],
+      ["Faut-il modifier le code lors d’une migration ?", "Cela dépend du projet. Les Functions et API propres à Vercel peuvent devoir être adaptées à un modèle d’application à exécution continue."],
+    ],
+  },
+  zh: {
+    heading: "关于 Vercel 替代方案的常见问题",
+    items: [
+      ["DeployVera 何时适合作为 Vercel 替代方案？", "当项目需要持续运行的 API、Dockerfile，或明确的 CPU 与内存限制时，托管 Docker 模式可能更合适。"],
+    ],
+  },
+} as const;
+
 export function meta({ matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
   const { title, description } = content[lang];
@@ -97,6 +138,18 @@ export function VercelAlternativePage() {
   const copy = content[lang];
   return (
     <PageShell>
+      <StructuredData value={{
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "BreadcrumbList", itemListElement: [
+            { "@type": "ListItem", position: 1, name: "DeployVera", item: "https://deployvera.com/" },
+            { "@type": "ListItem", position: 2, name: copy.heading, item: `https://deployvera.com${pathname}` },
+          ] },
+          { "@type": "FAQPage", mainEntity: faq.items.map(([question, answer]) => ({
+            "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer },
+          })) },
+        ],
+      }} />
       <article>
         <header className="border-b border-line bg-bg-2">
           <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
@@ -127,6 +180,17 @@ export function VercelAlternativePage() {
             <div className="rounded-3xl border border-line bg-surface p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.limitsHeading}</h2>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-fg-muted">{copy.limits.map((item) => <li key={item} className="flex gap-3"><Minus className="mt-0.5 shrink-0 text-fg-subtle" size={17} />{item}</li>)}</ul>
+            </div>
+          </section>
+          <section className="mt-24" aria-labelledby="vercel-faq-heading">
+            <h2 id="vercel-faq-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{faq.heading}</h2>
+            <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface px-5 sm:px-7">
+              {faq.items.map(([question, answer], index) => (
+                <details key={question} className="group py-5" open={index === 0}>
+                  <summary className="cursor-pointer list-none pr-8 text-base font-medium text-fg marker:hidden">{question}</summary>
+                  <p className="mt-3 max-w-3xl text-sm leading-7 text-fg-muted">{answer}</p>
+                </details>
+              ))}
             </div>
           </section>
             <h2 className="mx-auto mt-4 max-w-2xl text-3xl tracking-[-0.04em] sm:text-5xl">{copy.ctaHeading}</h2>
