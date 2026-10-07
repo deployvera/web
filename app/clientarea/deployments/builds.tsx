@@ -130,6 +130,8 @@ function BuildRow({
             </span>
           </span>
 
+            {build.status === "queued" ? t("dp.queued") : running ? (
+              build.startedAt ? <Elapsed startedAt={build.startedAt} /> : t("dp.preparing")
             ) : build.durationSeconds !== null ? (
               formatDuration(build.durationSeconds, lang)
             ) : (
