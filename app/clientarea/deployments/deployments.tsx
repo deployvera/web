@@ -127,6 +127,7 @@ export default function Deployments() {
                 description={query.trim() ? t("dp.searchPlaceholder") : t("dp.filteredEmptyLead")}
               />
             ) : (
+                  const projectUrl = deployment.exposure === "PRIVATE" ? null : deployment.custom_domain
                     ? safeExternalUrl(deployment.custom_domain, true)
                     : safeExternalUrl(deployment.domain);
                   const repositoryUrl = safeExternalUrl(deployment.repo_url);
@@ -145,6 +146,7 @@ export default function Deployments() {
                         <dd className="mt-0.5 truncate text-sm text-fg">{projectUrl ? (
                             <span className="truncate">{projectUrl.replace(/^https?:\/\//, "")}</span><ExternalLink size={11} className="shrink-0" />
                           </a>
+                        ) : deployment.exposure === "PRIVATE" ? t("network.private") : "—"}</dd>
                       </div>
                       <div><dt className="text-xs text-panel-muted">{t("dp.port")}</dt><dd className="mt-0.5 font-mono text-sm text-fg">{deployment.port}</dd></div>
                     </dl>

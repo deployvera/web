@@ -553,7 +553,10 @@ export type ApiDatabaseConnection = {
 };
 
 /** DeployVera tarafından aynı proje ağına kurulan yönetilen veritabanı. */
+export type InternalEndpoint = { host: string; port: number; address: string; scope: "SERVICE" };
+
 export type ApiManagedDatabase = {
+  internal_endpoint?: InternalEndpoint | null;
   id: string;
   service_id: string;
   name: string;
@@ -670,6 +673,8 @@ export type DeploymentStatus =
   "QUEUED" | "BUILDING" | "STARTING" | "LIVE" | "FAILED" | "STOPPED";
 
 export type ApiDeployment = {
+  exposure?: "PUBLIC" | "PRIVATE";
+  internal_endpoint?: InternalEndpoint | null;
   id: string;
   service_id: string;
   name: string;
@@ -751,6 +756,7 @@ export type ApiEnvVar = {
 };
 
 export type NewDeploymentInput = {
+  exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
   branch?: string;
   name?: string;
@@ -1092,6 +1098,11 @@ export type AdminUser = {
   surname: string | null;
   role: string;
   status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
+  service_count: string;
+  github_login: string | null;
 };
 
 export type ActivityEntry = {
@@ -1593,6 +1604,11 @@ export const api = {
       body: input,
       auth: true,
       unlock: true,
+    }),
+
+  setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
+      method: "PATCH", body: { exposure }, auth: true, unlock: true,
     }),
 
   moveDeployment: (id: string, serviceId: string) =>

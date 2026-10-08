@@ -1,3 +1,4 @@
+import { InternalEndpoint } from "../internal-endpoint";
 import { ManagedDatabaseLogs } from "./database-logs";
 import { CompassAccess } from "./compass-access";
 import { useMemo, useState } from "react";
