@@ -17,6 +17,17 @@ export function apiMessage(error: unknown): ApiMessage {
   if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
 
   switch (error.code) {
+    case "RESOURCE_MONITOR_NOT_CONFIGURED": return {key:"ru.notConfigured"};
+    case "RESOURCE_MONITOR_UNAVAILABLE":
+    case "RESOURCE_RANGE_INVALID": return {key:"ru.error"};
+    case "BUILD_SETTINGS_UNSUPPORTED": return { key: "bs.unsupported" };
+    case "PORT_INVALID": return {key:"bs.portInvalid"};
+    case "NODE_VERSION_INVALID":
+    case "PHP_VERSION_INVALID": return {key:"bs.versionInvalid"};
+    case "PHP_STATIC_INVALID": return {key:"bs.phpStatic"};
+    case "STATIC_BUILD_PACK_INVALID": return {key:"bs.unsupported"};
+    case "BUILD_SETTINGS_NOT_APPLIED": return {key:"bs.failed"};
+    case "BUILD_SETTINGS_INVALID": return { key: "bs.invalid" };
     case "EXPOSURE_INVALID":
       return { key: "err.unknown" };
     case "EXPOSURE_UNSUPPORTED":

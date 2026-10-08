@@ -119,6 +119,7 @@ function BuildRow({
                   </span>
                 )}
                 {commitMessage && (
+                    <span className="font-medium">{t("bs.commitMessage")}:</span> {commitMessage}
                   </span>
                 )}
               </span>
