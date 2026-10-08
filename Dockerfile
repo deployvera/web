@@ -1,4 +1,5 @@
 WORKDIR /app
+COPY package.json package-lock.json ./
 
 
 RUN npm run build
