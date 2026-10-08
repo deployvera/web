@@ -1,0 +1,23 @@
+# DeployVera
+
+
+
+## Primary pages
+
+- [DeployVera home](https://deployvera.com/): Product overview and current positioning
+- [Vercel alternative](https://deployvera.com/tr/vercel-alternatifi): Turkish comparison of managed Docker and Vercel
+- [Current plans](https://deployvera.com/docker): Live packages, resource limits and purchase conditions
+- [Help](https://deployvera.com/help): Product help and frequently asked questions
+- [Security](https://deployvera.com/security): Security practices and scope
+- [Status](https://deployvera.com/status): Current service status
+- [Contact](https://deployvera.com/contact): Contact DeployVera
+
+## Product facts
+
+- Build output and application logs are available in the customer panel.
+- DeployVera and Vercel use different runtime models; suitability depends on the application.
+
+## Crawling
+
+- Account, customer-panel, administration and authentication routes are private product flows and should not be indexed.
+- Canonical public URLs are listed in [sitemap.xml](https://deployvera.com/sitemap.xml).

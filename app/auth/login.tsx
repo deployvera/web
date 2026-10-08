@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useRouteLoaderData, useSearchParams } from "react-router";
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import type { Route } from "./+types/login";
 import { langFromMatches, metaFor } from "../i18n/meta";
@@ -5,6 +7,7 @@ import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import {
   api,
+  ensureAccessToken,
   HostingApiError,
   isMfaChallenge,
   isPasswordChangeRequired,
@@ -31,6 +34,20 @@ export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = authDestination(searchParams);
+  const root = useRouteLoaderData<{ publication: { panel: boolean } }>("root");
+  const [sessionChecking, setSessionChecking] = useState(root?.publication.panel ?? false);
+
+  // The API cookie stays host-only; recover an existing session after moving to the panel host.
+  useEffect(() => {
+    if (!root?.publication.panel) return;
+    let active = true;
+    void ensureAccessToken().then((ok) => {
+      if (!active) return;
+      if (ok) navigate(next, { replace: true });
+      setSessionChecking(false);
+    });
+    return () => { active = false; };
+  }, [root?.publication.panel, navigate, next]);
 
   // Doğrulama ekranından dönüldüğünde e-posta hazır gelir.
   const [email, setEmail] = useState(searchParams.get("email") ?? "");
@@ -69,6 +86,7 @@ export default function Login() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sessionChecking) return;
 
     const nextErrors: typeof errors = {};
     if (password.length < 6) nextErrors.password = t("auth.passwordErrorShort");
@@ -262,6 +280,7 @@ export default function Login() {
           </p>
         )}
 
+        <SubmitButton pending={pending || sessionChecking}>{t("auth.loginButton")}</SubmitButton>
       </form>
       )}
     </AuthShell>

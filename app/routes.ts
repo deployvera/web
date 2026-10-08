@@ -1,6 +1,9 @@
 
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
+  route("robots.txt", "publication/robots.ts"),
+  route("sitemap.xml", "publication/sitemap.ts"),
+  route("llms.txt", "publication/llms.ts"),
   // İndekslenebilir, dile sabitlenmiş ana sayfalar. Düz `/` x-default'tur.
   route("tr", "landing/landing-tr.tsx"),
   route("en", "landing/landing-en.tsx"),
