@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link, useRouteLoaderData } from "react-router";
 import { ArrowLeft, Check } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
@@ -14,12 +15,14 @@ type AuthShellProps = {
   footer: ReactNode;
 };
 
+  const root = useRouteLoaderData<{ publication: { panel: boolean } }>("root");
 
   return (
       {/* Form tarafı */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <LanguageSelect />
+              to={root?.publication.panel ? "https://deployvera.com" : "/"}
               className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg transition-colors"
             >
               <ArrowLeft size={15} />

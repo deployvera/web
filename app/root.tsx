@@ -5,6 +5,7 @@ import {
   Outlet,
   Link,
   redirect,
+  redirectDocument,
   Scripts,
   ScrollRestoration,
   useRouteLoaderData,
@@ -25,6 +26,19 @@ import {
 import { PreferencesProvider, usePreferences } from "./i18n/context";
 import PageShell from "./components/page-shell";
 import MarketingMeasurement from "./marketing/analytics";
+import ComingSoon from "./publication/coming-soon";
+import { NOINDEX, publicationFor } from "./publication/publication.server";
+
+export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next) => {
+  const publication = publicationFor(new URL(request.url));
+  if (publication.destination) {
+    return redirectDocument(publication.destination, {
+    });
+  }
+  const response = await next();
+  if (publication.noindex) response.headers.set("X-Robots-Tag", NOINDEX);
+  return response;
+}];
 
 ];
 
@@ -43,6 +57,7 @@ export function loader({ request }: Route.LoaderArgs) {
   const rawSession = readCookie(cookie, SESSION_HINT_COOKIE);
 
   const url = new URL(request.url);
+  const { comingSoon, noindex, panel } = publicationFor(url);
   const { pathname } = url;
   const sessionUser = parseSessionHint(rawSession ?? undefined) ?? null;
 
@@ -58,6 +73,7 @@ export function loader({ request }: Route.LoaderArgs) {
     dictionary: dictionaryFor(lang),
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
     sessionUser,
+    publication: { comingSoon, noindex, panel },
   };
 }
 

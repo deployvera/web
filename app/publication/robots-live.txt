@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+Sitemap: https://deployvera.com/sitemap.xml
