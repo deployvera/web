@@ -755,6 +755,20 @@ export type ApiEnvVar = {
   key: string;
 };
 
+export type ResourceUsagePoint = { at: string | null; cpuPercent: number | null; memoryMb: number | null };
+export type ResourceUsageReport = {
+  range: string; intervalMinutes: number; latestAt: string | null; stale: boolean; systemName: string; cpuCount: number | null;
+  host: ResourceUsagePoint & { totalMemoryMb: number | null; swapUsedMb: number | null; load: Array<number | null> };
+  hostTimeline: ResourceUsagePoint[];
+  customers: Array<{ id: string; email: string; resourceCount: number; currentCpuPercent: number | null; currentMemoryMb: number | null; averageCpuPercent: number | null; averageMemoryMb: number | null; peakMemoryMb: number | null; timeline: ResourceUsagePoint[] }>;
+  resources: Array<{resource_id: string; resource_kind: string; user_id: string; user_email: string; service_id: string; service_label: string | null; name: string; status: string; memory_limit_mb: number | null; cpu_limit: string | null; is_trial: boolean; is_complimentary: boolean; current: ResourceUsagePoint; averageCpuPercent: number | null; averageMemoryMb: number | null; peakCpuPercent: number | null; peakMemoryMb: number | null; samples: number; timeline: ResourceUsagePoint[]}>;
+  unmapped: Array<{ name: string; label?: string; cpuPercent: number; memoryMb: number }>;
+};
+
+export type DeploymentBuildSettings = {
+  installCommand: string; buildCommand: string; startCommand: string;
+};
+
 export type NewDeploymentInput = {
   exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
@@ -1605,6 +1619,11 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  adminResourceUsage: (range: string) => request<{report:ResourceUsageReport}>(`/admin/resource-usage?range=${encodeURIComponent(range)}`, { auth:true, unlock:true }),
+
+  deploymentBuildSettings: (id: string) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { auth: true, unlock: true }),
+  updateDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { method: "PATCH", body: settings, auth: true, unlock: true }),
 
   setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
