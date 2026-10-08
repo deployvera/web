@@ -17,6 +17,17 @@ export function apiMessage(error: unknown): ApiMessage {
   if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
 
   switch (error.code) {
+    case "EXPOSURE_INVALID":
+      return { key: "err.unknown" };
+    case "EXPOSURE_UNSUPPORTED":
+    case "EXPOSURE_PREVIEWS_EXIST":
+      return { key: "network.unsupported" };
+    case "EXPOSURE_STOP_PENDING":
+      return { key: "network.pending" };
+    case "EXPOSURE_NOT_APPLIED":
+      return { key: "network.failed" };
+    case "PRIVATE_DOMAIN_FORBIDDEN":
+      return { key: "network.domainPrivate" };
     case "NETWORK":
       return { key: "err.network" };
     case "SERVICES_LIST_FAILED":

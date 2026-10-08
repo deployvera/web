@@ -358,6 +358,7 @@ export default function Dashboard() {
                                     key={deployment.id}
                                   >
                                         {deployment.name}
+                                        {deployment.exposure === "PRIVATE" ? t("network.private") : deployment.domain?.replace(/^https?:\/\//, "") ?? deployment.branch}
                                       </span>
                                     </span>
                                 ))}
