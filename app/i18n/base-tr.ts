@@ -139,6 +139,9 @@ export const tr = {
   // Kimlik doğrulama
   "auth.backHome": "Ana sayfa",
   "auth.quote":
+    "cPanel'de doğru ayarı arar, ortam değişkenini koda gömer, sunucuya özgü sorunlarla uğraşırdım. DeployVera ile commit atıp push'luyorum, gerisini o hallediyor.",
+  "auth.quoteLead": "Eskiden bir projeyi canlıya almak saatlerimi alırdı:",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — IoT Yazılım Geliştirme Takım Lideri",
   "auth.proof1": "İlk 30 gün içinde iade başvurusu",
   "auth.proof2": "Otomatik proje algılama ve kurulum",
   "auth.proof3": "İzlenebilir dağıtımlar ve kayıtlı destek talepleri",

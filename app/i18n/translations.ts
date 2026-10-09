@@ -146,6 +146,9 @@ const en: Dictionary = {
 
   "auth.backHome": "Home",
   "auth.quote":
+    "I would search for the right setting in cPanel, hardcode environment variables and deal with server-specific issues. With DeployVera, I commit and push; it takes care of the rest.",
+  "auth.quoteLead": "Deploying a project used to take me hours:",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — IoT Software Development Team Lead",
   "auth.proof1": "Refund requests within the first 30 days",
   "auth.proof2": "Automatic project detection and setup",
   "auth.proof3": "Traceable deployments and tracked support tickets",
@@ -379,6 +382,9 @@ const de: Dictionary = {
 
   "auth.backHome": "Startseite",
   "auth.quote":
+    "Ich suchte in cPanel nach der richtigen Einstellung, hinterlegte Umgebungsvariablen fest im Code und kämpfte mit serverspezifischen Problemen. Mit DeployVera committe und pushe ich – den Rest erledigt die Plattform.",
+  "auth.quoteLead": "Früher dauerte es Stunden, ein Projekt live zu schalten:",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — Teamleiterin IoT-Softwareentwicklung",
   "auth.proof1": "Erstattungsanträge innerhalb der ersten 30 Tage",
   "auth.proof2": "Automatische Projekterkennung und -einrichtung",
   "auth.proof3": "Rückverfolgbare Bereitstellungen und verfolgte Support-Tickets",
@@ -611,6 +617,9 @@ const fr: Dictionary = {
 
   "auth.backHome": "Accueil",
   "auth.quote":
+    "je cherchais le bon réglage dans cPanel, j’intégrais les variables d’environnement au code et je devais résoudre des problèmes propres au serveur. Avec DeployVera, je fais un commit et un push ; la plateforme s’occupe du reste.",
+  "auth.quoteLead": "Auparavant, la mise en ligne d’un projet me prenait des heures :",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — Responsable de l’équipe de développement logiciel IoT",
   "auth.proof1": "Demandes de remboursement dans les 30 premiers jours",
   "auth.proof2": "Détection et configuration automatiques du projet",
   "auth.proof3": "Déploiement traçable et suivi des tickets d ' appui",
@@ -843,6 +852,9 @@ const zh: Dictionary = {
   "footer.rights": "© 2026 DeployVera — 保留所有权利",
 
   "auth.backHome": "首页",
+  "auth.quote": "我得在 cPanel 中寻找正确设置，把环境变量写进代码，还要处理服务器特有的问题。使用 DeployVera 后，我只需提交并推送代码，其余工作都由它完成。",
+  "auth.quoteLead": "以前，将一个项目部署上线要花费我好几个小时：",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — 物联网软件开发团队负责人",
   "auth.proof1": "首次 30 天内可申请退款",
   "auth.proof2": "自动识别项目并完成部署",
   "auth.proof3": "可追踪部署与有记录的支持工单",
