@@ -6,6 +6,9 @@ import {
   type ProductJourneyStep,
 } from "../api/client";
 import { readSessionHint } from "../api/session";
+import {
+  allowsThirdPartyMeasurement,
+} from "./measurement-policy";
 
 export const ATTRIBUTION_KEY = "deployvera_attribution";
 const JOURNEY_SESSION_KEY = "deployvera_journey_session_v1";

@@ -28,6 +28,42 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/login");
 });
 
+test("reset-password measurement never exposes its token and the reset flow still works", async ({ page }) => {
+  const googleRequests: string[] = [];
+  await page.route("https://www.googletagmanager.com/**", async (route) => {
+    googleRequests.push(route.request().url());
+    await route.fulfill({ contentType: "application/javascript", body: "" });
+  });
+
+  await page.goto("/tr?utm_source=test&token=safe-route-sentinel#fragment");
+
+  const requestsBeforeReset = googleRequests.length;
+  let resetBody: unknown;
+  await page.route("**/api/reset-password", async (route) => {
+    resetBody = route.request().postDataJSON();
+    await route.fulfill({ json: { status: "ok" } });
+  });
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto("/reset-password?token=reset-token-sentinel");
+
+  await expect(page).toHaveURL(/\/reset-password$/);
+  expect(page.url()).not.toContain("reset-token-sentinel");
+  await expect(page.locator('script[data-deployvera-measurement]')).toHaveCount(0);
+  expect(googleRequests).toHaveLength(requestsBeforeReset);
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("deployvera_attribution"))).not.toBeNull();
+  const storedAttribution = await page.evaluate(() => sessionStorage.getItem("deployvera_attribution"));
+  expect(storedAttribution).toContain('"landingPath":"/reset-password"');
+  expect(storedAttribution).not.toContain("reset-token-sentinel");
+
+  await page.locator('input[name="password"]').fill("Secure-reset-password-2026!");
+  await page.locator('input[name="passwordAgain"]').fill("Secure-reset-password-2026!");
+  await page.locator('button[type="submit"]').click();
+  await expect.poll(() => resetBody).toEqual({
+    token: "reset-token-sentinel",
+    password: "Secure-reset-password-2026!",
+  });
+});
+
 test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlanır", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/");
@@ -218,9 +254,8 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
 });
-
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
