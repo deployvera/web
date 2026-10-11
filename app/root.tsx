@@ -61,6 +61,11 @@ export function loader({ request }: Route.LoaderArgs) {
   const { pathname } = url;
   const sessionUser = parseSessionHint(rawSession ?? undefined) ?? null;
 
+  // istekler HTTP seviyesinde de gerçekten "bulunamadı" dönsün. Böylece
+  // tarayıcı, bot ve gözlem araçları yanıltıcı bir 200 kaydetmez.
+    throw new Response(null, { status: 404, statusText: "Not Found" });
+  }
+
   // Oturumsuz müşteri alanını istemcide boş bir kabuk çizdikten sonra değil,
   // doğrudan sunucu yanıtında girişe gönder. Böylece yenilemede görülen boş
   // ekran / "oturum kontrol ediliyor" parlaması ortadan kalkar.

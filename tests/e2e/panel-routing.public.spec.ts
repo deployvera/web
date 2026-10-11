@@ -23,6 +23,13 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => { server?.kill(); });
 
+test("guest admin requests return a real HTTP 404", async ({ request }) => {
+  const response = await request.get(`${origin}/tiramisu`, {
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(404);
+});
+
 for (const authenticated of [false, true]) {
   test(`panel entry restores ${authenticated ? "an existing API session without a panel hint" : "the guest sign-in page"}`, async ({ page }) => {
     await page.addInitScript(() => {

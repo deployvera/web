@@ -26,6 +26,7 @@ import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
 
+
 const NAV_SECTIONS: Array<{
   title: TranslationKey;
 }> = [
@@ -58,6 +59,7 @@ const NAV_SECTIONS: Array<{
     (user?.email?.[0] ?? "?").toUpperCase();
 
   return (
+      </a>
 
               {section.items.map((item) => {
                 const Icon = item.icon;
@@ -105,6 +107,7 @@ function ClientAreaChrome() {
       </aside>
 
           <LogoWordmark className="text-lg" />
+        </a>
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
