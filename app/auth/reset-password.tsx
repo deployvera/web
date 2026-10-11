@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { CheckCircle2 } from "lucide-react";
 import type { Route } from "./+types/reset-password";
@@ -16,11 +17,20 @@ export function meta({ matches }: Route.MetaArgs) {
 /**
  * Sıfırlama bağlantısının açtığı ekran.
  *
+ * Jeton sorgu dizesinde geliyor; bileşen onu yalnızca bellekte tutuyor ve
+ * ilk çizimde URL/geçmiş girdisinden siliyor. Böylece daha sonra yüklenen
+ * üçüncü taraf ölçümü Back/Forward sırasında jetonu göremez.
  */
 export default function ResetPassword() {
   const { t } = usePreferences();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [token] = useState(() => searchParams.get("token") ?? "");
+
+  useLayoutEffect(() => {
+    if (!token || !window.location.search) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, [token]);
 
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");

@@ -1,6 +1,7 @@
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { createDevApiProxy } from "./dev/api-proxy";
+import { resolveDevServerSecurity } from "./dev/server-security";
 
 export default defineConfig(({ command, mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
@@ -12,6 +13,7 @@ export default defineConfig(({ command, mode }) => {
     target: env.DEV_API_PROXY_TARGET!,
     origin: env.DEV_API_PROXY_ORIGIN ?? "https://deployvera.com",
   }) : null;
+  const devServerSecurity = resolveDevServerSecurity(env, useApiProxy);
 
   return {
     resolve: {
@@ -21,6 +23,10 @@ export default defineConfig(({ command, mode }) => {
       // Vite kendiliğinden PORT değişkenini okumuyor; okumadığı için atanan port
       // yerine hep 5173'ü deniyordu. Değişken yoksa varsayılan port kullanılır.
       port: Number(process.env.PORT) || 5173,
+      // Güvenli varsayılan loopback'tir. Telefon/Tailscale erişimi yalnızca
+      // DEV_SERVER_HOST + dar DEV_SERVER_ALLOWED_HOSTS ile açıkça etkinleşir.
+      host: devServerSecurity.host,
+      allowedHosts: devServerSecurity.allowedHosts,
       proxy: apiProxy?.proxy,
     },
   };

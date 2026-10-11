@@ -26,6 +26,9 @@ export default defineConfig({
       // to production. Proxy tests can explicitly select a fixture/staging API.
       DEV_API_PROXY_TARGET: process.env.E2E_API_PROXY_TARGET ?? "",
       VITE_API_URL: process.env.E2E_API_URL ?? (process.env.E2E_API_PROXY_TARGET ? "/api" : "http://127.0.0.1:8000/api"),
+      // Ölçüm güvenliği testi gerçek Google hesabına veri göndermeden init
+      // davranışını ve dataLayer içeriğini doğrular.
+      VITE_GA4_MEASUREMENT_ID: process.env.E2E_GA4_MEASUREMENT_ID ?? "G-E2E-TEST",
     },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
