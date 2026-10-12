@@ -2052,6 +2052,12 @@ export const api = {
       unlock: true,
     }),
 
+  repositoryBranches: (id: string) =>
+    request<{ branches: string[] }>(`/deployments/${id}/repository-branches`, {
+      auth: true,
+      unlock: true,
+    }),
+
   deployRepositoryCommit: (id: string, sha: string) =>
     request<{ deployment: ApiDeployment }>(
       `/deployments/${id}/repository-commits/${encodeURIComponent(sha)}/deploy`,

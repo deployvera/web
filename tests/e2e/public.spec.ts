@@ -745,6 +745,7 @@ test("landing content is visible without JavaScript or third-party fonts", async
   await page.goto("/clientarea/deployments/runtime-app");
   const project = page.getByRole("link", { name: "Projeye git", exact: true });
   await expect(project).toBeVisible();
+  expect((await project.boundingBox())!.height).toBeGreaterThanOrEqual(28);
   await expect(page.getByRole("status").filter({ hasText: "Uygulama yeniden başlatma döngüsünde" })).toBeVisible();
   await page.getByRole("button", { name: "Derlemeyi durdur", exact: true }).click();
   await expect(page.getByText("Derleme iptal edildi.", { exact: true })).toBeVisible();

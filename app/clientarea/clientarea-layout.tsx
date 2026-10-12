@@ -25,6 +25,7 @@ import { LogoMark, LogoWordmark } from "../components/logo";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
+import { DeploymentQueue } from "./deployments/deployment-queue";
 
 
 const NAV_SECTIONS: Array<{

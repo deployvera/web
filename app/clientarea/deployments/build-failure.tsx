@@ -3,6 +3,10 @@ import { usePreferences } from "../../i18n/context";
 
 type Diagnosis = NonNullable<ApiBuild["failureDiagnosis"]>;
 const COPY = {
+  source_transfer: {
+    title: {"tr": "Repo çekilirken bağlantı koptu", "en": "The connection dropped while fetching the repository", "de": "Die Verbindung wurde beim Abrufen des Repositorys unterbrochen", "fr": "La connexion a été interrompue pendant la récupération du dépôt", "zh": "拉取仓库时连接中断"},
+    body: {"tr": "DeployVera bu tür geçici Git aktarım hatalarında bir kez otomatik yeniden dener. Derleme hâlâ başarısız görünüyorsa aşağıdan tekrar başlatabilirsiniz.", "en": "DeployVera automatically retries this kind of temporary Git transfer failure once. If the build still appears failed, you can start it again below.", "de": "DeployVera wiederholt diesen vorübergehenden Git-Übertragungsfehler einmal automatisch. Falls der Build weiterhin fehlgeschlagen ist, können Sie ihn unten erneut starten.", "fr": "DeployVera réessaie automatiquement une fois ce type d’échec temporaire de transfert Git. Si la compilation reste en échec, vous pouvez la relancer ci-dessous.", "zh": "DeployVera 会对此类临时 Git 传输错误自动重试一次。如果构建仍显示失败，您可以在下方重新启动。"},
+  },
   native_dependency: {
   },
   missing_start: {

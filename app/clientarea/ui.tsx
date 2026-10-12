@@ -1,5 +1,4 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { useEffect, useState } from "react";
 import {
   Ban,
   CheckCircle2,
@@ -84,6 +83,7 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
+        </div>
       </div>
   );
 }
@@ -255,13 +255,17 @@ export function EmptyState({
  * Otomatik yoklama yalnızca bir şey hareket halindeyken sık çalışıyor;
  * kullanıcının "şimdi bak" diyebilmesi için bu düğme her listede var.
  *
+ * Dönen simge en az yarım saniye görünür kalır. Ayrı bir "son güncelleme"
+ * etiketi gösterilmez; sayfa başlıklarını gereksiz bilgiyle kalabalıklaştırmaz.
  */
 export function RefreshButton({
   onRefresh,
+  lastLoadedAt: _lastLoadedAt,
 }: {
   onRefresh: () => Promise<unknown> | void;
   lastLoadedAt?: number | null;
 }) {
+  const { t } = usePreferences();
   const [pending, setPending] = useState(false);
 
   const handleClick = async () => {
@@ -283,6 +287,7 @@ export function RefreshButton({
   };
 
   return (
+    <span className="inline-flex items-center">
       <button
         type="button"
         onClick={() => void handleClick()}

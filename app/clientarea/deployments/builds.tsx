@@ -42,6 +42,7 @@ function BuildRow({
   rollbackDisabled,
   onRollback,
   onCancel,
+  onRetry,
   cancelDisabled = false,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
@@ -53,6 +54,7 @@ function BuildRow({
   rollbackDisabled: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
   onCancel?: (build: ApiBuild) => Promise<void>;
+  onRetry?: () => Promise<void>;
   cancelDisabled?: boolean;
   sensitiveAccessToken?: string | null;
 }) {
@@ -165,6 +167,12 @@ function BuildRow({
         )}
       </div>
 
+      {(build.status === "failed" || build.status === "error") && (
+        <BuildFailureNotice
+          diagnosis={diagnosis || build.failureDiagnosis || { code: "unknown", confidence: "possible" }}
+          onRetry={onRetry ? () => void onRetry() : undefined}
+        />
+      )}
 
 
       {open && (
@@ -181,6 +189,7 @@ export function BuildsSection({
   rollbackDisabled = false,
   onRollback,
   onCancel,
+  onRetry,
   cancelDisabled = false,
   onDeployCommit,
   sensitiveAccessToken,
@@ -191,6 +200,7 @@ export function BuildsSection({
   rollbackDisabled?: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
   onCancel?: (build: ApiBuild) => Promise<void>;
+  onRetry?: () => Promise<void>;
   cancelDisabled?: boolean;
   onDeployCommit?: (commit: ApiRepositoryCommit) => Promise<void>;
   sensitiveAccessToken?: string | null;
@@ -286,6 +296,7 @@ export function BuildsSection({
                   rollbackDisabled={rollbackDisabled}
                   onRollback={onRollback}
                   onCancel={onCancel}
+                  onRetry={onRetry}
                   cancelDisabled={cancelDisabled}
                   sensitiveAccessToken={sensitiveAccessToken}
                   onRequestSensitiveAccess={onRequestSensitiveAccess}
