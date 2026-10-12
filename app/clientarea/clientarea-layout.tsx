@@ -124,6 +124,8 @@ function ClientAreaChrome() {
         </>
       )}
 
+            </div>
+          </div>
         </div>
       </main>
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
