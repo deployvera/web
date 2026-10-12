@@ -20,6 +20,7 @@ export function StatusBadge({ status }: { status: string }) {
   // Normalizasyon yapılmadığında kullanıcıya `st.PAID` gibi ham anahtarlar
   // görünüyordu ve tüm rozetler nötr renge düşüyordu.
   const normalized = status.trim().toLowerCase().replaceAll("-", "_");
+  const Icon = normalized === "active" || normalized === "paid" || normalized === "succeeded" || normalized === "running" || normalized === "live"
     ? CheckCircle2
     : normalized === "failed" || normalized === "unpaid" || normalized === "banned"
       ? XCircle
