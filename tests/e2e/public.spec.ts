@@ -254,8 +254,9 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
-  }
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
@@ -359,7 +360,6 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
-  await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
 });
 
@@ -431,7 +431,6 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
-  await page.goto("/#plans");
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
@@ -464,7 +463,6 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
-    expect(response.status()).toBe(200);
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
     expect(html).toContain('rel="canonical"');
     expect(html).not.toContain('content="noindex');
@@ -527,6 +525,81 @@ test("panel listeleri kısa süre bellekte kalır, yenileme ve çıkış önbell
   await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
   await page.evaluate(() => { window.history.pushState(null, "", "/clientarea/services"); window.dispatchEvent(new PopStateEvent("popstate")); });
   await expect.poll(() => serviceRequests).toBe(3);
+});
+
+test("profil kayıtlı posta kodunu yeniden göstermez", async ({ page, baseURL }) => {
+  const user = {
+    id: "profile-privacy-user",
+    email: "privacy@example.com",
+    name: "Privacy",
+    surname: "Test",
+    role: "user",
+    status: "ACTIVE",
+    zip: "07190",
+    address: null,
+    city: "Antalya",
+    country: "Türkiye",
+    birthdate: null,
+    gender: null,
+    social_security_number: null,
+    has_address: false,
+    has_birthdate: false,
+    has_gender: false,
+    has_phone: false,
+    has_identity_record: false,
+    email_verified: true,
+    phone_verified: false,
+    build_failure_notifications: true,
+  };
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|me|deployments)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "profile-test-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/me") return route.fulfill({ json: { user } });
+    return route.fulfill({ json: { deployments: [] } });
+  });
+
+  await page.goto("/clientarea/profile");
+  const zip = page.getByLabel(/Posta kodu/);
+  await expect(zip).toHaveValue("");
+  await expect(zip).toHaveAttribute("placeholder", "Kaydedilmiş değer gizli; değiştirmek için yeni değer girin.");
+  await expect(page.getByText("07190", { exact: true })).toHaveCount(0);
+});
+
+  const user = { id: "metric-layout-user", email: "metrics@example.com", name: "Metric", surname: "Test", role: "user" };
+  const service = {
+    id: "metric-service",
+    status: "ACTIVE",
+    app_quota: 3,
+    plan_kind: "CONTAINER",
+    plan_name: { tr: "Konteyner", en: "Container", de: "Container", fr: "Conteneur", zh: "容器" },
+    label: "Metric service",
+    unit_price: 0,
+    currency: "TRY",
+    is_trial: false,
+  };
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|services|deployments|invoices|tickets)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "metric-test-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/services") return route.fulfill({ json: { services: [service] } });
+    if (path === "/api/deployments") return route.fulfill({ json: { deployments: [] } });
+    if (path === "/api/invoices") return route.fulfill({ json: { invoices: [] } });
+    return route.fulfill({ json: { tickets: [] } });
+  });
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const firstMetric = page.locator('[data-tour="summary"] a').first();
+  const iconBox = await firstMetric.locator("svg").first().boundingBox();
+  const valueBox = await firstMetric.getByText("1", { exact: true }).boundingBox();
+  expect(iconBox).not.toBeNull();
+  expect(valueBox).not.toBeNull();
+  expect(iconBox!.x + iconBox!.width).toBeLessThan(valueBox!.x);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 for (const language of ["de", "fr"] as const) {

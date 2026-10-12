@@ -24,6 +24,9 @@ const initialForm = (profile: ApiProfile): UpdateProfileInput => ({
   address: profile.address ?? "",
   city: profile.city ?? "",
   country: profile.country ?? "",
+  // Kayıtlı posta kodunu profil ekranında yeniden göstermeyiz; kullanıcı yalnızca
+  // alanı doldurarak mevcut değeri değiştirebilir.
+  zip: "",
   birthdate: profile.birthdate?.slice(0, 10) ?? "",
   gender: (["MALE", "FEMALE", "OTHER"].includes(profile.gender ?? "")
     ? profile.gender
