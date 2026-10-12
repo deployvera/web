@@ -62,7 +62,6 @@ export function MetricCard({
   detail,
   icon: Icon,
   tone,
-  layout = "stacked",
 }: {
   label: string;
   value: string | number;

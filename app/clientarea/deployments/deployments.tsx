@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import type { Route } from "./+types/deployments";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, type ApiDeployment, type ApiService } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { TimeAgo } from "../../components/datetime";
@@ -37,9 +38,14 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 export default function Deployments() {
+  const { t, pick } = usePreferences();
   const [query, setQuery] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const filter = deploymentFilterFrom(searchParams.get("status"));
+  const state = useApi(async () => {
+    const [{ deployments }, { services }] = await Promise.all([api.deployments(), api.services()]);
+    return { deployments, services };
+  }, []);
 
   const setFilter = (next: DeploymentFilter) => {
     const params = new URLSearchParams(searchParams);
@@ -49,6 +55,8 @@ export default function Deployments() {
 
   const refresh = useCallback(async () => {
     try {
+      const [{ deployments }, { services }] = await Promise.all([api.deployments(true), api.services()]);
+      state.setData({ deployments, services });
     } catch (error) {
       console.warn("[deployments] tazeleme başarısız", error);
       throw error;
@@ -56,15 +64,18 @@ export default function Deployments() {
   }, [state]);
 
   const refreshQuietly = useCallback(() => void refresh().catch(() => {}), [refresh]);
+  const busy = (state.data?.deployments ?? []).some((deployment) => isTransitional(deployment.status));
   usePolling(refreshQuietly, busy ? 8000 : 30000);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
+    return (state.data?.deployments ?? []).filter((deployment) => {
       if (!matchesFilter(deployment, filter)) return false;
       if (!needle) return true;
       return [deployment.name, deployment.repo_url, deployment.branch, deployment.domain, deployment.custom_domain]
         .some((value) => String(value ?? "").toLocaleLowerCase().includes(needle));
     });
+  }, [filter, query, state.data?.deployments]);
 
   return (
     <div className="space-y-8">
@@ -79,12 +90,14 @@ export default function Deployments() {
 
       <AsyncSection
         state={state}
+        empty={{ when: (data) => data.deployments.length === 0, render: (
           <EmptyState icon={<Rocket size={26} />} title={t("dp.empty")} description={t("dp.emptyLead")} action={
               <Plus size={15} /> {t("dp.newApp")}
             </Link>
           } />
         ) }}
       >
+        {({ deployments: list, services }: { deployments: ApiDeployment[]; services: ApiService[] }) => {
           const live = list.filter((deployment) => deployment.status === "LIVE").length;
           const progress = list.filter((deployment) => isTransitional(deployment.status)).length;
           const failed = list.filter((deployment) => deployment.status === "FAILED").length;
@@ -94,6 +107,24 @@ export default function Deployments() {
             { id: "progress", label: t("dp.metricInProgress"), value: progress, icon: LoaderCircle, tone: "cyan" },
             { id: "failed", label: t("dp.metricFailed"), value: failed, icon: AlertTriangle, tone: "red" },
           ];
+          const serviceById = new Map(services.map((service) => [service.id, service]));
+          const deploymentsByService = new Map<string, ApiDeployment[]>();
+          const unlinkedDeployments: ApiDeployment[] = [];
+
+          for (const deployment of filtered) {
+            if (!serviceById.has(deployment.service_id)) {
+              unlinkedDeployments.push(deployment);
+              continue;
+            }
+            const group = deploymentsByService.get(deployment.service_id) ?? [];
+            group.push(deployment);
+            deploymentsByService.set(deployment.service_id, group);
+          }
+
+          const deploymentGroups = services.flatMap((service) => {
+            const groupedDeployments = deploymentsByService.get(service.id);
+            return groupedDeployments?.length ? [{ id: service.id, service, deployments: groupedDeployments }] : [];
+          });
 
           return <div className="space-y-6">
             <div data-tour="deployments-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t("dp.filterLabel")}>
@@ -127,6 +158,31 @@ export default function Deployments() {
                 description={query.trim() ? t("dp.searchPlaceholder") : t("dp.filteredEmptyLead")}
               />
             ) : (
+              <div data-tour="deployments-list" className="space-y-6">
+                {[...deploymentGroups, ...(unlinkedDeployments.length ? [{ id: "unlinked", service: null, deployments: unlinkedDeployments }] : [])].map((group) => {
+                  const headingId = `deployment-group-${group.id}`;
+                  const serviceName = group.service?.label || (group.service ? pick(group.service.plan_name) : t("panel.unlinkedDeployments"));
+                  return <section key={group.id} aria-labelledby={headingId} className="rounded-2xl border border-panel-border bg-panel-card/35 p-4 sm:p-5">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-panel-muted">{t("pa.relatedService")}</p>
+                        <p className="mt-1 text-sm text-panel-muted">
+                          {group.service
+                            ? t("panel.linkedDeploymentCount", {
+                                used: group.service.deployment_count ?? list.filter((deployment) => deployment.service_id === group.service?.id).length,
+                                total: group.service.app_quota,
+                              })
+                            : t("panel.unlinkedDeploymentsLead")}
+                        </p>
+                      </div>
+                      {group.service && (
+                        <Link to={`/clientarea/services/${group.service.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-sm font-medium text-fg hover:bg-panel-hover">
+                          {t("pa.manage")} <ArrowRight size={14} />
+                        </Link>
+                      )}
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                      {group.deployments.map((deployment) => {
                   const projectUrl = deployment.exposure === "PRIVATE" ? null : deployment.custom_domain
                     ? safeExternalUrl(deployment.custom_domain, true)
                     : safeExternalUrl(deployment.domain);
@@ -155,6 +211,9 @@ export default function Deployments() {
                     </div>
                     {repositoryUrl && <a href={repositoryUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center justify-center gap-1.5 text-xs text-panel-muted hover:text-fg"><GitBranch size={13} /> {t("dp.openRepository")}</a>}
                   </Card>;
+                      })}
+                    </div>
+                  </section>;
                 })}
               </div>
             )}

@@ -360,6 +360,7 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
+  await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
 });
 
@@ -431,6 +432,7 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
+  await page.goto("/#plans");
   await page.getByRole("radio", { name: "Açık" }).click();
   await page.getByRole("radio", { name: "Koyu" }).click();
 });
@@ -463,6 +465,7 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
+    expect(response.status()).toBe(200);
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
     expect(html).toContain('rel="canonical"');
     expect(html).not.toContain('content="noindex');
@@ -567,6 +570,7 @@ test("profil kayıtlı posta kodunu yeniden göstermez", async ({ page, baseURL 
   await expect(page.getByText("07190", { exact: true })).toHaveCount(0);
 });
 
+test("ortak özet kartları dashboard ve clientarea sayfalarında yatay, taşmadan gösterilir", async ({ page, baseURL }) => {
   const user = { id: "metric-layout-user", email: "metrics@example.com", name: "Metric", surname: "Test", role: "user" };
   const service = {
     id: "metric-service",
@@ -598,8 +602,51 @@ test("profil kayıtlı posta kodunu yeniden göstermez", async ({ page, baseURL 
   expect(valueBox).not.toBeNull();
   expect(iconBox!.x + iconBox!.width).toBeLessThan(valueBox!.x);
 
+  await page.goto("/clientarea/services");
+  const serviceMetric = page.locator('[data-tour="services-summary"] > *').first();
+  const serviceIconBox = await serviceMetric.locator("svg").first().boundingBox();
+  const serviceValueBox = await serviceMetric.getByText("1", { exact: true }).boundingBox();
+  expect(serviceIconBox).not.toBeNull();
+  expect(serviceValueBox).not.toBeNull();
+
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(serviceMetric).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("dağıtımları bağlı oldukları hizmet başlıkları altında gruplar", async ({ page, baseURL }) => {
+  const user = { id: "deployment-groups-user", email: "groups@example.com", name: "Group", surname: "Test", role: "user" };
+  const services = [
+    { id: "service-alpha", label: "Alpha hizmeti", status: "ACTIVE", app_quota: 3, plan_kind: "CONTAINER", plan_name: { tr: "Container Pro", en: "Container Pro", de: "Container Pro", fr: "Container Pro", zh: "Container Pro" }, unit_price: "0", currency: "TRY", is_trial: false },
+    { id: "service-beta", label: "Beta hizmeti", status: "ACTIVE", app_quota: 2, plan_kind: "CONTAINER", plan_name: { tr: "Container Standard", en: "Container Standard", de: "Container Standard", fr: "Container Standard", zh: "Container Standard" }, unit_price: "0", currency: "TRY", is_trial: false },
+  ];
+  const deployment = (id: string, name: string, serviceId: string) => ({
+    id, name, service_id: serviceId, status: "LIVE", repo_url: `https://github.com/example/${name}`,
+    branch: "main", port: 3000, domain: `${name}.apps.deployvera.com`, custom_domain: null,
+    exposure: "PUBLIC", last_error: null, last_deployed_at: "2026-10-12T10:00:00.000Z",
+  });
+  const deployments = [
+    deployment("deployment-alpha", "alpha-app", "service-alpha"),
+    deployment("deployment-beta", "beta-app", "service-beta"),
+    deployment("deployment-orphan", "orphan-app", "missing-service"),
+  ];
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|services|deployments|invoices|tickets)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "deployment-groups-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/services") return route.fulfill({ json: { services } });
+    if (path === "/api/deployments") return route.fulfill({ json: { deployments } });
+    if (path === "/api/invoices") return route.fulfill({ json: { invoices: [] } });
+    return route.fulfill({ json: { tickets: [] } });
+  });
+
+  await page.goto("/clientarea/deployments");
+  const groups = page.locator('[data-tour="deployments-list"] section');
+  await expect(groups).toHaveCount(3);
+  await expect(groups.filter({ has: page.getByRole("heading", { name: "Alpha hizmeti" }) })).toContainText("alpha-app");
+  await expect(groups.filter({ has: page.getByRole("heading", { name: "Beta hizmeti" }) })).toContainText("beta-app");
+  await expect(groups.filter({ has: page.getByRole("heading", { name: "Bağlantısız dağıtımlar" }) })).toContainText("orphan-app");
 });
 
 for (const language of ["de", "fr"] as const) {
