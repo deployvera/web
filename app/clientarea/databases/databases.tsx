@@ -62,6 +62,7 @@ export default function Databases() {
     FAILED: databases.filter((database) => database.status === "FAILED").length,
   };
 
+  usePolling(() => void state.refresh(), counts.PROVISIONING > 0 ? 7_000 : 30_000, Boolean(state.data));
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();

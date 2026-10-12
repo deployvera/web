@@ -25,6 +25,7 @@ type State<T> = {
 export function useApi<T>(
   fetcher: () => Promise<T>,
   deps: React.DependencyList = [],
+): State<T> & { reload: () => Promise<void>; refresh: () => Promise<void>; setData: (value: T) => void } {
   const showUnauthorizedError = options.showUnauthorizedError ?? false;
     error: null,
     lastLoadedAt: null,
@@ -64,6 +65,8 @@ export function useApi<T>(
     clearReadCache();
   }, [load]);
 
+
+  return { ...state, reload, refresh, setData };
 }
 
 /**

@@ -513,6 +513,8 @@ test("panel listeleri kısa süre bellekte kalır, yenileme ve çıkış önbell
   await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
   await expect.poll(() => serviceRequests).toBe(1);
   await expect(page).toHaveURL(/\/clientarea\/invoices$/);
+  // Sekmeye dönüşte çalışan dağıtım kuyruğu yoklaması diğer sayfaların önbelleğini bozmamalı.
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(page).toHaveURL(/\/clientarea\/services$/);
   await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
   expect(serviceRequests).toBe(1);
