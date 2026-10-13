@@ -131,6 +131,8 @@ const numberOrUndefined = (value: unknown) =>
 
 type RequestOptions = {
   body?: unknown;
+  rawBody?: BodyInit;
+  headers?: Record<string, string>;
   method?: string;
   /** Erişim jetonu iliştirilsin ve 401'de tazeleme denensin mi. */
   auth?: boolean;
@@ -173,6 +175,8 @@ async function rawRequest<T>(
 ): Promise<T> {
   const {
     body,
+    rawBody,
+    method = body === undefined && rawBody === undefined ? "GET" : "POST",
     auth = false,
   } = options;
   const token = auth ? getAccessToken() : null;
@@ -186,6 +190,7 @@ async function rawRequest<T>(
       credentials: "include",
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...options.headers,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
         ...(reauth
@@ -195,6 +200,7 @@ async function rawRequest<T>(
           ? { "X-Account-Reauth": options.accountReauthToken }
           : {}),
       },
+      body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch (error) {
     // Ağ/CORS hatası: API kapalı ya da erişilemiyor.
@@ -322,6 +328,7 @@ async function requestUncached<T>(
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = (options.method ?? (options.body === undefined && options.rawBody === undefined ? "GET" : "POST")).toUpperCase();
     clearReadCache();
     try { return await requestUncached<T>(path, options); }
     finally { clearReadCache(); }
@@ -332,6 +339,30 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const token = options.auth ? getAccessToken() : null;
   if (options.auth && !token) return requestUncached<T>(path, options);
   return cachedRead(`${token ?? "public"}:${path}`, ttl, () => requestUncached<T>(path, options));
+}
+
+async function requestBlob(path: string, options: { unlock?: boolean; retry?: boolean } = {}): Promise<Blob> {
+  if (!getAccessToken()) await ensureAccessToken();
+  const response = await fetch(`${BASE_URL}${path}`, {
+    credentials: "include",
+    headers: {
+      ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
+    },
+  });
+  if (response.status === 401 && !options.retry && await ensureAccessToken(true)) {
+    return requestBlob(path, { ...options, retry: true });
+  }
+  if (!response.ok) {
+    let payload: Record<string, unknown> = {};
+    try { payload = await response.json(); } catch { /* empty/non-JSON error */ }
+    throw new HostingApiError({
+      httpStatus: response.status,
+      code: typeof payload.code === "string" ? payload.code : undefined,
+      message: typeof payload.status === "string" ? payload.status : `HTTP ${response.status}`,
+    });
+  }
+  return response.blob();
 }
 
 /**
@@ -637,6 +668,18 @@ export type ApiTicketMessage = {
   sender_role: "CUSTOMER" | "SUPPORT";
   author_name: string;
   body: string;
+  created_at: string;
+  attachments?: ApiTicketAttachment[];
+};
+
+export type ApiTicketAttachment = {
+  id: string;
+  ticket_id: string;
+  message_id: string;
+  filename: string;
+  mime_type: "image/jpeg" | "image/png" | "image/webp" | "application/pdf" | "text/plain" | "text/csv";
+  size_bytes: number;
+  sha256: string;
   created_at: string;
 };
 
@@ -1047,39 +1090,6 @@ export type AdminPaymentAttempt = {
   error_message: string | null;
   created_at: string;
   completed_at: string | null;
-};
-
-export type AdminCustomerTicket = {
-  id: string;
-  subject: string;
-  department: string;
-  priority: string;
-  status: string;
-  service_id: string | null;
-  deployment_id: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export type AdminUserDetail = {
-  id: string;
-  email: string;
-  name: string | null;
-  surname: string | null;
-  role: string;
-  status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
-  phone: string | null;
-  address: string | null;
-  city: string | null;
-  country: string | null;
-  zip: string | null;
-  birthdate: string | null;
-  gender: string | null;
-  social_security_number: string | null;
-  updated_at: string;
 };
 
 export type AdminCustomerWorkspace = {
@@ -1550,6 +1560,23 @@ export const api = {
       auth: true,
     }),
 
+  uploadTicketAttachment: (ticketId: string, messageId: string, file: File) =>
+    request<{ attachment: ApiTicketAttachment }>(
+      `/tickets/${ticketId}/messages/${messageId}/attachments`,
+      {
+        method: "POST",
+        rawBody: file,
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Upload-Filename": encodeURIComponent(file.name),
+        },
+        auth: true,
+      },
+    ),
+
+  downloadTicketAttachment: (ticketId: string, attachmentId: string) =>
+    requestBlob(`/tickets/${ticketId}/attachments/${attachmentId}`),
+
   // --- dağıtımlar ---
 
   githubStatus: () =>
@@ -1925,6 +1952,9 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  downloadAdminTicketAttachment: (ticketId: string, attachmentId: string) =>
+    requestBlob(`/admin/tickets/${ticketId}/attachments/${attachmentId}`, { unlock: true }),
 
   adminReplyTicket: (id: string, message: string) =>
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
