@@ -1164,6 +1164,8 @@ export const adminActionIntent = {
   deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
   deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
     intent("POST", `/admin/deployments/${id}/${action}`),
+  deploymentBuildSettings: (id: string) =>
+    intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/build-settings`),
   customerDeploymentCreate: (userId: string) => intent("POST", `/admin/users/${userId}/deployments`),
   deploymentSourceUpdate: (id: string) => intent("PATCH", `/admin/deployments/${id}/source`),
   deploymentSourceMigrationStart: (id: string) => intent("POST", `/admin/deployments/${id}/source-migrations`),
@@ -1885,6 +1887,17 @@ export const api = {
   adminDeploymentBuild: (id: string, buildId: string) =>
     request<{ build: ApiBuild }>(
       `/admin/deployments/${encodeURIComponent(id)}/builds/${encodeURIComponent(buildId)}`,
+    ),
+
+  adminDeploymentBuildSettings: (id: string) =>
+    request<{ settings: DeploymentBuildSettings }>(
+      `/admin/deployments/${encodeURIComponent(id)}/build-settings`,
+    ),
+
+  updateAdminDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings, redeploy: boolean) =>
+    request<{ settings: DeploymentBuildSettings; deployment?: AdminDeployment }>(
+      `/admin/deployments/${encodeURIComponent(id)}/build-settings`,
+      { method: "PATCH", body: { ...settings, redeploy }, auth: true, unlock: true, reauth: true },
     ),
 
   adminDeploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>

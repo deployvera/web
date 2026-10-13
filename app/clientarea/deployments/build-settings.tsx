@@ -5,6 +5,16 @@ import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
 
 
+
+export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
+  deployment: BuildSettingsDeployment;
+  disabled: boolean;
+  onUpdated: () => Promise<unknown>;
+  admin?: { authorize: () => Promise<boolean> };
+}) {
+  const state = useApi(() => (admin
+    ? api.adminDeploymentBuildSettings(deployment.id)
+    : api.deploymentBuildSettings(deployment.id)).then(r => r.settings), [deployment.id, Boolean(admin)]);
   const [settings, setSettings] = useState<DeploymentBuildSettings | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -18,6 +28,14 @@ import { Card } from "../ui";
     if (!settings) return;
     setBusy(true); setError(null); setNotice(null);
     try {
+      if (admin && !await admin.authorize()) return;
+      const result = admin
+        ? await api.updateAdminDeploymentBuildSettings(deployment.id, settings, redeploy)
+        : await api.updateDeploymentBuildSettings(deployment.id, settings);
+      state.setData(result.settings);
+      if (!admin && redeploy) await api.redeploy(deployment.id);
+      setNotice(t(redeploy ? "bs.started" : "bs.saved"));
+      await onUpdated();
     } catch (caught) { setError(apiMessage(caught)); }
     finally { setBusy(false); }
   };
