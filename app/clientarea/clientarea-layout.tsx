@@ -26,6 +26,7 @@ import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
 import { DeploymentQueue } from "./deployments/deployment-queue";
+import { internalMode } from "../lib/internal-mode";
 
 
 const NAV_SECTIONS: Array<{
@@ -50,6 +51,9 @@ const NAV_SECTIONS: Array<{
   },
 ];
 
+  ...section,
+})).filter((section) => section.items.length > 0);
+
   const { user, logout } = useAuth();
 
   // API ad ve soyadı ayrı tutuyor; ikisi de boşsa e-postanın baş harfi kalsın.
@@ -62,6 +66,7 @@ const NAV_SECTIONS: Array<{
   return (
       </a>
 
+        {(internalMode ? INTERNAL_NAV_SECTIONS : NAV_SECTIONS).map((section) => (
               {section.items.map((item) => {
                 const Icon = item.icon;
                 return (

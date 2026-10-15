@@ -28,6 +28,7 @@ import {
   getAccessToken,
   millisUntilRefresh,
 } from "./session";
+import { internalMode } from "../lib/internal-mode";
 
 /**
  * API adresi.
@@ -455,6 +456,8 @@ export type PasswordPolicy = {
   enabled: boolean;
   maxAgeDays: number;
   hardMaxAgeDays: number;
+  selectedDays?: number;
+  permanent?: boolean;
   /** Rol bazlı asgari şifre uzunluğu; yönetici hesabında daha yüksek. */
   minLength: number;
 };
@@ -1059,27 +1062,8 @@ export type AdminCustomerTicket = {
   deployment_id: string | null;
   created_at: string;
   updated_at: string;
-};
-
-export type AdminUserDetail = {
-  id: string;
   email: string;
-  name: string | null;
-  surname: string | null;
-  role: string;
   status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
-  phone: string | null;
-  address: string | null;
-  city: string | null;
-  country: string | null;
-  zip: string | null;
-  birthdate: string | null;
-  gender: string | null;
-  social_security_number: string | null;
-  updated_at: string;
 };
 
 export type AdminCustomerWorkspace = {
@@ -1262,7 +1246,9 @@ export const api = {
   passwordPolicy: () =>
     request<PasswordPolicy>("/password-policy", { auth: true }),
 
+  setPasswordPolicy: (enabled: boolean, days?: number) =>
     request<{ status: string }>("/password-policy", {
+      body: { enabled, days },
       auth: true,
     }),
 
@@ -1716,6 +1702,7 @@ export const api = {
       unlock: true,
 
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
+      body: internalMode ? { password: credential } : { code: credential },
       auth: true,
     }),
 
@@ -2002,6 +1989,8 @@ export const api = {
     }),
 
   /** Hassas işlemler öncesi tazelenmiş kanıt: şifre + TOTP birlikte. */
+  adminReauth: (password: string, code: string | undefined, intent?: ReauthIntent) =>
+      body: { password, ...(!internalMode && code ? { code } : {}), ...(intent ?? {}) },
       auth: true,
       unlock: true,
     }),

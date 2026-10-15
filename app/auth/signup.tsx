@@ -10,6 +10,7 @@ import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
 import { readAttribution, trackJourney } from "../marketing/analytics";
+import { internalEmailDomain, internalMode, isAllowedInternalEmail } from "../lib/internal-mode";
 
 import { guestLoader } from "./guest-loader.server";
 
