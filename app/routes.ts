@@ -4,6 +4,8 @@
   route("robots.txt", "publication/robots.ts"),
   route("sitemap.xml", "publication/sitemap.ts"),
   route("llms.txt", "publication/llms.ts"),
+  // Dahili kurulumlarda giriş ekranına gider; genel DeployVera kurulumunda
+  // aynı bileşen public landing'i render etmeye devam eder.
   // İndekslenebilir, dile sabitlenmiş ana sayfalar. Düz `/` x-default'tur.
   route("tr", "landing/landing-tr.tsx"),
   route("en", "landing/landing-en.tsx"),
