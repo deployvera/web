@@ -858,6 +858,25 @@ export type GitLabRepository = {
   defaultBranch: string;
 };
 
+export type GiteaStatus = {
+  configured: boolean;
+  personalTokenAvailable: boolean;
+  supportsGranularScopes: boolean;
+  connected: boolean;
+  username: string | null;
+  origin: string | null;
+};
+
+export type GiteaRepository = {
+  id: number;
+  fullName: string;
+  htmlUrl: string;
+  sshUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  permissions: { read: boolean; write: boolean; admin: boolean };
+};
+
 export const PRODUCT_JOURNEY_STEPS = [
   "landing", "pricing", "registration", "registration_submit",
   "email_verification", "sign_in", "dashboard", "profile", "order",
@@ -1092,6 +1111,22 @@ export type AdminPaymentAttempt = {
   completed_at: string | null;
 };
 
+export type AdminCustomerTicket = {
+  id: string;
+  subject: string;
+  department: string;
+  priority: string;
+  status: string;
+  service_id: string | null;
+  deployment_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+  email: string;
+  status: string;
+};
+
 export type AdminCustomerWorkspace = {
   user: AdminUserDetail;
   services: AdminService[];
@@ -1196,6 +1231,7 @@ export const databaseReauthIntent = {
   profileIdentityUpdate: () => intent("PATCH", "/me"),
   githubDisconnect: () => intent("DELETE", "/github"),
   gitlabDisconnect: () => intent("DELETE", "/gitlab"),
+  giteaDisconnect: () => intent("DELETE", "/gitea"),
   serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
   serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
   deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
@@ -1613,6 +1649,19 @@ export const api = {
       method: "DELETE", auth: true, unlock: true, accountReauthToken,
     }),
 
+  giteaStatus: () =>
+    request<{ gitea: GiteaStatus }>("/gitea/status", { auth: true }),
+
+
+  giteaConnectWithToken: (token: string) =>
+    request<{ gitea: { username: string } }>("/gitea/token", { method: "POST", body: { token }, auth: true }),
+
+
+  giteaDisconnect: (accountReauthToken?: string) =>
+    request<{ status: string }>("/gitea", {
+      method: "DELETE", auth: true, accountReauthToken,
+    }),
+
   /**
    * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
    * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
@@ -1742,7 +1791,9 @@ export const api = {
       auth: true,
       unlock: true,
 
+  adminUnlock: (credential: string, internalMode = false) =>
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
+      body: internalMode ? { password: credential } : { code: credential },
       auth: true,
     }),
 

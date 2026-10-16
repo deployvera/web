@@ -96,6 +96,22 @@ export function apiMessage(error: unknown): ApiMessage {
     case "INTERNAL_GIT_ACCESS_FORBIDDEN":
     case "ADMIN_PRIVATE_SOURCE_FORBIDDEN":
       return { key: "err.repoHostForbidden" };
+    case "GITEA_NOT_CONFIGURED":
+    case "GITEA_SCOPES_UNSUPPORTED":
+      return { key: "err.giteaNotConfigured" };
+    case "GITEA_NOT_CONNECTED":
+    case "GITEA_RECONNECT_REQUIRED":
+      return { key: "err.giteaReconnect" };
+    case "GITEA_REPO_FORBIDDEN":
+      return { key: "err.giteaRepoForbidden" };
+    case "GITEA_AUTODEPLOY_UNSUPPORTED":
+      return { key: "dp.giteaAutoDeployUnsupported" };
+    case "GITEA_UNAVAILABLE":
+    case "GITEA_OAUTH_FAILED":
+    case "GITEA_STATE_INVALID":
+    case "GITEA_SETUP_FAILED":
+    case "GITEA_RESULT_LIMIT":
+      return { key: "err.giteaUnavailable" };
     case "DEPLOYMENT_NAME_INVALID":
       return { key: "err.deploymentNameInvalid" };
     case "BRANCH_INVALID":
