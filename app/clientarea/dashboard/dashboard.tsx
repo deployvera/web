@@ -31,6 +31,7 @@ import {
 import { ServiceStatusBadge } from "../services/status";
 import { DeployStatus } from "../deployments/status";
 import { PANEL_TOUR_EVENT } from "../panel-tour";
+import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("dashboard", langFromMatches(matches));
@@ -62,6 +63,10 @@ export default function Dashboard() {
     () => api.deployments().then((result) => result.deployments),
     [],
   );
+  const invoicesState = useApi(
+    () => internalMode ? Promise.resolve([]) : api.invoices().then((result) => result.invoices),
+    [],
+  );
   const ticketsState = useApi(() => api.tickets().then((result) => result.tickets), []);
 
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
@@ -87,6 +92,7 @@ export default function Dashboard() {
   const quota = active.reduce((total, service) => total + service.app_quota, 0);
   const healthLoading =
     (deploymentsState.loading && deploymentsState.data === undefined) ||
+    (!internalMode && invoicesState.loading && invoicesState.data === undefined) ||
     (ticketsState.loading && ticketsState.data === undefined);
   const initialLoading =
     servicesState.loading &&
@@ -138,10 +144,13 @@ export default function Dashboard() {
       to: "/clientarea/deployments?status=failed",
       tone: "red",
     },
+    ...(!internalMode ? [{
       label: t("panel.unpaidInvoices"),
       value: invoicesState.data ? unpaid.length : "—",
       icon: CreditCard,
       to: "/clientarea/invoices?status=unpaid",
+      tone: "amber" as MetricTone,
+    }] : []),
     {
       label: t("panel.openTickets"),
       value: ticketsState.data ? openTickets.length : "—",
@@ -184,6 +193,11 @@ export default function Dashboard() {
               ) || null}
             />
             <Link
+                to="/clientarea/order"
+              >
+                {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("panel.newService")}
+                <ArrowRight size={15} />
+              </Link>
           </div>
         }
       />
@@ -254,6 +268,7 @@ export default function Dashboard() {
                 </span>
               </Link>
             ))}
+            {!internalMode && unpaid.map((invoice) => (
               <Link
                 key={`invoice-${invoice.id}`}
                 to={`/clientarea/invoices/${invoice.id}/pay`}
@@ -314,10 +329,13 @@ export default function Dashboard() {
                   <div className="mt-4">
                     <EmptyState
                       icon={<Server size={26} />}
+                      title={internalMode ? pick({ tr: "Henüz projeniz yok", en: "You have no projects yet", de: "Sie haben noch keine Projekte", fr: "Vous n’avez pas encore de projets", zh: "您还没有项目" }) : t("svc.empty")}
+                      description={internalMode ? pick({ tr: "Kaynak seçerek ilk projenizi oluşturun.", en: "Choose resources to create your first project.", de: "Wählen Sie Ressourcen für Ihr erstes Projekt.", fr: "Choisissez les ressources de votre premier projet.", zh: "选择资源以创建第一个项目。" }) : t("svc.emptyLead")}
                       action={
                         <Link
                           to="/clientarea/order"
                         >
+                          {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("sv.orderTitle")}
                         </Link>
                       }
                     />

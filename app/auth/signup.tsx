@@ -148,17 +148,19 @@ export default function Signup() {
                 </label>
           </div>}
 
-          <Field
           />
 
           <Field
           />
+        </div>}
+
+        </div>}
 
             <input
               type="checkbox"
               className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
             />
-
+        </div>}
 
         {formError && (
             {t(formError.key, formError.vars)}

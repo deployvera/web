@@ -143,6 +143,8 @@ type RequestOptions = {
   reauth?: boolean;
   /** Veritabanı sırrı/oturumu için tek kullanımlık hesap onayı. */
   accountReauthToken?: string;
+  /** Telemetry gibi veri listelerini değiştirmeyen yazma istekleri önbelleği bozmasın. */
+  invalidateReadCache?: boolean;
 };
 
 
@@ -323,6 +325,7 @@ async function requestUncached<T>(
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (method !== "GET" && options.invalidateReadCache !== false) {
     clearReadCache();
     try { return await requestUncached<T>(path, options); }
     finally { clearReadCache(); }
@@ -1050,19 +1053,6 @@ export type AdminPaymentAttempt = {
   error_message: string | null;
   created_at: string;
   completed_at: string | null;
-};
-
-export type AdminCustomerTicket = {
-  id: string;
-  subject: string;
-  department: string;
-  priority: string;
-  status: string;
-  service_id: string | null;
-  deployment_id: string | null;
-  created_at: string;
-  updated_at: string;
-  email: string;
   status: string;
 };
 
@@ -1193,6 +1183,7 @@ export const api = {
   recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
     request<Record<string, never>>(
       authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",
+      { body: event, auth: authenticated, invalidateReadCache: false },
     ),
 
   contact: (input: {
@@ -1372,6 +1363,12 @@ export const api = {
       body: { ...input, theme: currentMailTheme() },
       auth: true,
       unlock: true,
+    }),
+
+  createInternalProject: (input: { planId: string; label: string }) =>
+    request<{ status: string; service: ApiService }>("/services/internal-project", {
+      body: input,
+      auth: true,
     }),
 
   /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */

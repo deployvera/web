@@ -9,6 +9,7 @@ import {
   Cpu,
   Globe,
   HardDrive,
+  FolderGit2,
   Server,
   ShieldCheck,
   Sparkles,
@@ -23,6 +24,7 @@ import { currencyForCountry, formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection } from "../ui";
 import { trackJourney, trackMarketingEvent } from "../../marketing/analytics";
+import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("order", langFromMatches(matches));
@@ -44,8 +46,41 @@ type Period = "monthly" | "yearly";
   ];
 }
 
+function InternalProjectCreator() {
+  const state = useApi(() => api.plans().then((result) => result.plans.filter((plan) => plan.active)), []);
+  const [name, setName] = useState("");
+  const [creating, setCreating] = useState<string | null>(null);
+  const [created, setCreated] = useState<string | null>(null);
+  const [error, setError] = useState<ApiMessage | null>(null);
+
+  const create = async (plan: ApiPlan) => {
+    setCreating(plan.id);
+    setError(null);
+    trackJourney("plan_selection", "completed");
+    trackJourney("service_creation", "attempted");
+    try {
+      const { service } = await api.createInternalProject({ planId: plan.id, label: name.trim() });
+      trackJourney("service_creation", "completed");
+      setCreated(service.id);
+    } catch (caught) {
+      trackJourney("service_creation", "failed");
+      setError(apiMessage(caught));
+    } finally {
+      setCreating(null);
+    }
+  };
+
+  if (created) {
+    return <div className="mx-auto max-w-lg space-y-6 py-10 text-center">
+      <div><h1 className="text-3xl tracking-[-0.035em] text-fg">{pick({ tr: "Proje hazır", en: "Project ready", de: "Projekt bereit", fr: "Projet prêt", zh: "项目已就绪" })}</h1><p className="mt-3 text-sm text-panel-muted">{pick({ tr: "Kaynaklar ayrıldı. Bu projeye en fazla 10 repo/uygulama bağlayabilirsiniz.", en: "Resources are allocated. You can attach up to 10 repositories/apps to this project.", de: "Ressourcen wurden zugewiesen. Bis zu 10 Repositorys/Apps sind möglich.", fr: "Les ressources sont allouées. Jusqu’à 10 dépôts/applications sont possibles.", zh: "资源已分配。此项目最多可连接 10 个仓库/应用。" })}</p></div>
+    </div>;
+  }
+
+  return <div className="space-y-8">
+  </div>;
 }
 
+function PaidOrder() {
   const { t, pick, lang } = usePreferences();
   const navigate = useNavigate();
   const copy = offerCopy(lang);
@@ -398,4 +433,8 @@ type Period = "monthly" | "yearly";
         )}
     </div>
   );
+}
+
+export default function Order() {
+  return internalMode ? <InternalProjectCreator /> : <PaidOrder />;
 }
