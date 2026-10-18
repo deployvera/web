@@ -9,6 +9,7 @@ import { DateText } from "../../components/datetime";
 import { Card, PageHeader, StatusBadge, AsyncSection, MetricCard, RefreshButton } from "../ui";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
+import { AttachmentPicker } from "./ticket-attachments";
 
 export function meta({ matches }: Route.MetaArgs) { return metaFor("support", langFromMatches(matches)); }
 
@@ -51,6 +52,8 @@ export default function Support() {
   const [sent, setSent] = useState(false);
   const [pilotStarted, setPilotStarted] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploadWarning, setUploadWarning] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -62,6 +65,17 @@ export default function Support() {
         setPilotStarted(true); setComposing(false); setSearchParams({}, { replace: true });
         return;
       }
+      const created = await api.createTicket({ department, priority, subject: subject.trim(), message: message.trim(), serviceId: serviceId || undefined, deploymentId: deploymentId || undefined });
+      const messageId = created.ticket.messages?.find((item) => item.sender_role === "CUSTOMER")?.id;
+      let attachmentFailed = false;
+      if (messageId) {
+        for (const file of files) {
+          try { await api.uploadTicketAttachment(created.ticket.id, messageId, file); }
+          catch { attachmentFailed = true; }
+        }
+      } else if (files.length) attachmentFailed = true;
+      setUploadWarning(attachmentFailed);
+      setSent(true); setComposing(false); setSubject(""); setMessage(""); setFiles([]); setServiceId(""); setDeploymentId(""); setSearchParams({}, { replace: true });
       await state.reload();
     } catch (caught) { setError(apiMessage(caught)); }
     finally { setBusy(false); }
@@ -85,6 +99,7 @@ export default function Support() {
     {composing && <Card className="p-5 sm:p-6"><h2 className="text-sm font-semibold text-fg">{pilotApplication ? pilotCopy.title : t("pa.newTicketHeading")}</h2>{pilotApplication && <p className="mt-2 text-xs leading-5 text-panel-muted">{pilotCopy.lead}</p>}<form onSubmit={(event) => void handleSubmit(event)} className="mt-5 space-y-4">
       {pilotApplication ? <>
       </> : <>
+      <AttachmentPicker files={files} onChange={setFiles} disabled={busy} />
       </>}
     </form></Card>}
   </div>;

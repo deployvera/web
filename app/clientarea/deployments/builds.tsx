@@ -46,6 +46,8 @@ function BuildRow({
   cancelDisabled = false,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
+  openAfterAuthorization = false,
+  onSensitiveAccessOpened,
 }: {
   deploymentId: string;
   build: ApiBuild;
@@ -57,6 +59,9 @@ function BuildRow({
   onRetry?: () => Promise<void>;
   cancelDisabled?: boolean;
   sensitiveAccessToken?: string | null;
+  onRequestSensitiveAccess?: (buildId: string) => void;
+  openAfterAuthorization?: boolean;
+  onSensitiveAccessOpened?: () => void;
 }) {
   const [open, setOpen] = useState(() => RUNNING.has(build.status) && Boolean(sensitiveAccessToken));
   const [log, setLog] = useState<string | null>(null);
@@ -65,6 +70,12 @@ function BuildRow({
 
   const running = RUNNING.has(build.status);
   const commitMessage = build.commitMessage?.replace(/\s+/g, " ").trim() || null;
+
+  useEffect(() => {
+    if (!openAfterAuthorization) return;
+    setOpen(true);
+    onSensitiveAccessOpened?.();
+  }, [openAfterAuthorization, onSensitiveAccessOpened]);
 
   const fetchLog = useCallback(async () => {
     try {
@@ -100,6 +111,7 @@ function BuildRow({
           type="button"
           onClick={() => {
             if (!open && !sensitiveAccessToken) {
+              onRequestSensitiveAccess?.(build.id);
               return;
             }
             setOpen((value) => !value);
@@ -194,6 +206,8 @@ export function BuildsSection({
   onDeployCommit,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
+  pendingLogBuildId,
+  onSensitiveAccessOpened,
 }: {
   deploymentId: string;
   refreshVersion?: number;
@@ -204,6 +218,9 @@ export function BuildsSection({
   cancelDisabled?: boolean;
   onDeployCommit?: (commit: ApiRepositoryCommit) => Promise<void>;
   sensitiveAccessToken?: string | null;
+  onRequestSensitiveAccess?: (buildId: string) => void;
+  pendingLogBuildId?: string | null;
+  onSensitiveAccessOpened?: () => void;
 }) {
   const { t, pick } = usePreferences();
   const [commitPickerOpen, setCommitPickerOpen] = useState(false);
@@ -300,6 +317,8 @@ export function BuildsSection({
                   cancelDisabled={cancelDisabled}
                   sensitiveAccessToken={sensitiveAccessToken}
                   onRequestSensitiveAccess={onRequestSensitiveAccess}
+                  openAfterAuthorization={pendingLogBuildId === build.id && Boolean(sensitiveAccessToken)}
+                  onSensitiveAccessOpened={onSensitiveAccessOpened}
                 />
               );
           <p className="text-xs text-panel-muted">

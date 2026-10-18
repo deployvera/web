@@ -30,6 +30,7 @@ export default function DeploymentDetail() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [logReauthOpen, setLogReauthOpen] = useState(false);
   const [logAccessToken, setLogAccessToken] = useState<string | null>(null);
+  const [pendingLogBuildId, setPendingLogBuildId] = useState<string | null>(null);
   const logAccessTimerRef = useRef<number | null>(null);
 
 
@@ -134,7 +135,7 @@ export default function DeploymentDetail() {
     }
   };
 
-
+  return (
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
           const paymentBlocked = item.service_payment_overdue === true || (item.service_status !== "ACTIVE" && !adminSuspensionOverride);
@@ -161,6 +162,10 @@ export default function DeploymentDetail() {
         <DatabaseReauthDialog
           purpose="secrets"
           intent={databaseReauthIntent.deploymentLogs(id)}
+          onClose={() => {
+            setLogReauthOpen(false);
+            setPendingLogBuildId(null);
+          }}
           onAuthorized={async (token) => {
             setLogAccessToken(token);
             if (logAccessTimerRef.current !== null) window.clearTimeout(logAccessTimerRef.current);

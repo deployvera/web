@@ -130,8 +130,56 @@ export class HostingApiError extends Error {
 const numberOrUndefined = (value: unknown) =>
   typeof value === "number" ? value : undefined;
 
+function idempotencyFingerprint(value: unknown) {
+  const text = JSON.stringify(value);
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function newIdempotencyKey() {
+  return globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+async function requestIdempotent<T>(
+  scope: string,
+  input: unknown,
+  path: string,
+  options: RequestOptions,
+): Promise<T> {
+  const storageKey = `deployvera:idempotency:${scope}:${idempotencyFingerprint(input)}`;
+  let key: string = newIdempotencyKey();
+  try {
+    key = sessionStorage.getItem(storageKey) || key;
+    sessionStorage.setItem(storageKey, key);
+  } catch {
+    // Browser storage may be disabled; the request still carries a per-attempt key.
+  }
+
+  try {
+    const result = await request<T>(path, { ...options, idempotencyKey: key });
+    try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+    return result;
+  } catch (error) {
+    const keepKey = error instanceof HostingApiError && (
+      error.code === "IDEMPOTENCY_IN_PROGRESS" || error.httpStatus === 0 ||
+      ([502, 503, 504].includes(error.httpStatus) && !error.code)
+    );
+    if (!keepKey) {
+      try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+    }
+    throw error;
+  }
+}
+
 type RequestOptions = {
   body?: unknown;
+  rawBody?: BodyInit;
+  headers?: Record<string, string>;
   method?: string;
   /** Erişim jetonu iliştirilsin ve 401'de tazeleme denensin mi. */
   auth?: boolean;
@@ -145,6 +193,10 @@ type RequestOptions = {
   accountReauthToken?: string;
   /** Telemetry gibi veri listelerini değiştirmeyen yazma istekleri önbelleği bozmasın. */
   invalidateReadCache?: boolean;
+  /** Server-side deduplication token for retry-safe POST requests. */
+  idempotencyKey?: string;
+  /** Internal bounded retry counter. */
+  idempotencyRetry?: number;
 };
 
 
@@ -176,6 +228,8 @@ async function rawRequest<T>(
 ): Promise<T> {
   const {
     body,
+    rawBody,
+    method = body === undefined && rawBody === undefined ? "GET" : "POST",
     auth = false,
   } = options;
   const token = auth ? getAccessToken() : null;
@@ -189,6 +243,7 @@ async function rawRequest<T>(
       credentials: "include",
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...options.headers,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
         ...(reauth
@@ -197,7 +252,9 @@ async function rawRequest<T>(
         ...(options.accountReauthToken
           ? { "X-Account-Reauth": options.accountReauthToken }
           : {}),
+        ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}),
       },
+      body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch (error) {
     // Ağ/CORS hatası: API kapalı ya da erişilemiyor.
@@ -308,6 +365,15 @@ async function requestUncached<T>(
   try {
     return await rawRequest<T>(path, options);
   } catch (error) {
+    const retryCount = options.idempotencyRetry ?? 0;
+    const retryable = error instanceof HostingApiError && (
+      error.httpStatus === 0 || ([502, 503, 504].includes(error.httpStatus) && !error.code)
+    );
+    if (options.idempotencyKey && retryable && retryCount < 2) {
+      await new Promise((resolve) => setTimeout(resolve, retryCount === 0 ? 300 : 900));
+      return requestUncached<T>(path, { ...options, idempotencyRetry: retryCount + 1 });
+    }
+
     const unauthorized =
       error instanceof HostingApiError &&
       error.httpStatus === 401 &&
@@ -325,6 +391,7 @@ async function requestUncached<T>(
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = (options.method ?? (options.body === undefined && options.rawBody === undefined ? "GET" : "POST")).toUpperCase();
   if (method !== "GET" && options.invalidateReadCache !== false) {
     clearReadCache();
     try { return await requestUncached<T>(path, options); }
@@ -336,6 +403,30 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const token = options.auth ? getAccessToken() : null;
   if (options.auth && !token) return requestUncached<T>(path, options);
   return cachedRead(`${token ?? "public"}:${path}`, ttl, () => requestUncached<T>(path, options));
+}
+
+async function requestBlob(path: string, options: { unlock?: boolean; retry?: boolean } = {}): Promise<Blob> {
+  if (!getAccessToken()) await ensureAccessToken();
+  const response = await fetch(`${BASE_URL}${path}`, {
+    credentials: "include",
+    headers: {
+      ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
+    },
+  });
+  if (response.status === 401 && !options.retry && await ensureAccessToken(true)) {
+    return requestBlob(path, { ...options, retry: true });
+  }
+  if (!response.ok) {
+    let payload: Record<string, unknown> = {};
+    try { payload = await response.json(); } catch { /* empty/non-JSON error */ }
+    throw new HostingApiError({
+      httpStatus: response.status,
+      code: typeof payload.code === "string" ? payload.code : undefined,
+      message: typeof payload.status === "string" ? payload.status : `HTTP ${response.status}`,
+    });
+  }
+  return response.blob();
 }
 
 /**
@@ -644,6 +735,18 @@ export type ApiTicketMessage = {
   author_name: string;
   body: string;
   created_at: string;
+  attachments?: ApiTicketAttachment[];
+};
+
+export type ApiTicketAttachment = {
+  id: string;
+  ticket_id: string;
+  message_id: string;
+  filename: string;
+  mime_type: "image/jpeg" | "image/png" | "image/webp" | "application/pdf" | "text/plain" | "text/csv";
+  size_bytes: number;
+  sha256: string;
+  created_at: string;
 };
 
 export type ApiTicket = {
@@ -783,9 +886,21 @@ export type NewDeploymentInput = {
   buildPack?: string;
   nodeVersion?: "auto" | "20" | "22";
   phpVersion?: "auto" | "8.2" | "8.3" | "8.4";
+  pythonVersion?: "auto" | "3.10" | "3.11" | "3.12" | "3.13";
+  installCommand?: string;
+  buildCommand?: string;
+  startCommand?: string;
   port?: number;
   isStatic?: boolean;
   publishDirectory?: string;
+};
+
+export type RepositoryStartupInspection = {
+  manifestFound: boolean;
+  packageName: string | null;
+  startScript: string | null;
+  suggestedStartCommand: string | null;
+  warning: "manifest_missing" | "missing_start" | "development_only" | "development_start" | "unavailable" | null;
 };
 
 export type GitHubStatus = {
@@ -819,6 +934,25 @@ export type GitLabRepository = {
   sshUrl: string;
   private: boolean;
   defaultBranch: string;
+};
+
+export type GiteaStatus = {
+  configured: boolean;
+  personalTokenAvailable: boolean;
+  supportsGranularScopes: boolean;
+  connected: boolean;
+  username: string | null;
+  origin: string | null;
+};
+
+export type GiteaRepository = {
+  id: number;
+  fullName: string;
+  htmlUrl: string;
+  sshUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  permissions: { read: boolean; write: boolean; admin: boolean };
 };
 
 export const PRODUCT_JOURNEY_STEPS = [
@@ -1020,40 +1154,22 @@ export type AdminPlan = {
   active: boolean;
 };
 
-export type AdminLoginEvent = {
   id: string;
-  user_id: string | null;
-  email: string;
-  success: boolean;
-  reason: string | null;
-  ip: string | null;
-  user_agent: string | null;
-  created_at: string;
 };
 
-export type AdminPayment = {
-  id: string;
-  invoice_id: string;
-  amount: string;
-  currency: string;
-  method: string;
-  provider: string | null;
-  provider_ref: string | null;
   status: string;
-  paid_at: string;
+};
+  id: string;
+  status: string;
+};
+  id: string;
+  status: string;
 };
 
-export type AdminPaymentAttempt = {
-  id: string;
-  invoice_id: string;
-  provider: string;
-  amount: string;
-  currency: string;
   status: string;
-  error_message: string | null;
-  created_at: string;
-  completed_at: string | null;
-  status: string;
+  gender: string | null;
+  social_security_number: string | null;
+  updated_at: string;
 };
 
 export type AdminCustomerWorkspace = {
@@ -1160,6 +1276,7 @@ export const databaseReauthIntent = {
   profileIdentityUpdate: () => intent("PATCH", "/me"),
   githubDisconnect: () => intent("DELETE", "/github"),
   gitlabDisconnect: () => intent("DELETE", "/gitlab"),
+  giteaDisconnect: () => intent("DELETE", "/gitea"),
   serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
   serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
   deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
@@ -1505,6 +1622,7 @@ export const api = {
 
   /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
   payInvoice: (id: string, agreementsAccepted = false) =>
+    requestIdempotent<ApiPayInvoiceResult>(`invoice-payment:${id}`, { invoiceId: id, agreementsAccepted }, `/invoices/${id}/pay`, {
       method: "POST",
       body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
@@ -1532,6 +1650,23 @@ export const api = {
       body: { message },
       auth: true,
     }),
+
+  uploadTicketAttachment: (ticketId: string, messageId: string, file: File) =>
+    request<{ attachment: ApiTicketAttachment }>(
+      `/tickets/${ticketId}/messages/${messageId}/attachments`,
+      {
+        method: "POST",
+        rawBody: file,
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Upload-Filename": encodeURIComponent(file.name),
+        },
+        auth: true,
+      },
+    ),
+
+  downloadTicketAttachment: (ticketId: string, attachmentId: string) =>
+    requestBlob(`/tickets/${ticketId}/attachments/${attachmentId}`),
 
   // --- dağıtımlar ---
 
@@ -1569,6 +1704,19 @@ export const api = {
       method: "DELETE", auth: true, unlock: true, accountReauthToken,
     }),
 
+  giteaStatus: () =>
+    request<{ gitea: GiteaStatus }>("/gitea/status", { auth: true }),
+
+
+  giteaConnectWithToken: (token: string) =>
+    request<{ gitea: { username: string } }>("/gitea/token", { method: "POST", body: { token }, auth: true }),
+
+
+  giteaDisconnect: (accountReauthToken?: string) =>
+    request<{ status: string }>("/gitea", {
+      method: "DELETE", auth: true, accountReauthToken,
+    }),
+
   /**
    * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
    * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
@@ -1589,6 +1737,8 @@ export const api = {
     }),
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+      `deployment-create:${serviceId}`,
+      { serviceId, body: input },
       `/services/${serviceId}/deployments`,
       {
         body: input,
@@ -1596,6 +1746,11 @@ export const api = {
         unlock: true,
       },
     ),
+
+  inspectDeploymentRepository: (input: { repoUrl: string; source: NewDeploymentInput["source"]; branch?: string }) =>
+    request<{ inspection: RepositoryStartupInspection }>("/deployments/inspect-repository", {
+      method: "POST", body: input, auth: true,
+    }),
 
   updateDeployment: (id: string, input: { name: string; repoUrl: string; branch: string }) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
@@ -1698,6 +1853,7 @@ export const api = {
       auth: true,
       unlock: true,
 
+  adminUnlock: (credential: string, internalMode = false) =>
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
       body: internalMode ? { password: credential } : { code: credential },
       auth: true,
@@ -1909,6 +2065,9 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  downloadAdminTicketAttachment: (ticketId: string, attachmentId: string) =>
+    requestBlob(`/admin/tickets/${ticketId}/attachments/${attachmentId}`, { unlock: true }),
 
   adminReplyTicket: (id: string, message: string) =>
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
