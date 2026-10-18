@@ -129,6 +129,52 @@ export class HostingApiError extends Error {
 const numberOrUndefined = (value: unknown) =>
   typeof value === "number" ? value : undefined;
 
+function idempotencyFingerprint(value: unknown) {
+  const text = JSON.stringify(value);
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function newIdempotencyKey() {
+  return globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+async function requestIdempotent<T>(
+  scope: string,
+  input: unknown,
+  path: string,
+  options: RequestOptions,
+): Promise<T> {
+  const storageKey = `deployvera:idempotency:${scope}:${idempotencyFingerprint(input)}`;
+  let key: string = newIdempotencyKey();
+  try {
+    key = sessionStorage.getItem(storageKey) || key;
+    sessionStorage.setItem(storageKey, key);
+  } catch {
+    // Browser storage may be disabled; the request still carries a per-attempt key.
+  }
+
+  try {
+    const result = await request<T>(path, { ...options, idempotencyKey: key });
+    try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+    return result;
+  } catch (error) {
+    const keepKey = error instanceof HostingApiError && (
+      error.code === "IDEMPOTENCY_IN_PROGRESS" || error.httpStatus === 0 ||
+      ([502, 503, 504].includes(error.httpStatus) && !error.code)
+    );
+    if (!keepKey) {
+      try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+    }
+    throw error;
+  }
+}
+
 type RequestOptions = {
   body?: unknown;
   rawBody?: BodyInit;
@@ -144,6 +190,12 @@ type RequestOptions = {
   reauth?: boolean;
   /** Veritabanı sırrı/oturumu için tek kullanımlık hesap onayı. */
   accountReauthToken?: string;
+  /** Telemetry gibi veri listelerini değiştirmeyen yazma istekleri önbelleği bozmasın. */
+  invalidateReadCache?: boolean;
+  /** Server-side deduplication token for retry-safe POST requests. */
+  idempotencyKey?: string;
+  /** Internal bounded retry counter. */
+  idempotencyRetry?: number;
 };
 
 
@@ -199,6 +251,7 @@ async function rawRequest<T>(
         ...(options.accountReauthToken
           ? { "X-Account-Reauth": options.accountReauthToken }
           : {}),
+        ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}),
       },
       body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
@@ -311,6 +364,15 @@ async function requestUncached<T>(
   try {
     return await rawRequest<T>(path, options);
   } catch (error) {
+    const retryCount = options.idempotencyRetry ?? 0;
+    const retryable = error instanceof HostingApiError && (
+      error.httpStatus === 0 || ([502, 503, 504].includes(error.httpStatus) && !error.code)
+    );
+    if (options.idempotencyKey && retryable && retryCount < 2) {
+      await new Promise((resolve) => setTimeout(resolve, retryCount === 0 ? 300 : 900));
+      return requestUncached<T>(path, { ...options, idempotencyRetry: retryCount + 1 });
+    }
+
     const unauthorized =
       error instanceof HostingApiError &&
       error.httpStatus === 401 &&
@@ -1076,55 +1138,31 @@ export type AdminPlan = {
   active: boolean;
 };
 
-export type AdminLoginEvent = {
   id: string;
-  user_id: string | null;
-  email: string;
-  success: boolean;
-  reason: string | null;
-  ip: string | null;
-  user_agent: string | null;
-  created_at: string;
 };
 
-export type AdminPayment = {
-  id: string;
-  invoice_id: string;
-  amount: string;
-  currency: string;
-  method: string;
-  provider: string | null;
-  provider_ref: string | null;
   status: string;
-  paid_at: string;
+};
+  id: string;
+  status: string;
+};
+  id: string;
+  status: string;
 };
 
-export type AdminPaymentAttempt = {
-  id: string;
-  invoice_id: string;
-  provider: string;
-  amount: string;
-  currency: string;
   status: string;
-  error_message: string | null;
+  email_verified: boolean;
+  phone_verified: boolean;
   created_at: string;
-  completed_at: string | null;
-};
-
-export type AdminCustomerTicket = {
-  id: string;
-  subject: string;
-  department: string;
-  priority: string;
-  status: string;
-  service_id: string | null;
-  deployment_id: string | null;
-  created_at: string;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  zip: string | null;
+  birthdate: string | null;
+  gender: string | null;
+  social_security_number: string | null;
   updated_at: string;
-};
-
-  email: string;
-  status: string;
 };
 
 export type AdminCustomerWorkspace = {
@@ -1568,6 +1606,7 @@ export const api = {
 
   /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
   payInvoice: (id: string, agreementsAccepted = false) =>
+    requestIdempotent<ApiPayInvoiceResult>(`invoice-payment:${id}`, { invoiceId: id, agreementsAccepted }, `/invoices/${id}/pay`, {
       method: "POST",
       body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
@@ -1682,6 +1721,8 @@ export const api = {
     }),
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+      `deployment-create:${serviceId}`,
+      { serviceId, body: input },
       `/services/${serviceId}/deployments`,
       {
         body: input,
