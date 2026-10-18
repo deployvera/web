@@ -12,6 +12,7 @@ import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 import { isValidTurkishNationalId } from "../../lib/turkish-national-id";
 import { trackJourney } from "../../marketing/analytics";
+import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("profile", langFromMatches(matches));
@@ -100,6 +101,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
  de: "Gespeichert — geben Sie einen neuen zu ersetzenden Wert ein",
  fr: "Enregistrer — saisissez une nouvelle valeur à remplacer", zh: "已保存 — 输入新值以替换" }) : ""} {...field("socialSecurityNumber")} className={inputClass} /><span className="mt-1 block text-[11px] text-fg-subtle">{profile.has_identity_record ? pick({ tr: "Numara güvenlik nedeniyle gösterilmez.", en: "The number is hidden for security.",
  de: "Die Nummer ist für die Sicherheit versteckt.",
+ fr: "Le numéro est caché pour la sécurité.", zh: "出于安全原因，该号码不会显示。" }) : t(currencyForCountry(form.country) === "TRY" ? "pa.nationalIdPurchaseHint" : "pa.identityDocumentHint")}</span></label></>}
     </form>
     {pendingSensitiveUpdate && (
       <DatabaseReauthDialog

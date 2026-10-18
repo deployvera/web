@@ -25,7 +25,13 @@ test.beforeEach(async ({ page }) => {
 });
 
   await page.addInitScript(() => localStorage.removeItem("deployvera_measurement_consent"));
+  let journeyBody: unknown;
+  await page.route("**/api/measurement/journey", async (route) => {
+    journeyBody = route.request().postDataJSON();
+    await route.fulfill({ json: {} });
+  });
   await page.goto("/login");
+  await expect.poll(() => journeyBody).toMatchObject({ step: "sign_in", state: "entered", consent: true });
 });
 
 test("reset-password measurement never exposes its token and the reset flow still works", async ({ page }) => {

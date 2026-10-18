@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import {
   api,
@@ -98,8 +97,6 @@ export default function MarketingMeasurement() {
     }
 
   useEffect(() => {
-
-  useEffect(() => {
     const step = routeStep(location.pathname);
     const now = performance.now();
     if (active.current) {
@@ -123,4 +120,5 @@ export default function MarketingMeasurement() {
 
     return () => window.removeEventListener("deployvera:journey", onJourney);
 
+  return null;
 }

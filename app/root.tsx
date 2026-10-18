@@ -92,6 +92,7 @@ export function loader({ request }: Route.LoaderArgs) {
  * tüm rotalara aktarılır.
  */
 export function headers(_: Route.HeadersArgs) {
+  const internalPanel = process.env.INTERNAL_PANEL_ONLY === "true";
   const configuredApi = import.meta.env.VITE_API_URL;
   try {
     if (configuredApi) apiOrigin = new URL(configuredApi).origin;
@@ -109,6 +110,19 @@ export function headers(_: Route.HeadersArgs) {
     connectSources.push("*:8000");
   }
 
+    "default-src 'self'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    // Asıl belge yanıtında istek-başına nonce uygulanır (entry.server).
+    // Buradaki güvenli varsayılan özellikle HEAD/hata yanıtlarında inline
+    // script çalıştırılmasını engeller.
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: https:",
+    `connect-src ${connectSources.join(" ")}`,
+    // Internal kurulumu yerel HTTP adresinde çalışır; bu direktif JS ve API
+    // isteklerini erişilemeyen HTTPS adresine yükseltip uygulamayı kilitler.
+
   return {
     Vary: "Cookie, Accept-Language",
     // `no-store` bfcache'i de devre dışı bırakıyordu: geri tuşuna basan
@@ -119,8 +133,10 @@ export function headers(_: Route.HeadersArgs) {
     // tarayıcının kullanmadan önce yeniden doğrulamasını zorunlu kılıyor
     // ama bfcache'i (yalnız `no-store` engeller) etkilemiyor.
     "Cache-Control": "private, no-cache",
+    "Content-Security-Policy": contentSecurityPolicy,
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Referrer-Policy": "strict-origin-when-cross-origin",
+    ...(!internalPanel ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } : {}),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
   };

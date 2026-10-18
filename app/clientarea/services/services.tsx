@@ -19,6 +19,7 @@ import { formatPrice } from "../../data/plans";
 import { DateText } from "../../components/datetime";
 import { Card, PageHeader, AsyncSection, EmptyState, MetricCard, RefreshButton } from "../ui";
 import { ServiceStatusBadge } from "./status";
+import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("services", langFromMatches(matches));
@@ -69,12 +70,15 @@ export default function Services() {
   return (
     <div className="space-y-8">
       <PageHeader
+        title={internalMode ? pick({ tr: "Projeler", en: "Projects", de: "Projekte", fr: "Projets", zh: "项目" }) : t("pa.servicesTitle")}
+        description={internalMode ? pick({ tr: "Kaynakları ve bağlı uygulamaları proje bazında yönetin.", en: "Manage resources and attached apps by project.", de: "Ressourcen und Apps projektweise verwalten.", fr: "Gérez les ressources et applications par projet.", zh: "按项目管理资源和关联应用。" }) : t("pa.servicesLead")}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />
             <Link
               to="/clientarea/order"
             >
+              {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("pa.newPlan")}
             </Link>
           </div>
         }
@@ -94,10 +98,13 @@ export default function Services() {
           render: (
             <EmptyState
               icon={<Server size={26} />}
+              title={internalMode ? pick({ tr: "Henüz proje yok", en: "No projects yet", de: "Noch keine Projekte", fr: "Aucun projet", zh: "暂无项目" }) : t("svc.empty")}
+              description={internalMode ? pick({ tr: "Kaynak seçerek ilk projenizi oluşturun.", en: "Choose resources to create your first project.", de: "Wählen Sie Ressourcen für Ihr erstes Projekt.", fr: "Choisissez les ressources de votre premier projet.", zh: "选择资源以创建第一个项目。" }) : t("svc.emptyLead")}
               action={
                 <Link
                   to="/clientarea/order"
                 >
+                  {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("sv.orderTitle")}
                 </Link>
               }
             />

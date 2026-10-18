@@ -1,3 +1,4 @@
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigation } from "react-router";
 import {
   Compass,
   CreditCard,
@@ -26,6 +27,8 @@ import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
 import { DeploymentQueue } from "./deployments/deployment-queue";
+import { internalMode } from "../lib/internal-mode";
+import { isInternalBlockedPath } from "../lib/internal-access";
 
 
 const NAV_SECTIONS: Array<{
@@ -50,6 +53,10 @@ const NAV_SECTIONS: Array<{
   },
 ];
 
+  ...section,
+})).filter((section) => section.items.length > 0);
+
+  const { t, pick } = usePreferences();
   const { user, logout } = useAuth();
 
   // API ad ve soyadı ayrı tutuyor; ikisi de boşsa e-postanın baş harfi kalsın.
@@ -62,6 +69,7 @@ const NAV_SECTIONS: Array<{
   return (
       </a>
 
+        {(internalMode ? INTERNAL_NAV_SECTIONS : NAV_SECTIONS).map((section) => (
               {section.items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -97,11 +105,16 @@ function ClientAreaChrome() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const location = useLocation();
+  const navigation = useNavigation();
 
   // Sayfa değişince mobil menüyü kapat.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
+
+  if (internalMode && isInternalBlockedPath(location.pathname)) {
+    return <Navigate to="/clientarea" replace />;
+  }
 
   return (
       {/* Masaüstü kenar çubuğu */}

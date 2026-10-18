@@ -45,6 +45,7 @@ function Field({
 export default function PasswordCard() {
   const { t } = usePreferences();
   const policy = useApi(() => api.passwordPolicy(), []);
+  const policyData = policy.data;
   const minLength = policy.data?.minLength ?? 8;
 
   const [current, setCurrent] = useState("");
@@ -83,7 +84,9 @@ export default function PasswordCard() {
     }
   };
 
+  const updateExpiry = async (enabled: boolean, days = policy.data?.selectedDays ?? policy.data?.maxAgeDays) => {
     try {
+      await api.setPasswordPolicy(enabled, days);
       await policy.reload();
     } catch (caught) {
       setError(apiMessage(caught));
@@ -133,23 +136,47 @@ export default function PasswordCard() {
         </button>
       </form>
 
+      {/* Yenileme hatırlatması. Internal kurulumunda API bunu kalıcı olarak kapatır. */}
+      {policyData && !policyData.permanent && (
         <div className="mt-6 border-t border-panel-border pt-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-xs font-medium text-fg">{t("pc.expiryTitle")}</h3>
               <p className="mt-1 text-xs text-panel-muted">
+                {policyData.enabled
+                  ? t("pc.expiryOn", { days: policyData.selectedDays ?? policyData.maxAgeDays })
+                  : t("pc.expiryOff", { days: policyData.hardMaxAgeDays })}
               </p>
             </div>
 
             <label className="relative inline-flex shrink-0 cursor-pointer items-center">
               <input
                 type="checkbox"
+                checked={policyData.enabled}
+                onChange={(event) => void updateExpiry(event.target.checked)}
                 className="peer sr-only"
               />
             </label>
           </div>
 
+          {policyData.enabled && policyData.hardMaxAgeDays > policyData.maxAgeDays && (
+            <label className="mt-4 block text-xs text-panel-muted">
+              Yenileme aralığı
+              <select
+                value={policyData.selectedDays ?? policyData.maxAgeDays}
+                onChange={(event) => void updateExpiry(true, Number(event.target.value))}
+                className="ml-2 rounded-lg border border-panel-border bg-panel-bg px-2 py-1 text-fg"
+              >
+                {Array.from(
+                  { length: Math.floor((policyData.hardMaxAgeDays - policyData.maxAgeDays) / 30) + 1 },
+                  (_, index) => policyData.maxAgeDays + index * 30,
+                ).map((days) => <option key={days} value={days}>{days} gün</option>)}
+              </select>
+            </label>
+          )}
+
           {/* Kapalıyken sorumluluğun kullanıcıda olduğunu açıkça yazıyoruz. */}
+          {!policyData.enabled && (
               {t("pc.expiryWarning")}
             </p>
           )}

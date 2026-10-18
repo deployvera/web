@@ -10,6 +10,7 @@ import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
 import { readAttribution, trackJourney } from "../marketing/analytics";
+import { internalEmailDomain, internalMode, isAllowedInternalEmail } from "../lib/internal-mode";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -147,17 +148,19 @@ export default function Signup() {
                 </label>
           </div>}
 
-          <Field
           />
 
           <Field
           />
+        </div>}
+
+        </div>}
 
             <input
               type="checkbox"
               className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
             />
-
+        </div>}
 
         {formError && (
             {t(formError.key, formError.vars)}

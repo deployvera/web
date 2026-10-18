@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
+import { internalMode } from "../lib/internal-mode";
+import { isInternalBlockedPath } from "../lib/internal-access";
 
 export const PANEL_TOUR_EVENT = "deployvera:start-panel-tour";
 
@@ -17,6 +19,7 @@ type TourStep = {
   body: TranslationKey;
 };
 
+const ALL_TOUR_STEPS: TourStep[] = [
   { route: "/clientarea", target: "dashboard", title: "panel.dashboard", body: "tour.dashboardPageBody" },
   { route: "/clientarea", target: "health", title: "tour.healthTitle", body: "tour.healthBody" },
   { route: "/clientarea", target: "summary", title: "tour.summaryTitle", body: "tour.summaryBody" },
@@ -37,6 +40,9 @@ type TourStep = {
   { route: "/clientarea/settings", target: "settings-security", title: "tour.settingsSecurityTitle", body: "tour.settingsSecurityBody" },
   { route: "/clientarea/settings", target: "settings-notifications", title: "tour.settingsNotificationsTitle", body: "tour.settingsNotificationsBody" },
 ];
+
+const TOUR_STEPS = internalMode
+  : ALL_TOUR_STEPS;
 
 /** Layout seviyesinde yaşar; rota değişirken kapanmadan bütün paneli tanıtır. */
 export default function PanelTour() {

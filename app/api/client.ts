@@ -28,6 +28,7 @@ import {
   getAccessToken,
   millisUntilRefresh,
 } from "./session";
+import { internalMode } from "../lib/internal-mode";
 
 /**
  * API adresi.
@@ -391,6 +392,7 @@ async function requestUncached<T>(
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = (options.method ?? (options.body === undefined && options.rawBody === undefined ? "GET" : "POST")).toUpperCase();
+  if (method !== "GET" && options.invalidateReadCache !== false) {
     clearReadCache();
     try { return await requestUncached<T>(path, options); }
     finally { clearReadCache(); }
@@ -548,6 +550,8 @@ export type PasswordPolicy = {
   enabled: boolean;
   maxAgeDays: number;
   hardMaxAgeDays: number;
+  selectedDays?: number;
+  permanent?: boolean;
   /** Rol bazlı asgari şifre uzunluğu; yönetici hesabında daha yüksek. */
   minLength: number;
 };
@@ -1163,11 +1167,6 @@ export type AdminPlan = {
 };
 
   status: string;
-  address: string | null;
-  city: string | null;
-  country: string | null;
-  zip: string | null;
-  birthdate: string | null;
   gender: string | null;
   social_security_number: string | null;
   updated_at: string;
@@ -1301,6 +1300,7 @@ export const api = {
   recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
     request<Record<string, never>>(
       authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",
+      { body: event, auth: authenticated, invalidateReadCache: false },
     ),
 
   contact: (input: {
@@ -1354,7 +1354,9 @@ export const api = {
   passwordPolicy: () =>
     request<PasswordPolicy>("/password-policy", { auth: true }),
 
+  setPasswordPolicy: (enabled: boolean, days?: number) =>
     request<{ status: string }>("/password-policy", {
+      body: { enabled, days },
       auth: true,
     }),
 
@@ -1478,6 +1480,12 @@ export const api = {
       body: { ...input, theme: currentMailTheme() },
       auth: true,
       unlock: true,
+    }),
+
+  createInternalProject: (input: { planId: string; label: string }) =>
+    request<{ status: string; service: ApiService }>("/services/internal-project", {
+      body: input,
+      auth: true,
     }),
 
   /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
@@ -2137,6 +2145,8 @@ export const api = {
     }),
 
   /** Hassas işlemler öncesi tazelenmiş kanıt: şifre + TOTP birlikte. */
+  adminReauth: (password: string, code: string | undefined, intent?: ReauthIntent) =>
+      body: { password, ...(!internalMode && code ? { code } : {}), ...(intent ?? {}) },
       auth: true,
       unlock: true,
     }),
