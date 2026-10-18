@@ -18,7 +18,7 @@ export function meta({ matches }: Route.MetaArgs) {
           ),
         }}
       >
-      </AsyncSection>
+
       {disconnectReauth && (
         <DatabaseReauthDialog
           purpose="security"

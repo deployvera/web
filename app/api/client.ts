@@ -882,9 +882,21 @@ export type NewDeploymentInput = {
   buildPack?: string;
   nodeVersion?: "auto" | "20" | "22";
   phpVersion?: "auto" | "8.2" | "8.3" | "8.4";
+  pythonVersion?: "auto" | "3.10" | "3.11" | "3.12" | "3.13";
+  installCommand?: string;
+  buildCommand?: string;
+  startCommand?: string;
   port?: number;
   isStatic?: boolean;
   publishDirectory?: string;
+};
+
+export type RepositoryStartupInspection = {
+  manifestFound: boolean;
+  packageName: string | null;
+  startScript: string | null;
+  suggestedStartCommand: string | null;
+  warning: "manifest_missing" | "missing_start" | "development_only" | "development_start" | "unavailable" | null;
 };
 
 export type GitHubStatus = {
@@ -1151,10 +1163,6 @@ export type AdminPlan = {
 };
 
   status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
-  phone: string | null;
   address: string | null;
   city: string | null;
   country: string | null;
@@ -1730,6 +1738,11 @@ export const api = {
         unlock: true,
       },
     ),
+
+  inspectDeploymentRepository: (input: { repoUrl: string; source: NewDeploymentInput["source"]; branch?: string }) =>
+    request<{ inspection: RepositoryStartupInspection }>("/deployments/inspect-repository", {
+      method: "POST", body: input, auth: true,
+    }),
 
   updateDeployment: (id: string, input: { name: string; repoUrl: string; branch: string }) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
