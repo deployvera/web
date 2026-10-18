@@ -881,6 +881,7 @@ export type DeploymentBuildSettings = {
 export type NewDeploymentInput = {
   exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
+  autoDeploy?: boolean;
   branch?: string;
   name?: string;
   buildPack?: string;
@@ -938,8 +939,10 @@ export type GitLabRepository = {
 
 export type GiteaStatus = {
   configured: boolean;
+  connectorAllowed: boolean;
   personalTokenAvailable: boolean;
   supportsGranularScopes: boolean;
+  autoDeployAvailable: boolean;
   connected: boolean;
   username: string | null;
   origin: string | null;
@@ -1167,9 +1170,6 @@ export type AdminPlan = {
 };
 
   status: string;
-  gender: string | null;
-  social_security_number: string | null;
-  updated_at: string;
 };
 
 export type AdminCustomerWorkspace = {
