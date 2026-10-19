@@ -4,6 +4,7 @@
  */
 
 export const manageTr = {
+  "dp.giteaLegacyOAuthConfirm": "Bu Gitea sürümünde OAuth, hesabınıza tam erişim verir. Sınırlı izinler için aşağıdaki kişisel token seçeneğini kullanın. OAuth ile devam edilsin mi?",
   // --- Panel: sunucu izleme ---
   "mt.title": "Sunucu izleme",
   "mt.live": "Canlı",
@@ -913,6 +914,7 @@ export type ManageKey = keyof typeof manageTr;
 type ManageDict = Record<ManageKey, string>;
 
 export const manageEn: ManageDict = {
+  "dp.giteaLegacyOAuthConfirm": "OAuth on this Gitea version grants full account access. Use the personal token option below for limited permissions. Continue with OAuth?",
   "mt.title": "Server monitoring",
   "mt.live": "Live",
   "mt.cpu": "CPU",
@@ -1795,6 +1797,7 @@ export const manageEn: ManageDict = {
   "auth.identityDocumentError": "The identity document must contain 4-30 letters or digits.",
 };
 export const manageDe: ManageDict = {
+  "dp.giteaLegacyOAuthConfirm": "OAuth gewährt bei dieser Gitea-Version vollen Kontozugriff. Nutzen Sie für begrenzte Rechte die Token-Option unten. Mit OAuth fortfahren?",
   "mt.title": "Serverüberwachung",
   "mt.live": "Live",
   "mt.cpu": "CPU",
@@ -2678,6 +2681,7 @@ export const manageDe: ManageDict = {
   "auth.identityDocumentError": "Das Identitätsdokument muss 4-30 Buchstaben oder Ziffern enthalten.",
 };
 export const manageFr: ManageDict = {
+  "dp.giteaLegacyOAuthConfirm": "OAuth accorde un accès complet au compte avec cette version de Gitea. Pour limiter les droits, utilisez un jeton personnel ci-dessous. Continuer avec OAuth ?",
   "mt.title": "Surveillance du serveur",
   "mt.live": "En direct",
   "mt.cpu": "CPU",
@@ -3561,6 +3565,7 @@ export const manageFr: ManageDict = {
 };
 
 export const manageZh: ManageDict = {
+  "dp.giteaLegacyOAuthConfirm": "此 Gitea 版本的 OAuth 会授予完整账户访问权限。如需限制权限，请使用下方的个人令牌。是否继续使用 OAuth？",
   "mt.title": "服务器监控",
   "mt.live": "实时",
   "mt.cpu": "处理器",

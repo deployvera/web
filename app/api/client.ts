@@ -942,6 +942,7 @@ export type GiteaStatus = {
   connectorAllowed: boolean;
   personalTokenAvailable: boolean;
   supportsGranularScopes: boolean;
+  legacyOAuthAvailable?: boolean;
   autoDeployAvailable: boolean;
   connected: boolean;
   username: string | null;
@@ -1707,6 +1708,8 @@ export const api = {
   giteaStatus: () =>
     request<{ gitea: GiteaStatus }>("/gitea/status", { auth: true }),
 
+  giteaConnect: (allowLegacyAccess = false) =>
+    request<{ url: string }>("/gitea/connect", { method: "POST", body: { allowLegacyAccess }, auth: true }),
 
   giteaConnectWithToken: (token: string) =>
     request<{ gitea: { username: string } }>("/gitea/token", { method: "POST", body: { token }, auth: true }),
