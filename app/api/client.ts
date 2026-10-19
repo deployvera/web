@@ -1714,6 +1714,8 @@ export const api = {
   giteaConnectWithToken: (token: string) =>
     request<{ gitea: { username: string } }>("/gitea/token", { method: "POST", body: { token }, auth: true }),
 
+  giteaRepositories: (category: "account" | "public" = "account", search = "") =>
+    request<{ repositories: GiteaRepository[] }>(`/gitea/repositories?${new URLSearchParams({ category, q: search })}`, { auth: true }),
 
   giteaDisconnect: (accountReauthToken?: string) =>
     request<{ status: string }>("/gitea", {
