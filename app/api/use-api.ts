@@ -63,7 +63,10 @@ export function useApi<T>(
   // Yoklama sonucu da "güncellendi" sayılmalı: kullanıcı verinin ne kadar
   // taze olduğunu görebilsin, elle mi otomatik mi geldiği fark etmesin.
   const setData = useCallback((value: T) => {
+    // Bekleyen yükleme sonucu bu andan itibaren atılır; yükleme göstergesi
+    // da kapatılmazsa hiçbir yükleme onu kapatmadan kalır.
     requestVersion.current += 1;
+    setState((current) => ({ ...current, data: value, loading: false, lastLoadedAt: Date.now() }));
   }, []);
 
   const reload = useCallback(async () => {
