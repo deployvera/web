@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  # Otomatik CI geçici olarak kapalı (Actions kotası); yalnız elle çalıştırılır.
+  workflow_dispatch:
 
 permissions:
   contents: read
