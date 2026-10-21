@@ -11,9 +11,16 @@ import type { TranslationKey } from "../i18n/translations";
 export type ApiMessage = {
   key: TranslationKey;
   vars?: Record<string, string | number>;
+  code?: string;
 };
 
 export function apiMessage(error: unknown): ApiMessage {
+  const message = translatedApiMessage(error);
+  const code = typeof raw === "string" && /^[A-Z][A-Z0-9_]{0,79}$/.test(raw) ? raw : "UNEXPECTED_ERROR";
+  return { ...message, code };
+}
+
+function translatedApiMessage(error: unknown): ApiMessage {
   if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
 
   switch (error.code) {

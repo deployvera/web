@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiMessage, type ApiMessage } from "../../api/errors";
+import { ApiErrorText } from "../../api/error-text";
 import { parseDotenv, type ParsedEnv } from "../../api/dotenv";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
