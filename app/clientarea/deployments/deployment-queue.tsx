@@ -4,6 +4,7 @@ import { useApi, usePolling } from "../../api/use-api";
 import { TimeAgo } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import { onDeploymentUpdates } from "../../api/deployment-updates";
+import { ApiErrorText } from "../../api/error-text";
 
 type QueueDeployment = ApiDeployment | AdminDeployment;
 
