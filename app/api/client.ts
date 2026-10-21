@@ -876,6 +876,7 @@ export type ResourceUsageReport = {
 };
 
 export type DeploymentBuildSettings = {
+  buildPack: string; port: number; isStatic: boolean; publishDirectory?: string; composeFile?: string;
   nodeVersion: string; phpVersion: string; pythonVersion: string;
   installCommand: string; buildCommand: string; startCommand: string;
 };
@@ -1175,8 +1176,6 @@ export type AdminPlan = {
 
   status: string;
 };
-  user: AdminUserDetail;
-  services: AdminService[];
   deployments: AdminDeployment[];
   invoices: AdminInvoice[];
   payments: AdminPayment[];

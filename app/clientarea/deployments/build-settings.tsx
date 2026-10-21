@@ -12,6 +12,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   onUpdated: () => Promise<unknown>;
   admin?: { authorize: () => Promise<boolean> };
 }) {
+  const { t, pick } = usePreferences();
   const state = useApi(() => (admin
     ? api.adminDeploymentBuildSettings(deployment.id)
     : api.deploymentBuildSettings(deployment.id)).then(r => r.settings), [deployment.id, Boolean(admin)]);
@@ -43,6 +44,8 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   if (deployment.coolify_resource_kind === "SERVICE") return null;
     <h2 className="text-sm font-medium text-fg">{t("bs.title")}</h2>
     {!settings && state.loading && <p className="mt-4 text-xs text-panel-muted">{t("auth.pending")}</p>}
+      <p className="text-xs leading-relaxed text-panel-muted">{pick({tr:"Servisler, Python/Node.js/PHP sürümleri ve başlangıç komutları depodaki Compose ve Dockerfile dosyalarından uygulanır. Değişiklikleri depoya kaydedip yeniden dağıtın.",en:"Services, Python/Node.js/PHP versions and start commands come from the repository's Compose and Dockerfile files. Commit changes to the repository and redeploy.",de:"Dienste, Laufzeitversionen und Startbefehle stammen aus Compose und Dockerfile im Repository. Änderungen committen und erneut bereitstellen.",fr:"Les services, versions et commandes proviennent des fichiers Compose et Dockerfile du dépôt. Enregistrez les modifications puis redéployez.",zh:"服务、运行时版本和启动命令由仓库中的 Compose 和 Dockerfile 文件决定。提交修改后重新部署。"})}</p>
+    </div>}
           <option value="auto">{t("bs.auto")}</option><option value="20">Node.js 20</option><option value="22">Node.js 22</option>{settings.nodeVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
           <option value="auto">{t("bs.auto")}</option>{["8.2","8.3","8.4"].map(value => <option key={value} value={value}>PHP {value}</option>)}{settings.phpVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
