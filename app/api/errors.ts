@@ -227,6 +227,9 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "GITLAB_FAILED":
       return { key: "err.gitlabUnavailable" };
     case "ENV_KEY_INVALID":
+    case "ENV_KEY_RESERVED":
+    case "ENV_VALUE_INVALID":
+    case "ENV_TOO_MANY":
       return { key: "err.envKeyInvalid" };
     case "RATE_LIMITED":
       return {

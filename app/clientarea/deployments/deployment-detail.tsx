@@ -3,6 +3,7 @@ import type { Route } from "./+types/deployment-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { useApi, usePolling } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
+import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { usePreferences } from "../../i18n/context";
 import { EnvSection } from "./env";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
@@ -33,7 +34,11 @@ export default function DeploymentDetail() {
   const [pendingLogBuildId, setPendingLogBuildId] = useState<string | null>(null);
   const logAccessTimerRef = useRef<number | null>(null);
 
-
+  const deployment = state.data;
+  useEffect(() => onDeploymentUpdates((updates) => {
+    const fresh = updates.find((item) => item.id === id);
+    if (fresh && state.data) state.setData({ ...state.data, ...fresh });
+  }), [id, state.data, state.setData]);
   useEffect(() => {
     // A short-lived grant is bound to exactly one deployment. Never carry it
     // across client-side navigation to another project's detail page.
@@ -87,6 +92,11 @@ export default function DeploymentDetail() {
   // Otomatik yoklama kullanıcı arayüzünü hata durumuna geçirmesin; elle
   // yenilemede ise hata RefreshButton'a ulaşsın ki düğme her zaman açılsın.
   const syncQuietly = useCallback(() => {
+    void sync().catch((error) => {
+      const message = apiMessage(error);
+      if (message.key === "err.adminUnlockRequired") setError(message);
+      else console.warn("[deployment] senkronizasyon başarısız", message.code);
+    });
   }, [sync]);
 
   // Sayfa açılışında bir kez: kayıttaki durum eskimişse hemen düzelsin.
@@ -135,7 +145,7 @@ export default function DeploymentDetail() {
     }
   };
 
-  return (
+
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
           const paymentBlocked = item.service_payment_overdue === true || (item.service_status !== "ACTIVE" && !adminSuspensionOverride);

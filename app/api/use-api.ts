@@ -31,6 +31,7 @@ export function useApi<T>(
     lastLoadedAt: null,
 
   const alive = useRef(true);
+  const requestVersion = useRef(0);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -41,8 +42,10 @@ export function useApi<T>(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(fetcher, deps);
 
+    const version = ++requestVersion.current;
     try {
       const data = await run();
+      if (alive.current && version === requestVersion.current) {
         setState({ data, loading: false, error: null, lastLoadedAt: Date.now() });
       }
     } catch (caught) {
@@ -50,6 +53,7 @@ export function useApi<T>(
       // ekrana hata basmak gereksiz gürültü olurdu.
       const sessionLost =
         caught instanceof HostingApiError && (caught.httpStatus === 401 || caught.code === "NO_SESSION");
+      if (alive.current && version === requestVersion.current) {
       }
     }
 
@@ -59,6 +63,7 @@ export function useApi<T>(
   // Yoklama sonucu da "güncellendi" sayılmalı: kullanıcı verinin ne kadar
   // taze olduğunu görebilsin, elle mi otomatik mi geldiği fark etmesin.
   const setData = useCallback((value: T) => {
+    requestVersion.current += 1;
   }, []);
 
   const reload = useCallback(async () => {

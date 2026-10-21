@@ -22,6 +22,7 @@
  */
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
+import { publishDeploymentUpdates } from "./deployment-updates";
 import {
   adoptSession,
   forgetSession,
@@ -879,6 +880,7 @@ export type DeploymentBuildSettings = {
 };
 
 export type NewDeploymentInput = {
+  envVars?: Array<{ key: string; value: string }>;
   exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
   autoDeploy?: boolean;

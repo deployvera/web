@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
   AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, GitBranch,
@@ -7,6 +8,7 @@ import type { Route } from "./+types/deployments";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiDeployment, type ApiService } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
+import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { usePreferences } from "../../i18n/context";
 import { TimeAgo } from "../../components/datetime";
 import {
@@ -46,6 +48,9 @@ export default function Deployments() {
     const [{ deployments }, { services }] = await Promise.all([api.deployments(), api.services()]);
     return { deployments, services };
   }, []);
+  useEffect(() => onDeploymentUpdates((updates) => {
+    if (state.data) state.setData({ ...state.data, deployments: state.data.deployments.map((item) => ({ ...item, ...updates.find((update) => update.id === item.id) })) });
+  }), [state.data, state.setData]);
 
   const setFilter = (next: DeploymentFilter) => {
     const params = new URLSearchParams(searchParams);
@@ -205,6 +210,7 @@ export default function Deployments() {
                         ) : deployment.exposure === "PRIVATE" ? t("network.private") : "—"}</dd>
                       </div>
                       <div><dt className="text-xs text-panel-muted">{t("dp.port")}</dt><dd className="mt-0.5 font-mono text-sm text-fg">{deployment.port}</dd></div>
+                      <div><dt className="text-xs text-panel-muted">{t("dp.lastDeploy")}</dt><dd className="mt-0.5 text-sm text-fg">{!isTransitional(deployment.status) && deployment.last_deployed_at ? <TimeAgo value={deployment.last_deployed_at} /> : "—"}</dd></div>
                     </dl>
                     <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
                       <Link to={`/clientarea/deployments/${deployment.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-panel-border px-3 py-2.5 text-xs font-medium text-fg hover:bg-panel-hover">{t("dp.viewDetail")} <ArrowRight size={13} /></Link>
