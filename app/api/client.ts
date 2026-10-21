@@ -876,6 +876,7 @@ export type ResourceUsageReport = {
 };
 
 export type DeploymentBuildSettings = {
+  nodeVersion: string; phpVersion: string; pythonVersion: string;
   installCommand: string; buildCommand: string; startCommand: string;
 };
 
@@ -1174,8 +1175,6 @@ export type AdminPlan = {
 
   status: string;
 };
-
-export type AdminCustomerWorkspace = {
   user: AdminUserDetail;
   services: AdminService[];
   deployments: AdminDeployment[];

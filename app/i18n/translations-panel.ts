@@ -43,6 +43,7 @@ export const panelTr = {
 
 "bs.node":"Node.js sürümü",
 "bs.php":"PHP sürümü",
+"bs.python":"Python sürümü",
 "bs.auto":"Otomatik (depo ayarları)",
 
   "bs.title": "Derleme ve çalışma ayarları",
@@ -389,6 +390,7 @@ export const panelEn: PanelDict = {
 
 "bs.node":"Node.js version",
 "bs.php":"PHP version",
+"bs.python":"Python version",
 "bs.auto":"Automatic (repository settings)",
 
   "bs.title": "Build and runtime settings",
@@ -720,6 +722,7 @@ export const panelDe: PanelDict = {
 
 "bs.node":"Node.js-Version",
 "bs.php":"PHP-Version",
+"bs.python":"Python-Version",
 "bs.auto":"Automatisch (Repository)",
 
   "bs.title": "Build- und Laufzeiteinstellungen",
@@ -1051,6 +1054,7 @@ export const panelFr: PanelDict = {
 
 "bs.node":"Version Node.js",
 "bs.php":"Version PHP",
+"bs.python":"Version Python",
 "bs.auto":"Automatique (dépôt)",
 
   "bs.title": "Réglages de compilation et d’exécution",
@@ -1383,6 +1387,7 @@ export const panelZh: PanelDict = {
 
 "bs.node":"Node.js 版本",
 "bs.php":"PHP 版本",
+"bs.python":"Python 版本",
 "bs.auto":"自动（仓库设置）",
 
   "bs.title": "构建与运行设置",
