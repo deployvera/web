@@ -1,6 +1,7 @@
 import { ShieldCheck, X } from "lucide-react";
 import { api, type ReauthIntent } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
+import { ApiErrorText } from "../../api/error-text";
 import { usePreferences } from "../../i18n/context";
 
 export function DatabaseReauthDialog({

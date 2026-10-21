@@ -13,3 +13,9 @@ test("support codes preserve API identity without exposing raw messages", () => 
   assert.equal(apiMessage(new HostingApiError("secret https://user:password@example.com")).code, "UNEXPECTED_ERROR");
   assert.deepEqual(apiMessage(new Error("private details")), { key: "err.unknown", code: "UNEXPECTED_ERROR" });
 });
+
+test("account reauthentication uses the shared support-code renderer", () => {
+  const dialog = readFileSync(new URL("../../app/clientarea/databases/database-reauth.tsx", import.meta.url), "utf8");
+  assert.match(dialog, /<ApiErrorText error=\{error\}/);
+  assert.doesNotMatch(dialog, /t\(error\.key, error\.vars\)/);
+});
