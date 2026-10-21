@@ -10,6 +10,7 @@ const { apiMessage, HostingApiError } = await import(`data:text/javascript;base6
 test("support codes preserve API identity without exposing raw messages", () => {
   assert.deepEqual(apiMessage(new HostingApiError("NETWORK")), { key: "err.network", code: "NETWORK" });
   assert.equal(apiMessage(new HostingApiError("PROVIDER_NEW_FAILURE")).code, "PROVIDER_NEW_FAILURE");
+  assert.deepEqual(apiMessage(new HostingApiError("GITEA_WEBHOOK_FORBIDDEN")), { key: "err.giteaWebhookForbidden", code: "GITEA_WEBHOOK_FORBIDDEN" });
   assert.equal(apiMessage(new HostingApiError("secret https://user:password@example.com")).code, "UNEXPECTED_ERROR");
   assert.deepEqual(apiMessage(new Error("private details")), { key: "err.unknown", code: "UNEXPECTED_ERROR" });
 });

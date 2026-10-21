@@ -111,6 +111,8 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.giteaReconnect" };
     case "GITEA_REPO_FORBIDDEN":
       return { key: "err.giteaRepoForbidden" };
+    case "GITEA_WEBHOOK_FORBIDDEN":
+      return { key: "err.giteaWebhookForbidden" };
     case "GITEA_AUTODEPLOY_UNSUPPORTED":
       return { key: "dp.giteaAutoDeployUnsupported" };
     case "GITEA_UNAVAILABLE":

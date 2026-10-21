@@ -655,6 +655,7 @@ export const manageTr = {
   "err.gitlabUnavailable": "GitLab bağlantısı şu an tamamlanamadı. Lütfen tekrar deneyin.",
   "err.giteaNotConfigured": "Gitea bağlantısı henüz sunucuda yapılandırılmadı.",
   "err.giteaRepoForbidden": "Bu Gitea deposuna bağlı hesabınızla erişilemiyor.",
+  "err.giteaWebhookForbidden": "Bu depoda webhook oluşturma veya güncelleme yetkiniz yok. Bağlı Gitea hesabınızın depoda yönetici yetkisine ve token’ınızın gerekli yazma izinlerine sahip olduğundan emin olun. Deponun public olması bu yetkiyi sağlamaz. Manuel dağıtmak için otomatik dağıtımı kapatın.",
   "err.giteaUnavailable": "Gitea bağlantısı tamamlanamadı. Lütfen tekrar deneyin.",
   "err.envKeyInvalid":
     "Değişken adı harf ya da alt çizgiyle başlamalı; harf, rakam ve alt çizgi içerebilir.",
@@ -1552,6 +1553,7 @@ export const manageEn: ManageDict = {
   "err.gitlabUnavailable": "The GitLab connection could not be completed. Please try again.",
   "err.giteaNotConfigured": "Gitea integration has not been configured on the server yet.",
   "err.giteaRepoForbidden": "This repository is not accessible through your connected Gitea account.",
+  "err.giteaWebhookForbidden": "You do not have permission to create or update a webhook in this repository. Make sure your connected Gitea account has repository admin access and your token has the required write permissions. A public repository does not grant this access. Turn off automatic deployment to deploy manually.",
   "err.giteaUnavailable": "The Gitea connection could not be completed. Please try again.",
   "err.envKeyInvalid":
     "Variable names must start with a letter or underscore and contain only letters, digits and underscores.",
@@ -2410,8 +2412,6 @@ export const manageDe: ManageDict = {
     "Statischer Frontend-Modus kann nur mit Nixpacks oder Railpack verwendet werden.",
   "err.quotaExceeded": "Dieser Dienst hat seine Einsatzquote erreicht.",
   "err.serviceInactive": "Der Service ist nicht aktiv.",
-  "err.serviceSuspended": "Dieser Service ist ausgesetzt. Die Zahlung ist erforderlich, um fortzusetzen.",
-  "err.trialPaymentRequired": "Ihre Prüfung ist beendet. Die Zahlung ist erforderlich, um fortzusetzen.",
   "err.databaseConnectionNotFound": "Datenbankverbindung wurde nicht gefunden.",
   "err.databaseQuota": "Dieser Dienst hat seine verwaltete Datenbankquote erreicht.",
   "err.databaseName": "Überprüfen Sie den Datenbanknamen und versuchen Sie es erneut.",
@@ -2438,6 +2438,7 @@ export const manageDe: ManageDict = {
   "err.gitlabUnavailable": "Die GitLab-Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "err.giteaNotConfigured": "Die Gitea-Integration wurde auf dem Server noch nicht konfiguriert.",
   "err.giteaRepoForbidden": "Dieses Repository ist über Ihr verbundenes Gitea-Konto nicht zugänglich.",
+  "err.giteaWebhookForbidden": "Keine Berechtigung zum Erstellen oder Aktualisieren eines Webhooks. Prüfen Sie die Administratorrechte Ihres Gitea-Kontos im Repository und die Schreibrechte Ihres Tokens. Ein öffentliches Repository gewährt diese Rechte nicht. Deaktivieren Sie die automatische Bereitstellung für eine manuelle Bereitstellung.",
   "err.giteaUnavailable": "Die Gitea-Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "err.envKeyInvalid":
     "Variable Namen müssen mit einem Buchstaben oder Unterstrich beginnen und nur Buchstaben, Ziffern und Unterstriche enthalten.",
@@ -3323,6 +3324,7 @@ export const manageFr: ManageDict = {
   "err.gitlabUnavailable": "La connexion GitLab n'a pas pu être terminée. Veuillez réessayer.",
   "err.giteaNotConfigured": "L'intégration Gitea n'a pas encore été configurée sur le serveur.",
   "err.giteaRepoForbidden": "Ce dépôt n'est pas accessible via votre compte Gitea connecté.",
+  "err.giteaWebhookForbidden": "Vous ne pouvez pas créer ou modifier de webhook dans ce dépôt. Vérifiez les droits d’administration du compte Gitea connecté et les droits d’écriture du jeton. Un dépôt public ne donne pas ces droits. Désactivez le déploiement automatique pour déployer manuellement.",
   "err.giteaUnavailable": "La connexion Gitea n'a pas pu être terminée. Veuillez réessayer.",
   "err.envKeyInvalid":
     "Les noms variables doivent commencer par une lettre ou un soulignement et ne contenir que des lettres, des chiffres et des soulignements.",
@@ -4155,6 +4157,7 @@ export const manageZh: ManageDict = {
   "err.gitlabUnavailable": "暂时无法完成 GitLab 连接，请重试。",
   "err.giteaNotConfigured": "服务器尚未配置 Gitea 集成。",
   "err.giteaRepoForbidden": "无法通过已连接的 Gitea 帐户访问此仓库。",
+  "err.giteaWebhookForbidden": "您无权在此仓库创建或更新 Webhook。请确认已连接的 Gitea 帐户拥有仓库管理员权限，且令牌具有所需的写入权限。公开仓库不会授予这些权限。关闭自动部署后可手动部署。",
   "err.giteaUnavailable": "暂时无法完成 Gitea 连接，请重试。",
   "err.envKeyInvalid":
     "变量名须以字母或下划线开头，只能包含字母、数字和下划线。",
