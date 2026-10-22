@@ -1756,6 +1756,11 @@ export const api = {
       method: "POST", body: input, auth: true,
     }),
 
+  newDeploymentRepositoryBranches: (input: { repoUrl: string; source: NewDeploymentInput["source"] }) =>
+    request<{ branches: string[] }>("/deployments/repository-branches", {
+      method: "POST", body: input, auth: true,
+    }),
+
   updateDeployment: (id: string, input: { name: string; repoUrl: string; branch: string }) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
       method: "PATCH",
