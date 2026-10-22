@@ -655,6 +655,7 @@ export const manageTr = {
   "err.gitlabUnavailable": "GitLab bağlantısı şu an tamamlanamadı. Lütfen tekrar deneyin.",
   "err.giteaNotConfigured": "Gitea bağlantısı henüz sunucuda yapılandırılmadı.",
   "err.giteaRepoForbidden": "Bu Gitea deposuna bağlı hesabınızla erişilemiyor.",
+  "err.resourcePoolMaintenance": "Bu projenin CPU/RAM veya disk kaynak havuzu hazırlanıyor ya da bakım gerektiriyor. Yeni dağıtım geçici olarak durduruldu. Sorun sürerse destek ekibine hata koduyla ulaşın.",
   "err.giteaWebhookForbidden": "Bu depoda webhook oluşturma veya güncelleme yetkiniz yok. Bağlı Gitea hesabınızın depoda yönetici yetkisine ve token’ınızın gerekli yazma izinlerine sahip olduğundan emin olun. Deponun public olması bu yetkiyi sağlamaz. Manuel dağıtmak için otomatik dağıtımı kapatın.",
   "err.giteaUnavailable": "Gitea bağlantısı tamamlanamadı. Lütfen tekrar deneyin.",
   "err.envKeyInvalid":
@@ -1553,6 +1554,7 @@ export const manageEn: ManageDict = {
   "err.gitlabUnavailable": "The GitLab connection could not be completed. Please try again.",
   "err.giteaNotConfigured": "Gitea integration has not been configured on the server yet.",
   "err.giteaRepoForbidden": "This repository is not accessible through your connected Gitea account.",
+  "err.resourcePoolMaintenance": "This project's CPU/RAM or disk resource pool is being prepared or needs maintenance. New deployments are temporarily blocked. If this persists, contact support with the error code.",
   "err.giteaWebhookForbidden": "You do not have permission to create or update a webhook in this repository. Make sure your connected Gitea account has repository admin access and your token has the required write permissions. A public repository does not grant this access. Turn off automatic deployment to deploy manually.",
   "err.giteaUnavailable": "The Gitea connection could not be completed. Please try again.",
   "err.envKeyInvalid":
@@ -2412,6 +2414,8 @@ export const manageDe: ManageDict = {
     "Statischer Frontend-Modus kann nur mit Nixpacks oder Railpack verwendet werden.",
   "err.quotaExceeded": "Dieser Dienst hat seine Einsatzquote erreicht.",
   "err.serviceInactive": "Der Service ist nicht aktiv.",
+  "err.serviceSuspended": "Dieser Service ist ausgesetzt. Die Zahlung ist erforderlich, um fortzusetzen.",
+  "err.trialPaymentRequired": "Ihre Prüfung ist beendet. Die Zahlung ist erforderlich, um fortzusetzen.",
   "err.databaseConnectionNotFound": "Datenbankverbindung wurde nicht gefunden.",
   "err.databaseQuota": "Dieser Dienst hat seine verwaltete Datenbankquote erreicht.",
   "err.databaseName": "Überprüfen Sie den Datenbanknamen und versuchen Sie es erneut.",
@@ -2438,6 +2442,7 @@ export const manageDe: ManageDict = {
   "err.gitlabUnavailable": "Die GitLab-Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "err.giteaNotConfigured": "Die Gitea-Integration wurde auf dem Server noch nicht konfiguriert.",
   "err.giteaRepoForbidden": "Dieses Repository ist über Ihr verbundenes Gitea-Konto nicht zugänglich.",
+  "err.resourcePoolMaintenance": "Der CPU/RAM- oder Speicherpool dieses Projekts wird vorbereitet oder benötigt Wartung. Neue Bereitstellungen sind vorübergehend blockiert. Wenden Sie sich bei anhaltenden Problemen mit dem Fehlercode an den Support.",
   "err.giteaWebhookForbidden": "Keine Berechtigung zum Erstellen oder Aktualisieren eines Webhooks. Prüfen Sie die Administratorrechte Ihres Gitea-Kontos im Repository und die Schreibrechte Ihres Tokens. Ein öffentliches Repository gewährt diese Rechte nicht. Deaktivieren Sie die automatische Bereitstellung für eine manuelle Bereitstellung.",
   "err.giteaUnavailable": "Die Gitea-Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "err.envKeyInvalid":
@@ -3324,6 +3329,7 @@ export const manageFr: ManageDict = {
   "err.gitlabUnavailable": "La connexion GitLab n'a pas pu être terminée. Veuillez réessayer.",
   "err.giteaNotConfigured": "L'intégration Gitea n'a pas encore été configurée sur le serveur.",
   "err.giteaRepoForbidden": "Ce dépôt n'est pas accessible via votre compte Gitea connecté.",
+  "err.resourcePoolMaintenance": "Le pool CPU/RAM ou disque de ce projet est en préparation ou nécessite une maintenance. Les nouveaux déploiements sont temporairement bloqués. Si le problème persiste, contactez le support avec le code d’erreur.",
   "err.giteaWebhookForbidden": "Vous ne pouvez pas créer ou modifier de webhook dans ce dépôt. Vérifiez les droits d’administration du compte Gitea connecté et les droits d’écriture du jeton. Un dépôt public ne donne pas ces droits. Désactivez le déploiement automatique pour déployer manuellement.",
   "err.giteaUnavailable": "La connexion Gitea n'a pas pu être terminée. Veuillez réessayer.",
   "err.envKeyInvalid":
@@ -4157,6 +4163,7 @@ export const manageZh: ManageDict = {
   "err.gitlabUnavailable": "暂时无法完成 GitLab 连接，请重试。",
   "err.giteaNotConfigured": "服务器尚未配置 Gitea 集成。",
   "err.giteaRepoForbidden": "无法通过已连接的 Gitea 帐户访问此仓库。",
+  "err.resourcePoolMaintenance": "此项目的 CPU/RAM 或磁盘资源池正在准备中或需要维护。新部署暂时被阻止。如果问题持续，请向支持团队提供错误代码。",
   "err.giteaWebhookForbidden": "您无权在此仓库创建或更新 Webhook。请确认已连接的 Gitea 帐户拥有仓库管理员权限，且令牌具有所需的写入权限。公开仓库不会授予这些权限。关闭自动部署后可手动部署。",
   "err.giteaUnavailable": "暂时无法完成 Gitea 连接，请重试。",
   "err.envKeyInvalid":

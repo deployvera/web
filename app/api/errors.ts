@@ -25,6 +25,7 @@ function translatedApiMessage(error: unknown): ApiMessage {
 
   switch (error.code) {
     case "RESOURCE_MONITOR_NOT_CONFIGURED": return {key:"ru.notConfigured"};
+    case "RESOURCE_POOL_MAINTENANCE": return { key: "err.resourcePoolMaintenance" };
     case "RESOURCE_MONITOR_UNAVAILABLE":
     case "RESOURCE_RANGE_INVALID": return {key:"ru.error"};
     case "BUILD_SETTINGS_UNSUPPORTED": return { key: "bs.unsupported" };
