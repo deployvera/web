@@ -292,6 +292,7 @@ async function rawRequest<T>(
     });
   }
 
+  if (/^\/(?:admin\/)?(?:deployments|services\/[^/]+\/deployments)(?:\/|\?|$)/.test(path)) publishDeploymentUpdates(payload, path);
   return payload as T;
 }
 
@@ -1176,8 +1177,6 @@ export type AdminPlan = {
 
   status: string;
 };
-  deployments: AdminDeployment[];
-  invoices: AdminInvoice[];
   payments: AdminPayment[];
   payment_attempts: AdminPaymentAttempt[];
   logins: AdminLoginEvent[];

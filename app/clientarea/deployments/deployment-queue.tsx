@@ -10,7 +10,8 @@ type QueueDeployment = ApiDeployment | AdminDeployment;
 
   const state = useApi<QueueDeployment[]>(
   );
-
+  useEffect(() => onDeploymentUpdates((updates, path) => {
+  }), [admin, state.data, state.setData]);
 
 
       </div>

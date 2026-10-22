@@ -15,3 +15,15 @@ test("deployment list and detail updates share snapshots, without extra requests
   publishDeploymentUpdates({ deployment: { id: "a", status: "FAILED" } });
   assert.deepEqual(received.map((items) => items[0].status), ["BUILDING", "RUNNING"]);
 });
+
+test("full snapshots identify their scope and include new rows and empty lists", () => {
+  const received = [];
+  const unsubscribe = onDeploymentUpdates((items, path) => received.push({ items, path }));
+  publishDeploymentUpdates({ deployments: [{ id: "new", status: "QUEUED" }] }, "/deployments");
+  publishDeploymentUpdates({ deployments: [] }, "/deployments");
+  publishDeploymentUpdates({ deployments: [{ id: "other", status: "LIVE" }] }, "/admin/deployments");
+  unsubscribe();
+  assert.equal(received[0].items[0].id, "new");
+  assert.deepEqual(received[1], { items: [], path: "/deployments" });
+  assert.equal(received[2].path, "/admin/deployments");
+});

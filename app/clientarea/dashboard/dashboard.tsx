@@ -14,6 +14,7 @@ import {
 import type { Route } from "./+types/dashboard";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiDeployment, type ApiService } from "../../api/client";
+import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { useApi } from "../../api/use-api";
 import { useAuth } from "../../api/auth";
 import { usePreferences } from "../../i18n/context";
@@ -72,6 +73,10 @@ export default function Dashboard() {
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
   const services = servicesState.data ?? [];
   const deployments = deploymentsState.data ?? [];
+  useEffect(() => onDeploymentUpdates((updates, path) => {
+    if (path === "/deployments") deploymentsState.setData(updates);
+    else if (deploymentsState.data) deploymentsState.setData(deploymentsState.data.map((item) => ({ ...item, ...updates.find((update) => update.id === item.id) })));
+  }), [deploymentsState.data, deploymentsState.setData]);
   const invoices = invoicesState.data ?? [];
   const tickets = ticketsState.data ?? [];
 
