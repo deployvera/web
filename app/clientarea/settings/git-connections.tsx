@@ -1,21 +1,105 @@
 import type { Route } from "./+types/git-connections";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, databaseReauthIntent, type GitHubStatus, type GitLabStatus } from "../../api/client";
 import { apiMessage } from "../../api/errors";
 import { useApi } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { AsyncSection, Card, PageHeader } from "../ui";
 import { CheckCircle2, GitBranch, KeyRound, RefreshCw } from "lucide-react";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("settings", langFromMatches(matches));
 }
 
 
+type OAuthProvider = "github" | "gitlab";
+
+function OAuthConnectionCard({
+  provider,
+  status,
+  busy,
+  error,
+  onConnect,
+  onDisconnect,
+}: {
+  provider: OAuthProvider;
+  status: GitHubStatus | GitLabStatus;
+  busy: boolean;
+  error: string | null;
+  onConnect: () => void;
+  onDisconnect: () => void;
+}) {
+  const { t, pick } = usePreferences();
+  const name = provider === "github" ? "GitHub" : "GitLab";
+  const username = provider === "github"
+    ? (status as GitHubStatus).login
+    : (status as GitLabStatus).username;
+  const origin = provider === "gitlab" ? (status as GitLabStatus).origin : null;
+  const installUrl = provider === "github" ? (status as GitHubStatus).installUrl : null;
+
+  return (
+    <Card className="max-w-3xl overflow-hidden">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-panel-border p-5 sm:p-6">
+        <div className="flex min-w-0 items-start gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-fg">{name}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+              {provider === "github"
+                ? pick({ tr: "GitHub hesabınızı bağlayın ve DeployVera’nın erişebileceği depoları yönetin.", en: "Connect your GitHub account and manage which repositories DeployVera can access.", zh: "连接 GitHub 帐户并管理 DeployVera 可访问的仓库。", de: "Verbinden Sie Ihr GitHub-Konto und verwalten Sie den Repository-Zugriff.", fr: "Connectez votre compte GitHub et gérez les dépôts accessibles à DeployVera." })
+                : pick({ tr: "GitLab hesabınızı bağlayın; erişim tokenı güvenli biçimde yönetilir.", en: "Connect your GitLab account; its access token is managed securely.", zh: "连接 GitLab 帐户；访问令牌会受到安全管理。", de: "Verbinden Sie Ihr GitLab-Konto; das Zugriffstoken wird sicher verwaltet.", fr: "Connectez votre compte GitLab ; son jeton d’accès est géré de manière sécurisée." })}
+            </p>
+          </div>
+        </div>
+        {status.connected ? (
+        ) : (
+          <span className="rounded-full border border-panel-border px-3 py-1.5 text-xs text-panel-muted">{pick({ tr: "Bağlı değil", en: "Not connected", zh: "未连接", de: "Nicht verbunden", fr: "Non connecté" })}</span>
+        )}
+      </div>
+
+      <div className="space-y-4 p-5 sm:p-6">
+        {!status.configured && (
+            {provider === "github"
+              ? pick({ tr: "GitHub bağlantısı API tarafında yapılandırılmamış. DeployVera yöneticisi kontrol etmeli.", en: "GitHub is not configured in the API. A DeployVera administrator must check the server settings.", zh: "API 尚未配置 GitHub。请联系 DeployVera 管理员检查服务器设置。", de: "GitHub ist in der API nicht konfiguriert. Ein DeployVera-Administrator muss die Servereinstellungen prüfen.", fr: "GitHub n’est pas configuré dans l’API. Un administrateur DeployVera doit vérifier les paramètres." })
+              : pick({ tr: "GitLab bağlantısı API tarafında yapılandırılmamış. DeployVera yöneticisi kontrol etmeli.", en: "GitLab is not configured in the API. A DeployVera administrator must check the server settings.", zh: "API 尚未配置 GitLab。请联系 DeployVera 管理员检查服务器设置。", de: "GitLab ist in der API nicht konfiguriert. Ein DeployVera-Administrator muss die Servereinstellungen prüfen.", fr: "GitLab n’est pas configuré dans l’API. Un administrateur DeployVera doit vérifier les paramètres." })}
+          </p>
+        )}
+        {status.connected && username && (
+          <div className="rounded-xl border border-panel-border bg-elev px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wide text-panel-muted">{pick({ tr: `Bağlı ${name} hesabı`, en: `Connected ${name} account`, zh: `已连接的 ${name} 帐户`, de: `Verbundenes ${name}-Konto`, fr: `Compte ${name} connecté` })}</p>
+            <p className="mt-1 text-sm font-medium text-fg">@{username}</p>
+            {origin && <p className="mt-1 text-xs text-panel-muted">{origin}</p>}
+          </div>
+        )}
+        {status.connected && installUrl && (
+            {pick({ tr: "GitHub depo erişimini yönet", en: "Manage GitHub repository access", zh: "管理 GitHub 仓库访问权限", de: "GitHub-Repositoryzugriff verwalten", fr: "Gérer l’accès aux dépôts GitHub" })}
+          </a>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {!status.connected ? (
+            </button>
+          ) : (
+              <GitBranch size={15} />
+              {busy ? pick({ tr: "İşleniyor…", en: "Working…", zh: "处理中…", de: "Wird verarbeitet…", fr: "Traitement…" }) : pick({ tr: "Bağlantıyı kes", en: "Disconnect", zh: "断开连接", de: "Verbindung trennen", fr: "Déconnecter" })}
+            </button>
+          )}
+        </div>
+        {status.connected && <p className="text-xs leading-relaxed text-panel-muted">{pick({ tr: "Bağlantıyı kesmek kayıtlı OAuth yetkisini kaldırır; mevcut dağıtım kayıtları silinmez.", en: "Disconnecting revokes the saved OAuth connection; existing deployments are not deleted.", zh: "断开连接会移除已保存的 OAuth 授权；不会删除现有部署。", de: "Beim Trennen wird die gespeicherte OAuth-Verbindung entfernt; bestehende Bereitstellungen bleiben erhalten.", fr: "La déconnexion supprime l’autorisation OAuth enregistrée ; les déploiements existants ne sont pas supprimés." })}</p>}
+      </div>
+    </Card>
+  );
+}
+
 export default function GitConnections() {
   const { t, pick } = usePreferences();
   const state = useApi(() => api.giteaStatus().then(({ gitea }) => gitea), []);
+  const githubState = useApi(() => api.githubStatus().then(({ github }) => github), []);
+  const gitlabState = useApi(() => api.gitlabStatus().then(({ gitlab }) => gitlab), []);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
+  const [giteaOAuthBusy, setGiteaOAuthBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState<OAuthProvider | null>(null);
+  const [disconnectProvider, setDisconnectProvider] = useState<OAuthProvider | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,12 +122,60 @@ export default function GitConnections() {
     }
   };
 
+  const connectOAuth = async (provider: OAuthProvider) => {
+    setOauthBusy(provider);
+    setProviderError(null);
+    try {
+      const { url } = provider === "github" ? await api.githubConnect() : await api.gitlabConnect();
+      window.location.assign(url);
+    } catch (caught) {
+      const message = apiMessage(caught);
+      setOauthBusy(null);
+    }
+  };
+
+  const connectGiteaOAuth = async () => {
+    const gitea = state.data;
+    if (!gitea || !gitea.configured || !gitea.connectorAllowed || giteaOAuthBusy) return;
+    const legacy = !gitea.supportsGranularScopes;
+    setGiteaOAuthBusy(true);
+    setError(null);
+    try {
+      const { url } = await api.giteaConnect(legacy);
+      window.location.assign(url);
+    } catch (caught) {
+      const message = apiMessage(caught);
+      setError(t(message.key, message.vars));
+      setGiteaOAuthBusy(false);
+    }
+  };
+
+  const disconnectOAuth = async (reauthToken: string) => {
+    if (disconnectProvider === "github") {
+      await api.githubDisconnect(reauthToken);
+      await githubState.reload();
+    } else if (disconnectProvider === "gitlab") {
+      await api.gitlabDisconnect(reauthToken);
+      await gitlabState.reload();
+    }
+    setProviderError(null);
+  };
+
   return (
     <div className="space-y-8">
       <PageHeader
         title={pick({ tr: "Git bağlantıları", en: "Git connections", zh: "Git 连接", de: "Git-Verbindungen", fr: "Connexions Git" })}
         description={pick({ tr: "Kaynak kodu sağlayıcılarınızı dağıtım oluşturmadan yönetin.", en: "Manage your source-code providers without starting a deployment.", zh: "无需创建部署即可管理代码托管服务。", de: "Verwalten Sie Ihre Codeanbieter ohne eine Bereitstellung zu starten.", fr: "Gérez vos fournisseurs de code sans lancer de déploiement." })}
       />
+
+      <div className="space-y-4">
+        <AsyncSection state={githubState}>
+          }} />}
+        </AsyncSection>
+        <AsyncSection state={gitlabState}>
+          }} />}
+        </AsyncSection>
+      </div>
 
         {(gitea) => (
           <Card className="max-w-3xl overflow-hidden">
@@ -70,6 +202,11 @@ export default function GitConnections() {
                 </div>
               )}
 
+              {gitea.needsReconnect && (
+                  {pick({ tr: "Gitea erişim bilgisi artık çalışmıyor. OAuth ile yeniden bağlanın veya yeni PAT tokenı doğrulayın; mevcut dağıtımlarınız silinmez.", en: "The saved Gitea credential no longer works. Reconnect with OAuth or verify a new PAT; existing deployments will remain.", zh: "已保存的 Gitea 凭据已失效。请使用 OAuth 重新连接或验证新的 PAT；现有部署不会被删除。", de: "Die gespeicherten Gitea-Zugangsdaten funktionieren nicht mehr. Verbinden Sie sich erneut per OAuth oder prüfen Sie ein neues PAT; bestehende Deployments bleiben erhalten.", fr: "Les identifiants Gitea enregistrés ne fonctionnent plus. Reconnectez-vous avec OAuth ou vérifiez un nouveau PAT ; les déploiements existants seront conservés." })}
+                </p>
+              )}
+
               {!gitea.configured && (
                   {pick({ tr: "Gitea sunucu bağlantısı API tarafında yapılandırılmamış. Bu ayarı DeployVera yöneticisi kontrol etmeli.", en: "The Gitea server connection is not configured in the API. A DeployVera administrator must check the server settings.", zh: "API 尚未配置 Gitea 服务器连接。请联系 DeployVera 管理员检查服务器设置。", de: "Die Gitea-Serververbindung ist in der API nicht konfiguriert. Ein DeployVera-Administrator muss die Servereinstellungen prüfen.", fr: "La connexion au serveur Gitea n’est pas configurée dans l’API. Un administrateur DeployVera doit vérifier les paramètres." })}
                 </p>
@@ -77,6 +214,23 @@ export default function GitConnections() {
               {gitea.configured && !gitea.connectorAllowed && (
                   {pick({ tr: "Bu hesap için Gitea connector izni kapalı. Tokenı girmeden önce yetkinizin açıldığını ve API’nin güncel olduğunu doğrulayın.", en: "The Gitea connector is not enabled for this account. Before entering a token, confirm your access is enabled and the API is up to date.", zh: "此帐户未启用 Gitea 连接器。输入令牌前，请确认权限已启用且 API 已更新。", de: "Der Gitea-Connector ist für dieses Konto nicht aktiviert. Prüfen Sie vor der Token-Eingabe Ihre Berechtigung und den API-Stand.", fr: "Le connecteur Gitea n’est pas activé pour ce compte. Avant de saisir un jeton, vérifiez votre autorisation et la version de l’API." })}
                 </p>
+              )}
+
+              {gitea.configured && gitea.connectorAllowed && (gitea.supportsGranularScopes || gitea.legacyOAuthAvailable) && (
+                <div className="space-y-2 rounded-xl border border-panel-border bg-elev p-4">
+                  <div>
+                    <p className="text-sm font-medium text-fg">{pick({ tr: "OAuth ile bağlan", en: "Connect with OAuth", zh: "使用 OAuth 连接", de: "Mit OAuth verbinden", fr: "Se connecter avec OAuth" })}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+                      {pick({ tr: "Gitea OAuth tokenları sürelidir; DeployVera yenileme tokenını güvenli saklayıp süresi dolmadan otomatik yeniler.", en: "Gitea OAuth tokens expire; DeployVera stores the refresh token securely and renews access automatically.", zh: "Gitea OAuth 令牌会过期；DeployVera 会安全保存刷新令牌并自动续期。", de: "Gitea-OAuth-Tokens laufen ab; DeployVera speichert das Refresh-Token sicher und erneuert den Zugriff automatisch.", fr: "Les jetons OAuth Gitea expirent ; DeployVera stocke le jeton de renouvellement de manière sécurisée et renouvelle l’accès automatiquement." })}
+                    </p>
+                  </div>
+                    {giteaOAuthBusy
+                      ? pick({ tr: "Gitea’ya yönlendiriliyor…", en: "Redirecting to Gitea…", zh: "正在跳转到 Gitea…", de: "Weiterleitung zu Gitea…", fr: "Redirection vers Gitea…" })
+                      : gitea.connected
+                        ? pick({ tr: "OAuth ile yeniden bağla", en: "Reconnect with OAuth", zh: "使用 OAuth 重新连接", de: "Erneut mit OAuth verbinden", fr: "Reconnecter avec OAuth" })
+                        : pick({ tr: "Gitea OAuth hesabını bağla", en: "Connect Gitea OAuth account", zh: "连接 Gitea OAuth 帐户", de: "Gitea-OAuth-Konto verbinden", fr: "Connecter le compte OAuth Gitea" })}
+                  </button>
+                </div>
               )}
 
               <form onSubmit={(event) => void connect(event)} className="space-y-3">
@@ -109,6 +263,14 @@ export default function GitConnections() {
             </div>
           </Card>
         )}
+      {disconnectProvider && (
+        <DatabaseReauthDialog
+          purpose="security"
+          intent={disconnectProvider === "github" ? databaseReauthIntent.githubDisconnect() : databaseReauthIntent.gitlabDisconnect()}
+          onClose={() => setDisconnectProvider(null)}
+          onAuthorized={async (reauthToken) => { await disconnectOAuth(reauthToken); }}
+        />
+      )}
     </div>
   );
 }

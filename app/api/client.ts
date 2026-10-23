@@ -950,6 +950,7 @@ export type GiteaStatus = {
   legacyOAuthAvailable?: boolean;
   autoDeployAvailable: boolean;
   connected: boolean;
+  needsReconnect?: boolean;
   username: string | null;
   origin: string | null;
 };
@@ -1177,7 +1178,6 @@ export type AdminPlan = {
 
   status: string;
 };
-  payments: AdminPayment[];
   payment_attempts: AdminPaymentAttempt[];
   logins: AdminLoginEvent[];
   tickets: AdminCustomerTicket[];
