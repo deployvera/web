@@ -8,9 +8,20 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 
+export default function DeploymentNew() {
 
   return (
+    <div className="space-y-8">
+      <PageHeader title={t("dp.newTitle")} description={t("dp.newLead")} />
 
+      <AsyncSection
+        empty={{
+          render: (
+            <EmptyState
+              icon={<ShoppingCart size={26} />}
+              title={t("dp.needService")}
+              description={t("dp.needServiceLead")}
+              action={
                   {t("sv.orderTitle")}
                 </Link>
               }
