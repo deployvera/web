@@ -631,6 +631,9 @@ export type ApiService = {
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
+  /** Resource-pool transitions can temporarily block safe service moves. */
+  resource_pool_state?: "DISABLED" | "READY" | "ATTACHING" | "ACTIVE" | "ERROR";
+  disk_pool_state?: "DISABLED" | "ATTACHING" | "ACTIVE" | "ERROR";
   /** true ise henüz ödenmemiş 14 günlük deneme; ödeme alınınca kalıcı olarak false'a düşer. */
   is_trial: boolean;
 };
@@ -1178,9 +1181,6 @@ export type AdminPlan = {
 
   status: string;
 };
-  payment_attempts: AdminPaymentAttempt[];
-  logins: AdminLoginEvent[];
-  tickets: AdminCustomerTicket[];
 };
 
 export type PlanUpdateInput = {

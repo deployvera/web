@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, ChevronRight, GitCommit, History, Square, X } from "lucide-react";
 import { api, type ApiBuild, type ApiRepositoryCommit } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
@@ -237,6 +238,10 @@ export function BuildsSection({
         : Promise.resolve([] as ApiRepositoryCommit[]),
     [deploymentId, refreshVersion, Boolean(onDeployCommit)],
   );
+  // Git sağlayıcısına sonradan gönderilen commitleri, sayfayı yeniletmeden
+  // fark edebilmek için commit geçmişini de aralıklı tazele.
+  usePolling(() => void commitsState.refresh(), 60000, Boolean(onDeployCommit));
+  const latestCommit = commitsState.data?.[0];
   const selectedCommit = commitsState.data?.find(
     (commit) => commit.sha === commitRef || commit.shortSha === commitRef,
   ) ?? {
@@ -267,6 +272,28 @@ export function BuildsSection({
       </div>
       <p className="mt-1 text-xs text-panel-muted">
       </p>
+
+          <div className="flex min-w-0 items-start gap-2.5">
+            {latestIsDeployed ? (
+            ) : (
+            )}
+            <div className="min-w-0">
+              </p>
+              <p className="mt-1 truncate font-mono text-[11px] text-panel-muted" title={latestCommit.sha}>
+              </p>
+            </div>
+          </div>
+            <button
+              type="button"
+              disabled={rollbackDisabled}
+              onClick={() => void onDeployCommit(latestCommit)}
+            >
+              <GitCommit size={13} />
+              {t("dp.deployLatestCommit")}
+            </button>
+          )}
+        </div>
+      )}
 
       {commitPickerOpen && onDeployCommit && (
           <p className="text-xs font-medium text-fg">{t("dp.deployCommit")}</p>

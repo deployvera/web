@@ -23,6 +23,10 @@ export default function DeploymentDetail() {
 
   const state = useApi(() => api.deployment(id).then((r) => r.deployment), [id]);
   const servicesState = useApi(() => api.services().then((result) => result.services), []);
+  const poolPreparationRunning = (servicesState.data ?? []).some(
+    (service) => service.resource_pool_state === "ATTACHING" || service.disk_pool_state === "ATTACHING",
+  );
+  usePolling(() => void servicesState.refresh(), 15000, poolPreparationRunning);
   const [busy, setBusy] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [error, setError] = useState<ApiMessage | null>(null);
