@@ -106,6 +106,7 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.repoHostForbidden" };
     case "GITEA_NOT_CONFIGURED":
     case "GITEA_SCOPES_UNSUPPORTED":
+    case "GITEA_AUTODEPLOY_UNAVAILABLE":
       return { key: "err.giteaNotConfigured" };
     case "GITEA_NOT_CONNECTED":
     case "GITEA_RECONNECT_REQUIRED":
