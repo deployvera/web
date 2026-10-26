@@ -295,6 +295,18 @@ export function BuildsSection({
         </div>
       )}
 
+      {onDeployCommit && commitsState.loading && (!latestCommit || !latestSuccessfulBuild) && (
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-panel-border" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3 w-36 rounded bg-panel-border" />
+              <div className="h-3 w-3/4 rounded bg-panel-border" />
+            </div>
+            <div className="h-8 w-32 shrink-0 rounded-full bg-panel-border" />
+          </div>
+        </div>
+      )}
+
       {commitPickerOpen && onDeployCommit && (
           <p className="text-xs font-medium text-fg">{t("dp.deployCommit")}</p>
           <p className="mt-1 text-[11px] leading-relaxed text-panel-muted">
