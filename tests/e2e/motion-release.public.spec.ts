@@ -1,0 +1,76 @@
+import { test, expect } from "@playwright/test";
+import fs from "node:fs";
+const catalog = JSON.parse(
+  fs.readFileSync(
+    "utf8",
+  ),
+);
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("deployvera_measurement_consent", "rejected"),
+  );
+  await page.route(
+    (url) => url.pathname.startsWith("/api/"),
+    (route) =>
+      route.fulfill({
+        json: new URL(route.request().url()).pathname.endsWith("/plans")
+          ? catalog
+          : {},
+      }),
+  );
+});
+test("new main landing has one clear hero, real proof, plans and working FAQ", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/tr");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(
+  ).toBeVisible();
+  await expect(
+  ).toBeVisible();
+  await page.locator("#plans").scrollIntoViewIfNeeded();
+  await page.locator("#faq summary").first().click();
+  await expect(page.locator("#faq details[open]")).toHaveCount(1);
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("[data-reveal]")
+      .forEach((e) => e.classList.add("is-visible")),
+  );
+  await page.screenshot({
+    path: "/tmp/deployvera-motion-page.png",
+    animations: "disabled",
+  });
+  await page.goto("/tr");
+  await page.screenshot({
+    path: "/tmp/deployvera-motion-hero.png",
+    animations: "disabled",
+  });
+});
+test("all languages work on narrow screens with reduced motion", async ({
+  page,
+  baseURL,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    await page
+      .context()
+      .addCookies([{ name: "deployvera_lang", value: lang, url: baseURL! }]);
+    await page.goto("/");
+    await expect(page.locator("h1")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect(await page.locator("main").textContent()).not.toMatch(
+      /undefined|footer\.description|plans\.month/,
+    );
+  }
+  await page.goto("/tr");
+  await page.screenshot({
+    path: "/tmp/deployvera-motion-mobile.png",
+    animations: "disabled",
+  });
+});

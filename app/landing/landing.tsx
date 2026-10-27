@@ -32,6 +32,7 @@ export default function Landing() {
     // bölümün yüksekliği değişebilir; ResizeObserver bu sırada hash hedefini
     // tekrar sabit menünün altına taşır. Kullanıcı kendisi kaydırmaya başlarsa
     // kontrolü hemen ona bırakırız.
+    frame = requestAnimationFrame(() => align("auto"));
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {

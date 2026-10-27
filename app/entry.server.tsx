@@ -27,6 +27,8 @@ function documentCsp(nonce: string, existingPolicy: string | null) {
     // eski tarayıcılar güvenli 'self' geri dönüşünü kullanır.
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
+    "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
+    ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }
 

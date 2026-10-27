@@ -33,6 +33,8 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
   const publication = publicationFor(new URL(request.url));
   if (publication.destination) {
     return redirectDocument(publication.destination, {
+      status: publication.redirectStatus,
+      headers: { "Cache-Control": "private, no-store", ...(publication.noindex ? { "X-Robots-Tag": NOINDEX } : {}) },
     });
   }
   const response = await next();
@@ -119,9 +121,11 @@ export function headers(_: Route.HeadersArgs) {
     // script çalıştırılmasını engeller.
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
+    "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
     `connect-src ${connectSources.join(" ")}`,
     // Internal kurulumu yerel HTTP adresinde çalışır; bu direktif JS ve API
     // isteklerini erişilemeyen HTTPS adresine yükseltip uygulamayı kilitler.
+    ...(process.env.NODE_ENV === "production" && !internalPanel ? ["upgrade-insecure-requests"] : []),
 
   return {
     Vary: "Cookie, Accept-Language",

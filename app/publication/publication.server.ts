@@ -1,7 +1,44 @@
 export const MAIN_ORIGIN = "https://deployvera.com";
+export const PANEL_ORIGIN = MAIN_ORIGIN;
+export const LANDING_ORIGIN = MAIN_ORIGIN;
 export const NOINDEX = "noindex, nofollow, noarchive, noimageindex";
 
+/** Public site and account routes share the main origin; old hosts only redirect. */
+export function publicationFor(
+  url: URL,
+  _prelaunch = false,
+  _pauseIndexing = false,
+) {
+  const legacy = [
+    "panel.deployvera.com",
+    "landing.apps.deployvera.com",
+    "www.deployvera.com",
+  ].includes(url.hostname);
   const pathname = url.pathname.replace(/\.data$/, "") || "/";
+  const account =
+      pathname,
+    );
+  const operational = [
+    "/api/health",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/__manifest",
+  ].includes(pathname);
   const query = new URLSearchParams(url.search);
   query.delete("_routes");
+  const path =
+    url.hostname === "panel.deployvera.com" && pathname === "/"
+      ? "/clientarea"
+      : pathname;
+  const destination =
+    legacy && !operational
+      ? `${MAIN_ORIGIN}${path}${query.size ? `?${query}` : ""}`
+      : null;
+  return {
+    comingSoon: false,
+    panel: account,
+    destination,
+    redirectStatus: account ? 302 : 308,
+  };
 }
