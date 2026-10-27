@@ -16,7 +16,6 @@
 }
   display: inline-flex;
   align-items: center;
-  background: var(--color-brand);
   font-size: 14px;
   font-weight: 600;
 }
