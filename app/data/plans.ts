@@ -275,6 +275,7 @@ export const COMPARISON_GROUPS: ComparisonGroup[] = [
 ];
 
 export function formatPrice(value: number, lang: Language = "tr", currency = "TRY"): string {
+  const symbol = currency === "USD" ? "$" : currency === "TRY" ? "₺" : currency === "EUR" ? "€" : `${currency} `;
   return `${symbol}${formatNumber(value, lang)}`;
 }
 

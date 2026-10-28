@@ -1,5 +1,8 @@
+import CurrencySelect from "../../components/currency-select";
+import {billingCurrency, type BillingCurrency} from "../../data/currency";
 import LegalConsent, { legalAcceptance } from "../../legal/consent";
 import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   CalendarDays,
@@ -94,7 +97,10 @@ function PaidOrder() {
    * fiyatı, kaynak limitleri, kota, deneme süresi ve satın alınabilirlik
    * ise yalnızca API kataloğundan gelir.
    */
+  const [currency,setCurrency] = useState<BillingCurrency | null>(()=>searchParams.has("currency")?billingCurrency(searchParams.get("currency")):null);
   const state = useApi(async () => {
+    const { plans, founderOffer } = await api.plans({ currency: currency ?? currencyForCountry(profile.country) });
+  }, [currency]);
   const offerOpen = offerPercent > 0;
 
   const requestedCategory = searchParams.get("category");
@@ -107,6 +113,7 @@ function PaidOrder() {
     searchParams.get("period") === "yearly" ? "yearly" : "monthly",
   );
   const [acceptedPlans,setAcceptedPlans] = useState<Record<string,boolean>>({});
+  useEffect(()=>setAcceptedPlans({}),[currency,period]);
   const [ordering, setOrdering] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
@@ -135,6 +142,7 @@ function PaidOrder() {
       }
       const response = await api.order({
         legalAcceptance: legalAcceptance(acceptedPlans[planId]),
+        currency: billingCurrency(state.data?.plans.find(p=>p.id===planId)?.currency),
         planId,
         billingCycle: period === "yearly" ? "YEARLY" : "MONTHLY",
       });
@@ -355,6 +363,8 @@ function PaidOrder() {
       </div>
 
 
+
+      <CurrencySelect value={currency ?? billingCurrency(state.data?.plans[0]?.currency)} onChange={setCurrency}/>
         {() => (
             {categoryPlans.length === 0 && (
               <Card className="p-6 text-sm text-panel-muted sm:col-span-2 lg:col-span-3">

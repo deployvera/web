@@ -1,3 +1,4 @@
+import type { BillingCurrency } from "../data/currency";
 import type { LegalAcceptanceInput } from "../legal/consent";
 /**
  * Hosting API istemcisi.
@@ -1035,6 +1036,9 @@ export type AdminCounts = {
   revenue_month_usd: string;
   revenue_total_usd: string;
   outstanding_usd: string;
+  revenue_month_eur?: string;
+  revenue_total_eur?: string;
+  outstanding_eur?: string;
   stale_pending_users: string;
   pilot_claimed: string;
   pilot_remaining: string;
@@ -1158,6 +1162,8 @@ export type AdminPlan = {
   name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   monthly_price: string;
   yearly_price: string;
+  monthly_price_eur?: string | null;
+  yearly_price_eur?: string | null;
   monthly_price_usd: string | null;
   yearly_price_usd: string | null;
   currency: string;
@@ -1226,6 +1232,7 @@ export type AdminUserDetail = {
   email_verified: boolean;
   phone_verified: boolean;
   created_at: string;
+  phone: string | null;
   address: string | null;
   city: string | null;
   country: string | null;
@@ -1236,11 +1243,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-export type AdminCustomerWorkspace = {
-  user: AdminUserDetail;
-  services: AdminService[];
-  deployments: AdminDeployment[];
-  invoices: AdminInvoice[];
   payments: AdminPayment[];
   payment_attempts: AdminPaymentAttempt[];
   logins: AdminLoginEvent[];
@@ -1250,6 +1252,8 @@ export type AdminCustomerWorkspace = {
 export type PlanUpdateInput = {
   monthlyPrice: number;
   yearlyPrice: number;
+  monthlyPriceEur?: number | null;
+  yearlyPriceEur?: number | null;
   monthlyPriceUsd: number;
   yearlyPriceUsd: number;
   active: boolean;
@@ -1510,6 +1514,7 @@ export const api = {
 
   // --- katalog ve hizmetler ---
 
+  plans: async (options: { category?: string; includeUnavailable?: boolean; currency?: BillingCurrency } = {}) => {
     const query = new URLSearchParams();
     if (options.category) query.set("category", options.category);
     if (options.includeUnavailable) query.set("includeUnavailable", "true");
@@ -1538,6 +1543,7 @@ export const api = {
   /** Sipariş: yalnızca hangi paket istendiği gider, tutarı sunucu belirler. */
   order: (input: {
     legalAcceptance?: LegalAcceptanceInput;
+    currency?: BillingCurrency; planId: string;
     billingCycle?: "MONTHLY" | "YEARLY";
     label?: string;
   }) =>
@@ -1840,6 +1846,9 @@ export const api = {
 
   deploymentBuildSettings: (id: string) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { auth: true, unlock: true }),
   updateDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { method: "PATCH", body: settings, auth: true, unlock: true }),
+
+  deploymentPreviewAuth:(id:string)=>request<{previewAuth:{supported:boolean;reason:string|null;configured:boolean;username:string;liveProtected:boolean|null}}>(`/deployments/${id}/preview-auth`,{auth:true,unlock:true}),
+  setDeploymentPreviewAuth:(id:string,input:{enabled:boolean;username?:string;password?:string},accountReauthToken:string)=>request<{previewAuth:{configured:boolean;applying:boolean}}>(`/deployments/${id}/preview-auth`,{method:"PATCH",body:input,auth:true,unlock:true,accountReauthToken}),
 
   setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {

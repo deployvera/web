@@ -1,0 +1,20 @@
+import {useEffect,useState} from 'react';
+import {LockKeyhole,ShieldCheck} from 'lucide-react';
+import {api,HostingApiError} from '../../api/client';
+import {useApi,usePolling} from '../../api/use-api';
+import {usePreferences} from '../../i18n/context';
+import {Card} from '../ui';
+import {DatabaseReauthDialog} from '../databases/database-reauth';
+const copy={
+ tr:{title:'Projeye giriş şifresi',lead:'Müşterinle paylaşacağın önizlemeyi kullanıcı adı ve şifreyle koru.',user:'Ziyaretçi kullanıcı adı',password:'Yeni ziyaretçi şifresi',hint:'En az 12 karakter. Değişiklik uygulamayı yeniden başlatır ve bu projenin bağlı alan adlarına uygulanır.',save:'Şifreyi kaydet ve uygula',remove:'Şifre korumasını kaldır',protected:'Şifre isteği doğrulandı',pending:'Şifre uygulanıyor; henüz doğrulanmadı',removing:'Şifre kaldırılıyor',off:'Şifre koruması kapalı',unsupported:'Bu seçenek HTTPS kullanan tek uygulamalı projelerde kullanılabilir. Çok servisli Compose projeleri henüz desteklenmiyor.',failed:'İşlem uygulanamadı. Bilgileri kontrol edip yeniden deneyin.',generate:'Şifre oluştur'},
+ en:{title:'Project access password',lead:'Protect a client preview with a visitor username and password.',user:'Visitor username',password:'New visitor password',hint:'At least 12 characters. Applying restarts the application and covers its attached domains.',save:'Save and apply password',remove:'Remove password protection',protected:'Password challenge verified',pending:'Applying; protection not verified yet',removing:'Removing protection',off:'Password protection off',unsupported:'Available for single applications using HTTPS. Multi-service Compose projects are not supported yet.',failed:'Could not apply the change. Check the details and try again.',generate:'Generate password'},
+ de:{title:'Projekt-Zugangspasswort',lead:'Eine Kundenvorschau mit Benutzername und Passwort schützen.',user:'Besucher-Benutzername',password:'Neues Besucher-Passwort',hint:'Mindestens 12 Zeichen. Die Anwendung wird neu gestartet; alle verbundenen Domains sind eingeschlossen.',save:'Passwort speichern und anwenden',remove:'Passwortschutz entfernen',protected:'Passwortabfrage bestätigt',pending:'Wird angewendet; noch nicht bestätigt',removing:'Schutz wird entfernt',off:'Passwortschutz aus',unsupported:'Für einzelne HTTPS-Anwendungen verfügbar. Compose-Projekte mit mehreren Diensten werden noch nicht unterstützt.',failed:'Änderung fehlgeschlagen. Angaben prüfen und erneut versuchen.',generate:'Passwort erzeugen'},
+ fr:{title:'Mot de passe du projet',lead:'Protégez un aperçu client par un identifiant et un mot de passe.',user:'Identifiant visiteur',password:'Nouveau mot de passe visiteur',hint:'Au moins 12 caractères. L’application redémarre et la protection couvre ses domaines liés.',save:'Enregistrer et appliquer',remove:'Retirer la protection',protected:'Demande de mot de passe vérifiée',pending:'Application en cours ; protection non vérifiée',removing:'Suppression de la protection',off:'Protection désactivée',unsupported:'Disponible pour les applications HTTPS uniques. Les projets Compose à plusieurs services ne sont pas encore pris en charge.',failed:'Échec de la modification. Vérifiez les informations et réessayez.',generate:'Générer un mot de passe'},
+ zh:{title:'项目访问密码',lead:'使用访问用户名和密码保护客户预览。',user:'访问用户名',password:'新的访问密码',hint:'至少12个字符。应用更改会重启应用，并保护其绑定的域名。',save:'保存并应用密码',remove:'移除密码保护',protected:'密码验证已确认',pending:'正在应用，保护尚未确认',removing:'正在移除保护',off:'密码保护已关闭',unsupported:'目前适用于使用 HTTPS 的单个应用，暂不支持多服务 Compose 项目。',failed:'无法应用更改，请检查信息后重试。',generate:'生成密码'}
+};
+ const state=useApi(()=>api.deploymentPreviewAuth(deploymentId).then(r=>r.previewAuth),[deploymentId]);
+ useEffect(()=>{if(state.data?.username)setUsername(state.data.username)},[state.data?.username]);
+ const pending=Boolean(state.data?.configured&&state.data.liveProtected!==true||!state.data?.configured&&state.data?.liveProtected===true);
+ usePolling(()=>void state.refresh(),15000,pending);
+ const s=state.data;
+}

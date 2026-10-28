@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { api, type ReauthIntent } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
@@ -18,6 +19,9 @@ export function DatabaseReauthDialog({
   purpose?: "database" | "security" | "secrets" | "logs";
 }) {
   const { t, pick } = usePreferences();
+  const titleId=useId();
+  const previousFocus=useRef<HTMLElement|null>(typeof document==="undefined"?null:document.activeElement as HTMLElement);
+  useEffect(()=>()=>previousFocus.current?.focus(),[]);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -38,9 +42,11 @@ export function DatabaseReauthDialog({
   };
 
   return (
+    <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onKeyDown={e=>{if(e.key==="Escape"&&!busy){e.preventDefault();onClose()}if(e.key==="Tab"){const items=[...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href]")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
             <div>
+              <h2 id={titleId} className="text-sm font-semibold text-fg">
                 {purpose === "logs"
                   ? pick({ tr: "Log erişimini doğrula", en: "Verify log access", de: "Protokollzugriff bestätigen", fr: "Vérifier l’accès aux journaux", zh: "验证日志访问" })
                   : purpose === "database"
@@ -76,6 +82,7 @@ export function DatabaseReauthDialog({
               </p>
             </div>
           </div>
+          <button type="button" disabled={busy} onClick={onClose} aria-label={t("common.cancel")} className="rounded-lg p-1.5 text-panel-muted hover:bg-panel-hover hover:text-fg">
             <X size={16} />
           </button>
         </div>
