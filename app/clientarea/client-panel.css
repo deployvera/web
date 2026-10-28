@@ -1,0 +1,38 @@
+.client-glass-shell {
+  position: relative;
+  background: var(--color-panel-bg);
+}
+}
+}
+}
+}
+}
+}
+.client-glass-shell .overview-metrics {
+  overflow: hidden;
+}
+.client-glass-shell .overview-metrics .panel-metric {
+  border: 0;
+  border-radius: 0;
+}
+}
+}
+}
+}
+  font-size: 32px;
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+.getting-started .is-next > a {
+}
+.getting-started .is-done > a > span:first-child {
+}
+  font-weight: 500;
+}

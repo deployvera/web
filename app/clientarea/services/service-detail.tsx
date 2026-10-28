@@ -1,3 +1,4 @@
+import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";

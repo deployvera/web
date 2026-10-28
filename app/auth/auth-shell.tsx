@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useRouteLoaderData } from "react-router";
 import { ArrowLeft, Check } from "lucide-react";
+import "./auth-shell.css";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
 import { LanguageSelect } from "../components/preference-controls";
@@ -15,11 +16,21 @@ type AuthShellProps = {
   footer: ReactNode;
 };
 
+export default function AuthShell({
+  title,
+  titleAriaLabel,
+  subtitle,
+  children,
+  footer,
+}: AuthShellProps) {
+  const { t, pick, lang } = usePreferences();
   const root = useRouteLoaderData<{ publication: { panel: boolean } }>("root");
 
   return (
       {/* Form tarafı */}
+      <div className="auth-form-side flex flex-col min-h-screen px-5 sm:px-10 lg:px-14 py-8">
         <div className="flex items-center justify-between gap-3">
+          <Logo wordmarkClassName="text-xl" size={32} />
           <div className="flex items-center gap-2">
             <LanguageSelect />
               to={root?.publication.panel ? "https://deployvera.com" : "/"}
@@ -32,8 +43,15 @@ type AuthShellProps = {
 
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="w-full max-w-sm">
+            <h1
+              aria-label={titleAriaLabel}
+              className="text-3xl sm:text-4xl text-fg tracking-[-0.04em] leading-[1.1]"
+            >
               {title}
             </h1>
+            <p className="mt-3 text-sm text-fg-muted leading-relaxed">
+              {subtitle}
+            </p>
 
             <div className="mt-9">{children}</div>
 
@@ -52,8 +70,25 @@ type AuthShellProps = {
         </div>
       </div>
 
+      <aside className="auth-brand-side hidden lg:flex">
+        <div className="auth-mark-stage" aria-hidden="true">
+          <div className="auth-glass-plane auth-glass-rear" />
+          <div className="auth-glass-plane auth-glass-front">
+            <LogoMark size={220} />
+          </div>
+        </div>
+        <div className="auth-brand-copy">
+          <blockquote>
+            <p>
+              “{t("auth.quoteLead")} {t("auth.quote")}”
             </p>
+            <footer>{t("auth.quoteAuthor")}</footer>
           </blockquote>
+          <ul>
+            {proof.map((point) => (
+              <li key={point}>
+                <Check size={15} />
+                <span>{point}</span>
               </li>
             ))}
           </ul>

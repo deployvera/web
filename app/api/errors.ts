@@ -154,6 +154,10 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.publishDirectoryInvalid" };
     case "STATIC_BUILD_PACK_INVALID":
       return { key: "err.staticBuildPackInvalid" };
+    case "LEGAL_ACCEPTANCE_REQUIRED":
+      return {key:"auth.termsError"};
+    case "LEGAL_VERSION_CHANGED":
+      return {key:"auth.legalVersionChanged"};
     case "QUOTA_EXCEEDED":
       return { key: "err.quotaExceeded" };
     case "BUILD_IN_PROGRESS":

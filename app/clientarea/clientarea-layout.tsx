@@ -102,9 +102,11 @@ const NAV_SECTIONS: Array<{
  * buraya gelindiğinde geçerli bir oturum var demektir.
  */
 function ClientAreaChrome() {
+  const { t, pick } = usePreferences();
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const location = useLocation();
+
   const navigation = useNavigation();
 
   // Sayfa değişince mobil menüyü kapat.

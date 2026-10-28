@@ -69,6 +69,9 @@ test("client area distinguishes current, older, active and unverified commits", 
   );
   await page.goto("/clientarea/deployments");
     await page
+      .locator(".panel-glass-card")
+      .filter({ has: page.getByRole("heading", { name: state, exact: true }) })
+      .locator("[data-commit-freshness]")
       .scrollIntoViewIfNeeded();
     await expect(
     ).toHaveCount(1);

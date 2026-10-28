@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';import fs from 'node:fs';
+test('permanent free activation needs no billing profile and never posts a paid order',async({page,baseURL})=>{
+ const user={id:'fixture-free-user',email:'free@example.invalid',name:'Free',surname:'User',role:'user',status:'ACTIVE',email_verified:true,country:'TR',has_phone:false,has_address:false,has_identity_record:false};
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>{const path=new URL(r.request().url()).pathname;const method=r.request().method();
+  if(path.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
+  if(path.endsWith('/me'))return r.fulfill({json:{user}});
+  if(path.endsWith('/plans'))return r.fulfill({json:catalog});
+  if(path.endsWith('/services/free')){expect(r.request().postDataJSON().legalAcceptance.accepted).toBe(true);activations++;return r.fulfill({json:{service:free}})}
+  if(path.endsWith('/services')&&method==='POST'){orders++;return r.fulfill({status:500,json:{code:'UNEXPECTED_PAID_ORDER'}})}
+  if(path.endsWith('/services/free-service'))return r.fulfill({json:{service:free,deployments:[]}});
+  if(path.endsWith('/services/trial'))return r.fulfill({json:{claimed:false}});
+  return r.fulfill({json:{services:[free],deployments:[],connections:[],databases:[],quota:{used:0,limit:3},invoices:[],tickets:[],items:[],commits:[],builds:[]}});
+ });
+ await page.goto('/clientarea/order?plan=container-free');
+ const activate=page.getByRole('button',{name:'Ücretsiz etkinleştir',exact:true});await expect(activate).toBeDisabled();await page.locator('div[data-tour=order-plans] input[name=acceptedTerms]').first().check();await expect(activate).toBeEnabled();
+});
+
+test('registration requires separate unchecked agreement and privacy acknowledgements, with optional marketing',async({page})=>{
+ const requests:Record<string,unknown>[]=[];
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>{
+  if(new URL(r.request().url()).pathname.endsWith('/register')){requests.push(r.request().postDataJSON());return r.fulfill({json:{otpSentTo:'fixture@example.invalid',otpChannel:'email',otpExpiresInSeconds:300}})}
+  return r.fulfill({json:catalog});
+ });
+ await page.goto('/register?plan=container-free');
+ await page.locator('input[name=fullName]').fill('Fixture Person');await page.locator('input[name=email]').fill('fixture@example.invalid');await page.locator('input[name=password]').fill('FixturePassword123!');
+ const terms=page.locator('input[name=acceptedTerms]'),privacy=page.locator('input[name=privacyAcknowledged]'),marketing=page.locator('input[name=marketingConsent]');
+ await expect(terms).not.toBeChecked();await expect(privacy).not.toBeChecked();await expect(marketing).not.toBeChecked();
+ await page.locator('button[type=submit]').click();expect(requests).toHaveLength(0);await terms.check();await page.locator('button[type=submit]').click();expect(requests).toHaveLength(0);
+ await privacy.check();await page.locator('button[type=submit]').click();await expect.poll(()=>requests.length).toBe(1);
+ expect(requests[0].legalAcceptance).toMatchObject({accepted:true,privacyAcknowledged:true});expect(requests[0].marketingConsent).toBe(false);
+});

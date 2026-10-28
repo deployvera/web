@@ -1,0 +1,87 @@
+import { Link } from "react-router";
+import type { ApiService, ApiDeployment } from "../../api/client";
+import { usePreferences } from "../../i18n/context";
+import { Card } from "../ui";
+  tr: {
+    lead: "Bir sonraki adımı buradan takip edebilirsin.",
+    steps: ["Paketini etkinleştir", "Uygulamanı ekle", "İlk dağıtımını izle"],
+    next: "Sıradaki adım",
+  },
+  en: {
+    lead: "Follow your next step here.",
+    steps: [
+      "Activate a plan",
+      "Add your application",
+      "Follow the first deployment",
+    ],
+    next: "Next step",
+  },
+  de: {
+    lead: "Hier findest du den nächsten Schritt.",
+    steps: [
+      "Tarif aktivieren",
+      "Anwendung hinzufügen",
+      "Erstes Deployment verfolgen",
+    ],
+    next: "Nächster Schritt",
+  },
+  fr: {
+    lead: "Retrouvez ici votre prochaine étape.",
+    steps: [
+      "Activer un forfait",
+      "Ajouter une application",
+      "Suivre le premier déploiement",
+    ],
+    next: "Prochaine étape",
+  },
+  zh: {
+    lead: "在这里找到下一步。",
+    steps: ["启用套餐", "添加应用", "跟踪首次部署"],
+    next: "下一步",
+  },
+};
+export default function GettingStarted({
+  services,
+  deployments,
+}: {
+  services: ApiService[];
+  deployments: ApiDeployment[];
+}) {
+  if (deployments.some((d) => d.status === "LIVE")) return null;
+  return (
+    <Card className="getting-started p-5 sm:p-6">
+      <details open>
+        <summary className="flex cursor-pointer list-none items-center gap-3">
+          <span>
+            <strong className="block text-sm font-semibold text-fg">
+            </strong>
+            <span className="mt-1 block text-xs text-panel-muted">
+            </span>
+          </span>
+        </summary>
+        <ol className="mt-5 grid gap-2 sm:grid-cols-3">
+            <li
+              className={i === step ? "is-next" : i < step ? "is-done" : ""}
+            >
+              <Link
+                to={paths[i]}
+                className="flex items-center gap-3 rounded-xl border border-panel-border px-4 py-3 text-sm"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-panel-border text-xs">
+                  {i < step ? <Check size={13} /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  {i === step && (
+                      {c.next}
+                    </span>
+                  )}
+                </span>
+                {i === step && <ArrowRight size={15} />}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </Card>
+  );
+}

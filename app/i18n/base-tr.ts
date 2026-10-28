@@ -173,6 +173,7 @@ export const tr = {
   "auth.fullNamePlaceholder": "Ayşe Yılmaz",
   "auth.fullNameError": "Ad ve soyadınızı girin.",
   "auth.passwordPlaceholder": "En az 8 karakter",
+  "auth.legalVersionChanged": "Sözleşmeler güncellendi. Sayfayı yenileyip tekrar onaylayın.",
   "auth.termsError": "Devam etmek için sözleşmeleri onaylayın.",
   "auth.termsSentence": "{docs}'ni okudum, kabul ediyorum.",
   "auth.marketingConsent":

@@ -1,3 +1,5 @@
+import LegalConsent, { legalAcceptance } from "../legal/consent";
+import { freePlanCopy } from "../data/free-plan";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/signup";
 import { langFromMatches, metaFor } from "../i18n/meta";
@@ -5,6 +7,7 @@ import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import PasswordStrength from "./password-strength";
 import { formatPrice } from "../data/plans";
+import { availableTrialPlan, isFreePlan, directPurchaseOffer, offerCopy, planPrice } from "../data/offer-copy";
 import { useApi } from "../api/use-api";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
@@ -48,7 +51,9 @@ export default function Signup() {
   const copy = offerCopy(lang);
   const offerPercent = directPurchaseOffer(offer);
   const offerOpen = offerPercent > 0;
+  const freeCopy = freePlanCopy(lang);
   const trialPlan = availableTrialPlan(signupPlans);
+  const explicitPlan = (!requestedCategory || requestedCategory === "container") ? requestedPlan ?? "" : "";
   // Yalnızca ziyaretçi landing'de gerçekten bir paket seçtiyse onu işaretle.
   // Genel kayıt bağlantısı kimlik bilgisi zorunluluğu doğurmamalı.
   const [planId, setPlanId] = useState(explicitPlan);
@@ -60,6 +65,7 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [privacyAcknowledged,setPrivacyAcknowledged] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
@@ -71,9 +77,6 @@ export default function Signup() {
   }, [catalog.data, planId, signupPlans]);
 
   const intendedNext = authDestination(searchParams, planId);
-
-
-
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -93,6 +96,7 @@ export default function Signup() {
         surname,
         phone: phone || undefined,
         marketingConsent,
+        legalAcceptance: internalMode ? undefined : legalAcceptance(acceptedTerms,privacyAcknowledged),
         lang,
       });
       trackJourney("registration_submit", "completed");
@@ -156,11 +160,7 @@ export default function Signup() {
 
         </div>}
 
-            <input
-              type="checkbox"
-              className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
-            />
-        </div>}
+
 
         {formError && (
             {t(formError.key, formError.vars)}

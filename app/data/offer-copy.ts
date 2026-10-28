@@ -1,6 +1,10 @@
 import type { ApiPlan, FounderOffer } from "../api/client";
 import type { Language } from "../i18n/config";
 
+  return undefined;
+}
+export function isFreePlan(plan: ApiPlan) {
+  return plan.id === "container-free" && plan.active && Number(plan.monthly_price) === 0 && Number(plan.yearly_price) === 0;
 }
 
 export function directPurchaseOffer(offer?: FounderOffer) {

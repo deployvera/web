@@ -1,3 +1,5 @@
+import LegalConsent, { legalAcceptance } from "../../legal/consent";
+import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   CalendarDays,
@@ -84,6 +86,7 @@ function PaidOrder() {
   const { t, pick, lang } = usePreferences();
   const navigate = useNavigate();
   const copy = offerCopy(lang);
+  const freeCopy = freePlanCopy(lang);
   const [searchParams] = useSearchParams();
 
   /*
@@ -103,6 +106,7 @@ function PaidOrder() {
   const [period, setPeriod] = useState<Period>(
     searchParams.get("period") === "yearly" ? "yearly" : "monthly",
   );
+  const [acceptedPlans,setAcceptedPlans] = useState<Record<string,boolean>>({});
   const [ordering, setOrdering] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
@@ -114,6 +118,8 @@ function PaidOrder() {
   const showTrialSpotlight = Boolean(trialPlan && state.data?.trialClaimed === false);
 
   const order = async (planId: string, planName: string) => {
+    if (!acceptedPlans[planId]) { setError({key:"auth.termsError"}); return; }
+    if (planId !== FREE_PLAN_ID && !canPurchase) {
       setError({ key: "err.purchaseProfileIncomplete" });
       return;
     }
@@ -122,7 +128,13 @@ function PaidOrder() {
     trackJourney("plan_selection", "completed");
     trackJourney("service_creation", "attempted");
     try {
+      if (planId === FREE_PLAN_ID) {
+        const { service } = await api.activateFreePlan(legalAcceptance(acceptedPlans[planId]));
+        trackJourney("service_creation", "completed");
+        return;
+      }
       const response = await api.order({
+        legalAcceptance: legalAcceptance(acceptedPlans[planId]),
         planId,
         billingCycle: period === "yearly" ? "YEARLY" : "MONTHLY",
       });
@@ -259,6 +271,7 @@ function PaidOrder() {
           <div className="flex items-start gap-3">
             <div>
               <h2 className="text-sm font-semibold text-fg">{t("sv.profileRequiredTitle")}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-panel-muted">{freeCopy.paidProfile}</p>
             </div>
           </div>
           <Link
@@ -342,7 +355,6 @@ function PaidOrder() {
       </div>
 
 
-
         {() => (
             {categoryPlans.length === 0 && (
               <Card className="p-6 text-sm text-panel-muted sm:col-span-2 lg:col-span-3">
@@ -420,6 +432,8 @@ function PaidOrder() {
                   >
                     {busy
                       ? t("auth.pending")
+                      : isFreePlan(plan)
+                        ? freeCopy.activate
                       : !canPurchase
                         ? t("sv.profileRequiredCta")
                         : trialEligible

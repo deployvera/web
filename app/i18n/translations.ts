@@ -180,6 +180,7 @@ const en: Dictionary = {
   "auth.fullNamePlaceholder": "Jane Doe",
   "auth.fullNameError": "Enter your first and last name.",
   "auth.passwordPlaceholder": "At least 8 characters",
+  "auth.legalVersionChanged": "Agreements have changed. Refresh the page and confirm again.",
   "auth.termsError": "Please accept the agreements to continue.",
   "auth.termsSentence": "I have read and accept the {docs}.",
   "auth.marketingConsent":
@@ -416,6 +417,7 @@ const de: Dictionary = {
   "auth.fullNamePlaceholder": "Jane Doe",
   "auth.fullNameError": "Geben Sie Ihren Vor- und Nachnamen ein.",
   "auth.passwordPlaceholder": "Mindestens 8 Zeichen",
+  "auth.legalVersionChanged": "Die Vereinbarungen wurden aktualisiert. Laden Sie die Seite neu und bestätigen Sie erneut.",
   "auth.termsError": "Bitte akzeptieren Sie die Vereinbarungen, um fortzufahren.",
   "auth.termsSentence": "Ich habe gelesen und akzeptiere die {docs}.",
   "auth.marketingConsent":
@@ -651,6 +653,7 @@ const fr: Dictionary = {
   "auth.fullNamePlaceholder": "Jane Doe",
   "auth.fullNameError": "Entrez votre prénom et votre nom de famille.",
   "auth.passwordPlaceholder": "Au moins 8 caractères",
+  "auth.legalVersionChanged": "Les accords ont été mis à jour. Actualisez la page et confirmez à nouveau.",
   "auth.termsError": "Veuillez accepter les accords pour continuer.",
   "auth.termsSentence": "J'ai lu et j'accepte les {docs}.",
   "auth.marketingConsent":
@@ -884,6 +887,7 @@ const zh: Dictionary = {
   "auth.fullNamePlaceholder": "张三",
   "auth.fullNameError": "请填写您的姓名。",
   "auth.passwordPlaceholder": "至少 8 个字符",
+  "auth.legalVersionChanged": "协议已更新，请刷新页面后重新确认。",
   "auth.termsError": "请先同意相关协议。",
   "auth.termsSentence": "我已阅读并同意{docs}。",
   "auth.marketingConsent": "我希望接收有关活动、折扣和产品更新的电子邮件，并可随时撤回同意。",

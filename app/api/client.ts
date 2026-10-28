@@ -1,3 +1,4 @@
+import type { LegalAcceptanceInput } from "../legal/consent";
 /**
  * Hosting API istemcisi.
  *
@@ -466,6 +467,7 @@ export function startAutoRefresh(): () => void {
 // ------------------------------------------------------------ uç noktalar ---
 
 export type RegisterInput = {
+  legalAcceptance?: LegalAcceptanceInput;
   email: string;
   password: string;
   name?: string;
@@ -1167,20 +1169,82 @@ export type AdminPlan = {
   active: boolean;
 };
 
+export type AdminLoginEvent = {
   id: string;
+  user_id: string | null;
+  email: string;
+  success: boolean;
+  reason: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
 };
 
-  status: string;
-};
+export type AdminPayment = {
   id: string;
+  invoice_id: string;
+  amount: string;
+  currency: string;
+  method: string;
+  provider: string | null;
+  provider_ref: string | null;
   status: string;
-};
-  id: string;
-  status: string;
+  paid_at: string;
 };
 
+export type AdminPaymentAttempt = {
+  id: string;
+  invoice_id: string;
+  provider: string;
+  amount: string;
+  currency: string;
   status: string;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
 };
+
+export type AdminCustomerTicket = {
+  id: string;
+  subject: string;
+  department: string;
+  priority: string;
+  status: string;
+  service_id: string | null;
+  deployment_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AdminUserDetail = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  zip: string | null;
+  birthdate: string | null;
+  gender: string | null;
+  social_security_number: string | null;
+  updated_at: string;
+};
+
+export type AdminCustomerWorkspace = {
+  user: AdminUserDetail;
+  services: AdminService[];
+  deployments: AdminDeployment[];
+  invoices: AdminInvoice[];
+  payments: AdminPayment[];
+  payment_attempts: AdminPaymentAttempt[];
+  logins: AdminLoginEvent[];
+  tickets: AdminCustomerTicket[];
 };
 
 export type PlanUpdateInput = {
@@ -1473,6 +1537,7 @@ export const api = {
 
   /** Sipariş: yalnızca hangi paket istendiği gider, tutarı sunucu belirler. */
   order: (input: {
+    legalAcceptance?: LegalAcceptanceInput;
     billingCycle?: "MONTHLY" | "YEARLY";
     label?: string;
   }) =>
@@ -1489,6 +1554,8 @@ export const api = {
     }),
 
   /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
+  activateFreePlan: (acceptance: LegalAcceptanceInput) => request<{ status: string; service: ApiService }>("/services/free", { body:{legalAcceptance:acceptance}, auth: true }),
+
   trialStatus: () =>
     request<{ claimed: boolean }>("/services/trial", { auth: true }),
 
@@ -1879,7 +1946,6 @@ export const api = {
       reauth: true,
     }),
 
-  adminOverview: () =>
       auth: true,
       unlock: true,
     }),

@@ -1,3 +1,4 @@
+import GettingStarted from "./getting-started";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
@@ -176,6 +177,7 @@ export default function Dashboard() {
   ];
 
   return (
+    <div className="client-overview space-y-8">
       <PageHeader
         title={t("panel.welcome", { name: firstName })}
         description={t("panel.welcomeLead")}
