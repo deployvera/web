@@ -39,6 +39,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   );
   await page.screenshot({
     path: "/tmp/deployvera-motion-page.png",
+    fullPage: false,
     animations: "disabled",
   });
   await page.goto("/tr");
@@ -75,4 +76,8 @@ test("all languages work on narrow screens with reduced motion", async ({
     path: "/tmp/deployvera-motion-mobile.png",
     animations: "disabled",
   });
+});
+
+ await page.setViewportSize({width:1440,height:960});await page.goto('/tr');
+ }
 });
