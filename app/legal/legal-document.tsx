@@ -3,6 +3,8 @@ import { ArrowLeft, Check } from "lucide-react";
 import type { Route } from "./+types/legal-document";
 import PageShell from "../components/page-shell";
 import { COMPANY, LEGAL_DOCUMENTS, findLegalDocument } from "./documents";
+import { LEGAL_TRANSLATIONS } from "./translations";
+import { LOCALES } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 
 export function loader({ params }: Route.LoaderArgs) {
@@ -21,6 +23,10 @@ export function meta({ loaderData, matches }: Route.MetaArgs) {
 export default function LegalDocument({ loaderData }: Route.ComponentProps) {
   const { t, pick, lang } = usePreferences();
   const { document } = loaderData;
+  const sections = lang === "tr" ? document.sections : LEGAL_TRANSLATIONS[lang][document.slug];
+  const [day, month, year] = document.updated.split(" ");
+  const monthIndex = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"].indexOf(month);
+  const updated = new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(Date.UTC(Number(year), monthIndex, Number(day))));
 
   return (
     <PageShell>
@@ -58,10 +64,12 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
             </ul>
           </nav>
 
+          <article lang={lang} data-legal-document={document.slug}>
             <h1 className="text-3xl sm:text-4xl text-fg tracking-[-0.04em] leading-[1.1]">
               {pick(document.title)}
             </h1>
             <p className="mt-3 text-sm text-fg-subtle">
+              {t("legal.updated")} {updated}
             </p>
             <p className="mt-5 text-base text-fg-muted leading-relaxed">
               {pick(document.summary)}
@@ -73,6 +81,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
             )}
 
             <div className="mt-10 space-y-10">
+              {sections.map((section) => (
                 <section key={section.heading}>
                   <h2 className="text-lg font-semibold text-fg tracking-[-0.02em]">
                     {section.heading}
@@ -102,6 +111,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
               <p className="mt-2 text-sm text-fg-muted leading-relaxed">
                 {COMPANY.legalName} — {COMPANY.address}
                 <br />
+                {pick({tr:"E-posta",en:"Email",de:"E-Mail",fr:"Email",zh:"邮箱"})}: {COMPANY.email} · {pick({tr:"Telefon",en:"Phone",de:"Telefon",fr:"Téléphone",zh:"电话"})}: {COMPANY.phone}
               </p>
               <p className="mt-4 text-xs text-fg-subtle leading-relaxed">{t("legal.disclaimer")}</p>
             </div>

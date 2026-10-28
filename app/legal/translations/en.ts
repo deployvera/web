@@ -1,0 +1,117 @@
+import { COMPANY as C } from "../documents";
+import { s } from "./section";
+export default {
+ "terms-of-service": [
+  s("1. Parties and Subject", [
+   `This agreement is concluded electronically between ${C.legalName} ("${C.brand}", the "Service Provider") and the natural or legal person using the services (the "Customer").`,
+   "The agreement sets out the conditions for providing hosting, server and domain name services and related ancillary services."]),
+  s("2. Scope of Service", [
+   "The Service Provider makes the resources defined in the selected plan (disk, traffic, CPU and memory) available to the Customer.",
+   "Plan contents and technical limits are determined by the descriptions published on the website at the time of ordering. The Service Provider reserves the right to change the infrastructure to improve service quality."]),
+  s("3. Customer Obligations", undefined, [
+   "Keep account information confidential and report unauthorized access immediately.",
+   "Comply with applicable law, third-party rights and the Acceptable Use Policy.",
+   "Remain personally responsible for hosted content and the security of applications and extensions.",
+   "Ensure information supplied during registration is accurate and up to date.",
+   "Before placing a paid order, provide accurate and current customer, contact, address and identity/tax information requested for applicable billing and account security checks."]),
+  s("4. Charges and Renewal", [
+   "Service fees are collected in advance for the period specified when ordering (monthly or yearly).",
+   "Renewal fees follow the list prices applicable on the renewal date. Non-payment may result in service suspension.",
+   "A Turkish national identity number or payment information is not required to start a free trial. Paid orders may require a Turkish national identity number, tax identification number or foreign identity/passport information, depending on customer type and applicable tax/invoicing rules."]),
+  s("5. Suspension and Termination", [
+   "Services may be suspended or the agreement terminated for unlawful content, use that threatens system security or failure to meet payment obligations.",
+   "The Customer may cancel a service through the panel at any time. For refund conditions, see the Cancellation and Refund Policy."]),
+  s("6. Limitation of Liability", [
+   "The Service Provider's liability is limited to the fee paid for the relevant service for the last one (1) billing period.",
+   "Claims arising from indirect damage, lost profits and data loss are excluded. The Customer is responsible for keeping their own backups."]),
+  s("7. Dispute Resolution", ["Turkish law applies, without prejudice to mandatory jurisdiction rules for consumer transactions; the Courts and Enforcement Offices of Antalya have jurisdiction over disputes."]),
+ ],
+ "privacy-policy": [
+  s("1. Data Collected", undefined, [
+   "Account and contact data: first name, surname, email and optional phone information.",
+   "Paid service data: customer type, billing address and, where applicable, Turkish national identity number, tax identification number or foreign identity/passport information.",
+   "Transaction data: order and payment history, invoices, support requests, administrative interventions and security event records.",
+   "Technical data: IP address, session and browser information, access, deployment, build and application activity logs.",
+   "A Turkish national identity number or payment information is not required to start a free trial."]),
+  s("2. Purposes of Processing", [
+   "Account and transaction data are processed to establish and operate the service, provide support, handle payments and invoicing for paid orders, determine customer type and meet tax/accounting obligations.",
+   "Identity/tax information is processed when required by customer type and applicable law and for proportionate account and payment security checks, rather than on the assumption that it is unconditionally required for every end-consumer invoice.",
+   "IP, session, access, deployment and build logs are processed to protect the system and other users, prevent misuse and fraud, investigate security incidents and respond to legal requests."]),
+  s("4. Sharing with Third Parties", [
+   "Data may be shared with payment institutions, tax advisers/accounting providers, domain registrars, data centres and technical infrastructure providers only to the extent required for the relevant service.",
+  s("5. Security Measures", [
+   "Measures include TLS in transit; application-level AES-256-GCM encryption for sensitive profile fields such as phone numbers, full addresses and identity/tax numbers; management of keys separately from data; role-based, restricted access; and security event logs.",
+   "Identity numbers are not displayed in plain text on ordinary user or administrator screens. Where decryption is necessary in an authorized workflow, access is restricted to its purpose and scope and an audit record is created. The data subject's access rights under the KVKK remain reserved."]),
+  s("6. Contact", [`For privacy questions, write to ${C.email}.`]),
+ ],
+ "kvkk-notice": [
+  s("1. Data Controller", [`The data controller is ${C.legalName} (MERSIS: business formation and tax registration are in progress), at ${C.address}.`]),
+  s("2. Data Categories and Collection", [
+   "Account and contact information is collected electronically through registration/profile forms; order, payment and invoice information through purchasing; and IP, session, access, deployment and build records through automated website, API and hosting infrastructure logs.",
+   "A Turkish national identity number or equivalent foreign identity/tax information is not mandatory for a free trial; it may be requested before a paid order according to customer type, applicable billing/tax obligations and proportionate account/payment security checks."]),
+  s("3. Purposes and Legal Bases", undefined, [
+   "Creating the account and service, fulfilling orders and providing support: necessity for entering into or performing a contract (Article 5/2-c).",
+   "Creating and retaining invoice, tax and accounting records: the data controller's legal obligation (Article 5/2-ç).",
+   "System security and prevention of misuse and fraud through IP/session/access and technical activity records: legitimate interests, provided fundamental rights and freedoms are not harmed (Article 5/2-f), and applicable legal obligations.",
+   "Responding to competent authorities and legal disputes: legal obligations (Article 5/2-ç) and establishment, exercise or protection of a right (Article 5/2-e).",
+   "Explicit consent for commercial electronic messages (Article 5/1).",
+   "Explicit consent for advertising performance measurement and behavioural analysis (Article 5/1)."]),
+  s("4. Recipients and Transfer Purposes", ["Data may be transferred to payment institutions to receive payments, tax advisers/accounting providers to fulfil financial obligations, relevant registrars/data centres/technical providers to deliver domain and infrastructure services, and competent public authorities under legal obligations, only as relevant and limited to the purpose."]),
+  s("5. Advertising Measurement and Profiling", [
+   "With your explicit consent, your browsing activity on the site may be analysed to measure advertising results and present more relevant content.",
+   "This analysis does not result in automated decisions producing legal effects or significantly affecting you; it does not affect your service, pricing or support conditions.",
+   "You may withdraw consent at any time. Withdrawal does not affect the lawfulness of processing before withdrawal, but measurement stops afterwards."]),
+  s("6. International Transfers", ["If a server location outside Türkiye is selected, data may be transferred to that country under Article 9 of the KVKK with the necessary safeguards."]),
+  s("7. Disclosure to Authorities and Authorized Access", [
+   "Identity and transaction data, including Turkish national identity numbers, are not openly displayed on ordinary panel screens. Only persons with the relevant duties and authorization may decrypt them through a limited, recorded process to respond to a verified court decision or request by a competent prosecutor, law enforcement or public authority, fulfil a legal obligation or enable a data subject to exercise a statutory right.",
+   "Disclosure to authorities is limited to the necessary data after verifying the request's authority and scope. This provision does not remove the data subject's rights under Article 11 of the KVKK."]),
+  s("8. Data Subject Rights (Article 11)", undefined, [
+   "Learn whether your personal data is being processed.",
+   "Request information about processing if it has occurred.",
+   "Request correction of incomplete or inaccurate data.",
+   "Request erasure or destruction of data.",
+   "Object to an adverse outcome resulting from analysis exclusively by automated systems.",
+   "Seek compensation for damage caused by unlawful processing."]),
+  s("9. How to Apply", [`Send requests to ${C.email} or our registered electronic mail (KEP) address, which will be published after business formation is complete. Applications are resolved within thirty (30) days at the latest.`]),
+ ],
+ "distance-sales-agreement": [
+  s("1. Seller Details", undefined, [`Legal name: ${C.legalName}`, `Address: ${C.address}`, `Tax office / number: ${C.taxOffice} / business formation and tax registration are in progress`, `Email: ${C.email} — Phone: ${C.phone}`]),
+  s("2. Service Covered", ["The hosting, server and domain services stated in the order summary form the subject of this agreement. The service price, including taxes, is shown on the order page."]),
+  s("3. Right of Withdrawal", [
+   "Under Article 15/1-ğ of the Turkish Regulation on Distance Contracts, there is no right of withdrawal for services performed instantly in an electronic environment.",
+   "The Cancellation and Refund Policy explains the application period, scope and exceptions of refunds offered by DeployVera in addition to statutory rights."]),
+  s("4. Performance Period", ["After payment approval, the service is normally provisioned automatically within a few minutes and access details are sent by email."]),
+  s("5. Disputes", ["Consumers may apply to Consumer Arbitration Committees or Consumer Courts within the monetary thresholds announced by the Ministry of Trade."]),
+ ],
+ "refund-policy": [
+ ],
+ "delivery-and-provisioning": [
+  s("1. Delivery Method", ["DeployVera does not ship physical products. Purchased hosting becomes available electronically in the customer account following payment approval and security checks."]),
+  s("2. Provisioning Time", ["Docker plans suitable for automatic provisioning are normally prepared within a few minutes of payment approval. Delays caused by the provider, repository or infrastructure are shown in the panel and the customer is informed."]),
+  s("3. Completion of Delivery", ["Electronic delivery occurs when the service appears active in the panel and access/deployment details are assigned to the account. Customers may report incomplete or incorrect provisioning through a support ticket."]),
+  s("4. Cancellation and Refunds", ["The Cancellation and Refund Policy sets out refund coverage, exclusions and how to apply. Approved refunds are sent to the payment method used."]),
+ ],
+ "pre-information-form": [
+  s("1. Provider", undefined, [`Legal name: ${C.legalName}`, `Address: ${C.address}`, `Email: ${C.email}`, `Phone: ${C.phone}`, "Registration status: business formation and tax registration are in progress."]),
+  s("2. Service and Total Price", ["The service's main characteristics, periodic price, VAT and total payable amount are displayed on the order and payment screens immediately before the payment instruction. Customers cannot initiate payment without reviewing this summary."]),
+  s("3. Performance, Withdrawal and Refunds", ["With the customer's explicit approval, digital service provisioning begins immediately after payment approval. The Distance Sales Agreement and Cancellation and Refund Policy explain withdrawal rights, exceptions and any additional refund options offered by DeployVera."]),
+  s("4. Requests and Complaints", [`Customers may request support through the panel or ${C.email}. Rights to apply to Consumer Arbitration Committees and Consumer Courts for consumer transactions remain reserved.`]),
+ ],
+ "cookie-policy": [
+  s("1. What Is a Cookie?", ["Cookies are small text files saved on your device by websites you visit. They maintain sessions and remember preferences."]),
+ ],
+ "sla": [
+  s("1. Availability Target", ["The monthly availability target for network and server infrastructure is 99.9%. This is not a service credit or uninterrupted-operation guarantee; a binding SLA applies only if separately and expressly offered in the order summary."]),
+  s("2. Measurement", ["Availability is evaluated monthly using server-side records and monitoring data for DeployVera service endpoints. Errors in the customer's application are not included in the availability calculation."]),
+  s("3. Exclusions", undefined, ["Planned maintenance windows announced in advance.", "Outages caused by the customer's application or incorrect configuration.", "Force majeure and volumetric attacks against the customer."]),
+  s("4. Reporting", ["Availability issues may be reported through a support ticket. Unless a service credit programme is separately defined in the order summary, no automatic credit entitlement arises; mandatory statutory consumer rights remain reserved."]),
+ ],
+ "acceptable-use": [
+  s("2. Resource Use", ["Shared plans are subject to fair use. Sustained high resource consumption affecting other customers first leads to notification and, if necessary, service restrictions."]),
+  s("3. Reporting Violations", [`Report violations to ${C.email}. Reports are reviewed within 24 hours at the latest.`]),
+  s("4. Disclosure of Identity Information in Unlawful Use", [
+   "Where there are reasonable grounds to suspect use for a prohibited purpose listed here or otherwise unlawful use, relevant account, IP/session, access, deployment, build and application activity records may be preserved for security investigation and the service restricted as a precaution.",
+   "The account holder's identity information (including, where available, Turkish national identity number, foreign identity/tax information, contact and billing details) and related activity records are transferred to competent courts, prosecutors, law enforcement or other public authorities conducting judicial or administrative investigations only to the necessary extent and in accordance with verified, written and lawful requests or decisions.",
+   "As a Turkish national identity number is not required during a free trial, investigations of these accounts use available account information and technical records. Outside official requests, data is not shared with third parties for marketing purposes."]),
+ ],
+};

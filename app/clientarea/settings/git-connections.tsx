@@ -177,6 +177,7 @@ export default function GitConnections() {
         </AsyncSection>
       </div>
 
+      {state.data?.connectorAllowed === true && <AsyncSection state={state}>
         {(gitea) => (
           <Card className="max-w-3xl overflow-hidden">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-panel-border p-5 sm:p-6">
@@ -263,6 +264,7 @@ export default function GitConnections() {
             </div>
           </Card>
         )}
+      </AsyncSection>}
       {disconnectProvider && (
         <DatabaseReauthDialog
           purpose="security"

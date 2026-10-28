@@ -94,7 +94,6 @@ export default function Settings() {
         Sütun akışında kartlar doğal boylarıyla yerleşip boşluğu dolduruyor.
         `break-inside-avoid` bir kartın iki sütuna bölünmesini engelliyor.
       */}
-        <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
             <h2 className="text-sm font-semibold text-fg">{pick({ tr: "Git bağlantıları", en: "Git connections", zh: "Git 连接", de: "Git-Verbindungen", fr: "Connexions Git" })}</h2>
           </div>
@@ -102,7 +101,6 @@ export default function Settings() {
             {pick({ tr: "Git bağlantılarını yönet", en: "Manage Git connections", zh: "管理 Git 连接", de: "Git-Verbindungen verwalten", fr: "Gérer les connexions Git" })}
             <ArrowRight size={14} />
           </Link>
-        </Card>
         <MfaCard />
         <PasswordCard />
         <SessionsCard />

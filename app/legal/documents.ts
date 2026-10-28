@@ -20,6 +20,7 @@ export const COMPANY = {
 
 import type { Localized } from "../i18n/config";
 
+/** Beş dilde başlık ve özet. */
 const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
 
 export type LegalSection = {
@@ -36,6 +37,8 @@ export type LegalDocument = {
   summary: Localized;
   updated: string;
   /**
+   * Türkçe asıl metin ve kabul kayıtlarının kaynağı. Tam gövde çevirileri
+   * translations/ içinde tutulur; böylece ortak footer çevirileri yüklemez.
    */
   sections: LegalSection[];
 };

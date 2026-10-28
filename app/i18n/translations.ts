@@ -213,6 +213,7 @@ const en: Dictionary = {
   "legal.disclaimer":
     "Business formation and tax registration are in progress. Tax, MERSIS and registered e-mail details will be updated when registration is complete.",
   "legal.turkishNotice":
+    "This is a translation of the Turkish original. The Turkish version remains the binding original.",
 
   "panel.general": "General",
   "panel.account": "Account",
@@ -450,6 +451,7 @@ const de: Dictionary = {
   "legal.disclaimer":
     "Unternehmensgründung und Steuerregistrierung sind im Gange. Steuern, MERSIS und registrierte E-Mail-Daten werden aktualisiert, wenn die Registrierung abgeschlossen ist.",
   "legal.turkishNotice":
+    "Dies ist eine Übersetzung des türkischen Originals. Die türkische Fassung bleibt das verbindliche Original.",
 
   "panel.general": "Allgemeines",
   "panel.account": "Konto",
@@ -680,11 +682,13 @@ const fr: Dictionary = {
     "Chaque accord et politique qui s'applique lorsque vous utilisez nos services. Si vous avez une question sur une clause, écrivez à notre équipe de support.",
   "legal.read": "Lire le document",
   "legal.allDocuments": "Tous les documents",
+  "legal.documents": "Documents",
   "legal.updated": "Dernière mise à jour:",
   "legal.contact": "Contact",
   "legal.disclaimer":
     "La formation des entreprises et l'enregistrement fiscal sont en cours. Les données fiscales, MERSIS et e-mails enregistrés seront mises à jour une fois l'enregistrement terminé.",
   "legal.turkishNotice":
+    "Ce document est une traduction de l’original turc. La version turque demeure l’original faisant foi.",
 
   "panel.general": "Généralités",
   "panel.account": "Compte",
@@ -917,6 +921,7 @@ const zh: Dictionary = {
   "legal.disclaimer":
     "企业设立和税务登记正在进行中。税务、MERSIS 和注册电子邮件信息将在登记完成后更新。",
   "legal.turkishNotice":
+    "本文为土耳其语原文的译文。土耳其语版本仍为具有法律约束力的正式文本。",
 
   "panel.general": "总览",
   "panel.account": "账户",
