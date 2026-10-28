@@ -209,6 +209,8 @@ export default function Dashboard() {
         }
       />
 
+      </Card>}
+
 
       <Card
         data-tour="health"

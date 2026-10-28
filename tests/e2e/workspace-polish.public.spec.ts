@@ -37,3 +37,10 @@ test('build history pages on the server instead of growing an unbounded list',as
   return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/history-app')||p.endsWith('/sync')?{deployment}:{services:[],items:[],builds:[],envs:[],events:[],logs:'',commits:[],options:[]}});
  });
 });
+
+ const user=await login(page,baseURL!);await page.emulateMedia({colorScheme:'dark'});
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:{services:[],deployments:[],tickets:[],invoices:[],items:[]}})});
+ await page.screenshot({path:'/tmp/deployvera-client-glass-free.png'});
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(card.getByRole('link')).toBeVisible();
+ await page.screenshot({path:'/tmp/deployvera-client-glass-free-mobile.png'});
+});
