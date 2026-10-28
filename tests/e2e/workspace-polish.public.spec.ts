@@ -27,8 +27,12 @@ test('audit groups customers and opens details only on request',async({page,base
 
 test('build history pages on the server instead of growing an unbounded list',async({page,baseURL})=>{
  const user=await login(page,baseURL!);let skip=-1;
+ const deployment={id:'history-app',name:'History app',service_id:'fixture-service',repo_url:'https://github.com/example/app',commit_deploy_supported:true,branch:'main',port:3000,status:'LIVE',service_status:'ACTIVE',created_at:'2026-10-01',last_deployed_at:'2026-10-28'};
  const builds=Array.from({length:25},(_,i)=>({id:`build-${i}`,status:'finished',commit:`abcdef${String(i).padStart(2,'0')}`,commitMessage:`history-${i}`,startedAt:'2026-10-01T10:00:00Z',finishedAt:'2026-10-01T10:01:00Z',durationSeconds:60,trigger:'MANUAL'}));
+ builds[0].status='queued';
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const u=new URL(r.request().url()),p=u.pathname;
+  if(p.endsWith('/repository-commits'))return r.fulfill({json:{commits:[{sha:'abcdef000000',shortSha:'abcdef0',message:'latest'}]}});
+  if(p.endsWith('/commit-status'))return r.fulfill({json:{state:'behind',latest:'abcdef000000',deployed:'123456700000'}});
   if(p.endsWith('/builds')){skip=Number(u.searchParams.get('skip')??0);return r.fulfill({json:{builds:builds.slice(skip,skip+10)}})}
   return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/history-app')||p.endsWith('/sync')?{deployment}:{services:[],items:[],builds:[],envs:[],events:[],logs:'',commits:[],options:[]}});
  });
