@@ -43,7 +43,6 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
     animations: "disabled",
   });
   await page.goto("/tr");
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "/tmp/deployvera-motion-hero.png",
     animations: "disabled",

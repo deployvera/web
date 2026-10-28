@@ -10,6 +10,7 @@ export function CommitFreshnessBadge({
 }: {
   deployment: ApiDeployment;
 }) {
+  const { pick, t } = usePreferences();
   const ref = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -20,6 +21,9 @@ export function CommitFreshnessBadge({
   const enabled = visible && supported && deployment.status === "LIVE";
   const state = useApi(
   );
+  const locked = state.error?.code === "ADMIN_UNLOCK_REQUIRED";
+  const recorded = deployment.latest_build?.status === "finished" && /^[a-f\d]{7,40}$/i.test(deployment.latest_build.commit ?? "") ? deployment.latest_build.commit : null;
+  const deployed = state.data?.deployed ?? recorded;
   const result = state.error
     ? "unknown"
     : state.data?.state ?? "unknown";
@@ -35,6 +39,7 @@ export function CommitFreshnessBadge({
         fr: "Déploiement en cours",
         zh: "部署进行中",
       })
+    : locked ? pick({tr:"Commit bilgisi için yönetim kilidini aç",en:"Unlock administration to check commits",de:"Für Commits Verwaltung entsperren",fr:"Déverrouillez l’administration pour les commits",zh:"解锁管理以检查提交"})
     : checking
       ? pick({
           tr: "Commit kontrol ediliyor",
@@ -62,6 +67,8 @@ export function CommitFreshnessBadge({
           : result === "ahead" ? pick({tr:"Canlı sürüm dalın ilerisinde",en:"Live version ahead of branch",de:"Live-Version vor dem Branch",fr:"Version en avance sur la branche",zh:"线上版本领先分支"})
           : result === "different" ? pick({tr:"Canlı sürüm farklı bir commit’te",en:"Live version uses a different commit",de:"Live-Version auf anderem Commit",fr:"Version sur un commit différent",zh:"线上版本使用不同提交"})
           : pick({
+              tr: "Commit karşılaştırması yapılamıyor",
+              en: "Commit comparison unavailable",
               de: "Commit nicht verifiziert",
               fr: "Commit non vérifié",
               zh: "提交未验证",
@@ -81,6 +88,7 @@ export function CommitFreshnessBadge({
   return (
     <span
       ref={ref}
+      data-commit-freshness={locked ? "locked" : active ? "active" : checking ? "checking" : result}
       title={
         state.data
           ? `Live: ${state.data.deployed ?? "—"} · Git: ${state.data.latest ?? "—"}`
@@ -91,6 +99,8 @@ export function CommitFreshnessBadge({
         size={12}
         className={active ? "motion-safe:animate-spin shrink-0" : "shrink-0"}
       />
+      <span className="min-w-0">
+      </span>
     </span>
   );
 }

@@ -8,6 +8,7 @@ test("client area distinguishes current, older, active and unverified commits", 
     id: "fixture-user",
     email: "fixture@example.invalid",
     name: "Fixture",
+    role: "admin",
     status: "ACTIVE",
     email_verified: true,
   };
@@ -30,6 +31,7 @@ test("client area distinguishes current, older, active and unverified commits", 
     branch: "main",
     port: 3000,
     status: id === "active" ? "BUILDING" : "LIVE",
+    latest_build: {status:"finished",commit:"123456789abcdef0"},
     // List rows from older API versions omit the optional capability flag.
     service_status: "ACTIVE",
     service_is_trial: false,
@@ -47,6 +49,8 @@ test("client area distinguishes current, older, active and unverified commits", 
         return route.fulfill({ json: { deployments } });
       if (path.endsWith("/services"))
         return route.fulfill({ json: { services: [] } });
+      if (path.includes("/locked/") && path.endsWith("/commit-status")) return route.fulfill({status:403,json:{code:"ADMIN_UNLOCK_REQUIRED"}});
+      if (path.includes("/partial/") && path.endsWith("/commit-status")) return route.fulfill({json:{state:"unknown",latest:null,deployed:"123456789abcdef0",sourceError:"GIT_CONNECTION_UNAVAILABLE"}});
       if (path.includes("/unknown/"))
         return route.fulfill({ status: 503, json: { message: "Unavailable" } });
       if (path.endsWith("/commit-status")) return route.fulfill({json:{state:path.includes("/current/")?"current":"behind", latest:"abcdef1234567890",deployed:path.includes("/current/")?"abcdef1":"1234567"}});
@@ -79,6 +83,8 @@ test("client area distinguishes current, older, active and unverified commits", 
     ).toHaveCount(1);
   }
 
+  const locked=page.locator('[data-commit-freshness="locked"]');await locked.scrollIntoViewIfNeeded();
+  await expect(page.locator('a a')).toHaveCount(0);
   await page.screenshot({
     path: "/tmp/deployvera-commit-freshness.png",
     fullPage: true,

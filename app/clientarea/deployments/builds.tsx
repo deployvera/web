@@ -1,3 +1,4 @@
+import { ApiErrorText } from "../../api/error-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronRight, GitCommit, History, Square, X } from "lucide-react";
 import { api, type ApiBuild, type ApiRepositoryCommit } from "../../api/client";
@@ -282,6 +283,9 @@ export function BuildsSection({
       </div>
       <p className="mt-1 text-xs text-panel-muted">
       </p>
+
+        {freshness.data?.deployed && <p className="mt-1 font-mono text-xs">Live: {freshness.data.deployed.slice(0,7)}</p>}
+      </div>}
 
       {onDeployCommit && latestCommit && (latestSuccessfulBuild || activeBuild) && (
           <div className="flex min-w-0 items-start gap-2.5">
