@@ -6,6 +6,7 @@ import { usePreferences } from "../../i18n/context";
 import { formatDuration } from "../../i18n/datetime";
 import { TimeAgo } from "../../components/datetime";
 import type { TranslationKey } from "../../i18n/translations";
+import { HistoryPager } from "./history-pager";
 import { Card } from "../ui";
 import { LogOutput } from "./log-output";
 import { BuildFailureNotice } from "./build-failure";
@@ -226,6 +227,11 @@ export function BuildsSection({
   const { t, pick } = usePreferences();
   const [commitPickerOpen, setCommitPickerOpen] = useState(false);
   const [commitRef, setCommitRef] = useState("");
+  const [page,setPage] = useState(0);
+  useEffect(()=>setPage(0),[deploymentId]);
+  const state = useApi(() => api.builds(deploymentId,page).then((r) => r.builds), [deploymentId, refreshVersion, page]);
+  const freshness = useApi(()=>onDeployCommit ? api.deploymentCommitStatus(deploymentId) : Promise.resolve(null),[deploymentId,refreshVersion,Boolean(onDeployCommit)]);
+  usePolling(()=>void freshness.refresh(),60_000,Boolean(onDeployCommit));
   const rollbackState = useApi(
     () => api.rollbackOptions(deploymentId).then((r) => r.options),
     [deploymentId, refreshVersion],
@@ -242,6 +248,9 @@ export function BuildsSection({
   // fark edebilmek için commit geçmişini de aralıklı tazele.
   usePolling(() => void commitsState.refresh(), 60000, Boolean(onDeployCommit));
   const latestCommit = commitsState.data?.[0];
+  const latestSuccessfulBuild = freshness.data?.deployed;
+  const latestIsDeployed = freshness.data?.state === "current";
+  const behind = freshness.data?.state === "behind";
   const selectedCommit = commitsState.data?.find(
     (commit) => commit.sha === commitRef || commit.shortSha === commitRef,
   ) ?? {
@@ -365,6 +374,7 @@ export function BuildsSection({
           </p>
         )}
       </div>
+      <HistoryPager page={page} count={state.data?.length ?? 0} onChange={setPage}/>
       {rollbackOptions.some((option) => !option.isCurrent) && (
         <p className="mt-3 text-[11px] leading-relaxed text-panel-muted">{t("dp.rollbackHint")}</p>
       )}

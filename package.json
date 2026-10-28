@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "brand:icons": "node scripts/export-brand-icons.mjs",
     "dev": "react-router dev",
     "test:e2e": "playwright test",
     "test:e2e:public": "playwright test --project=public",

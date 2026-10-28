@@ -71,6 +71,7 @@ export type ApiUser = {
 
 /** Yalnızca `/me` yanıtında dönen, şifresi çözülmüş kişisel alanlar. */
 export type ApiProfile = ApiUser & {
+  discount_percent?: number;
   address: string | null;
   has_address: boolean;
   city: string | null;
@@ -1243,6 +1244,7 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
+  invoices: AdminInvoice[];
   payments: AdminPayment[];
   payment_attempts: AdminPaymentAttempt[];
   logins: AdminLoginEvent[];
@@ -2104,6 +2106,8 @@ export const api = {
       reauth: true,
     }),
 
+  adminDeploymentBuilds: (id: string, page = 0) =>
+    request<{ builds: ApiBuild[] }>(`/admin/deployments/${encodeURIComponent(id)}/builds?skip=${page * 10}&take=10`, {
       auth: true,
       unlock: true,
     }),
@@ -2265,6 +2269,8 @@ export const api = {
       method: "POST", auth: true, unlock: true,
     }),
 
+  builds: (id: string, page = 0) =>
+    request<{ builds: ApiBuild[] }>(`/deployments/${id}/builds?skip=${page * 10}&take=10`, {
       auth: true,
       unlock: true,
     }),
@@ -2287,6 +2293,7 @@ export const api = {
       `/deployments/${id}/builds/${encodeURIComponent(buildId)}/rollback`,
       { method: "POST", auth: true, unlock: true },
     ),
+
 
   repositoryCommits: (id: string) =>
     request<{ commits: ApiRepositoryCommit[] }>(`/deployments/${id}/repository-commits`, {

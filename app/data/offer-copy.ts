@@ -62,3 +62,7 @@ const copy = {
 };
 
 export const offerCopy = (lang: Language) => copy[lang];
+
+export function founderDiscountTitle(lang: Language, percent: number) {
+ return {tr:`Kurucu indirimi · %${percent}`,en:`Founder discount · ${percent}%`,de:`Gründerrabatt · ${percent}%`,fr:`Remise de lancement · ${percent} %`,zh:`创始优惠 · ${percent}%`}[lang];
+}

@@ -1,3 +1,4 @@
+import {brandAssets} from "./components/brand-assets";
 import {
   isRouteErrorResponse,
   Links,
@@ -42,6 +43,11 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
   return response;
 }];
 
+  { rel:"icon",href:brandAssets.svg,type:"image/svg+xml" },
+  { rel:"icon",href:brandAssets.png32,type:"image/png",sizes:"32x32" },
+  { rel:"shortcut icon",href:brandAssets.ico,type:"image/x-icon" },
+  { rel:"apple-touch-icon",href:brandAssets.apple,sizes:"180x180" },
+  { rel:"manifest",href:brandAssets.manifest },
 ];
 
 /**

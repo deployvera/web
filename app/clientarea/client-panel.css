@@ -6,8 +6,6 @@
 }
 }
 }
-}
-}
 .client-glass-shell .overview-metrics {
   overflow: hidden;
 }
@@ -34,5 +32,6 @@
 }
 .getting-started .is-done > a > span:first-child {
 }
-  font-weight: 500;
-}
+
+
+

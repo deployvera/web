@@ -1,3 +1,4 @@
+import { brandAssets } from "../components/brand-assets";
 import type { Route } from "./+types/blog-post";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";

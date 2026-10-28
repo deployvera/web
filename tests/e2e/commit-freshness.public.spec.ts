@@ -30,6 +30,7 @@ test("client area distinguishes current, older, active and unverified commits", 
     branch: "main",
     port: 3000,
     status: id === "active" ? "BUILDING" : "LIVE",
+    // List rows from older API versions omit the optional capability flag.
     service_status: "ACTIVE",
     service_is_trial: false,
     created_at: "2026-10-01",
@@ -48,6 +49,7 @@ test("client area distinguishes current, older, active and unverified commits", 
         return route.fulfill({ json: { services: [] } });
       if (path.includes("/unknown/"))
         return route.fulfill({ status: 503, json: { message: "Unavailable" } });
+      if (path.endsWith("/commit-status")) return route.fulfill({json:{state:path.includes("/current/")?"current":"behind", latest:"abcdef1234567890",deployed:path.includes("/current/")?"abcdef1":"1234567"}});
       if (path.endsWith("/repository-commits"))
         return route.fulfill({
           json: { commits: [{ sha: "abcdef1234567890" }] },

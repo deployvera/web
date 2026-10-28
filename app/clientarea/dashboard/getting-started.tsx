@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Check, ArrowRight } from "lucide-react";
 import type { ApiService, ApiDeployment } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";

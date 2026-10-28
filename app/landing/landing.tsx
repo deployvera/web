@@ -1,3 +1,4 @@
+import { brandAssets } from "../components/brand-assets";
 import { useEffect } from "react";
 import SiteNav from "../components/site-nav";
 import SiteFooter from "../components/site-footer";

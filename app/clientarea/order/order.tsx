@@ -101,6 +101,7 @@ function PaidOrder() {
   const state = useApi(async () => {
     const { plans, founderOffer } = await api.plans({ currency: currency ?? currencyForCountry(profile.country) });
   }, [currency]);
+  const offerPercent = Math.max(Number(state.data?.profile.discount_percent ?? 0), directPurchaseOffer(state.data?.founderOffer));
   const offerOpen = offerPercent > 0;
 
   const requestedCategory = searchParams.get("category");
@@ -366,6 +367,7 @@ function PaidOrder() {
 
       <CurrencySelect value={currency ?? billingCurrency(state.data?.plans[0]?.currency)} onChange={setCurrency}/>
         {() => (
+          <div data-tour="order-plans" className="order-plan-grid grid gap-5 md:grid-cols-2">
             {categoryPlans.length === 0 && (
               <Card className="p-6 text-sm text-panel-muted sm:col-span-2 lg:col-span-3">
                 {t("sv.comingSoon")}
@@ -400,8 +402,10 @@ function PaidOrder() {
 
                   <div className="mt-4">
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                      <span className="text-3xl font-medium tracking-[-0.04em] text-fg">{formatPrice(discounted.monthly, lang, plan.currency)}</span>
                       <span className="text-sm text-panel-muted">{period === "yearly" ? copy.monthlyEquivalent : t("plans.perMonth")}</span>
                     </div>
+                    <p className="mt-1 text-xs leading-relaxed text-panel-muted">{isFreePlan(plan) ? freeCopy.scope : period === "yearly" ? copy.annualBilling(formatPrice(discounted.total, lang, plan.currency)) : copy.monthlyBilling}</p>
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-2.5">

@@ -7,7 +7,6 @@ test('EUR stays selected from public pricing through registration and paid check
   const u=new URL(r.request().url()),path=u.pathname;
   if(path.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
   if(path.endsWith('/me'))return r.fulfill({json:{user}});
-  if(path.endsWith('/services')&&r.request().method()==='POST'){submitted=r.request().postDataJSON();return r.fulfill({json:{service:{id:'eur-service',currency:'EUR',status:'PENDING'},invoice:{id:'eur-invoice',number:'FIXTURE-EUR',total:'4.20',paid:false}}})}
   return r.fulfill({json:{services:[],deployments:[],claimed:false,items:[],tickets:[],invoices:[]}});
  });
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);await page.addInitScript(()=>localStorage.setItem('deployvera:panel-tour:v3','done'));

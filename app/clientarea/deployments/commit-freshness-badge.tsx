@@ -22,6 +22,7 @@ export function CommitFreshnessBadge({
   );
   const result = state.error
     ? "unknown"
+    : state.data?.state ?? "unknown";
   const checking =
     supported &&
     deployment.status === "LIVE" &&
@@ -52,10 +53,14 @@ export function CommitFreshnessBadge({
           })
         : result === "behind"
           ? pick({
+              tr: "Canlı sürüm geride",
+              en: "Live version behind branch",
               de: "Neuer Commit verfügbar",
               fr: "Nouveau commit disponible",
               zh: "有新提交",
             })
+          : result === "ahead" ? pick({tr:"Canlı sürüm dalın ilerisinde",en:"Live version ahead of branch",de:"Live-Version vor dem Branch",fr:"Version en avance sur la branche",zh:"线上版本领先分支"})
+          : result === "different" ? pick({tr:"Canlı sürüm farklı bir commit’te",en:"Live version uses a different commit",de:"Live-Version auf anderem Commit",fr:"Version sur un commit différent",zh:"线上版本使用不同提交"})
           : pick({
               de: "Commit nicht verifiziert",
               fr: "Commit non vérifié",
