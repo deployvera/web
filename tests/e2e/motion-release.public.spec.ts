@@ -78,5 +78,10 @@ test("all languages work on narrow screens with reduced motion", async ({
 });
 
  await page.setViewportSize({width:1440,height:960});await page.goto('/tr');
+});
+
+ await page.setViewportSize({width:390,height:844});await page.goto('/tr');
+  await page.setViewportSize({width,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
 });
