@@ -1,5 +1,6 @@
 import type { ApiDeployment } from "../../api/client";
 export const attemptCancelled = (row: Row) => ["cancelled", "cancelled-by-user"].includes(row.latest_build?.status ?? "");
+export const attemptFailed = (row: Row) => ["failed", "error"].includes(row.latest_build?.status ?? "");
 export const queueTime = (row: Row) => row.latest_build?.finishedAt ?? row.latest_build?.createdAt ?? (attemptCancelled(row) ? null : row.last_deployed_at ?? row.created_at);
 const rank = (row: Row) => !attemptActive(row) ? 2 : row.status === "QUEUED" ? 1 : 0;
 export function queueRows<T extends Row>(rows: T[]): T[] {

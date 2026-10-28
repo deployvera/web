@@ -157,24 +157,30 @@ export default function PanelTour() {
           style={target}
         />
       ) : (
+        <div aria-hidden="true" className="fixed inset-0 bg-black/65" />
       )}
       <section
+        className="panel-modal-surface fixed rounded-2xl border border-panel-border bg-panel-card p-5 text-fg shadow-2xl"
         style={{ top: tooltipTop, left: tooltipLeft, width: tooltipWidth }}
       >
         <div className="flex items-center justify-between gap-3">
+          <button type="button" onClick={close} aria-label={t("tour.skip")} className="rounded-full p-1 text-panel-muted hover:bg-panel-hover hover:text-fg">
             <X size={17} />
           </button>
         </div>
         <h2 className="mt-4 text-lg font-semibold">{t(current.title)}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-panel-muted">{t(current.body)}</p>
         <div className="mt-5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setStep((value) => Math.max(0, value - 1))}
             disabled={step === 0}
+            className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-xs font-medium text-panel-muted hover:bg-panel-hover disabled:pointer-events-none disabled:opacity-35"
           >
             <ArrowLeft size={14} /> {t("tour.back")}
           </button>
           <div className="flex items-center gap-2">
+            <button type="button" onClick={close} className="rounded-full px-3 py-2 text-xs font-medium text-panel-muted hover:bg-panel-hover hover:text-fg">
               {t("tour.skip")}
             </button>
             <button

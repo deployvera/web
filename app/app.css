@@ -192,8 +192,10 @@ html {
   .otp-filled {
     animation: none;
   }
-  }
 }
 
-}
 
+
+/* Common popup surfaces for confirmation, security and feedback flows. */
+.panel-menu-surface {border-radius:14px;border-color:var(--color-line);box-shadow:inset 0 1px 0 #ffffff16,0 12px 40px #0002;}
+@media (prefers-reduced-transparency:reduce) {.panel-modal-surface {background:var(--color-panel-card);backdrop-filter:none;-webkit-backdrop-filter:none;}}

@@ -1,3 +1,4 @@
+import { confirmAction, promptAction } from "../../components/confirmation-dialog";
 import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/service-detail";
@@ -37,6 +38,7 @@ export default function ServiceDetail() {
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
   const [dangerReauth, setDangerReauth] = useState<"cancel" | "delete" | null>(null);
 
+    if (!(await confirmAction(t("svc.cancelConfirm")))) return;
     setDangerReauth("cancel");
   };
 
@@ -48,6 +50,7 @@ export default function ServiceDetail() {
   };
 
   const remove = async () => {
+    const confirmation = (await promptAction(t("svc.deleteConfirm")));
     if (confirmation !== "DELETE") return;
     setDangerReauth("delete");
   };

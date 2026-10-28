@@ -43,6 +43,7 @@ export function DatabaseReauthDialog({
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onKeyDown={e=>{if(e.key==="Escape"&&!busy){e.preventDefault();onClose()}if(e.key==="Tab"){const items=[...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href]")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
+      <div className="panel-modal-surface w-full max-w-sm rounded-2xl border border-panel-border bg-panel-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
             <div>

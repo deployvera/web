@@ -1,3 +1,4 @@
+import { confirmAction } from "../../components/confirmation-dialog";
 import { InternalEndpoint } from "../internal-endpoint";
 import { ManagedDatabaseLogs } from "./database-logs";
 import { CompassAccess } from "./compass-access";
@@ -101,6 +102,7 @@ export default function Databases() {
   };
 
   const remove = async (id: string) => {
+    if (!(await confirmAction(t("svc.deleteDatabaseConfirm")))) return;
     setBusy(`${id}:delete`); setError(null);
     try { await api.deleteManagedDatabase(id); await state.reload(); }
     catch (caught) { setError(apiMessage(caught)); }

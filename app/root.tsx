@@ -1,3 +1,4 @@
+import { ConfirmationProvider } from "./components/confirmation-dialog";
 import {brandAssets} from "./components/brand-assets";
 import {
   isRouteErrorResponse,
@@ -171,6 +172,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <PreferencesProvider initialLang={lang} initialTheme={theme} dictionary={data?.dictionary}>
+          <ConfirmationProvider>{data?.publication.comingSoon ? <ComingSoon /> : children}</ConfirmationProvider>
         </PreferencesProvider>
         <ScrollRestoration />
         <Scripts />

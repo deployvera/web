@@ -1,3 +1,4 @@
+import { confirmAction } from "../../components/confirmation-dialog";
 import type { Route } from "./+types/git-connections";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, databaseReauthIntent, type GitHubStatus, type GitLabStatus } from "../../api/client";
@@ -138,6 +139,7 @@ export default function GitConnections() {
     const gitea = state.data;
     if (!gitea || !gitea.configured || !gitea.connectorAllowed || giteaOAuthBusy) return;
     const legacy = !gitea.supportsGranularScopes;
+    if (legacy && !(gitea.legacyOAuthAvailable && (await confirmAction(t("dp.giteaLegacyOAuthConfirm"))))) return;
     setGiteaOAuthBusy(true);
     setError(null);
     try {
@@ -170,9 +172,11 @@ export default function GitConnections() {
 
       <div className="space-y-4">
         <AsyncSection state={githubState}>
+            if ((await confirmAction(t("dp.githubDisconnectConfirm")))) setDisconnectProvider("github");
           }} />}
         </AsyncSection>
         <AsyncSection state={gitlabState}>
+            if ((await confirmAction(t("dp.gitlabDisconnectConfirm")))) setDisconnectProvider("gitlab");
           }} />}
         </AsyncSection>
       </div>
