@@ -6,5 +6,6 @@ test('running jobs precede FIFO queued jobs; cancellation retains its own outcom
  const jobs=[row('later','QUEUED','2026-10-27'),cancelled,row('running','BUILDING','2026-10-28'),row('earlier','QUEUED','2026-10-26')];
  assert.deepEqual(queueRows(jobs).map(x=>x.id),['running','earlier','later','cancelled']);
  assert.equal(attemptCancelled(cancelled),true);assert.equal(attemptActive(cancelled),false);
+ assert.equal(queueTime({...cancelled,latest_build:{status:'cancelled',createdAt:null,finishedAt:null}}),null,'missing cancellation time must not fall back to the publication date');
  assert.equal(queueTime(cancelled),'2026-10-28T10:00:00Z');assert.equal(cancelled.last_deployed_at,'2026-10-01');
 });

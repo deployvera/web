@@ -248,6 +248,7 @@ export function BuildsSection({
   // fark edebilmek için commit geçmişini de aralıklı tazele.
   usePolling(() => void commitsState.refresh(), 60000, Boolean(onDeployCommit));
   const latestCommit = commitsState.data?.[0];
+  const activeBuild = page === 0 ? state.data?.find(build => RUNNING.has(build.status)) : undefined;
   const latestSuccessfulBuild = freshness.data?.deployed;
   const latestIsDeployed = freshness.data?.state === "current";
   const behind = freshness.data?.state === "behind";
@@ -282,16 +283,20 @@ export function BuildsSection({
       <p className="mt-1 text-xs text-panel-muted">
       </p>
 
+      {onDeployCommit && latestCommit && (latestSuccessfulBuild || activeBuild) && (
           <div className="flex min-w-0 items-start gap-2.5">
             {latestIsDeployed ? (
             ) : (
             )}
             <div className="min-w-0">
+                {activeBuild ? pick(activeBuild.status === "queued" ? {tr:"Commit sırada; henüz yayına alınmadı.",en:"Commit queued; not published yet.",de:"Commit wartet; noch nicht veröffentlicht.",fr:"Commit en attente ; pas encore publié.",zh:"提交排队中，尚未发布。"} : {tr:"Commit derleniyor; henüz yayına alınmadı.",en:"Commit building; not published yet.",de:"Commit wird gebaut; noch nicht veröffentlicht.",fr:"Commit en construction ; pas encore publié.",zh:"提交构建中，尚未发布。"}) : latestIsDeployed ? t("dp.sourceUpToDate") : behind ? t("dp.sourceUpdateAvailable") : pick({tr:"Canlı sürüm farklı bir commit’te; dal yönünü kontrol edin.",en:"Live version uses a different commit; check the branch relationship.",de:"Live-Version auf anderem Commit; Branch-Verhältnis prüfen.",fr:"Version sur un autre commit ; vérifiez la branche.",zh:"线上版本使用不同提交，请检查分支关系。"})}
               </p>
               <p className="mt-1 truncate font-mono text-[11px] text-panel-muted" title={latestCommit.sha}>
+                {activeBuild ? (activeBuild.commit ?? "—").slice(0,7) : `${latestCommit.shortSha} · ${latestCommit.message}`}
               </p>
             </div>
           </div>
+          {!activeBuild && behind && (
             <button
               type="button"
               disabled={rollbackDisabled}
