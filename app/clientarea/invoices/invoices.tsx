@@ -184,6 +184,7 @@ export default function Invoices() {
                       <td className="px-5 py-4">
                         <StatusBadge status={badgeStatus(invoice.status)} />
                       </td>
+                      <td className="w-px whitespace-nowrap px-5 py-4 text-right">
                         {invoice.status === "UNPAID" ? (
                           <Link
                             to={`/clientarea/invoices/${invoice.id}/pay`}
@@ -193,6 +194,7 @@ export default function Invoices() {
                         ) : (
                           <Link
                             to={`/clientarea/invoices/${invoice.id}`}
+                            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-panel-border px-4 py-1.5 text-xs text-fg transition-colors hover:bg-panel-hover"
                           >
                             {t("iv.detail")}
                           </Link>

@@ -22,6 +22,7 @@ export function planPrice(plan: ApiPlan, period: "monthly" | "yearly", discountP
 
 const copy = {
   tr: {
+    regularPrice: "Liste fiyatı",
     monthlyEquivalent: "aylık karşılığı",
     trialScope: (count: number) => `${count} uygulama dağıtımı. Ayrı yayınlanan frontend ve API, ayrı uygulama kotası kullanır.`,
     trialPayment: "Kart gerekmez. Deneme sonrası devam faturası ödenmezse hizmet askıya alınır.",
@@ -29,6 +30,7 @@ const copy = {
     invoiceBeforePayment: "Sipariş oluşturmak ödeme almaz. Kesin toplamı ve uygulanmış indirimi sonraki adımda faturanda inceleyebilirsin.",
   },
   en: {
+    regularPrice: "List price",
     monthlyBilling: "Billed monthly.",
     monthlyEquivalent: "monthly equivalent",
     trialScope: (count: number) => `${count} application ${count === 1 ? "deployment" : "deployments"}. A separately deployed frontend and API each use an application slot.`,
@@ -37,6 +39,7 @@ const copy = {
     invoiceBeforePayment: "Creating an order does not charge you. Review the final total and applied discount on your invoice in the next step.",
   },
   de: {
+    regularPrice: "Listenpreis",
     monthlyBilling: "Monatliche Abrechnung.",
     monthlyEquivalent: "monatlicher Gegenwert",
     trialScope: (count: number) => `${count} Anwendungsbereitstellungen. Ein separat bereitgestelltes Frontend und eine API belegen jeweils einen Anwendungsplatz.`,
@@ -45,6 +48,7 @@ const copy = {
     invoiceBeforePayment: "Durch das Erstellen einer Bestellung wird keine Zahlung ausgelöst. Prüfen Sie im nächsten Schritt den Endbetrag und den angewendeten Rabatt auf Ihrer Rechnung.",
   },
   fr: {
+    regularPrice: "Prix catalogue",
     monthlyBilling: "Facturation mensuelle.",
     monthlyEquivalent: "équivalent mensuel",
     trialScope: (count: number) => `${count} déploiements d’applications. Un frontend et une API déployés séparément occupent chacun un emplacement d’application.`,
@@ -53,6 +57,7 @@ const copy = {
     invoiceBeforePayment: "Créer une commande ne déclenche aucun paiement. Consultez le montant final et la remise appliquée sur votre facture à l’étape suivante.",
   },
   zh: {
+    regularPrice: "目录价格",
     monthlyEquivalent: "月均价格",
     trialScope: (count: number) => `可部署 ${count} 个应用。独立部署的前端和 API 分别占用一个应用名额。`,
     trialPayment: "无需银行卡。试用结束后，如未支付续用账单，服务将被暂停。",

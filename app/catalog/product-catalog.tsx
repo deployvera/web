@@ -1,3 +1,4 @@
+import {FREE_PLAN_ID, freePlanCopy} from "../data/free-plan";
 import { useState } from "react";
 import type { Route } from "./+types/product-catalog";
 import PageShell from "../components/page-shell";
@@ -153,13 +154,18 @@ export default function ProductCatalog() {
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
 
+          <div className="mx-auto mt-12 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-4">
             {(state.data?.plans ?? []).map((plan, index) => {
               const price = planPrice(plan, period);
               const discounted = planPrice(plan, period, offerPercent);
+              const popular = plan.id === "container-standard";
+              const free=plan.id===FREE_PLAN_ID;
               const href = sessionUser ? `/clientarea/order?${query}` : `/register?${query}`;
                 <h2 className="pr-20 text-xl font-semibold text-fg">{pick(plan.name)}</h2>
                 <div className="mt-7">
+                  <span className="text-4xl font-medium tracking-[-0.05em] text-fg">{formatPrice(price.monthly, lang, plan.currency)}</span><span className="ml-1 text-sm text-fg-muted">{free ? "" : period === "yearly" ? terms.monthlyEquivalent : pick(copy.perMonth)}</span>
                 </div>
+                <p className="mt-2 text-xs leading-relaxed text-fg-subtle">{free ? freePlanCopy(lang).scope : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}</p>
               </article></Reveal>;
             })}
           </div>

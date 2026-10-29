@@ -31,3 +31,7 @@ test('trial context shares the priority region and secondary counts stay availab
  await priority.getByRole('button',{name:'İşlemleri incele'}).click();await expect(page.locator('#dashboard-attention-items')).toContainText('INV-1');
  await page.screenshot({path:'/tmp/deployvera-airy-after-dashboard.png'});
 });
+
+ const meshes:string[]=[];page.on('request',r=>{if(/\.glb(?:\?|$)/.test(r.url()))meshes.push(r.url());});
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
+});
