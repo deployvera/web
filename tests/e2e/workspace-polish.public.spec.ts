@@ -44,3 +44,20 @@ test('build history pages on the server instead of growing an unbounded list',as
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(card.getByRole('link')).toBeVisible();
  await page.screenshot({path:'/tmp/deployvera-client-glass-free-mobile.png'});
 });
+
+test('deployment filters retain search, mounted content and fetched data',async({page,baseURL})=>{
+ const user=await login(page,baseURL!);let reads=0;
+ const deployments=[{id:'filter-live',name:'Fixture live',service_id:'fixture-service',repo_url:null,branch:'main',status:'LIVE',created_at:'2026-10-01'},{id:'filter-building',name:'Fixture building',service_id:'fixture-service',repo_url:null,branch:'main',status:'BUILDING',created_at:'2026-10-01'}];
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;if(p.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});if(p.endsWith('/me'))return r.fulfill({json:{user}});if(p.endsWith('/deployments')||p.endsWith('/services'))reads++;return r.fulfill({json:p.endsWith('/deployments')?{deployments}:{services:[],invoices:[],tickets:[]}});});
+ await page.goto('/clientarea/deployments');const search=page.getByRole('searchbox');await search.fill('Fixture');
+ await search.evaluate(el=>el.setAttribute('data-retained-input','true'));const before=reads;
+ await page.locator('[data-tour="deployments-summary"] button').nth(1).click();await expect(page).toHaveURL(/status=live/);await expect(search).toHaveValue('Fixture');await expect(search).toHaveAttribute('data-retained-input','true');
+ await expect(page.locator('main').getByRole('heading',{name:'Fixture live',exact:true})).toBeVisible();await expect(page.locator('main').getByRole('heading',{name:'Fixture building',exact:true})).toHaveCount(0);
+ expect(reads).toBe(before);await page.goBack();await expect(page).not.toHaveURL(/status=/);await expect(search).toHaveValue('Fixture');expect(reads).toBe(before);
+});
+
+test('Git providers expose OAuth without requiring personal tokens',async({page,baseURL})=>{
+ const user=await login(page,baseURL!);
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/github/status')?{github:{configured:true,connected:false}}:p.endsWith('/gitlab/status')?{gitlab:{configured:true,connected:false}}:p.endsWith('/gitea/status')?{gitea:{connectorAllowed:false,configured:false}}:{deployments:[],services:[],invoices:[],tickets:[]}});});
+ await page.goto('/clientarea/settings/git-connections');await expect(page.getByRole('button',{name:'GitHub ile bağlan (OAuth)',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'GitLab ile bağlan (OAuth)',exact:true})).toBeVisible();await expect(page.getByText('Token veya geliştirici uygulaması oluşturmanız gerekmez.',{exact:false}).first()).toBeVisible();await expect(page.getByRole('heading',{name:'Gitea',exact:true})).toHaveCount(0);
+});

@@ -56,6 +56,7 @@ export default function Deployments() {
     const params = new URLSearchParams(searchParams);
     if (next === "all") params.delete("status");
     else params.set("status", next);
+    setSearchParams(params, { preventScrollReset: true });
   };
 
   const refresh = useCallback(async () => {

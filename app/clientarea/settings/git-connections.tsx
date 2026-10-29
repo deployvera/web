@@ -78,6 +78,7 @@ function OAuthConnectionCard({
         )}
         <div className="flex flex-wrap gap-2">
           {!status.connected ? (
+              {busy ? pick({ tr: "Bağlanıyor…", en: "Connecting…", zh: "正在连接…", de: "Verbindung wird hergestellt…", fr: "Connexion…" }) : pick({ tr: `${name} ile bağlan (OAuth)`, en: `Connect ${name} (OAuth)`, zh: `通过 OAuth 连接 ${name}`, de: `${name} verbinden (OAuth)`, fr: `Connecter ${name} (OAuth)` })}
             </button>
           ) : (
               <GitBranch size={15} />
@@ -85,6 +86,7 @@ function OAuthConnectionCard({
             </button>
           )}
         </div>
+        {!status.connected && <p className="text-xs leading-relaxed text-panel-muted">{pick({ tr: "Token veya geliştirici uygulaması oluşturmanız gerekmez. Git sağlayıcınızın izin ekranından bağlantıyı onaylayın.", en: "You do not need to create a token or developer app. Approve the connection on your Git provider’s authorization screen.", de: "Sie müssen weder Token noch Entwickler-App erstellen. Bestätigen Sie die Verbindung beim Git-Anbieter.", fr: "Aucun jeton ni application développeur à créer. Autorisez la connexion auprès de votre fournisseur Git.", zh: "无需自行创建令牌或开发者应用。在 Git 提供商的授权页面确认连接即可。" })}</p>}
         {status.connected && <p className="text-xs leading-relaxed text-panel-muted">{pick({ tr: "Bağlantıyı kesmek kayıtlı OAuth yetkisini kaldırır; mevcut dağıtım kayıtları silinmez.", en: "Disconnecting revokes the saved OAuth connection; existing deployments are not deleted.", zh: "断开连接会移除已保存的 OAuth 授权；不会删除现有部署。", de: "Beim Trennen wird die gespeicherte OAuth-Verbindung entfernt; bestehende Bereitstellungen bleiben erhalten.", fr: "La déconnexion supprime l’autorisation OAuth enregistrée ; les déploiements existants ne sont pas supprimés." })}</p>}
       </div>
     </Card>
