@@ -1244,6 +1244,7 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
+  deployments: AdminDeployment[];
   invoices: AdminInvoice[];
   payments: AdminPayment[];
   payment_attempts: AdminPaymentAttempt[];
@@ -1367,6 +1368,8 @@ export const databaseReauthIntent = {
 export const api = {
   health: () => request<{ status: string; timestamp: string }>("/health"),
 
+  measurementConsent:()=>request<{choice:"accepted"|"necessary"|"rejected"|null;policyVersion:string|null}>("/measurement/consent",{auth:true}),
+  saveMeasurementConsent:(choice:"accepted"|"necessary"|"rejected")=>request("/measurement/consent",{method:"PUT",auth:true,body:{choice}}),
   recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
     request<Record<string, never>>(
       authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",

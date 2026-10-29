@@ -28,6 +28,7 @@ import {
 import { PreferencesProvider, usePreferences } from "./i18n/context";
 import PageShell from "./components/page-shell";
 import MarketingMeasurement from "./marketing/analytics";
+import MeasurementChoicePanel from "./marketing/measurement-choice";
 import ComingSoon from "./publication/coming-soon";
 import { NOINDEX, publicationFor } from "./publication/publication.server";
 

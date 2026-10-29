@@ -1,3 +1,5 @@
+import CurrencySelect from "../components/currency-select";
+import {currencyForLanguage,type BillingCurrency} from "../data/currency";
 import {FREE_PLAN_ID, freePlanCopy} from "../data/free-plan";
 import { useState } from "react";
 import type { Route } from "./+types/product-catalog";
@@ -123,11 +125,14 @@ export default function ProductCatalog() {
   const { pick, lang } = usePreferences();
   const sessionUser = useSessionHint();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  const [currency,setCurrency]=useState<BillingCurrency>(currencyForLanguage(lang));
   const productValid = validProduct(product);
   const categoryId = productValid ? CATEGORY_BY_SLUG[product] : "container";
   const category = PRODUCT_CATEGORIES.find((item) => item.id === categoryId) as ProductCategory;
   const Icon = ICON_BY_CATEGORY[categoryId as keyof typeof ICON_BY_CATEGORY];
   const state = useApi(
+    () => api.plans({ category: categoryId, includeUnavailable: true, currency }),
+    [categoryId, lang, currency],
   );
   const offer = state.data?.founderOffer;
   const terms = offerCopy(lang);
@@ -160,6 +165,7 @@ export default function ProductCatalog() {
               const discounted = planPrice(plan, period, offerPercent);
               const popular = plan.id === "container-standard";
               const free=plan.id===FREE_PLAN_ID;
+              const query = `category=${categoryId}&plan=${plan.id}&period=${period}&currency=${currency}`;
               const href = sessionUser ? `/clientarea/order?${query}` : `/register?${query}`;
                 <h2 className="pr-20 text-xl font-semibold text-fg">{pick(plan.name)}</h2>
                 <div className="mt-7">

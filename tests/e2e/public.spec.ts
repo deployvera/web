@@ -24,6 +24,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", "rejected"));
 });
 
+test("20 adımlı birinci taraf ürün ölçümü yalnızca açık kabulden sonra çalışır", async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem("deployvera_measurement_consent"));
   let journeyBody: unknown;
   await page.route("**/api/measurement/journey", async (route) => {
@@ -31,6 +32,9 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({ json: {} });
   });
   await page.goto("/login");
+  await expect(page.getByRole("complementary", { name: "Ölçüm tercihi" })).toBeVisible();
+  expect(journeyBody).toBeUndefined();
+  await page.getByRole("button",{name:"Kabul et",exact:true}).click();
   await expect.poll(() => journeyBody).toMatchObject({ step: "sign_in", state: "entered", consent: true });
 });
 
@@ -42,7 +46,10 @@ test("reset-password measurement never exposes its token and the reset flow stil
   });
 
   await page.goto("/tr?utm_source=test&token=safe-route-sentinel#fragment");
+  await expect(page.locator('script[data-deployvera-measurement]')).toHaveCount(0);
+  expect(googleRequests).toHaveLength(0);
 
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("deployvera_attribution"))).not.toBeNull();
   const requestsBeforeReset = googleRequests.length;
   let resetBody: unknown;
   await page.route("**/api/reset-password", async (route) => {
@@ -262,7 +269,6 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await flow.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
-
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);

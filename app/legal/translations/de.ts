@@ -99,6 +99,7 @@ export default {
  ],
  "cookie-policy": [
   s("1. Was ist ein Cookie?", ["Cookies sind kleine Textdateien, die besuchte Websites auf Ihrem Gerät speichern. Sie erhalten Sitzungen und merken sich Einstellungen."]),
+  s("4. Einstellungen und Speicherung", ["Nur notwendige oder Ablehnen deaktiviert optionale Messung ohne den Panelzugang zu sperren. Die Auswahl kann über Cookie-Einstellungen im Footer geändert oder widerrufen werden. Wer notwendige Sitzungscookies im Browser blockiert, kann die Anmeldung verhindern. Angemeldet bleiben wird separat im Login gewählt.", "Die Auswahl bleibt unter deployvera_measurement_consent im localStorage bis zur Änderung oder Löschung. Mit Einwilligung bleibt eine Sitzungskennung bei30 Minuten Inaktivität im sessionStorage. Messereignisse älter als180 Tage werden regelmäßig entfernt. Sitzungs-, Sprach- und Theme-Einstellungen sind davon getrennt."]),
  ],
  "sla": [
   s("1. Verfügbarkeitsziel", ["Für Netzwerk- und Serverinfrastruktur wird eine monatliche Verfügbarkeit von 99,9 % angestrebt. Dies ist keine Gutschrift- oder unterbrechungsfreie Betriebsgarantie; ein verbindliches SLA gilt nur, wenn es in der Bestellübersicht gesondert und ausdrücklich angeboten wird."]),

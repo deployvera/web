@@ -99,6 +99,7 @@ export default {
  ],
  "cookie-policy": [
   s("1. What Is a Cookie?", ["Cookies are small text files saved on your device by websites you visit. They maintain sessions and remember preferences."]),
+  s("4. Managing preferences and retention", ["Essential only or Reject disables optional measurement without blocking panel access. You can change or withdraw your choice using Cookie preferences in the footer. Separately blocking essential session cookies in your browser may prevent sign-in. Remember me is managed separately in the sign-in form.", "Your choice remains in localStorage under deployvera_measurement_consent until changed or cleared. With permission, a journey session ID is held in sessionStorage with a 30-minute inactivity window. Measurement events older than180 days are periodically removed. Session cookies and language/theme preferences are separate from optional measurement."]),
  ],
  "sla": [
   s("1. Availability Target", ["The monthly availability target for network and server infrastructure is 99.9%. This is not a service credit or uninterrupted-operation guarantee; a binding SLA applies only if separately and expressly offered in the order summary."]),

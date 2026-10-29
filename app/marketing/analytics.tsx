@@ -1,3 +1,7 @@
+import {useSessionHint} from "../api/auth";
+import {purgeOptionalMeasurementStorage,readMeasurementChoice} from "./consent";
+import {measurementAllowed, MEASUREMENT_CONSENT_EVENT} from "./consent";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import {
   api,
@@ -30,11 +34,13 @@ export function readAttribution(): Attribution {
 }
 
 export function trackMarketingEvent(name: string, params: Record<string, unknown> = {}) {
+  if (!measurementAllowed() || !allowsThirdPartyMeasurement(window.location.pathname)) return;
   window.gtag?.("event", name, params);
 }
 
 /** Kritik ürün düğmeleri serbest tıklama verisi yerine bu izinli aşamaları yollar. */
 export function trackJourney(step: ProductJourneyStep, state: ProductJourneyState) {
+  if (typeof window === "undefined" || !measurementAllowed()) return;
   window.dispatchEvent(new CustomEvent<JourneyDetail>("deployvera:journey", {
     detail: { step, state },
   }));
@@ -73,6 +79,7 @@ function journeySessionId() {
 }
 
 async function sendJourney(step: ProductJourneyStep, state: ProductJourneyState, durationMs?: number) {
+  if(!measurementAllowed())return;
   const sessionId = journeySessionId();
   try {
     await api.recordJourneyEvent({
@@ -88,15 +95,20 @@ async function sendJourney(step: ProductJourneyStep, state: ProductJourneyState,
   }
 }
 
-
 export default function MarketingMeasurement() {
+  const session=useSessionHint();
   const location = useLocation();
+  const [allowed,setAllowed]=useState(false);
+  useEffect(()=>{const sync=()=>{const enabled=measurementAllowed();if(!enabled)purgeOptionalMeasurementStorage();setAllowed(enabled);};sync();window.addEventListener(MEASUREMENT_CONSENT_EVENT,sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener(MEASUREMENT_CONSENT_EVENT,sync);window.removeEventListener("storage",sync);};},[]);
+  useEffect(()=>{
+   sync();window.addEventListener(MEASUREMENT_CONSENT_EVENT,sync);return()=>window.removeEventListener(MEASUREMENT_CONSENT_EVENT,sync);
   const active = useRef<{ step: ProductJourneyStep; enteredAt: number } | null>(null);
 
   useEffect(() => {
     }
 
   useEffect(() => {
+    if(!allowed){active.current=null;return;}
     const step = routeStep(location.pathname);
     const now = performance.now();
     if (active.current) {
@@ -104,8 +116,10 @@ export default function MarketingMeasurement() {
     }
     active.current = step ? { step, enteredAt: now } : null;
     if (step) void sendJourney(step, "entered");
+  }, [location.pathname,allowed]);
 
   useEffect(() => {
+    if(!allowed)return;
     const onJourney = (event: Event) => {
       const { step, state } = (event as CustomEvent<JourneyDetail>).detail;
       void sendJourney(step, state);
@@ -119,6 +133,7 @@ export default function MarketingMeasurement() {
     localStorage.setItem(LAST_VISIT_KEY, String(Date.now()));
 
     return () => window.removeEventListener("deployvera:journey", onJourney);
+  }, [allowed]);
 
   return null;
 }

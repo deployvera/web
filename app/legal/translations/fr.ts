@@ -99,6 +99,7 @@ export default {
  ],
  "cookie-policy": [
   s("1. Qu’est-ce qu’un cookie ?", ["Les cookies sont de petits fichiers texte enregistrés sur votre appareil par les sites visités. Ils maintiennent les sessions et mémorisent les préférences."]),
+  s("4. Préférences et conservation", ["Nécessaires seulement ou Refuser désactive la mesure facultative sans bloquer le panel. Le choix peut être modifié ou retiré dans les préférences du pied de page. Bloquer séparément les cookies de session nécessaires dans le navigateur peut empêcher la connexion. Se souvenir de moi est choisi séparément au login.", "Le choix reste dans localStorage sous deployvera_measurement_consent jusqu’à modification ou suppression. Avec accord, un identifiant de parcours est conservé dans sessionStorage avec une inactivité de30 minutes. Les événements de mesure de plus de180 jours sont régulièrement supprimés. Session, langue et thème sont séparés de cette mesure."]),
  ],
  "sla": [
   s("1. Objectif de disponibilité", ["L’infrastructure réseau et serveur vise une disponibilité mensuelle de 99,9 %. Il ne s’agit ni d’un crédit de service ni d’une garantie de fonctionnement ininterrompu ; un SLA contraignant ne s’applique que s’il est proposé séparément et explicitement dans le récapitulatif de commande."]),

@@ -162,6 +162,8 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.quotaExceeded" };
     case "BUILD_IN_PROGRESS":
       return { key: "err.buildInProgress" };
+    case "SERVICE_STATE_CHANGED":
+      return {key:"err.serviceStateChanged"};
     case "SERVICE_INACTIVE":
       return { key: "err.serviceInactive" };
     case "SERVICE_SUSPENDED":

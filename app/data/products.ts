@@ -107,6 +107,11 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       "连接 Git，我们来部署", "Connect Git, wir setzen ein", "Branchez Git, nous déployons",
     ),
     description: L(
+      "Git deponuzu bağlayın, Docker uygulamanızı yayınlayın. Derleme ve çalışma durumunu tek panelden izleyin; CPU, RAM ve disk limitlerini baştan görün.",
+      "Connect your Git repository and deploy your Docker app. Follow builds and runtime status in one panel, with clear CPU, RAM and disk limits.",
+      "连接Git仓库并发布Docker应用。在同一控制台查看构建和运行状态，提前了解CPU、内存和磁盘配额。",
+      "Git-Repository verbinden und Docker-App veröffentlichen. Builds und Laufzeitstatus in einem Panel verfolgen, mit klaren CPU-, RAM- und Speicherlimits.",
+      "Connectez votre dépôt Git et déployez votre application Docker. Suivez builds et exécution dans un seul panel, avec des limites CPU, RAM et disque claires.",
     ),
     highlight: L(
       "Sunucu kurmak istemiyorsanız doğru yer burası.",
