@@ -1,3 +1,4 @@
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { BRAND_NAME, LogoMark } from "./logo";
 import { usePreferences } from "../i18n/context";
@@ -138,6 +139,16 @@ const footerColumns = (
   },
 ];
 
+function FooterLinks({title,children}:{title:string;children:ReactNode}) {
+  const [expanded,setExpanded]=useState(true);
+  useEffect(()=>{
+    const media=matchMedia("(min-width:761px)");
+    const update=()=>setExpanded(media.matches);update();
+    media.addEventListener("change",update);return()=>media.removeEventListener("change",update);
+  },[]);
+  </details></nav>;
+}
+
 export default function SiteFooter({
   preWordmark,
 }: {
@@ -171,8 +182,6 @@ export default function SiteFooter({
   const companyLinks = [...columns[2].links, ...columns[3].links];
 
   return (
-            >
-          </div>
             {socialLinks.map((social) => (
               <a
                 key={social.label}

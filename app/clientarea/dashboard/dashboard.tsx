@@ -96,6 +96,9 @@ export default function Dashboard() {
   const openTickets = tickets.filter((ticket) => ticket.status !== "CLOSED");
   const waitingForCustomer = tickets.filter((ticket) => ticket.status === "WAITING_CUSTOMER");
   const quota = active.reduce((total, service) => total + service.app_quota, 0);
+  const pendingActions = failed.length + (internalMode ? 0 : unpaid.length) + waitingForCustomer.length;
+  const trialAttention = !internalMode && trialService && trialService.status !== "ACTIVE" && unpaid.length === 0;
+  const actionCount = pendingActions + (trialAttention ? 1 : 0);
   const healthLoading =
     (deploymentsState.loading && deploymentsState.data === undefined) ||
     (!internalMode && invoicesState.loading && invoicesState.data === undefined) ||
@@ -214,6 +217,7 @@ export default function Dashboard() {
 
       <Card
         data-tour="health"
+        data-testid="dashboard-priority"
         className={`p-5 ${
           healthLoading
         }`}
@@ -250,6 +254,7 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
+          {!healthLoading && pendingActions > 0 && (
             <button
               type="button"
               onClick={() => setActionsOpen((value) => !value)}
@@ -261,6 +266,35 @@ export default function Dashboard() {
           )}
         </div>
 
+      {!internalMode && trialService && (
+        <div
+          className={
+            trialService.status === "ACTIVE"
+              ? "dashboard-trial-context flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+              : "dashboard-trial-context flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          }
+        >
+          <div className="flex items-start gap-3">
+            <Clock
+              size={18}
+            />
+            <p className="text-sm text-fg">
+              {trialService.status === "ACTIVE"
+                ? t("panel.trialActive", { days: Math.max(0, trialDaysLeft ?? 0) })
+            </p>
+          </div>
+          <Link
+            to="/clientarea/invoices"
+            className={
+              trialService.status === "ACTIVE"
+            }
+          >
+            {t("dp.payNow")}
+          </Link>
+        </div>
+      )}
+
+        {actionsOpen && pendingActions > 0 && (
           <div
             id="dashboard-attention-items"
             aria-label={t("panel.attentionList")}
@@ -312,6 +346,7 @@ export default function Dashboard() {
         <DashboardSkeleton />
       ) : (
               </div>
+
 
               <section data-tour="services">
                 <div className="flex items-center justify-between">

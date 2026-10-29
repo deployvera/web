@@ -11,3 +11,6 @@
 /test-results/
 
 .idea/
+
+# Local neural 3D authoring intermediates; only reviewed GLB exports belong in Git.
+/artifacts/veyra-3d/
