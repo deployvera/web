@@ -76,8 +76,8 @@ export default function ServiceDetail() {
 
               />
 
-              {container && (
                   )}
+
 
 
                     </div>
