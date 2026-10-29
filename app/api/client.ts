@@ -874,6 +874,11 @@ export type ApiEnvVar = {
 };
 
 export type ResourceUsagePoint = { at: string | null; cpuPercent: number | null; memoryMb: number | null };
+export type CustomerResourceReport = {
+ range:string;intervalMinutes:number;latestAt:string|null;stale:boolean;cpuCount:number|null;
+ services:Array<{id:string;label:string|null;cpuLimit:number|null;memoryLimitMb:number|null;status:string}>;
+ resources:Array<{id:string;serviceId:string;name:string;kind:string;status:string;current:ResourceUsagePoint;timeline:ResourceUsagePoint[];averageCpuPercent:number|null;averageMemoryMb:number|null;peakCpuPercent:number|null;peakMemoryMb:number|null}>;
+};
 export type ResourceUsageReport = {
   range: string; intervalMinutes: number; latestAt: string | null; stale: boolean; systemName: string; cpuCount: number | null;
   host: ResourceUsagePoint & { totalMemoryMb: number | null; swapUsedMb: number | null; load: Array<number | null> };
@@ -1244,11 +1249,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-  deployments: AdminDeployment[];
-  invoices: AdminInvoice[];
-  payments: AdminPayment[];
-  payment_attempts: AdminPaymentAttempt[];
-  logins: AdminLoginEvent[];
   tickets: AdminCustomerTicket[];
 };
 
@@ -1847,6 +1847,7 @@ export const api = {
       unlock: true,
     }),
 
+  resourceUsage: (range="24h") => request<{report:CustomerResourceReport}>(`/resource-usage?range=${encodeURIComponent(range)}`,{auth:true}),
   adminResourceUsage: (range: string) => request<{report:ResourceUsageReport}>(`/admin/resource-usage?range=${encodeURIComponent(range)}`, { auth:true, unlock:true }),
 
   deploymentBuildSettings: (id: string) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { auth: true, unlock: true }),
