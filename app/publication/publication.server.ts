@@ -23,6 +23,9 @@ export function publicationFor(
     "/robots.txt",
     "/sitemap.xml",
     "/llms.txt",
+    "/llms-full.txt",
+    "/docs/llms.txt",
+    "/docs/platform.json",
     "/__manifest",
   ].includes(pathname);
   const query = new URLSearchParams(url.search);

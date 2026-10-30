@@ -1,0 +1,520 @@
+export type DocLanguage = "tr" | "en";
+export type DocSection = {id:string;title:string;body:string[];items?:string[];code?:string};
+export type DocPage = {slug:string;title:string;summary:string;sections:DocSection[]};
+export const documentation: Record<DocLanguage, DocPage[]> = {
+  "tr": [
+    {
+      "slug": "overview",
+      "title": "DeployVera teknik dokümantasyonu",
+      "summary": "Bir uygulamayı yayına almadan önce kapsamı, sınırları ve veri davranışını doğrulayın.",
+      "sections": [
+        {
+          "id": "scope",
+          "title": "Ücretin kapsamı",
+          "body": [
+            "Web uygulaması veya HTTP API, hizmetinizin uygulama kotasını ve ortak CPU/RAM/disk havuzunu kullanır. API barındırma için ayrı bir ürün almanız gerekmez.",
+          ]
+        },
+        {
+          "id": "sleep",
+          "title": "Hareketsizlikte uyku",
+          "body": [
+            "Mevcut ürün çalışan Docker konteynerleri kullanır; trafik gelmediğinde otomatik uyutma veya sıfıra ölçekleme uygulanmaz. Kullanıcının durdurması, hizmetin askıya alınması, bakım veya uygulama hatası farklı durumlardır."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Yeniden dağıtımda veri",
+          "body": [
+            "Uygulamanın geçici dosya sistemi kalıcı depolama değildir. Kalıcı volume ile eşleşen yollar ve ayrı yönetilen veritabanının verileri, normal uygulama yeniden dağıtımından bağımsızdır. Silme, veri taşıma ve veritabanı yeniden oluşturma farklı işlemlerdir."
+          ]
+        },
+        {
+          "id": "backup",
+          "title": "Yedek ve geri yükleme",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "quickstart",
+      "summary": "Git deposundan çalışan bir API veya web uygulamasına.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Depoyu hazırla",
+          "body": [
+            "Derlenecek dalı, Dockerfile veya otomatik derleme yöntemini ve uygulamanın dinlediği portu belirleyin. Sunucu `0.0.0.0` üzerinde dinlemelidir; yalnız `localhost` üzerinde dinleyen süreç proxy tarafından erişilemez."
+          ]
+        },
+        {
+          "id": "create",
+          "title": "Panelde oluştur",
+          "body": [],
+          "items": [
+            "Etkin hizmeti seçin; uygulama kotasını kontrol edin.",
+            "Derleme yöntemini, portu ve gerekli ortam değişkenlerini girin.",
+            "Dağıtımı başlatın; derleme loglarını, ardından çalışma durumunu izleyin."
+          ]
+        },
+        {
+          "id": "python",
+          "title": "Python API örneği",
+          "body": [
+            "Bu örnekte panelde uygulama portu 8000 olmalıdır. Modül yolunu kendi projenize göre değiştirin."
+          ],
+          "code": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+        },
+        {
+          "id": "verify",
+          "title": "Canlı sürümü doğrula",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "plans-and-databases",
+      "title": "Paketler ve PostgreSQL",
+      "sections": [
+        {
+          "id": "plans",
+          "title": "Kaynaklar hizmet içinde paylaşılır",
+          "body": [
+            "Aynı hizmetteki uygulamalar ve bağlı yönetilen veritabanları ortak CPU/RAM/disk sınırını paylaşır. Her uygulamaya ayrı ayrı paket kadar kaynak ayrıldığını varsaymayın.",
+          ]
+        },
+        {
+          "id": "postgres",
+          "title": "Yönetilen PostgreSQL",
+          "body": [
+            "Veritabanının iç ağ uç noktasını ve bağlantı bilgilerini panelden alın. Uygulama ile veritabanını aynı hizmetin özel ağına bağlayın. `DATABASE_URL` değerini uygulamanın gerçek çalışma ortamına ekleyin; depoya yazmayın."
+          ]
+        },
+        {
+          "id": "separate",
+          "title": "API ile veritabanı ayrı kaynaklardır",
+          "body": [
+            "Bir API uygulaması uygulama kotasından bir yer kullanır. Yönetilen veritabanı ayrı kotadan sayılır. Veritabanını uygulama imajının içine kurmak, yönetilen veritabanı oluşturmakla aynı kurulum değildir. Kaynak, depolama ve yedekleme sorumlulukları farklılaşır."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "persistence",
+      "title": "Kalıcı veri ve yeniden dağıtım",
+      "summary": "Hangi veri imajda, hangi veri kalıcı depoda?",
+      "sections": [
+        {
+          "id": "layers",
+          "title": "Üç depolama türü",
+          "body": [],
+          "items": [
+            "Depodaki dosya: build sırasında imaja alınan sürümlü içerik.",
+            "Konteynerin yazılabilir katmanı: çalışma sırasında oluşan ve yeni konteynerle kaybolabilen geçici dosyalar.",
+            "Kalıcı volume / veritabanı: imajdan bağımsız veri; normal yeniden dağıtımda korunur."
+          ]
+        },
+        {
+          "id": "paths",
+          "title": "Doğru dizini kullanın",
+          "body": [
+            "Dosya yüklemeleri, SQLite verisi veya üretilen modeller için gerçek kalıcı mount yolunu doğrulayın. Bir klasöre storage adını vermek onu kalıcı yapmaz.",
+            "Bir volume imajdaki bir dizinin üzerine bağlanırsa, yeni commit ile o dizine eklenen dosyalar mount’un arkasında kalabilir. Veri aktarım dosyasının çalışan konteynerde gerçekten bulunduğunu kontrol edin."
+          ]
+        },
+        {
+          "id": "database",
+          "title": "PostgreSQL kalıcılığı",
+          "body": [
+            "Ayrı yönetilen PostgreSQL’in veri volume’ü uygulama konteynerinden ayrıdır. Yalnız uygulamayı yeniden dağıtmak veritabanını sıfırlamaz. Veritabanı veya hizmet silme işlemlerinin veri silme etkisi olabilir; silme ile yeniden dağıtımı karıştırmayın."
+          ]
+        },
+        {
+          "id": "schema",
+          "title": "Şema değişiklikleri",
+          "body": [
+            "Kod dağıtımı veritabanı şemasını kendiliğinden uyumlu hâle getirmez. Uygulamanızın migration adımını ve geri dönüş uyumluluğunu ayrıca yönetin. Kalıcı veri ile bir defalık seed/import adımı aynı şey değildir."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "backups",
+      "title": "Yedekler, dışarı aktarma ve geri yükleme",
+      "summary": "Otomatik platform yedeğinin kapsamını doğru okuyun.",
+      "sections": [
+        {
+          "id": "operations",
+          "title": "Operasyonel yedekleme",
+          "body": [
+            "Platform işletiminde zamanlanmış yerel veritabanı yedeği ve şifreli dış kopya işleri vardır. Dış kopyalarda bütünlük kontrolü ve geri yükleme denemeleri işletim prosedürünün parçalarıdır.",
+            "Bu mekanizma, her müşteri veritabanının her an geri yüklenebilir olduğuna dair tek başına kanıt değildir. Güncel yedek kaydı, o veritabanının kapsama dâhil olması ve geri yükleme kanıtı ayrı ayrı doğrulanmalıdır."
+          ]
+        },
+        {
+          "id": "selfservice",
+          "title": "Paneldeki mevcut kapsam",
+          "body": [
+          ]
+        },
+        {
+          "id": "export",
+          "title": "Bağımsız mantıksal yedek",
+          "body": [
+            "PostgreSQL için pg_dump / pg_restore gibi veritabanının kendi araçları kullanılabilir. Bağlantı yetkisi ve erişilebilir ağ yolu gerekir; iç ağ adresinin internetten erişilebilir olduğunu varsaymayın.",
+            "Kendi uygulamanızın kritik verileri için bağımsız bir yedek politikası belirleyin. İmaj, commit veya başarılı deploy kaydı veritabanı yedeği değildir."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Geri yükleme isteğinde belirtin",
+          "body": [],
+          "items": [
+            "Hangi veritabanı ve hizmet?",
+            "Hangi yedek tarihi ve hedef zaman?",
+            "Mevcut verinin üzerine yazılacak mı, ayrı bir veritabanına mı dönülecek?",
+            "Uygulama şemasıyla uyumluluk ve doğrulama nasıl yapılacak?"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "operations",
+      "title": "Tek seferlik komutlar ve proje ayarları",
+      "summary": "Çalışan uygulamayla aynı ortamı kullanın.",
+      "sections": [
+        {
+          "id": "groups",
+          "title": "Proje ayarlarının düzeni",
+          "body": [],
+          "items": [
+            "Erişim ve güvenlik: proje ziyaretçi şifresi ve internet/iç ağ erişimi.",
+            "Dağıtım ayarları: depo, dal, hizmet, alan adı ve dağıtım işlemleri.",
+            "Teknik ayarlar: çalışma sürümü, port, derleme/başlatma komutları ve ortam değişkenleri."
+          ]
+        },
+        {
+          "id": "once",
+          "title": "Tek seferlik import / migration",
+          "body": [
+            "Bir veri aktarımını başlangıç komutuna eklemek her yeniden başlatmada tekrar çalışmasına yol açabilir. Tek seferlik iş için betiğin idempotent olup olmadığını ve doğru veritabanını hedeflediğini kontrol edin.",
+            "Aşağıdaki komut sunucu operatörüne aittir. Genel müşteri panelinde host Docker/SSH yetkisi bulunduğunu varsaymayın; kabuk erişiminiz yoksa destek üzerinden çalıştırılmasını isteyin."
+          ],
+          "code": "docker exec -w /app <uygulama_konteyneri> \\\n  python scripts/import_data.py /data/import.json"
+        },
+        {
+          "id": "runtime",
+          "title": "Çalışma ortamı önemlidir",
+          "body": [
+            "docker exec, entrypoint’in yalnız kendi alt sürecine aktardığı ortam değişkenlerini otomatik olarak devralmaz. Özellikle `DATABASE_URL` değerinin uygulamanın gerçek bağlantısıyla aynı olduğunu doğrulayın. Şifreleri komut geçmişine veya sohbetlere yazmak yerine mevcut güvenli çalışma yapılandırmasını kullanın."
+          ]
+        },
+        {
+          "id": "repeat",
+          "title": "Ne zaman tekrar gerekir?",
+          "body": [
+            "Aynı kalıcı veritabanı korunuyorsa, tamamlanmış tek seferlik import her deploy’da tekrarlanmaz. Yeni veri seti veya yeniden oluşturulmuş veritabanı tekrar aktarım gerektirebilir. Tekrar davranışını dosya adına göre değil betiğin insert/upsert mantığına göre değerlendirin."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-reference",
+      "title": "AI asistanları için referans",
+      "sections": [
+        {
+          "id": "sources",
+          "title": "Kaynak önceliği",
+          "body": [],
+          "items": [
+            "Güncel fiyat ve paket limiti: canlı /api/plans kataloğu.",
+            "Özellik kapsamı: bu dokümantasyon ve platform.json.",
+            "Belirli projenin durumu: kullanıcının yetkili paneli veya kimliği doğrulanmış API yanıtı.",
+            "Anlık erişim: status sayfası ve ilgili uygulamanın sağlık uç noktası."
+          ]
+        },
+        {
+          "id": "machine",
+          "title": "Makine tarafından okunabilen sürüm",
+          "body": [
+            "Her makalenin Markdown bağlantısı vardır. `/docs/platform.json` özellik kapsamını, `/docs/llms.txt` dizini, `/llms-full.txt` İngilizce teknik içeriğin tamamını verir. Metinler sunucuda oluşturulur; okumak için giriş veya JavaScript gerekmez."
+          ]
+        },
+        {
+          "id": "api",
+          "title": "API kapsamı",
+          "body": [
+            "Herkese açık ürün kataloğu GET https://api.deployvera.com/api/plans üzerinden okunabilir. Uygulama/API barındırma, DeployVera yönetim API’sine sınırsız erişim sağlamak anlamına gelmez.",
+          ]
+        },
+        {
+          "id": "limits",
+          "body": [
+          ]
+        }
+      ]
+    }
+  ],
+  "en": [
+    {
+      "slug": "overview",
+      "title": "DeployVera technical documentation",
+      "summary": "Verify scope, limits and data behaviour before moving an application.",
+      "sections": [
+        {
+          "id": "scope",
+          "title": "What the service price covers",
+          "body": [
+            "A web application or HTTP API uses an application slot and the service’s shared CPU, RAM and disk pool. API hosting does not require a separate product.",
+          ]
+        },
+        {
+          "id": "sleep",
+          "title": "Idle sleep",
+          "body": [
+            "Current deployments run Docker containers. There is no automatic traffic-based idle sleep or scale-to-zero feature. User stops, service suspension, maintenance and application failures are separate conditions."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Data across redeployments",
+          "body": [
+            "The application’s writable container layer is not persistent storage. Data on a correctly mounted persistent volume and in a separate managed database is independent of a normal application redeployment. Deletion, data migration and database recreation are different operations."
+          ]
+        },
+        {
+          "id": "backup",
+          "title": "Backups and restoration",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "quickstart",
+      "title": "Deploy your first application",
+      "summary": "From a Git repository to a running API or website.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Prepare the repository",
+          "body": [
+            "Choose the branch, Dockerfile or automatic build method, and listening port. Bind the HTTP server to `0.0.0.0`; a process listening only on localhost cannot be reached by the application proxy."
+          ]
+        },
+        {
+          "id": "create",
+          "title": "Create it in the panel",
+          "body": [],
+          "items": [
+            "Select an active service and check its available application slots.",
+            "Configure the build method, port and required environment variables.",
+            "Start deployment, inspect build logs, then verify runtime status."
+          ]
+        },
+        {
+          "id": "python",
+          "title": "Python API example",
+          "body": [
+            "Set the application port to 8000 for this example. Change the module path to match your project."
+          ],
+          "code": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+        },
+        {
+          "id": "verify",
+          "title": "Verify the live revision",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "plans-and-databases",
+      "title": "Plans and PostgreSQL",
+      "sections": [
+        {
+          "id": "plans",
+          "title": "Service resources are shared",
+          "body": [
+            "Applications and attached managed databases share the service’s CPU, RAM and disk limits. Do not assume each application receives the whole plan’s resources independently.",
+          ]
+        },
+        {
+          "id": "postgres",
+          "title": "Managed PostgreSQL",
+          "body": [
+            "Get the private endpoint and credentials from the panel. Connect the application and database through the service’s private network. Set DATABASE_URL in the actual application runtime; keep it out of the repository."
+          ]
+        },
+        {
+          "id": "separate",
+          "title": "API and database are separate resources",
+          "body": [
+            "An API application consumes one application slot. A managed database uses the separate database quota. Installing a database inside an application image is a different arrangement with different resource, storage and backup responsibilities."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "persistence",
+      "title": "Persistent data and redeployment",
+      "summary": "Know which data belongs to the image and which belongs to storage.",
+      "sections": [
+        {
+          "id": "layers",
+          "title": "Three kinds of storage",
+          "body": [],
+          "items": [
+            "Repository files: versioned content copied into the image during build.",
+            "Writable container layer: runtime files that may disappear when the container is replaced.",
+            "Persistent volume or database: image-independent data retained across normal redeployment."
+          ]
+        },
+        {
+          "id": "paths",
+          "title": "Use the real persistent path",
+          "body": [
+            "Verify the actual mount path for uploads, SQLite files or generated models. Calling a folder storage does not make it persistent.",
+            "A mounted volume can hide files copied into the same image directory by a new commit. Check that an import file is actually present in the running container."
+          ]
+        },
+        {
+          "id": "database",
+          "title": "PostgreSQL persistence",
+          "body": [
+            "A separate managed PostgreSQL data volume is independent of the application container. Redeploying only the application does not reset that database. Deleting a database or service can delete data; deletion is not redeployment."
+          ]
+        },
+        {
+          "id": "schema",
+          "title": "Schema changes",
+          "body": [
+            "Deploying code does not automatically make a database schema compatible. Manage application migrations and rollback compatibility explicitly. Persistent storage and a one-off seed/import step are separate concerns."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "backups",
+      "title": "Backups, exports and restoration",
+      "summary": "Understand the scope of operational platform backups.",
+      "sections": [
+        {
+          "id": "operations",
+          "title": "Operational backups",
+          "body": [
+            "Platform operations include scheduled local database backups and encrypted off-site copies. Integrity checks and restore drills are part of the operational procedure.",
+            "That mechanism alone does not prove every customer database can be restored at any moment. Verify the latest evidence, coverage of that database, and a relevant restoration test separately."
+          ]
+        },
+        {
+          "id": "selfservice",
+          "title": "Current customer-panel scope",
+          "body": [
+          ]
+        },
+        {
+          "id": "export",
+          "title": "Independent logical exports",
+          "body": [
+            "PostgreSQL tools such as pg_dump and pg_restore can be used with appropriate credentials and an available network path. Do not assume a private endpoint is directly reachable from the internet.",
+            "Define an independent backup policy for critical application data. An image, commit or successful deployment record is not a database backup."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Include in a restoration request",
+          "body": [],
+          "items": [
+            "Which database and service?",
+            "Which backup date and target point?",
+            "Overwrite existing data or restore into a separate database?",
+            "How will schema compatibility and restored data be verified?"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "operations",
+      "title": "One-off commands and project settings",
+      "summary": "Use the same runtime configuration as the running application.",
+      "sections": [
+        {
+          "id": "groups",
+          "title": "Project settings groups",
+          "body": [],
+          "items": [
+            "Access and security: project visitor password and public/private exposure.",
+            "Deployment settings: repository, branch, service, domains and deployment actions.",
+            "Technical settings: runtime version, port, build/start commands and environment variables."
+          ]
+        },
+        {
+          "id": "once",
+          "title": "One-off imports and migrations",
+          "body": [
+            "Putting an import in the start command can run it on every restart. Verify whether a one-off script is idempotent and targets the intended database.",
+            "The following command is for a server operator. Do not assume customer-panel users have host Docker or SSH access; request operator assistance if no shell is available."
+          ],
+          "code": "docker exec -w /app <application_container> \\\n  python scripts/import_data.py /data/import.json"
+        },
+        {
+          "id": "runtime",
+          "title": "The runtime environment matters",
+          "body": [
+            "docker exec does not automatically inherit variables exported by an entrypoint only to its own child process. In particular, verify DATABASE_URL matches the running application’s connection. Use the existing secure runtime configuration rather than putting passwords in shell history or chat."
+          ]
+        },
+        {
+          "id": "repeat",
+          "title": "When must it run again?",
+          "body": [
+            "If the same persistent database is retained, a completed one-off import does not need to run on every deploy. A new dataset or recreated database may require another import. Determine repeat behaviour from the script’s insert/upsert logic, not its filename."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-reference",
+      "title": "Reference for AI assistants",
+      "sections": [
+        {
+          "id": "sources",
+          "title": "Source priority",
+          "body": [],
+          "items": [
+            "Current prices and plan limits: the live /api/plans catalog.",
+            "Feature scope: these documents and platform.json.",
+            "A specific project’s state: the owner’s authorized panel or authenticated API response.",
+            "Current reachability: the status page and the application’s health endpoint."
+          ]
+        },
+        {
+          "id": "machine",
+          "title": "Machine-readable versions",
+          "body": [
+            "Every article has a Markdown URL. /docs/platform.json describes capability scope, /docs/llms.txt indexes articles, and /llms-full.txt contains all English technical articles. Content is rendered on the server and needs neither authentication nor JavaScript to read."
+          ]
+        },
+        {
+          "id": "api",
+          "title": "API scope",
+          "body": [
+            "The public product catalog is available at GET https://api.deployvera.com/api/plans. Hosting an API application does not grant unrestricted access to DeployVera’s management API.",
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Keep these facts separate",
+          "body": [
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+  return `# ${page.title}\n\n${page.summary}\n\nLast reviewed: ${VERIFIED_AT}\n\n` + page.sections.map(section => `## ${section.title}\n\n${section.body.join("\n\n")}${section.items ? "\n\n"+section.items.map(item=>"- "+item).join("\n") : ""}${section.code ? "\n\n```\n"+section.code+"\n```" : ""}`).join("\n\n") + "\n\nSources: https://api.deployvera.com/api/plans · https://deployvera.com/docker · https://deployvera.com/help\n";
+}

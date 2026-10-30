@@ -89,6 +89,7 @@ export function loader({ request }: Route.LoaderArgs) {
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
     sessionUser,
     publication: { comingSoon, noindex, panel },
+    documentation: pathname === "/docs" || pathname.startsWith("/docs/"),
   };
 }
 

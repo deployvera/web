@@ -1,8 +1,10 @@
 import{test,expect}from '@playwright/test';
 test('preview password needs account reauthentication and stays pending until the live challenge is verified',async({page,baseURL})=>{
+ await page.setViewportSize({width:390,height:844});
  const user={id:'fixture-user',email:'preview@example.invalid',name:'Fixture',role:'user',status:'ACTIVE',email_verified:true};
  const deployment={id:'fixture-preview',name:'Client preview',service_id:'fixture-service',repo_url:'https://github.com/example/preview',branch:'main',port:3000,status:'LIVE',exposure:'PUBLIC',domain:'https://fixture.apps.deployvera.com',service_status:'ACTIVE',created_at:'2026-10-28'};
  let configured=false,verified=false,submitted:any,reauth=false;
+ await page.clock.install();await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected')});
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{
   const path=new URL(r.request().url()).pathname;
   if(path.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
@@ -15,6 +17,7 @@ test('preview password needs account reauthentication and stays pending until th
   if(path.endsWith('/fixture-preview')||path.endsWith('/fixture-preview/sync'))return r.fulfill({json:{deployment}});
   return r.fulfill({json:{deployments:[deployment],services:[],commits:[],builds:[],domains:[],items:[],databases:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ const card=page.locator('.panel-glass-card').filter({has:page.getByRole('heading',{name:'Projeye giriş şifresi',exact:true})});await card.scrollIntoViewIfNeeded();await expect(card.getByText('Şifre koruması kapalı',{exact:true})).toBeVisible();
  await card.locator('input[name=previewUsername]').fill('client');await card.locator('input[name=previewPassword]').fill('Fixture-preview-password-123');await card.getByRole('button',{name:'Şifreyi kaydet ve uygula'}).click();expect(submitted).toBeUndefined();
  const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await dialog.locator('input[type=password]').fill('Fixture-account-password-123');await dialog.getByRole('button',{name:'Doğrula ve devam et'}).click();
  await expect(card.getByText('Şifre uygulanıyor; henüz doğrulanmadı',{exact:true})).toBeVisible();expect(submitted).toMatchObject({enabled:true,username:'client',password:'Fixture-preview-password-123'});await expect(card.locator('input[name=previewPassword]')).toHaveValue('');

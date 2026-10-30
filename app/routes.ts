@@ -4,6 +4,11 @@
   route("robots.txt", "publication/robots.ts"),
   route("sitemap.xml", "publication/sitemap.ts"),
   route("llms.txt", "publication/llms.ts"),
+  route("llms-full.txt", "docs/llms-full.ts"),
+  route("docs/llms.txt", "docs/llms.ts"),
+  route("docs/platform.json", "docs/capabilities.ts"),
+  route("docs/:language/:slug.md", "docs/markdown.ts"),
+  route("docs/*", "docs/documentation.tsx"),
   // Dahili kurulumlarda giriş ekranına gider; genel DeployVera kurulumunda
   // aynı bileşen public landing'i render etmeye devam eder.
   // İndekslenebilir, dile sabitlenmiş ana sayfalar. Düz `/` x-default'tur.
