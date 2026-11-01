@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+test.use({bypassCSP:true,reducedMotion:"reduce"});
 for(const allowed of [false,true])test(`Gitea is ${allowed?'available':'absent'} according to account permission`,async({page,baseURL})=>{
  const user={id:'fixture-user',email:'fixture@example.invalid',name:'Fixture',role:'user',status:'ACTIVE',email_verified:true};
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);
@@ -13,5 +14,10 @@ for(const allowed of [false,true])test(`Gitea is ${allowed?'available':'absent'}
  await expect(page.getByRole('button',{name:'Herkese açık depo',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Gitea deposu',exact:true})).toHaveCount(allowed?1:0);
  if(!allowed)await expect(page.locator('main')).not.toContainText(/Gitea/i);
+ await page.goto('/clientarea/settings');await expect(page.getByRole('link',{name:'Git bağlantılarını yönet'})).toHaveCount(1);
+ await page.getByRole('link',{name:'Git bağlantılarını yönet'}).click();
+ await expect(page).toHaveURL(/\/clientarea\/settings\/git-connections$/);
+ await expect(page.getByRole('heading',{name:'GitHub',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'GitLab',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Gitea',exact:true})).toHaveCount(allowed?1:0);
  if(!allowed)await expect(page.locator('main')).not.toContainText(/Gitea/i);
 });

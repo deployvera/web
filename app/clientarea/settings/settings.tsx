@@ -94,13 +94,16 @@ export default function Settings() {
         Sütun akışında kartlar doğal boylarıyla yerleşip boşluğu dolduruyor.
         `break-inside-avoid` bir kartın iki sütuna bölünmesini engelliyor.
       */}
+        <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
             <h2 className="text-sm font-semibold text-fg">{pick({ tr: "Git bağlantıları", en: "Git connections", zh: "Git 连接", de: "Git-Verbindungen", fr: "Connexions Git" })}</h2>
           </div>
+          <p className="mt-2 text-xs leading-relaxed text-panel-muted">{pick({ tr: "GitHub ve GitLab hesaplarınızı bağlayın veya mevcut bağlantılarınızı yönetin. Yeni dağıtım oluşturmanız gerekmez.", en: "Connect your GitHub and GitLab accounts or manage existing connections without creating a deployment.", de: "Verbinden Sie Ihre GitHub- und GitLab-Konten oder verwalten Sie bestehende Verbindungen, ohne eine Bereitstellung zu erstellen.", fr: "Connectez vos comptes GitHub et GitLab ou gérez vos connexions existantes sans créer de déploiement.", zh: "连接 GitHub 和 GitLab 账户或管理现有连接，无需创建部署。" })}</p>
           <Link to="/clientarea/settings/git-connections" className="mt-4 inline-flex items-center gap-2 rounded-full border border-panel-border px-4 py-2 text-xs font-medium text-fg transition-colors hover:bg-panel-hover">
             {pick({ tr: "Git bağlantılarını yönet", en: "Manage Git connections", zh: "管理 Git 连接", de: "Git-Verbindungen verwalten", fr: "Gérer les connexions Git" })}
             <ArrowRight size={14} />
           </Link>
+        </Card>
         <MfaCard />
         <PasswordCard />
         <SessionsCard />
