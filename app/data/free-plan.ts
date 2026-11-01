@@ -2,6 +2,10 @@ import type { Language } from "../i18n/config";
 export const FREE_PLAN_ID = "container-free";
 const copy = {
   tr: {
+    accountLimit: "Hesap başına yalnızca 1 ücretsiz paket.",
+    existing: "Bu hesapta zaten bir ücretsiz paket var. Yeni paket açmak yerine mevcut hizmetini kullanabilirsin.",
+    openExisting: "Ücretsiz paketini aç",
+
     start: "Ücretsiz başla",
     activate: "Ücretsiz etkinleştir",
     scope:
@@ -10,6 +14,10 @@ const copy = {
     ready: "Ücretsiz paketin hazır",
   },
   en: {
+    accountLimit: "One free plan per account.",
+    existing: "This account already has a free plan. Use your existing service instead of creating another.",
+    openExisting: "Open your free plan",
+
     start: "Start free",
     activate: "Activate free plan",
     scope:
@@ -18,6 +26,10 @@ const copy = {
     ready: "Your free plan is ready",
   },
   de: {
+    accountLimit: "Ein kostenloser Tarif pro Konto.",
+    existing: "Dieses Konto hat bereits einen kostenlosen Tarif. Nutze deinen bestehenden Dienst.",
+    openExisting: "Kostenlosen Tarif öffnen",
+
     start: "Kostenlos starten",
     activate: "Kostenlosen Tarif aktivieren",
     permanent: "Dauerhaft kostenlos. Keine Karte oder Rechnung.",
@@ -27,6 +39,10 @@ const copy = {
     ready: "Dein kostenloser Tarif ist bereit",
   },
   fr: {
+    accountLimit: "Un seul forfait gratuit par compte.",
+    existing: "Ce compte possède déjà un forfait gratuit. Utilisez votre service existant.",
+    openExisting: "Ouvrir mon forfait gratuit",
+
     start: "Commencer gratuitement",
     activate: "Activer le forfait gratuit",
     permanent: "Gratuit sans limite de temps. Sans carte ni facture.",
@@ -36,6 +52,10 @@ const copy = {
     ready: "Votre forfait gratuit est prêt",
   },
   zh: {
+    accountLimit: "每个账户仅限一个免费套餐。",
+    existing: "此账户已有免费套餐，请使用现有服务，无需再次创建。",
+    openExisting: "打开免费套餐",
+
     start: "免费开始",
     activate: "启用免费套餐",
     scope:

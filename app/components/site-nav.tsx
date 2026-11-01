@@ -37,6 +37,7 @@ type SiteNavProps = {
 };
 
 export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
+  const { t, pick, lang } = usePreferences();
   // Girişli ziyaretçiye "Giriş yap / Kayıt ol" göstermek anlamsız — onu
   // doğrudan panele alıyoruz.
   const sessionUser = useSessionHint();
@@ -74,9 +75,11 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
               {shortProductName(category.id)}
             </Link>
           ))}
+          {navigationLinks.map((link) => (
               key={link.to}
               to={link.to}
             >
+              {link.label}
             </Link>
           ))}
         </div>
@@ -114,6 +117,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
                 key={link.to}
                 to={link.to}
               >
+                {link.label}
               </Link>
             ))}
           </div>

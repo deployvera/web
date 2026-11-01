@@ -99,7 +99,9 @@ function PaidOrder() {
    */
   const [currency,setCurrency] = useState<BillingCurrency | null>(()=>searchParams.has("currency")?billingCurrency(searchParams.get("currency")):null);
   const state = useApi(async () => {
+    const [{ user: profile }, { claimed: trialClaimed }, { services }] = await Promise.all([api.me(), api.trialStatus(), api.services()]);
     const { plans, founderOffer } = await api.plans({ currency: currency ?? currencyForCountry(profile.country) });
+    return { plans, founderOffer, profile, trialClaimed, services };
   }, [currency]);
   const offerPercent = Math.max(Number(state.data?.profile.discount_percent ?? 0), directPurchaseOffer(state.data?.founderOffer));
   const offerOpen = offerPercent > 0;
@@ -126,6 +128,7 @@ function PaidOrder() {
   const showTrialSpotlight = Boolean(trialPlan && state.data?.trialClaimed === false);
 
   const order = async (planId: string, planName: string) => {
+    if (planId === FREE_PLAN_ID && existingFree) { navigate(`/clientarea/services/${existingFree.id}`); return; }
     if (!acceptedPlans[planId]) { setError({key:"auth.termsError"}); return; }
     if (planId !== FREE_PLAN_ID && !canPurchase) {
       setError({ key: "err.purchaseProfileIncomplete" });
@@ -376,6 +379,7 @@ function PaidOrder() {
             {categoryPlans.map((plan: ApiPlan) => {
               const price = planPrice(plan, period);
               const discounted = planPrice(plan, period, offerPercent);
+              const ownedFree = plan.id === FREE_PLAN_ID ? existingFree : undefined;
               const busy = ordering === plan.id;
               const trialBusy = trialing === plan.id;
               const popular = plan.id === "container-standard";
@@ -433,8 +437,11 @@ function PaidOrder() {
                     </button>
                   )}
 
+                  {isFreePlan(plan) && <p className="mt-5 text-sm leading-relaxed text-panel-muted">{freeCopy.accountLimit}{ownedFree && <> {freeCopy.existing}</>}</p>}
+                  {!ownedFree && <div className="mt-5 border-t border-panel-border pt-4"><LegalConsent context={isFreePlan(plan)?"SERVICE_FREE":"SERVICE_PAID"} accepted={Boolean(acceptedPlans[plan.id])} onAcceptedChange={checked=>setAcceptedPlans(previous=>({...previous,[plan.id]:checked}))}/></div>}
                   <button
                     type="button"
+                    disabled={busy || (!ownedFree && !acceptedPlans[plan.id]) || (!isFreePlan(plan) && !canPurchase)}
                     onClick={() => void order(plan.id, pick(plan.name))}
                     className={`w-full rounded-full px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:scale-100 enabled:hover:scale-[1.02] enabled:active:scale-95 ${
                       trialEligible
@@ -446,6 +453,8 @@ function PaidOrder() {
                   >
                     {busy
                       ? t("auth.pending")
+                      : ownedFree
+                        ? freeCopy.openExisting
                       : isFreePlan(plan)
                         ? freeCopy.activate
                       : !canPurchase

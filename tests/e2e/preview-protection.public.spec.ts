@@ -1,4 +1,5 @@
 import{test,expect}from '@playwright/test';
+test.use({bypassCSP:true,reducedMotion:"reduce"});
 test('preview password needs account reauthentication and stays pending until the live challenge is verified',async({page,baseURL})=>{
  await page.setViewportSize({width:390,height:844});
  const user={id:'fixture-user',email:'preview@example.invalid',name:'Fixture',role:'user',status:'ACTIVE',email_verified:true};
