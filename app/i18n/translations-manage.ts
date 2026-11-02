@@ -636,6 +636,7 @@ export const manageTr = {
   "err.commitInvalid": "7-40 karakterlik geçerli bir commit SHA girin.",
   "err.commitNotFound": "Bu commit bağlı depoda bulunamadı veya erişilemiyor.",
   "err.targetServiceInvalid": "Hedef hizmet bulunamadı veya artık kullanılamıyor.",
+  "err.targetServiceSharingRequired": "Projeyi oluşturan hesabın da hedef hizmete erişimi olmalıdır. Önce hizmet paylaşımını düzenleyin.",
   "err.repositoryChangeUnsupported": "Bu kaynak türü yerinde değiştirilemez. Farklı repo veya şirket Gitea kaynağı için yeni dağıtım oluşturun.",
   "err.publishDirectoryInvalid":
   "err.staticBuildPackInvalid":
@@ -1554,6 +1555,7 @@ export const manageEn: ManageDict = {
   "err.commitInvalid": "Enter a valid 7-40 character commit SHA.",
   "err.commitNotFound": "This commit was not found in the connected repository or cannot be accessed.",
   "err.targetServiceInvalid": "The target service was not found or is no longer available.",
+  "err.targetServiceSharingRequired": "The project's original owner must also have access to the target service. Update service sharing first.",
   "err.repositoryChangeUnsupported": "This source type cannot be changed in place. Create a new deployment for a different repository or company Gitea source.",
   "err.publishDirectoryInvalid":
   "err.staticBuildPackInvalid":
@@ -2460,6 +2462,7 @@ export const manageDe: ManageDict = {
   "err.commitInvalid": "Geben Sie ein gültiges 7-40 Zeichen Commit SHA ein.",
   "err.commitNotFound": "Dieser Commit wurde im angeschlossenen Projektarchiv nicht gefunden oder kann nicht aufgerufen werden.",
   "err.targetServiceInvalid": "Der Zieldienst wurde nicht gefunden oder ist nicht mehr verfügbar.",
+  "err.targetServiceSharingRequired": "Der ursprüngliche Projektinhaber benötigt ebenfalls Zugriff auf den Zieldienst. Passen Sie zuerst die Dienstfreigabe an.",
   "err.repositoryChangeUnsupported": "Dieser Quelltyp kann nicht direkt geändert werden. Erstellen Sie eine neue Bereitstellung für ein anderes Repository oder eine Unternehmens-Gitea-Quelle.",
   "err.publishDirectoryInvalid":
   "err.staticBuildPackInvalid":
@@ -2663,9 +2666,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "otp.codeLabel": "Prüfcode",
-  "otp.verifyButton": "Prüfen und fortsetzen",
-  "otp.codeError": "Geben Sie den 6-stelligen Code ein.",
   "otp.resend": "Keinen Code erhalten? Erneut senden",
   "otp.resendIn": "Erneut senden ({seconds}s)",
   "otp.resendSent": "Ein neuer Code ist auf dem Weg.",
@@ -3359,6 +3359,7 @@ export const manageFr: ManageDict = {
   "err.commitInvalid": "Saisissez un caractère valide de commit 7-40 SHA.",
   "err.commitNotFound": "Ce commit n'a pas été trouvé dans le dépôt connecté ou n'est pas accessible.",
   "err.targetServiceInvalid": "Le service cible n'a pas été trouvé ou n'est plus disponible.",
+  "err.targetServiceSharingRequired": "Le propriétaire initial du projet doit aussi avoir accès au service cible. Modifiez d’abord le partage du service.",
   "err.repositoryChangeUnsupported": "Ce type de source ne peut pas être modifié sur place. Créez un nouveau déploiement pour un autre dépôt ou une source Gitea d’entreprise.",
   "err.publishDirectoryInvalid":
   "err.staticBuildPackInvalid":
@@ -4220,6 +4221,7 @@ export const manageZh: ManageDict = {
   "err.commitInvalid": "请输入有效的 7-40 位提交 SHA。",
   "err.commitNotFound": "在已连接的仓库中找不到或无法访问此提交。",
   "err.targetServiceInvalid": "目标服务不存在或已不可用。",
+  "err.targetServiceSharingRequired": "项目的原始所有者也必须有权访问目标服务。请先调整服务共享。",
   "err.repositoryChangeUnsupported": "此类来源无法原地更改。请为其他仓库或公司 Gitea 来源新建部署。",
   "err.staticBuildPackInvalid": "静态前端模式只能与 Nixpacks 或 Railpack 一起使用。",
   "err.quotaExceeded": "该服务的部署配额已用完。",

@@ -31,12 +31,15 @@ export default function DeploymentDetail() {
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [moveDialogOpen, setMoveDialogOpen] = useState(false);
   const [deleteReauthOpen, setDeleteReauthOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [logReauthOpen, setLogReauthOpen] = useState(false);
   const [logAccessToken, setLogAccessToken] = useState<string | null>(null);
   const [pendingLogBuildId, setPendingLogBuildId] = useState<string | null>(null);
   const logAccessTimerRef = useRef<number | null>(null);
+
+  useEffect(() => { setMoveProgress(null); setMoveDialogOpen(false); }, [id]);
 
   const deployment = state.data;
   useEffect(() => onDeploymentUpdates((updates) => {
@@ -117,6 +120,7 @@ export default function DeploymentDetail() {
    * bir dağıtım başlarsa ekran sessizce yanlış kalmasın.
    */
   const transitional = deployment ? isTransitional(deployment.status) : false;
+  usePolling(syncQuietly, transitional || deployment?.resource_move_source_service_id ? 6000 : 30000);
 
   const run = async (task: () => Promise<{ deployment: ApiDeployment }>, message?: string) => {
     setBusy(true);
@@ -172,6 +176,10 @@ export default function DeploymentDetail() {
       )}
       {deleteConfirmOpen && deployment && (
       )}
+      {(deployment?.resource_move_source_service_id || moveProgress?.requesting) && !moveDialogOpen && (
+        </button>
+      )}
+      {moveDialogOpen && deployment && <MoveProgressDialog deployment={deployment} progress={moveProgress} onClose={() => setMoveDialogOpen(false)} />}
       {logReauthOpen && (
         <DatabaseReauthDialog
           purpose="secrets"

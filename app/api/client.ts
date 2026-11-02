@@ -792,6 +792,9 @@ export type DeploymentStatus =
   "QUEUED" | "BUILDING" | "STARTING" | "LIVE" | "FAILED" | "STOPPED";
 
 export type ApiDeployment = {
+  resource_move_source_service_id?: string | null;
+  resource_move_job_uuid?: string | null;
+  resource_move_rolling_back?: boolean;
   exposure?: "PUBLIC" | "PRIVATE";
   internal_endpoint?: InternalEndpoint | null;
   id: string;
@@ -1251,9 +1254,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-
-export type PlanUpdateInput = {
-  monthlyPrice: number;
   yearlyPrice: number;
   monthlyPriceEur?: number | null;
   yearlyPriceEur?: number | null;

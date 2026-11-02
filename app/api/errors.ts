@@ -136,6 +136,9 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.deploymentMoveBlocked" };
     case "DEPLOYMENT_MOVE_UNSUPPORTED":
       return { key: "err.deploymentMoveUnsupported" };
+    case "TARGET_SERVICE_SHARING_REQUIRED":
+      return { key: "err.targetServiceSharingRequired" };
+    case "SERVICE_NOT_FOUND":
     case "TARGET_SERVICE_INVALID":
       return { key: "err.targetServiceInvalid" };
     case "REPOSITORY_CHANGE_UNSUPPORTED":
