@@ -657,6 +657,7 @@ export const manageTr = {
   "err.adminerNotConfigured": "Veritabanı yönetim paneli şu anda kullanılamıyor.",
   "err.planNotDeployable": "Bu paket konteyner dağıtımını desteklemiyor.",
   "err.coolifyDown":
+    "Altyapıdan yanıt alınamadı. Güncel durumu yenileyerek kontrol edin ve gerekirse tekrar deneyin.",
   "err.resourceDeleteFailed":
     "Kaynaklar kaldırılamadı. Dağıtımları kontrol edip tekrar deneyin.",
   "err.githubNotConfigured":
@@ -1575,6 +1576,7 @@ export const manageEn: ManageDict = {
   "err.adminerNotConfigured": "The database admin panel is currently unavailable.",
   "err.planNotDeployable": "This plan does not support container deployments.",
   "err.coolifyDown":
+    "The backend did not respond. Refresh to check the current state, then retry if needed.",
   "err.resourceDeleteFailed":
     "Resources could not be removed. Check the deployments and try again.",
   "err.githubNotConfigured":
@@ -2483,6 +2485,7 @@ export const manageDe: ManageDict = {
   "err.adminerNotConfigured": "Das Admin-Panel der Datenbank ist derzeit nicht verfügbar.",
   "err.planNotDeployable": "Dieser Plan unterstützt keine Container-Bereitstellungen.",
   "err.coolifyDown":
+    "Das Backend hat nicht geantwortet. Aktualisieren Sie den aktuellen Status und versuchen Sie es bei Bedarf erneut.",
   "err.resourceDeleteFailed":
     "Ressourcen konnten nicht entfernt werden. Überprüfen Sie die Bereitstellungen und versuchen Sie es erneut.",
   "err.githubNotConfigured":
@@ -2668,12 +2671,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "otp.attemptsLeft": "Noch {count} Versuche.",
-  "otp.devHint": "Entwicklungsmodus — Code: {otp}",
-  "otp.verified": "Ihr Konto ist verifiziert und bringt Sie zu Ihrem Panel.",
-  "otp.verifiedLogin": "Ihr Konto ist verifiziert. Sie können sich jetzt anmelden.",
-  "otp.missingTitle": "Nichts zu überprüfen",
-  "otp.missingLead": "Sie erreichen diesen Bildschirm direkt nach der Erstellung eines Kontos.",
   "otp.wrongEmail": "Falsche E-Mail-Adresse?",
   "otp.startOver": "Melden Sie sich noch einmal an.",
 
@@ -3377,6 +3374,7 @@ export const manageFr: ManageDict = {
   "err.adminerNotConfigured": "Le panneau d'administration de la base de données n'est actuellement pas disponible.",
   "err.planNotDeployable": "Ce plan n'appuie pas les déploiements de conteneurs.",
   "err.coolifyDown":
+    "Le serveur n’a pas répondu. Actualisez pour vérifier l’état actuel, puis réessayez si nécessaire.",
   "err.resourceDeleteFailed":
     "Les ressources n'ont pas pu être retirées. Vérifiez les déploiements et essayez à nouveau.",
   "err.githubNotConfigured":
@@ -4237,6 +4235,7 @@ export const manageZh: ManageDict = {
   "err.databaseBackend": "数据库后端暂不可用。",
   "err.adminerNotConfigured": "数据库管理面板暂不可用。",
   "err.planNotDeployable": "该套餐不支持容器部署。",
+  "err.coolifyDown": "后端未响应。请刷新查看当前状态，必要时再重试。",
   "err.resourceDeleteFailed": "资源无法删除。请检查部署后重试。",
   "err.githubNotConfigured": "服务器尚未配置 GitHub 集成。",
   "err.githubReconnect": "GitHub 连接已过期，请重新连接。",

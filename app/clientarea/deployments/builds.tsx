@@ -358,6 +358,9 @@ export function BuildsSection({
         </div>
       )}
 
+        <ApiErrorText error={state.error} />
+        <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-2 block rounded-full border border-panel-border px-3 py-1 text-fg disabled:opacity-50">{t("common.retry")}</button>
+      </div>}
       <div className="mt-4">
             .slice(0, 10)
             .map((build) => {
