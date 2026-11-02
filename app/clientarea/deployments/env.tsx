@@ -1,4 +1,6 @@
+import { envCopy, inferredBuildTime } from "./env-copy";
 import { useEffect, useRef, useState } from "react";
+import { api, databaseReauthIntent, type ApiEnvVar, type ApiDeployment, type ReauthIntent } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
 import { parseDotenv, type ParsedEnv } from "../../api/dotenv";
@@ -9,10 +11,12 @@ import { DatabaseReauthDialog } from "../databases/database-reauth";
 const inputClass =
 
 /** Ortam değişkenleri sır olabilir; varsayılan olarak gizli gösteriliyor. */
+  const { t, lang } = usePreferences();
   const [revealed, setRevealed] = useState(false);
 
   return (
     <div className="flex items-center gap-3 border-t border-panel-border py-2.5 first:border-t-0">
+      <code className="min-w-0 flex-1 truncate font-mono text-xs text-fg">{env.key}<span className="mt-1 block font-sans text-[11px] text-panel-muted">{env.is_buildtime ? envCopy[lang].build : envCopy[lang].runtime}</span></code>
       <code className="min-w-0 flex-1 truncate font-mono text-xs text-panel-muted">
       </code>
         type="button"
@@ -44,8 +48,10 @@ function EnvUpload({
   onSave,
   saving,
 }: {
+  onSave: (vars: Array<ParsedEnv & {buildTime?:boolean}>) => Promise<void>;
   saving: boolean;
 }) {
+  const [buildTime,setBuildTime]=useState(false);
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -100,6 +106,7 @@ function EnvUpload({
         }`}
       />
 
+      <label className="mt-3 flex items-center gap-2 text-xs text-panel-muted"><input type="checkbox" checked={buildTime} onChange={e=>setBuildTime(e.target.checked)} />{envCopy[lang].bulkLabel}</label>
       {parsed && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <span className="text-xs text-panel-muted">
@@ -115,6 +122,7 @@ function EnvUpload({
             type="button"
             disabled={saving || parsed.vars.length === 0}
             onClick={async () => {
+              await onSave(parsed.vars.map(entry=>({...entry,buildTime:buildTime||inferredBuildTime(entry.key)})));
               setText("");
             }}
           >
@@ -125,6 +133,11 @@ function EnvUpload({
   );
 }
 
+export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { deploymentId: string; refreshVersion?: number; onApplied?: (deployment:ApiDeployment)=>void }) {
+  const { t, pick, lang } = usePreferences();
+  const c=envCopy[lang];
+  const [buildTime,setBuildTime]=useState(false);
+  const [applyMode,setApplyMode]=useState<"REBUILD"|"RESTART"|null>(null);
   const [envs, setEnvs] = useState<ApiEnvVar[] | null>(null);
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
@@ -156,14 +169,17 @@ function EnvUpload({
       setSaving(true);
       setError(null);
       try {
+        const result = await api.setEnv(deploymentId, nextKey, value, token, buildTime);
         setEnvs(result.envs);
         setKey("");
+        setNotice(result.applyMode==="RESTART"?c.savedRuntime:c.savedBuild);
       } finally {
         setSaving(false);
       }
     });
   };
 
+  const saveMany = async (vars: Array<ParsedEnv & {buildTime?:boolean}>) => {
     authorize(databaseReauthIntent.envBulk(deploymentId), async (token) => {
       setSaving(true);
       setError(null);
@@ -174,6 +190,7 @@ function EnvUpload({
         if (result.skipped.length > 0) {
           parts.push(t("dp.envSkippedCount", { count: result.skipped.length }));
         }
+        setNotice(`${parts.join(" · ")} — ${result.applyMode==="RESTART"?c.savedRuntime:c.savedBuild}`);
       } finally {
         setSaving(false);
       }
@@ -190,6 +207,7 @@ function EnvUpload({
   return (
       <h2 className="text-sm font-medium text-fg">{t("dp.env")}</h2>
 
+      <p className="mt-2 text-xs leading-5 text-panel-muted">{c.hint}</p>
         {envs === null ? (
           <button
             type="button"
@@ -217,6 +235,7 @@ function EnvUpload({
 
         <input
           value={key}
+          onChange={(event) => {setKey(event.target.value);setBuildTime(inferredBuildTime(event.target.value.trim()));}}
           placeholder={t("dp.envKey")}
           autoComplete="off"
         />
@@ -231,7 +250,13 @@ function EnvUpload({
         </button>
       </form>
 
+      <label className="mt-3 flex items-center gap-2 text-xs text-panel-muted"><input type="checkbox" checked={buildTime} onChange={e=>setBuildTime(e.target.checked)} />{c.buildLabel}</label>
       <EnvUpload onSave={saveMany} saving={saving} />
+      {applyMode && <button type="button" disabled={saving} onClick={async()=>{
+        setSaving(true);setError(null);
+        try{const result=applyMode==="RESTART"?await api.applyRuntimeEnv(deploymentId):await api.redeploy(deploymentId);onApplied?.(result.deployment);setApplyMode(null);setEnvs(null);setNotice(c.applying);}
+        catch(caught){setError(apiMessage(caught));}finally{setSaving(false);}
+
 
 
       {authorization && (

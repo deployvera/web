@@ -873,6 +873,7 @@ export type ApiRepositoryCommit = {
 };
 
 export type ApiEnvVar = {
+  is_buildtime?: boolean;
   uuid: string;
   key: string;
 };
@@ -1254,7 +1255,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-  yearlyPrice: number;
   monthlyPriceEur?: number | null;
   yearlyPriceEur?: number | null;
   monthlyPriceUsd: number;
@@ -2326,14 +2326,21 @@ export const api = {
     }),
 
   /** `.env` yüklemesi: tek istekte çok değişken. */
+  setEnvBulk: (id: string, vars: Array<{ key: string; value: string; buildTime?: boolean }>, accountReauthToken: string) =>
+    request<{ saved: number; skipped: Array<{ key: string; reason: string }>; envs: ApiEnvVar[]; applyMode?: "REBUILD" | "RESTART" }>(
       `/deployments/${id}/envs/bulk`,
       { body: { vars }, auth: true, unlock: true, accountReauthToken },
     ),
 
+  setEnv: (id: string, key: string, value: string, accountReauthToken: string, buildTime?: boolean) =>
+    request<{ status: string; envs: ApiEnvVar[]; applyMode?: "REBUILD" | "RESTART" }>(`/deployments/${id}/envs`, {
+      body: { key, value, buildTime },
       auth: true,
       unlock: true,
       accountReauthToken,
     }),
+
+  applyRuntimeEnv: (id:string) => request<{deployment:ApiDeployment}>(`/deployments/${id}/envs/apply`,{body:{},auth:true,unlock:true}),
 
   removeEnv: (id: string, envUuid: string, accountReauthToken: string) =>
     request<{ status: string; envs: ApiEnvVar[] }>(`/deployments/${id}/envs/${envUuid}`, {
