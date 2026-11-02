@@ -1,3 +1,4 @@
+import BuildResourceUsage from './build-resource-usage';
 import { ApiErrorText } from "../../api/error-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronRight, GitCommit, History, Square, X } from "lucide-react";

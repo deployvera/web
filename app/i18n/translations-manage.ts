@@ -4,6 +4,10 @@
  */
 
 export const manageTr = {
+  "pa.invalid": "Kullanıcı adını ve şifreyi belirtilen koşullara göre düzenleyin.",
+  "pa.unavailable": "Proje şifre koruması uygulanamadı. Dağıtım başlatılmadı; ayarları kontrol edip tekrar deneyin.",
+  "pa.busy": "Bu projede derleme sürüyor veya sırada. Derleme tamamlandığında tekrar deneyin.",
+
   "dp.giteaLegacyOAuthConfirm": "Bu Gitea sürümünde OAuth, hesabınıza tam erişim verir. Sınırlı izinler için aşağıdaki kişisel token seçeneğini kullanın. OAuth ile devam edilsin mi?",
   // --- Panel: sunucu izleme ---
   "mt.title": "Sunucu izleme",
@@ -932,6 +936,10 @@ export type ManageKey = keyof typeof manageTr;
 type ManageDict = Record<ManageKey, string>;
 
 export const manageEn: ManageDict = {
+  "pa.invalid": "Adjust the username and password to meet the stated requirements.",
+  "pa.unavailable": "Project password protection could not be applied. Deployment was not started; check the settings and retry.",
+  "pa.busy": "This project is building or queued. Try again when the build finishes.",
+
   "dp.giteaLegacyOAuthConfirm": "OAuth on this Gitea version grants full account access. Use the personal token option below for limited permissions. Continue with OAuth?",
   "mt.title": "Server monitoring",
   "mt.live": "Live",
@@ -1833,6 +1841,10 @@ export const manageEn: ManageDict = {
   "auth.identityDocumentError": "The identity document must contain 4-30 letters or digits.",
 };
 export const manageDe: ManageDict = {
+  "pa.invalid": "Benutzername und Passwort müssen die angegebenen Bedingungen erfüllen.",
+  "pa.unavailable": "Der Passwortschutz konnte nicht angewendet werden. Die Bereitstellung wurde nicht gestartet. Einstellungen prüfen und erneut versuchen.",
+  "pa.busy": "Das Projekt wird erstellt oder wartet. Nach dem Build erneut versuchen.",
+
   "dp.giteaLegacyOAuthConfirm": "OAuth gewährt bei dieser Gitea-Version vollen Kontozugriff. Nutzen Sie für begrenzte Rechte die Token-Option unten. Mit OAuth fortfahren?",
   "mt.title": "Serverüberwachung",
   "mt.live": "Live",
@@ -2585,6 +2597,7 @@ export const manageDe: ManageDict = {
   "iv.qty": "Anzahl",
   "iv.unitPrice": "Stückpreis",
   "iv.lineTotal": "Betrag",
+  "iv.issued": "Ausgestellt",
   "iv.due": "Fällig am",
   "iv.paidAt": "Bezahlt am",
   "iv.paidWith": "Zahlungsmethode",
@@ -2650,12 +2663,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "otp.titleA": "Prüfen Sie Ihre",
-  "otp.titleB": "Konto",
-  "otp.subtitleSms": "Wir schickten einen 6-stelligen Code an {target}.",
-  "otp.subtitleEmail": "Wir schickten einen 6-stelligen Code an {target}.",
-  "otp.subtitleResume":
-    "{target} ist noch nicht verifiziert. Geben Sie den Code ein, den Sie gesendet wurden, oder fordern Sie einen neuen an.",
   "otp.codeLabel": "Prüfcode",
   "otp.verifyButton": "Prüfen und fortsetzen",
   "otp.codeError": "Geben Sie den 6-stelligen Code ein.",
@@ -2734,6 +2741,10 @@ export const manageDe: ManageDict = {
   "auth.identityDocumentError": "Das Identitätsdokument muss 4-30 Buchstaben oder Ziffern enthalten.",
 };
 export const manageFr: ManageDict = {
+  "pa.invalid": "Adaptez le nom et le mot de passe aux conditions indiquées.",
+  "pa.unavailable": "La protection n’a pas pu être appliquée. Le déploiement n’a pas démarré ; vérifiez les paramètres et réessayez.",
+  "pa.busy": "Le projet est en cours de build ou en attente. Réessayez une fois terminé.",
+
   "dp.giteaLegacyOAuthConfirm": "OAuth accorde un accès complet au compte avec cette version de Gitea. Pour limiter les droits, utilisez un jeton personnel ci-dessous. Continuer avec OAuth ?",
   "mt.title": "Surveillance du serveur",
   "mt.live": "En direct",
@@ -3636,6 +3647,10 @@ export const manageFr: ManageDict = {
 };
 
 export const manageZh: ManageDict = {
+  "pa.invalid": "请按照所示要求修改用户名和密码。",
+  "pa.unavailable": "无法应用项目密码保护。部署未启动；请检查设置后重试。",
+  "pa.busy": "此项目正在构建或排队，请在构建完成后重试。",
+
   "dp.giteaLegacyOAuthConfirm": "此 Gitea 版本的 OAuth 会授予完整账户访问权限。如需限制权限，请使用下方的个人令牌。是否继续使用 OAuth？",
   "mt.title": "服务器监控",
   "mt.live": "实时",

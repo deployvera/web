@@ -103,6 +103,7 @@ function PaidOrder() {
     const { plans, founderOffer } = await api.plans({ currency: currency ?? currencyForCountry(profile.country) });
     return { plans, founderOffer, profile, trialClaimed, services };
   }, [currency]);
+  const existingFree = state.data?.services.find(service => service.plan_id === FREE_PLAN_ID && !service.shared_access && service.status !== "TERMINATED");
   const offerPercent = Math.max(Number(state.data?.profile.discount_percent ?? 0), directPurchaseOffer(state.data?.founderOffer));
   const offerOpen = offerPercent > 0;
 

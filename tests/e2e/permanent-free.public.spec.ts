@@ -34,7 +34,9 @@ test('registration requires separate unchecked agreement and privacy acknowledge
  expect(requests[0].legalAcceptance).toMatchObject({accepted:true,privacyAcknowledged:true});expect(requests[0].marketingConsent).toBe(false);
 });
 
+for(const status of ['ACTIVE','SUSPENDED','CANCELLED','TERMINATED','SHARED'])test(`free plan ownership is explicit for ${status} services`,async({page,baseURL})=>{
  const user={id:'fixture-existing-free-user',email:'free@example.invalid',name:'Free',surname:'User',role:'user',status:'ACTIVE',email_verified:true,country:'TR'};
+ const service={id:'existing-free-service',plan_id:'container-free',plan_name:catalog.plans[0].name,status:status==='SHARED'?'ACTIVE':status,shared_access:status==='SHARED',unit_price:'0',currency:'TRY',cpu_limit:1,memory_mb:2048,disk_gb:10,app_quota:1,is_trial:false,period_ends_at:null};
  let activations=0;
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);
  await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected')});
@@ -50,6 +52,7 @@ test('registration requires separate unchecked agreement and privacy acknowledge
  });
  await page.goto('/clientarea/order?plan=container-free');
  await expect(page.getByText('Hesap başına yalnızca 1 ücretsiz paket.',{exact:false})).toBeVisible();
+ if(status==='TERMINATED'||status==='SHARED'){
   await expect(page.getByRole('button',{name:'Ücretsiz etkinleştir',exact:true})).toBeDisabled();
   await expect(page.getByRole('button',{name:'Ücretsiz paketini aç',exact:true})).toHaveCount(0);
  }else{

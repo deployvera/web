@@ -616,6 +616,7 @@ export type ServiceStatus =
   | "TERMINATED";
 
 export type ApiService = {
+  shared_access?: boolean;
   id: string;
   plan_id: string;
   label: string | null;
@@ -895,6 +896,7 @@ export type DeploymentBuildSettings = {
 };
 
 export type NewDeploymentInput = {
+  previewAuth?: {enabled:true;username:string;password:string};
   envVars?: Array<{ key: string; value: string }>;
   exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
@@ -1249,8 +1251,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-  tickets: AdminCustomerTicket[];
-};
 
 export type PlanUpdateInput = {
   monthlyPrice: number;
@@ -1853,6 +1853,7 @@ export const api = {
   deploymentBuildSettings: (id: string) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { auth: true, unlock: true }),
   updateDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { method: "PATCH", body: settings, auth: true, unlock: true }),
 
+  buildResourceUsage:(id:string,buildId:string)=>request<{buildUsage:{scope:'BUILD_HELPER_ONLY';buildId:string;status:string;sampledAt:string|null;current:{at:string;cpuVcpu:number|null;memoryMb:number}|null;peakMemoryMb:number|null;peakCpuVcpu:number|null}}>(`/deployments/${id}/builds/${buildId}/resource-usage`,{auth:true,unlock:true}),
   deploymentPreviewAuth:(id:string)=>request<{previewAuth:{supported:boolean;reason:string|null;configured:boolean;username:string;liveProtected:boolean|null}}>(`/deployments/${id}/preview-auth`,{auth:true,unlock:true}),
   setDeploymentPreviewAuth:(id:string,input:{enabled:boolean;username?:string;password?:string},accountReauthToken:string)=>request<{previewAuth:{configured:boolean;applying:boolean}}>(`/deployments/${id}/preview-auth`,{method:"PATCH",body:input,auth:true,unlock:true,accountReauthToken}),
 

@@ -24,6 +24,9 @@ function translatedApiMessage(error: unknown): ApiMessage {
   if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
 
   switch (error.code) {
+    case "PREVIEW_AUTH_INVALID": return {key:"pa.invalid"};
+    case "PREVIEW_AUTH_UNAVAILABLE": return {key:"pa.unavailable"};
+    case "BUILD_BUSY": return {key:"pa.busy"};
     case "RESOURCE_MONITOR_NOT_CONFIGURED": return {key:"ru.notConfigured"};
     case "RESOURCE_POOL_MAINTENANCE": return { key: "err.resourcePoolMaintenance" };
     case "RESOURCE_MONITOR_UNAVAILABLE":
