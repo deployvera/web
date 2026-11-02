@@ -12,6 +12,7 @@ function History({points,field,factor=1,label,unit}:{points:ResourceUsagePoint[]
  const values=points.map(p=>p[field]==null?null:p[field]!*factor),known=values.filter((v):v is number=>v!==null),max=Math.max(...known,0.01);
  let previous=false;const path=values.map((v,i)=>{if(v===null){previous=false;return '';}const command=previous?'L':'M';previous=true;return `${command}${8+i*284/Math.max(1,points.length-1)},${64-v/max*56}`;}).join(' ');
 }
+export function ResourceSummary({resourceId,serviceId,collapsibleHistory=false}:{resourceId?:string;serviceId?:string;collapsibleHistory?:boolean}){
  const state=useApi(()=>api.resourceUsage(range).then(r=>r.report),[range]);
  usePolling(()=>void state.refresh(),30_000,!state.loading);
  const report=state.data;

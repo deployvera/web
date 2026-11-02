@@ -6,6 +6,7 @@ const deployment = { id:'fixture-deployment',service_id:'fixture-service',name:'
 
 test('internal endpoint and access mode stay usable on a narrow panel', async ({page,baseURL}) => {
   await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:async(value:string)=>{(window as any).__copiedInternal=value}}}); localStorage.setItem('deployvera_measurement_consent','rejected');localStorage.setItem('deployvera:panel-tour:v3','done'); });
   await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify({id:'fixture-user',email:'fixture@example.invalid',role:'user',name:'Test',surname:'User'})),url:baseURL!}]);
   let current={...deployment};
   await page.route(/^https?:\/\/[^/]+\/api\//, async route => {
@@ -16,10 +17,15 @@ test('internal endpoint and access mode stay usable on a narrow panel', async ({
     if(path.endsWith('/services')) return route.fulfill({json:{services:[{id:'fixture-service',status:'ACTIVE',plan_kind:'CONTAINER',app_quota:3,label:'Fixture service'}]}});
     return route.fulfill({json:{user:{id:'fixture-user',role:'user'},deployments:[current],builds:[],envs:[],logs:'',commits:[],events:[],services:[],rollbackOptions:[]}});
   });
+  await expect(page.getByText('http://dv-fixture123:3000',{exact:true})).toBeVisible();
+  const endpointRow=page.getByText('http://dv-fixture123:3000',{exact:true}).locator('..');
+  await endpointRow.getByRole('button',{name:'İç adresi kopyala',exact:true}).click();
+  expect(await page.evaluate(()=>(window as any).__copiedInternal)).toBe('http://dv-fixture123:3000');
   await expect(page.getByRole('link',{name:'Projeye git'})).toBeVisible();
   await page.getByRole('button',{name:'Dış erişimi kapat',exact:true}).click();
   await expect(page.getByRole('button',{name:'İnternete aç',exact:true})).toBeVisible();
   await expect(page.getByRole('link',{name:'Projeye git'})).toHaveCount(0);
   await expect(page.getByText('Alan adı bağlamak için önce uygulamayı internete açın.')).toBeVisible();
+  await expect(page.getByText('http://dv-fixture123:3000',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

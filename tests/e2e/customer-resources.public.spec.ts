@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+test.use({bypassCSP:true,reducedMotion:'reduce'});
 const at=new Date().toISOString();
 const sample={at,cpuPercent:10,memoryMb:512};
 const service={id:'service',label:'My service',plan_id:'container-free',plan_kind:'CONTAINER',plan_name:{tr:'Ücretsiz',en:'Free'},status:'ACTIVE',cpu_limit:'2',memory_mb:2048,disk_gb:10,app_quota:3,unit_price:'0',currency:'TRY',created_at:at};
@@ -18,6 +19,9 @@ test('dashboard shows measured usage and filters history without remounting the 
  await page.setViewportSize({width:390,height:844});await card.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'/tmp/deployvera-resource-mobile.png'});
 });
 test('project details show usage with an explicit shared-service limit',async({page,baseURL})=>{
+ await fixture(page,baseURL!);await page.goto('/clientarea/deployments/project');const card=page.getByTestId('resource-usage');await expect(card).toContainText('512');await expect(card).toContainText('Paket limiti: 2 vCPU');await expect(card).toContainText('tüm uygulama ve veritabanları arasında paylaşılır');await expect(card.locator('svg[role="img"]')).toHaveCount(0);
+ await card.locator('summary').filter({hasText:'Grafikleri göster'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(2);
+ await card.locator('summary').filter({hasText:'Grafikleri gizle'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(0);
 });
 test('missing telemetry is shown as unavailable instead of zero usage',async({page,baseURL})=>{
  await fixture(page,baseURL!,true);await page.goto('/clientarea');const card=page.getByTestId('resource-usage');await expect(card).toContainText('sıfır tüketim anlamına gelmez');await expect(card.getByRole('meter')).toHaveCount(0);await expect(card.locator('svg[role="img"]')).toHaveCount(0);
