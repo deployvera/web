@@ -884,6 +884,7 @@ export const manageTr = {
   "err.resendCooldown": "Yeni kod istemek için {seconds} saniye bekleyin.",
   "err.unknown": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
   "err.buildInProgress":
+    "Bu uygulama zaten derleniyor veya hesabınız iki eşzamanlı manuel derleme sınırına ulaştı. Devam eden derlemelerden biri bitince tekrar deneyin.",
   "err.servicesUnavailable":
     "Hizmetleriniz şu anda yüklenemedi. Diğer panel bölümlerini kullanmaya devam edebilirsiniz.",
   "err.deploymentsUnavailable":
@@ -1796,6 +1797,7 @@ export const manageEn: ManageDict = {
   "err.resendCooldown": "Wait {seconds} seconds before requesting a new code.",
   "err.unknown": "Something went wrong. Please try again.",
   "err.buildInProgress":
+    "This application is already building, or your account has reached two concurrent manual builds. Try again when a running build finishes.",
   "err.servicesUnavailable":
     "Your services could not be loaded right now. You can continue using the other panel sections.",
   "err.deploymentsUnavailable":
@@ -2666,10 +2668,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "otp.resend": "Keinen Code erhalten? Erneut senden",
-  "otp.resendIn": "Erneut senden ({seconds}s)",
-  "otp.resendSent": "Ein neuer Code ist auf dem Weg.",
-  "otp.expiresIn": "Der Code ist {minutes} Minuten gültig.",
   "otp.attemptsLeft": "Noch {count} Versuche.",
   "otp.devHint": "Entwicklungsmodus — Code: {otp}",
   "otp.verified": "Ihr Konto ist verifiziert und bringt Sie zu Ihrem Panel.",
@@ -2694,6 +2692,7 @@ export const manageDe: ManageDict = {
   "err.resendCooldown": "Warte. {seconds} Sekunden vor der Anforderung eines neuen Codes.",
   "err.unknown": "Bitte versuchen Sie es noch mal.",
   "err.buildInProgress":
+    "Diese Anwendung wird bereits erstellt oder Ihr Konto hat zwei gleichzeitige manuelle Builds erreicht. Versuchen Sie es erneut, wenn ein Build abgeschlossen ist.",
   "err.servicesUnavailable":
     "Ihre Dienste konnten im Moment nicht geladen werden. Sie können die anderen Panel-Abschnitte weiter verwenden.",
   "err.deploymentsUnavailable":
@@ -3600,6 +3599,7 @@ export const manageFr: ManageDict = {
   "err.resendCooldown": "Attendez. {seconds} secondes avant de demander un nouveau code.",
   "err.unknown": "Quelque chose s'est mal passé.",
   "err.buildInProgress":
+    "Cette application est déjà en cours de compilation, ou votre compte a atteint deux compilations manuelles simultanées. Réessayez après la fin d’une compilation.",
   "err.servicesUnavailable":
     "Vos services n'ont pas pu être chargés en ce moment. Vous pouvez continuer à utiliser les autres sections du panneau.",
   "err.deploymentsUnavailable":
@@ -4446,6 +4446,7 @@ export const manageZh: ManageDict = {
   "err.userNotFound": "未找到使用该邮箱的账户。",
   "err.resendCooldown": "请等待 {seconds} 秒后再获取新验证码。",
   "err.unknown": "出现异常，请重试。",
+  "err.buildInProgress": "此应用已在构建，或您的账户已达到两个并行手动构建的限制。请等待一个构建完成后重试。",
   "err.servicesUnavailable": "暂时无法加载您的服务，您仍可继续使用面板的其他部分。",
   "err.deploymentsUnavailable": "暂时无法加载部署。您的服务不受影响，请稍后刷新。",
   "err.rateLimited": "尝试次数过多，请在 {duration} 后重试。",
