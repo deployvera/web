@@ -242,6 +242,7 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "GITLAB_SETUP_FAILED":
     case "GITLAB_FAILED":
       return { key: "err.gitlabUnavailable" };
+    case "ENV_DATABASE_PROTOCOL": return {key:"err.envDatabaseProtocol"};
     case "ENV_KEY_INVALID":
     case "ENV_KEY_RESERVED":
     case "ENV_VALUE_INVALID":

@@ -1,3 +1,6 @@
+import { api } from "../../api/client";
+import { useApi, usePolling } from "../../api/use-api";
+import { BuildFailureNotice } from "./build-failure";
 import type { DeploymentStatus } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
@@ -37,6 +40,7 @@ export const isTransitional = (status: DeploymentStatus) =>
 }
 
 
+export function RuntimeNotice({ lastError, compact = false, deploymentId }: { lastError?: string | null; compact?: boolean; deploymentId?:string }) {
   const { t, pick } = usePreferences();
   if (lastError !== "runtime_crash_loop" && lastError !== "runtime_unhealthy") return null;
   return (
@@ -49,4 +53,8 @@ export const isTransitional = (status: DeploymentStatus) =>
       </>}
     </div>
   );
+}
+
+ const state=useApi(()=>api.runtimeDiagnosis(deploymentId).then(r=>r.diagnosis),[deploymentId]);
+ usePolling(()=>void state.refresh(),60000);
 }

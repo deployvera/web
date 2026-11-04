@@ -1878,6 +1878,8 @@ export const api = {
       unlock: true,
     }),
 
+  runtimeDiagnosis: (id:string) => request<{diagnosis:ApiBuild["failureDiagnosis"]}>(`/deployments/${id}/runtime-diagnosis`, {auth:true,unlock:true}),
+
   setAutoDeploy: (id: string, enabled: boolean) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/auto-deploy`, {
       method: "PATCH",

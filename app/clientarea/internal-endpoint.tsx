@@ -3,6 +3,7 @@ import { Copy, Check } from "lucide-react";
 import type { InternalEndpoint as Endpoint } from "../api/client";
 import { usePreferences } from "../i18n/context";
 
+  const { t, pick } = usePreferences();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   if (!endpoint) return null;

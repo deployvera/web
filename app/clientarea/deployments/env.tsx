@@ -1,5 +1,6 @@
 import { envCopy, inferredBuildTime } from "./env-copy";
 import { useEffect, useRef, useState } from "react";
+import { Eye, EyeOff, Pencil, Trash2, Upload } from "lucide-react";
 import { api, databaseReauthIntent, type ApiEnvVar, type ApiDeployment, type ReauthIntent } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
@@ -11,6 +12,7 @@ import { DatabaseReauthDialog } from "../databases/database-reauth";
 const inputClass =
 
 /** Ortam değişkenleri sır olabilir; varsayılan olarak gizli gösteriliyor. */
+function EnvRow({ env, onRemove, onEdit, disabled }: { env: ApiEnvVar; onRemove: (uuid: string) => void; onEdit:(env:ApiEnvVar)=>void; disabled:boolean }) {
   const { t, lang } = usePreferences();
   const [revealed, setRevealed] = useState(false);
 
@@ -25,8 +27,10 @@ const inputClass =
         className="shrink-0 rounded-lg p-1.5 text-panel-muted transition-colors hover:bg-panel-hover hover:text-fg"
       >
         {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+      <button type="button" disabled={disabled} onClick={()=>onEdit(env)} aria-label={`${envCopy[lang].edit} ${env.key}`} className="shrink-0 rounded-lg p-1.5 text-panel-muted hover:text-fg disabled:opacity-50"><Pencil size={14}/></button>
       <button
         type="button"
+        disabled={disabled}
         onClick={() => onRemove(env.uuid)}
         aria-label={t("dp.envRemove")}
       >
@@ -140,6 +144,8 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
   const [applyMode,setApplyMode]=useState<"REBUILD"|"RESTART"|null>(null);
   const [envs, setEnvs] = useState<ApiEnvVar[] | null>(null);
   const [key, setKey] = useState("");
+  const [editingKey,setEditingKey]=useState<string|null>(null);
+  const valueInput=useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -154,6 +160,7 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
   useEffect(() => {
     setEnvs(null);
     setAuthorization(null);
+    setKey("");setValue("");setEditingKey(null);
   }, [deploymentId, refreshVersion]);
 
   const authorize = (intent: ReauthIntent, run: (token: string) => Promise<void>) => {
@@ -172,6 +179,8 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
         const result = await api.setEnv(deploymentId, nextKey, value, token, buildTime);
         setEnvs(result.envs);
         setKey("");
+        setValue("");setEditingKey(null);
+        setApplyMode(previous=>previous==="REBUILD"||result.applyMode!=="RESTART"?"REBUILD":"RESTART");
         setNotice(result.applyMode==="RESTART"?c.savedRuntime:c.savedBuild);
       } finally {
         setSaving(false);
@@ -190,6 +199,7 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
         if (result.skipped.length > 0) {
           parts.push(t("dp.envSkippedCount", { count: result.skipped.length }));
         }
+        setApplyMode(previous=>previous==="REBUILD"||result.applyMode!=="RESTART"?"REBUILD":"RESTART");
         setNotice(`${parts.join(" · ")} — ${result.applyMode==="RESTART"?c.savedRuntime:c.savedBuild}`);
       } finally {
         setSaving(false);
@@ -226,6 +236,7 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
         ) : envs.length > 0 ? (
           <div>
             {envs.map((env) => (
+              <EnvRow key={env.uuid} env={env} onRemove={remove} disabled={saving||authorization!==null} onEdit={entry=>{setEditingKey(entry.key);setKey(entry.key);setValue(entry.value??"");setBuildTime(entry.is_buildtime??false);setNotice(null);valueInput.current?.focus();valueInput.current?.scrollIntoView({block:"center",behavior:"auto"});}} />
             ))}
           </div>
         ) : (
@@ -233,22 +244,30 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
         )}
       </div>
 
+      {editingKey && <p className="mt-5 text-xs text-panel-muted">{c.editing}: <code>{editingKey}</code></p>}
         <input
           value={key}
+          readOnly={editingKey!==null}
+          aria-label={t("dp.envKey")}
           onChange={(event) => {setKey(event.target.value);setBuildTime(inferredBuildTime(event.target.value.trim()));}}
           placeholder={t("dp.envKey")}
           autoComplete="off"
         />
         <input
+          ref={valueInput}
           value={value}
+          aria-label={t("dp.envValue")}
           onChange={(event) => setValue(event.target.value)}
           autoComplete="off"
         />
         <button
           type="submit"
         >
+          {editingKey?c.save:t("dp.envAdd")}
         </button>
+        {editingKey && <button type="button" disabled={saving} className="shrink-0 rounded-xl border border-panel-border px-4 py-2 text-sm" onClick={()=>{setEditingKey(null);setKey("");setValue("");setBuildTime(false)}}>{c.cancel}</button>}
       </form>
+      {/(?:DATABASE|REDIS)_URL$/.test(key) && <p className="mt-2 text-xs leading-relaxed text-panel-muted">{c.databaseHint}</p>}
 
       <label className="mt-3 flex items-center gap-2 text-xs text-panel-muted"><input type="checkbox" checked={buildTime} onChange={e=>setBuildTime(e.target.checked)} />{c.buildLabel}</label>
       <EnvUpload onSave={saveMany} saving={saving} />

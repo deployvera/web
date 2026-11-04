@@ -1,6 +1,7 @@
 /** Müşteri paneli ekranlarına ait metinler. `translations.ts` içine birleşir. */
 
 export const panelTr = {
+  "err.envDatabaseProtocol": "DATABASE_URL ve REDIS_URL için HTTP adresi kullanılamaz. Veritabanları ekranından kullanıcı/şifre içeren tam bağlantıyı kopyalayın.",
 "ru.hour":"Son 1 saat",
 "ru.day":"Son 24 saat",
 "ru.week":"Son 7 gün",
@@ -348,6 +349,7 @@ export type PanelKey = keyof typeof panelTr;
 type PanelDict = Record<PanelKey, string>;
 
 export const panelEn: PanelDict = {
+  "err.envDatabaseProtocol": "DATABASE_URL and REDIS_URL cannot use HTTP addresses. Copy the complete connection with credentials from Databases.",
 "ru.hour":"Last hour",
 "ru.day":"Last 24 hours",
 "ru.week":"Last 7 days",
@@ -680,6 +682,7 @@ export const panelEn: PanelDict = {
   "st.closed": "Closed",
 };
 export const panelDe: PanelDict = {
+  "err.envDatabaseProtocol": "DATABASE_URL und REDIS_URL dürfen keine HTTP-Adresse nutzen. Kopieren Sie die vollständige Verbindung mit Zugangsdaten unter Datenbanken.",
 "ru.hour":"Letzte Stunde",
 "ru.day":"Letzte 24 Stunden",
 "ru.week":"Letzte 7 Tage",
@@ -1012,6 +1015,7 @@ export const panelDe: PanelDict = {
   "st.closed": "Geschlossen",
 };
 export const panelFr: PanelDict = {
+  "err.envDatabaseProtocol": "DATABASE_URL et REDIS_URL ne peuvent pas utiliser HTTP. Copiez l’URI complète avec identifiants depuis Bases de données.",
 "ru.hour":"Dernière heure",
 "ru.day":"Dernières 24 heures",
 "ru.week":"7 derniers jours",
@@ -1345,6 +1349,7 @@ export const panelFr: PanelDict = {
 };
 
 export const panelZh: PanelDict = {
+  "err.envDatabaseProtocol": "DATABASE_URL 和 REDIS_URL 不能使用 HTTP 地址。请从数据库页面复制包含凭据的完整连接。",
 "ru.hour":"最近 1 小时",
 "ru.day":"最近 24 小时",
 "ru.week":"最近 7 天",

@@ -203,6 +203,7 @@ export default function Deployments() {
                       <span className="shrink-0 font-mono">{deployment.branch}</span>
                     </p>
                     <CommitFreshnessBadge deployment={deployment} />
+                    <RuntimeNotice lastError={deployment.last_error} deploymentId={deployment.id} compact />
                     <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-panel-border pt-5">
                       <div className="col-span-2 min-w-0">
                         <dt className="text-xs text-panel-muted">{t("dp.domainLabel")}</dt>
