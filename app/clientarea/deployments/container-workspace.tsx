@@ -70,6 +70,7 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
  useEffect(()=>{if(connected&&tab==='files')void refresh('.');},[grant?.token,tab]);
  const join=(name:string)=>path==='.'?name:`${path}/${name}`;
  const upload=async(file:File)=>{if(file.size>5*1024*1024){setError('5 MB '+pick({tr:'dosya sınırı aşıldı.',en:'file limit exceeded.',de:'Dateigrenze überschritten.',fr:'limite dépassée.',zh:'文件超限。'}));return;}setBusy(true);setError('');try{await action('upload',{path:join(file.name),data:bytesToBase64(new Uint8Array(await file.arrayBuffer()))});await refresh();}catch(e){report(e);}finally{setBusy(false);}};
+ return <Card className="min-w-0 p-5 sm:p-6" data-testid="container-workspace">
   <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="flex items-center gap-2 text-sm font-semibold"><TerminalSquare size={17}/>{copy.title}</h3><p className="mt-2 max-w-3xl text-xs leading-relaxed text-panel-muted">{copy.lead}</p></div>
    <div className="flex flex-wrap items-center gap-2"><span className="mr-auto max-w-full truncate font-mono text-xs" title={listing?.root}>{path==='.'?'/':`/${path}`}</span>
    <button type="button" disabled={busy||path==='.'} onClick={()=>void refresh(path.includes('/')?path.split('/').slice(0,-1).join('/')||'.':'.')} className="rounded-full border border-panel-border px-3 py-2 text-xs">{copy.parent}</button>
