@@ -1,3 +1,4 @@
+import {createTerminalInputQueue} from "./terminal-input";
 import {createPortal} from "react-dom";
 import {useEffect,useRef,useState} from 'react';
 import type {Terminal} from '@xterm/xterm';
@@ -57,6 +58,8 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
     const fit=new FitAddon();term.loadAddon(fit);term.open(terminalHost.current!);fit.fit();
     const result=await send('terminalOpen');localSession=result.session;session.current=localSession;
     if(disposed){await send('terminalClose',{session:localSession});return;}
+    const queueInput=createTerminalInputQueue(data=>send('terminalWrite',{session:localSession,data}),()=>!disposed);
+    term.onData(data=>{pending+=data;if(!inputTimer)inputTimer=setTimeout(()=>{const data=pending;pending='';inputTimer=undefined;void queueInput(data).catch(report);},60);});
     let resizeTimer:ReturnType<typeof setTimeout>|undefined;
     resize=new ResizeObserver(()=>{if(resizeTimer)clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(disposed)return;fit.fit();void send('terminalResize',{session:localSession,rows:Math.min(200,Math.max(2,term!.rows)),cols:Math.min(400,Math.max(10,term!.cols))}).catch(report);},150);});resize.observe(terminalHost.current!);term.focus();void poll();
    }catch(e){if(!disposed)report(e);}
