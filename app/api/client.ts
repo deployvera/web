@@ -1352,6 +1352,7 @@ export const databaseReauthIntent = {
   serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
   deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
   deploymentLogs: (id: string) => intent("GET", `/deployments/${id}/logs`),
+  workspace: (id: string) => intent("POST", `/deployments/${id}/workspace`),
   mfaSetup: () => intent("POST", "/mfa/setup"),
   envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
   envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
@@ -1366,6 +1367,8 @@ export const databaseReauthIntent = {
 };
 
 export const api = {
+  workspaceAuthorize: (id: string, accountReauthToken: string) => request<{token:string;expiresInSeconds:number}>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,accountReauthToken,invalidateReadCache:false,body:{action:"authorize"}}),
+  workspaceAction: <T = Record<string,unknown>>(id:string,workspaceToken:string,action:string,payload:Record<string,unknown>={})=>request<T>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,invalidateReadCache:false,body:{...payload,action,workspaceToken}}),
   health: () => request<{ status: string; timestamp: string }>("/health"),
 
   measurementConsent:()=>request<{choice:"accepted"|"necessary"|"rejected"|null;policyVersion:string|null}>("/measurement/consent",{auth:true}),
