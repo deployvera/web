@@ -4,6 +4,9 @@ test("client area distinguishes current, older, active and unverified commits", 
   page,
   baseURL,
 }) => {
+  await page.clock.install();
+  const requests = new Map<string, number>();
+  const forced: string[] = [];
   const user = {
     id: "fixture-user",
     email: "fixture@example.invalid",
@@ -40,6 +43,12 @@ test("client area distinguishes current, older, active and unverified commits", 
   await page.route(
     (u) => u.pathname.startsWith("/api/"),
     (route) => {
+      const url = new URL(route.request().url());
+      const path = url.pathname;
+      if (path.endsWith('/commit-status')) {
+        requests.set(path, (requests.get(path) ?? 0) + 1);
+        if (url.searchParams.get('refresh') === '1') forced.push(path);
+      }
       if (path.endsWith("/refresh-token"))
         return route.fulfill({
           json: { user, token: "fixture-token", expiresInSeconds: 3600 },
@@ -85,6 +94,18 @@ test("client area distinguishes current, older, active and unverified commits", 
 
   const locked=page.locator('[data-commit-freshness="locked"]');await locked.scrollIntoViewIfNeeded();
   await expect(page.locator('a a')).toHaveCount(0);
+  const current = page.locator('[data-commit-freshness="current"]');
+  for (let index=0;index<3;index++) {
+    await locked.scrollIntoViewIfNeeded();
+    await expect(current).toContainText('Son commit yayında');
+    await current.scrollIntoViewIfNeeded();
+  }
+  expect(requests.get('/api/deployments/current/commit-status')).toBe(1);
+  expect(requests.get('/api/deployments/current/commit-status')).toBe(1);
+  await expect.poll(()=>requests.get('/api/deployments/current/commit-status')).toBe(2);
+  await page.getByRole('button',{name:'Yenile',exact:true}).first().click();
+  await expect.poll(()=>forced.includes('/api/deployments/current/commit-status')).toBe(true);
+
   await page.screenshot({
     path: "/tmp/deployvera-commit-freshness.png",
     fullPage: true,

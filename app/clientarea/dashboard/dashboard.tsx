@@ -1,5 +1,6 @@
 import { ResourceSummary } from "../resource-summary";
 import GettingStarted from "./getting-started";
+import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
@@ -195,6 +196,7 @@ export default function Dashboard() {
                   invoicesState.reload(),
                   ticketsState.reload(),
                 ]);
+                refreshCommitFreshness();
               }}
               lastLoadedAt={Math.max(
                 servicesState.lastLoadedAt ?? 0,

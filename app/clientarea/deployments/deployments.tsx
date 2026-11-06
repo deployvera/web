@@ -1,3 +1,4 @@
+import { CommitFreshnessBadge, refreshCommitFreshness } from "./commit-freshness-badge";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -89,6 +90,7 @@ export default function Deployments() {
         title={t("dp.title")}
         description={t("dp.lead")}
         action={<div className="flex flex-wrap items-center gap-2">
+          <RefreshButton onRefresh={async () => { await refresh(); refreshCommitFreshness(); }} lastLoadedAt={state.lastLoadedAt} />
             <Plus size={15} /> {t("dp.newApp")}
           </Link>
         </div>}

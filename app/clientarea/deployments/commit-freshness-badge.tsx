@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Check, GitCommitHorizontal, LoaderCircle } from "lucide-react";
 import { api, type ApiDeployment } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
-import { cachedRead } from "../../api/read-cache";
 import { usePreferences } from "../../i18n/context";
+
 
 export function CommitFreshnessBadge({
   deployment,
@@ -13,14 +13,32 @@ export function CommitFreshnessBadge({
   const { pick, t } = usePreferences();
   const ref = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const forceRead = useRef(false);
   useEffect(() => {
+    const refresh = () => { forceRead.current = true; setRefreshVersion(value => value + 1); };
+    window.addEventListener(REFRESH_EVENT, refresh);
+    return () => window.removeEventListener(REFRESH_EVENT, refresh);
+  }, []);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    });
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
   const active = ["QUEUED", "BUILDING", "STARTING"].includes(deployment.status);
   const enabled = visible && supported && deployment.status === "LIVE";
   const state = useApi(
+    () => {
+      if (!enabled) return Promise.resolve(null);
+      const force = forceRead.current;
+      forceRead.current = false;
+        () => api.deploymentCommitStatus(deployment.id, force));
+    },
+    [enabled, cacheKey, refreshVersion],
   );
+  usePolling(() => void state.refresh(), 180_000, enabled);
   const locked = state.error?.code === "ADMIN_UNLOCK_REQUIRED";
   const recorded = deployment.latest_build?.status === "finished" && /^[a-f\d]{7,40}$/i.test(deployment.latest_build.commit ?? "") ? deployment.latest_build.commit : null;
   const deployed = state.data?.deployed ?? recorded;

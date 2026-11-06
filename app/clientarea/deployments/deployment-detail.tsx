@@ -94,6 +94,7 @@ export default function DeploymentDetail() {
     // Alt bölümleri yeniden bağlamadan yenile: açık loglar ve form girdileri korunur.
     setRefreshVersion((version) => version + 1);
     await sync();
+    refreshCommitFreshness();
   };
 
   // Otomatik yoklama kullanıcı arayüzünü hata durumuna geçirmesin; elle
