@@ -20,6 +20,8 @@ test('dashboard shows measured usage and filters history without remounting the 
 });
 test('project details show usage with an explicit shared-service limit',async({page,baseURL})=>{
  await fixture(page,baseURL!);await page.goto('/clientarea/deployments/project');const card=page.getByTestId('resource-usage');await expect(card).toContainText('512');await expect(card).toContainText('Paket limiti: 2 vCPU');await expect(card).toContainText('tüm uygulama ve veritabanları arasında paylaşılır');await expect(card.locator('svg[role="img"]')).toHaveCount(0);
+ await page.setViewportSize({width:1440,height:1000});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await card.locator('summary').filter({hasText:'Grafikleri göster'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(2);
  await card.locator('summary').filter({hasText:'Grafikleri gizle'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(0);
 });
