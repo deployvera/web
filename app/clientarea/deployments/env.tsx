@@ -55,6 +55,7 @@ function EnvUpload({
   onSave: (vars: Array<ParsedEnv & {buildTime?:boolean}>) => Promise<void>;
   saving: boolean;
 }) {
+  const { t, lang, pick } = usePreferences();
   const [buildTime,setBuildTime]=useState(false);
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -67,12 +68,17 @@ function EnvUpload({
   };
 
   return (
+    <details className="mt-3 border-t border-panel-border pt-1">
+        {t("dp.envUpload")}
+      </summary>
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => fileInput.current?.click()}
           className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-1.5 text-xs text-fg transition-colors hover:bg-panel-hover"
         >
           <Upload size={13} />
+          {pick({ tr: "Dosya seç", en: "Choose file", de: "Datei auswählen", fr: "Choisir un fichier", zh: "选择文件" })}
         </button>
         <input
           ref={fileInput}
@@ -91,6 +97,7 @@ function EnvUpload({
       <p className="mt-1.5 text-xs text-fg-subtle">{t("dp.envUploadHint")}</p>
 
       <textarea
+        aria-label={t("dp.envUpload")}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onDragOver={(event) => {
@@ -104,6 +111,7 @@ function EnvUpload({
           const file = event.dataTransfer.files?.[0];
           if (file) void readFile(file);
         }}
+        rows={3}
         spellCheck={false}
         placeholder={"DATABASE_URL=postgres://…\nAPI_KEY=…"}
         className={`${inputClass} mt-3 resize-y font-mono text-xs ${
@@ -134,6 +142,7 @@ function EnvUpload({
           </button>
         </div>
       )}
+    </details>
   );
 }
 
@@ -215,9 +224,11 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
   };
 
   return (
+    <Card className="p-4 sm:p-5">
       <h2 className="text-sm font-medium text-fg">{t("dp.env")}</h2>
 
       <p className="mt-2 text-xs leading-5 text-panel-muted">{c.hint}</p>
+      <div className="mt-3">
         {envs === null ? (
           <button
             type="button"

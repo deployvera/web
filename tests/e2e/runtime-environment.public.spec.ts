@@ -15,6 +15,13 @@ test('runtime environment applies without a source deployment; build variables r
   if(path.endsWith('/fixture-env')||path.endsWith('/fixture-env/sync'))return r.fulfill({json:{deployment}});
   return r.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],options:[],envs:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ const importArea=env.getByRole('textbox',{name:'.env dosyası yükle',exact:true,includeHidden:true});
+ await expect(importArea).toBeHidden();
+ await env.locator('summary').filter({hasText:'.env dosyası yükle'}).click();
+ await importArea.fill('CACHE_TEST=value');
+ await expect(env.getByRole('button',{name:'Hepsini kaydet',exact:true})).toBeEnabled();
+ await importArea.clear();
+ await env.locator('summary').filter({hasText:'.env dosyası yükle'}).click();
  for(const key of ['API_URL','NEXT_PUBLIC_API_URL']){
   await env.getByPlaceholder('Ad',{exact:true}).fill(key);await env.getByPlaceholder('Değer',{exact:true}).fill('http://fixture-internal:4000');
   const build=key.startsWith('NEXT_PUBLIC_');await expect(env.getByRole('checkbox',{name:'Derlemede de kullan',exact:true})).toBeChecked({checked:build});

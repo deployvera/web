@@ -43,9 +43,13 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
     finally { setBusy(false); }
   };
   if (deployment.coolify_resource_kind === "SERVICE") return null;
+  return <Card id="build-settings" className={`scroll-mt-8 ${admin ? "p-5 sm:p-6" : "p-4 sm:p-5"}`}>
     <h2 className="text-sm font-medium text-fg">{t("bs.title")}</h2>
+    {(admin || settings?.buildPack !== "dockercompose") && <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("bs.lead")}</p>}
     {state.error && <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-3 rounded-full border border-panel-border px-4 py-2 text-xs text-fg disabled:opacity-50">{t("common.retry")}</button>}
     {!settings && state.loading && <p className="mt-4 text-xs text-panel-muted">{t("auth.pending")}</p>}
+    {settings?.buildPack === "dockercompose" && <div className="mt-3 space-y-2 text-sm text-fg">
+      <p>Docker Compose · <code className="break-all">{settings.composeFile || "/docker-compose.yml"}</code></p>
       <p className="text-xs leading-relaxed text-panel-muted">{pick({tr:"Servisler, Python/Node.js/PHP sürümleri ve başlangıç komutları depodaki Compose ve Dockerfile dosyalarından uygulanır. Değişiklikleri depoya kaydedip yeniden dağıtın.",en:"Services, Python/Node.js/PHP versions and start commands come from the repository's Compose and Dockerfile files. Commit changes to the repository and redeploy.",de:"Dienste, Laufzeitversionen und Startbefehle stammen aus Compose und Dockerfile im Repository. Änderungen committen und erneut bereitstellen.",fr:"Les services, versions et commandes proviennent des fichiers Compose et Dockerfile du dépôt. Enregistrez les modifications puis redéployez.",zh:"服务、运行时版本和启动命令由仓库中的 Compose 和 Dockerfile 文件决定。提交修改后重新部署。"})}</p>
     </div>}
           <option value="auto">{t("bs.auto")}</option><option value="20">Node.js 20</option><option value="22">Node.js 22</option>{settings.nodeVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}

@@ -19,8 +19,11 @@ test('preview password needs account reauthentication and stays pending until th
   return r.fulfill({json:{deployments:[deployment],services:[],commits:[],builds:[],domains:[],items:[],databases:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
  const card=page.locator('.panel-glass-card').filter({has:page.getByRole('heading',{name:'Projeye giriş şifresi',exact:true})});await card.scrollIntoViewIfNeeded();await expect(card.getByText('Şifre koruması kapalı',{exact:true})).toBeVisible();
+ await expect(card.locator('input[name=previewPassword]')).toBeHidden();
+ await card.getByText('Şifre ayarları',{exact:true}).click();
  await card.locator('input[name=previewUsername]').fill('client');await card.locator('input[name=previewPassword]').fill('Fixture-preview-password-123');await card.getByRole('button',{name:'Şifreyi kaydet ve uygula'}).click();expect(submitted).toBeUndefined();
  const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await dialog.locator('input[type=password]').fill('Fixture-account-password-123');await dialog.getByRole('button',{name:'Doğrula ve devam et'}).click();
  await expect(card.getByText('Şifre uygulanıyor; henüz doğrulanmadı',{exact:true})).toBeVisible();expect(submitted).toMatchObject({enabled:true,username:'client',password:'Fixture-preview-password-123'});await expect(card.locator('input[name=previewPassword]')).toHaveValue('');
  verified=true;await page.clock.fastForward(31000);await expect(card.getByText('Şifre isteği doğrulandı',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
