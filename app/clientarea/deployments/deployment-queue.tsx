@@ -16,6 +16,7 @@ const copy = {
  zh:{title:"部署队列",active:"活动任务",recent:"结果",working:"运行中",waiting:"等待中",idle:"没有活动构建。",empty:"在这里跟踪首次部署。",loading:"正在获取状态…",unavailable:"无法获取状态。",refresh:"刷新部署队列",all:"全部部署",open:"查看构建和日志",scope:"此帐户内的等待顺序",global:"等待顺序",cancelled:"已取消",failed:"上次构建失败",previous:"上一版本仍在线",request:"已请求",queued:"已排队",result:"上次操作",create:"添加首个应用"},
 };
 
+export function DeploymentQueue({ admin = false, compact = false }: { admin?: boolean; compact?: boolean }) {
   const { lang, pick } = usePreferences();const c=copy[lang];
   const location = useLocation();const bodyId=useId();
   const [open, setOpen] = useState<boolean|null>(null);

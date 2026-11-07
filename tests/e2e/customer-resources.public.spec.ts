@@ -22,10 +22,25 @@ test('project details show usage with an explicit shared-service limit',async({p
  await fixture(page,baseURL!);await page.goto('/clientarea/deployments/project');const card=page.getByTestId('resource-usage');await expect(card).toContainText('512');await expect(card).toContainText('Paket limiti: 2 vCPU');await expect(card).toContainText('tüm uygulama ve veritabanları arasında paylaşılır');await expect(card.locator('svg[role="img"]')).toHaveCount(0);
  await page.setViewportSize({width:2560,height:1440});
  const content=(await page.getByTestId('clientarea-content').boundingBox())!;
+ expect(content.width).toBe(1664);
+ expect(content.x-256).toBeGreaterThanOrEqual(300);
+ expect(2560-content.x-content.width).toBeGreaterThanOrEqual(300);
+ const queue=page.locator('[data-deployment-queue]');
+ const queueToggle=queue.getByRole('button',{name:'Dağıtım kuyruğu',exact:true});
+ await expect(queueToggle).toHaveAttribute('aria-expanded','false');
+ await queueToggle.click();
+ await expect(queue.getByRole('button',{name:/^Sonuçlar/})).toBeVisible();
+ await queueToggle.click();
  await page.setViewportSize({width:1440,height:1000});
+ expect(Math.abs(resource!.y-main!.y)).toBeLessThan(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await card.locator('summary').filter({hasText:'Grafikleri göster'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(2);
  await card.locator('summary').filter({hasText:'Grafikleri gizle'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(0);
+ for(const width of [390,320]){
+  await page.setViewportSize({width,height:844});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(mobileOverview.y+mobileOverview.height).toBeLessThan(mobileResource.y);
+ }
 });
 test('missing telemetry is shown as unavailable instead of zero usage',async({page,baseURL})=>{
  await fixture(page,baseURL!,true);await page.goto('/clientarea');const card=page.getByTestId('resource-usage');await expect(card).toContainText('sıfır tüketim anlamına gelmez');await expect(card.getByRole('meter')).toHaveCount(0);await expect(card.locator('svg[role="img"]')).toHaveCount(0);

@@ -115,6 +115,34 @@ function ClientAreaChrome() {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const { body, documentElement } = document;
+    const pathname = window.location.pathname;
+    const scrollY = window.scrollY;
+    const previousBody = { position: body.style.position, top: body.style.top, width: body.style.width };
+    const previousOverflow = documentElement.style.overflow;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    documentElement.style.overflow = "hidden";
+    desktop.addEventListener("change", closeOnDesktop);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("keydown", closeOnEscape);
+      Object.assign(body.style, previousBody);
+      documentElement.style.overflow = previousOverflow;
+      if (window.location.pathname === pathname) window.scrollTo({ top: scrollY, behavior: "instant" });
+    };
+  }, [menuOpen]);
+
   if (internalMode && isInternalBlockedPath(location.pathname)) {
     return <Navigate to="/clientarea" replace />;
   }
@@ -130,6 +158,7 @@ function ClientAreaChrome() {
           onClick={() => setMenuOpen((open) => !open)}
           aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
           aria-expanded={menuOpen}
+          aria-controls={menuOpen ? "clientarea-mobile-menu" : undefined}
         >
         </button>
       </header>
@@ -140,6 +169,9 @@ function ClientAreaChrome() {
         </>
       )}
 
+                <DeploymentQueue />
+              </div>
+            )}
             </div>
           </div>
         </div>
