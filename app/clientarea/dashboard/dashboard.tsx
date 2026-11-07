@@ -33,6 +33,7 @@ import {
   type MetricTone,
 } from "../ui";
 import { ServiceStatusBadge } from "../services/status";
+import { DeploymentQueuePanel } from "../deployments/deployment-queue";
 import { DeployStatus } from "../deployments/status";
 import { PANEL_TOUR_EVENT } from "../panel-tour";
 import { internalMode } from "../../lib/internal-mode";
@@ -101,6 +102,7 @@ export default function Dashboard() {
   const pendingActions = failed.length + (internalMode ? 0 : unpaid.length) + waitingForCustomer.length;
   const trialAttention = !internalMode && trialService && trialService.status !== "ACTIVE" && unpaid.length === 0;
   const actionCount = pendingActions + (trialAttention ? 1 : 0);
+  const healthError = deploymentsState.error || (internalMode ? null : invoicesState.error) || ticketsState.error;
   const healthLoading =
     (deploymentsState.loading && deploymentsState.data === undefined) ||
     (!internalMode && invoicesState.loading && invoicesState.data === undefined) ||
@@ -215,6 +217,7 @@ export default function Dashboard() {
         }
       />
 
+      {!internalMode && servicesState.data?.length === 0 && <Card className="free-plan-callout flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="permanent-free-notice">
       </Card>}
 
 
@@ -229,10 +232,12 @@ export default function Dashboard() {
           <div className="flex items-start gap-3">
             <span
                 healthLoading
+                  : healthError || actionCount > 0
               }`}
             >
               {healthLoading ? (
                 <Clock size={20} />
+              ) : healthError || actionCount > 0 ? (
                 <AlertTriangle size={20} />
               ) : (
                 <CheckCircle2 size={20} />
@@ -242,6 +247,7 @@ export default function Dashboard() {
               <h2 className="text-sm font-semibold text-fg">
                 {healthLoading
                   ? t("common.loading")
+                  : healthError
                   ? t("panel.healthUnavailable")
                   : actionCount > 0
                     ? t("panel.attentionNeeded")
@@ -250,6 +256,7 @@ export default function Dashboard() {
               <p className="mt-1 text-xs leading-relaxed text-panel-muted">
                 {healthLoading
                   ? t("panel.healthLoadingLead")
+                  : healthError
                   ? t("panel.healthUnavailableLead")
                   : actionCount > 0
                     ? t("panel.healthNeedsAttention", { count: actionCount })
@@ -348,7 +355,10 @@ export default function Dashboard() {
       {initialLoading ? (
         <DashboardSkeleton />
       ) : (
+              <div className="overview-metrics">
               </div>
+
+              )}
 
 
 
@@ -395,7 +405,6 @@ export default function Dashboard() {
                       const remaining = Math.max(0, linkedDeployments.length - shownDeployments.length);
 
                       return (
-                                </span>
                               </span>
                               </span>
                           </div>

@@ -107,6 +107,7 @@ function ClientAreaChrome() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const location = useLocation();
   const deploymentDetail = /^\/clientarea\/deployments\/[^/]+\/?$/.test(location.pathname) && !location.pathname.endsWith("/new");
+  const showQueueRail = !deploymentDetail && !/^\/clientarea\/?$/.test(location.pathname);
 
   const navigation = useNavigation();
 
@@ -169,6 +170,7 @@ function ClientAreaChrome() {
         </>
       )}
 
+            {showQueueRail && (
                 <DeploymentQueue />
               </div>
             )}

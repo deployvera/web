@@ -45,6 +45,81 @@ test('build history pages on the server instead of growing an unbounded list',as
  await page.screenshot({path:'/tmp/deployvera-client-glass-free-mobile.png'});
 });
 
+test('dashboard integrates the queue with metrics and hides the free offer for paid customers', async ({ page, baseURL }, testInfo) => {
+  const user = await login(page, baseURL!);
+  const service = {
+    id: 'paid-service', plan_id: 'container-standard', label: 'Paid service',
+    plan_name: { tr: 'Standart', en: 'Standard' }, status: 'ACTIVE', app_quota: 6,
+    unit_price: '349', currency: 'TRY', plan_kind: 'CONTAINER',
+  };
+  const deployment = {
+    id: 'latest-build', name: 'a-long-application-name-for-a-narrow-dashboard',
+    branch: 'main', service_id: service.id, status: 'LIVE',
+  };
+  let buildStatus = 'LIVE';
+  let deploymentsUnavailable = false;
+  let releaseFirstLoad: () => void = () => {};
+  const firstLoad = new Promise<void>(resolve => { releaseFirstLoad = resolve; });
+  await page.route(u => u.pathname.startsWith('/api/'), async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/refresh-token')) return route.fulfill({ json: { user, token: 'fixture-token', expiresInSeconds: 3600 } });
+    if (path.endsWith('/me')) return route.fulfill({ json: { user } });
+    if (path.endsWith('/deployments')) {
+      await firstLoad;
+      if (deploymentsUnavailable) return route.fulfill({ status: 503, json: { code: 'COOLIFY_UNAVAILABLE' } });
+      return route.fulfill({ json: { deployments: [{ ...deployment, status: buildStatus }] } });
+    }
+    return route.fulfill({ json: { services: [service], deployments: [], invoices: [], tickets: [], items: [] } });
+  });
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+
+  const queue = page.locator('[data-deployment-queue]');
+  const toggle = queue.getByRole('button', { name: 'Dağıtım kuyruğu', exact: true });
+  const metrics = page.locator('[data-tour="summary"]');
+  try {
+    await expect(queue.getByRole('status')).toHaveText('Durum alınıyor…');
+    await expect(page.getByTestId('permanent-free-notice')).toHaveCount(0);
+  } finally {
+    releaseFirstLoad();
+  }
+  await expect(queue.getByRole('status')).toHaveText('Aktif derleme yok.');
+  await expect(page.getByText(service.label, { exact: true })).toBeVisible();
+  await expect(page.getByTestId('permanent-free-notice')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  const queueBox = (await queue.boundingBox())!;
+  const metricsBox = (await metrics.boundingBox())!;
+  await page.screenshot({ path: testInfo.outputPath('dashboard-1700x1000.png') });
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(queue.getByRole('button', { name: /Sonuçlar 1/ })).toBeVisible();
+  await expect(queue.getByRole('link', { name: new RegExp(deployment.name) })).toHaveAttribute('href', '/clientarea/deployments/latest-build');
+  const refresh = queue.getByRole('button', { name: 'Dağıtım kuyruğunu yenile' });
+  deploymentsUnavailable = true;
+  await refresh.click();
+  await expect(queue.getByRole('status')).toHaveText('Durum görüntülenemiyor.');
+  await expect(queue.getByRole('alert')).toBeVisible();
+  await expect(page.getByText(service.label, { exact: true })).toBeVisible();
+
+  deploymentsUnavailable = false;
+  buildStatus = 'QUEUED';
+  await page.reload();
+  await expect(queue.getByRole('status')).toContainText('1 bekliyor');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(queue.locator('[data-queue-position="1"]')).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expect(page.getByRole('link', { name: 'Paketini etkinleştir' })).toHaveAttribute('href', '/clientarea/services/paid-service');
+  await page.screenshot({ path: testInfo.outputPath('dashboard-390x844.png') });
+
+  await page.context().clearCookies();
+  await page.goto('/clientarea');
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await expect(queue).toHaveCount(0);
+});
+
 test('deployment filters retain search, mounted content and fetched data',async({page,baseURL})=>{
  const user=await login(page,baseURL!);let reads=0;
  const deployments=[{id:'filter-live',name:'Fixture live',service_id:'fixture-service',repo_url:null,branch:'main',status:'LIVE',created_at:'2026-10-01'},{id:'filter-building',name:'Fixture building',service_id:'fixture-service',repo_url:null,branch:'main',status:'BUILDING',created_at:'2026-10-01'}];

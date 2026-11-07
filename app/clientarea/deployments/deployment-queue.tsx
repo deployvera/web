@@ -1,3 +1,4 @@
+import { ArrowRight, ChevronDown, ListOrdered, RefreshCw } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { api, type AdminDeployment, type ApiDeployment } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
@@ -8,6 +9,7 @@ import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { ApiErrorText } from "../../api/error-text";
 
 type QueueDeployment = ApiDeployment | AdminDeployment;
+type QueueState = Pick<ReturnType<typeof useApi<QueueDeployment[]>>, "data" | "loading" | "error" | "refresh" | "reload">;
 const copy = {
  tr:{title:"Dağıtım kuyruğu",active:"Aktif",recent:"Sonuçlar",working:"Çalışıyor",waiting:"Bekliyor",idle:"Aktif derleme yok.",empty:"İlk dağıtımını buradan takip et.",loading:"Durum alınıyor…",unavailable:"Durum görüntülenemiyor.",refresh:"Dağıtım kuyruğunu yenile",all:"Tüm dağıtımlar",open:"Derleme ve logları incele",scope:"Hesabındaki bekleme sırası",global:"Bekleme sırası",cancelled:"İptal edildi",failed:"Son derleme başarısız",previous:"Önceki sürüm yayında",request:"İstek",queued:"Sıraya alındı",result:"Son işlem",create:"İlk uygulamanı ekle"},
  en:{title:"Deployment queue",active:"Active",recent:"Results",working:"Running",waiting:"Waiting",idle:"No active builds.",empty:"Follow your first deployment here.",loading:"Checking status…",unavailable:"Status unavailable.",refresh:"Refresh deployment queue",all:"All deployments",open:"View build and logs",scope:"Waiting order in your account",global:"Waiting order",cancelled:"Cancelled",failed:"Last build failed",previous:"Previous version still live",request:"Requested",queued:"Queued",result:"Last attempt",create:"Add your first application"},
@@ -16,9 +18,25 @@ const copy = {
  zh:{title:"部署队列",active:"活动任务",recent:"结果",working:"运行中",waiting:"等待中",idle:"没有活动构建。",empty:"在这里跟踪首次部署。",loading:"正在获取状态…",unavailable:"无法获取状态。",refresh:"刷新部署队列",all:"全部部署",open:"查看构建和日志",scope:"此帐户内的等待顺序",global:"等待顺序",cancelled:"已取消",failed:"上次构建失败",previous:"上一版本仍在线",request:"已请求",queued:"已排队",result:"上次操作",create:"添加首个应用"},
 };
 
-export function DeploymentQueue({ admin = false, compact = false }: { admin?: boolean; compact?: boolean }) {
+  const state = useApi<QueueDeployment[]>(
+    () => admin ? api.adminDeployments().then(result=>result.deployments) : api.deployments().then(result=>result.deployments), [admin],
+  );
+  useEffect(() => onDeploymentUpdates((updates, path) => {
+    if (path === (admin ? "/admin/deployments" : "/deployments")) {state.setData(updates);return;}
+  }), [admin, state.data, state.setData]);
+  return <DeploymentQueuePanel state={state} admin={admin} placement={compact ? "compact" : "rail"} />;
+}
+
+  state: QueueState;
+  admin?: boolean;
+  placement: "rail" | "compact" | "dashboard";
+}) {
   const { lang, pick } = usePreferences();const c=copy[lang];
   const location = useLocation();const bodyId=useId();
+  const titleId = useId();
+  const statusId = useId();
+  const rail = placement === "rail";
+  const dashboard = placement === "dashboard";
   const [open, setOpen] = useState<boolean|null>(null);
   const [tab,setTab]=useState<"active"|"recent"|null>(null);
   const sorted=useMemo(()=>queueRows(state.data??[]),[state.data]);
@@ -30,6 +48,7 @@ export function DeploymentQueue({ admin = false, compact = false }: { admin?: bo
   usePolling(() => void state.refresh(), active.length ? 8_000 : 30_000);
   useEffect(() => {setOpen(null);setTab(null);}, [location.pathname]);
   const lead=state.error?c.unavailable:state.loading&&!state.data?c.loading:active.length?`${running.length} ${c.working.toLocaleLowerCase()} · ${waiting.length} ${c.waiting.toLocaleLowerCase()}`:sorted.length?c.idle:c.empty;
+  const surface = dashboard
       </div>
       {selectedTab==="active"&&waiting.length>0&&<p className="px-4 pt-3 text-[11px] text-panel-muted">{admin?c.global:c.scope}</p>}
         <ul>{rows.map((deployment,index)=>{
