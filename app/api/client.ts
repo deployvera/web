@@ -878,6 +878,15 @@ export type ApiEnvVar = {
   key: string;
 };
 
+export type SecurityNoticeState = "INVESTIGATING" | "CONTAINED" | "RESOLVED";
+export type DeploymentSecurityNotice = {
+  deploymentId: string;
+  deploymentName: string;
+  state: SecurityNoticeState;
+  detectedAt: string;
+  updatedAt: string;
+};
+
 export type ResourceUsagePoint = { at: string | null; cpuPercent: number | null; memoryMb: number | null };
 export type CustomerResourceReport = {
  range:string;intervalMinutes:number;latestAt:string|null;stale:boolean;cpuCount:number|null;
@@ -1255,15 +1264,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-  monthlyPriceEur?: number | null;
-  yearlyPriceEur?: number | null;
-  monthlyPriceUsd: number;
-  yearlyPriceUsd: number;
-  active: boolean;
-  cpuLimit?: number | null;
-  memoryMb?: number | null;
-  diskGb?: number | null;
-  appQuota?: number | null;
 };
 
 export type AdminUser = {
@@ -1325,6 +1325,8 @@ export const adminActionIntent = {
   deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
   deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
     intent("POST", `/admin/deployments/${id}/${action}`),
+  deploymentSecurityNotice: (id: string) =>
+    intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/security-notice`),
   deploymentBuildSettings: (id: string) =>
     intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/build-settings`),
   customerDeploymentCreate: (userId: string) => intent("POST", `/admin/users/${userId}/deployments`),
@@ -1850,6 +1852,7 @@ export const api = {
       unlock: true,
     }),
 
+  securityNotices: () => request<{ notices: DeploymentSecurityNotice[] }>("/security-notices", { auth: true }),
   resourceUsage: (range="24h") => request<{report:CustomerResourceReport}>(`/resource-usage?range=${encodeURIComponent(range)}`,{auth:true}),
   adminResourceUsage: (range: string) => request<{report:ResourceUsageReport}>(`/admin/resource-usage?range=${encodeURIComponent(range)}`, { auth:true, unlock:true }),
 
@@ -2125,6 +2128,13 @@ export const api = {
   adminDeploymentBuild: (id: string, buildId: string) =>
     request<{ build: ApiBuild }>(
       `/admin/deployments/${encodeURIComponent(id)}/builds/${encodeURIComponent(buildId)}`,
+    ),
+
+  adminDeploymentSecurityNotice: (id: string) =>
+      `/admin/deployments/${encodeURIComponent(id)}/security-notice`, { auth: true, unlock: true },
+    ),
+    request<{ state: SecurityNoticeState }>(
+      `/admin/deployments/${encodeURIComponent(id)}/security-notice`,
     ),
 
   adminDeploymentBuildSettings: (id: string) =>

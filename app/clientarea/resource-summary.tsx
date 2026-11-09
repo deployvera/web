@@ -1,10 +1,12 @@
 import {useState} from 'react';
 import {Link} from 'react-router';
+import {Activity,RefreshCw} from 'lucide-react';
 import {api,type ResourceUsagePoint} from '../api/client';
 import {useApi,usePolling} from '../api/use-api';
 import {usePreferences} from '../i18n/context';
 import {TimeAgo} from '../components/datetime';
 import {Card} from './ui';
+import {sustainedResourceAlerts} from './resource-alerts';
 
 const sumKnown=(values:Array<number|null|undefined>)=>values.some(v=>v!=null)?values.reduce<number>((sum,v)=>sum+(v??0),0):null;
 const n=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(value);
@@ -13,6 +15,7 @@ function History({points,field,factor=1,label,unit}:{points:ResourceUsagePoint[]
  let previous=false;const path=values.map((v,i)=>{if(v===null){previous=false;return '';}const command=previous?'L':'M';previous=true;return `${command}${8+i*284/Math.max(1,points.length-1)},${64-v/max*56}`;}).join(' ');
 }
 export function ResourceSummary({resourceId,serviceId,collapsibleHistory=false}:{resourceId?:string;serviceId?:string;collapsibleHistory?:boolean}){
+ const {pick}=usePreferences(),[range,setRange]=useState('1h'),[historyOpen,setHistoryOpen]=useState(false);
  const state=useApi(()=>api.resourceUsage(range).then(r=>r.report),[range]);
  usePolling(()=>void state.refresh(),30_000,!state.loading);
  const report=state.data;
@@ -22,6 +25,10 @@ export function ResourceSummary({resourceId,serviceId,collapsibleHistory=false}:
  const cores=(value:number|null|undefined)=>value!=null&&report?.cpuCount?value*report.cpuCount/100:null;
  const cpu=cores(sumKnown(resources.map(r=>r.current.cpuPercent))),memory=sumKnown(resources.map(r=>r.current.memoryMb));
  const cpuLimit=sumKnown((resourceId||serviceId?services:active).map(s=>s.cpuLimit)),memoryLimit=sumKnown((resourceId||serviceId?services:active).map(s=>s.memoryLimitMb));
+ const recent=useApi(()=>range==='1h'?Promise.resolve(null):api.resourceUsage('1h').then(r=>r.report),[range]);
+ usePolling(()=>void recent.refresh(),60_000,range!=='1h'&&!recent.loading);
+ const notices=sustainedResourceAlerts(range==='1h'?(state.error?null:report):(recent.error?null:recent.data))
+  .filter(notice=>!serviceId&&!resourceId||services.some(service=>service.id===notice.id));
  const incomplete=resources.some(r=>r.current.cpuPercent==null||r.current.memoryMb==null);
  const timeline:ResourceUsagePoint[]=resources.reduce<ResourceUsagePoint[]>((all,r)=>{
   r.timeline.forEach((point,i)=>{all[i]??={at:point.at,cpuPercent:null,memoryMb:null};for(const key of ['cpuPercent','memoryMb'] as const)if(point[key]!=null)all[i][key]=(all[i][key]??0)+point[key]!;});return all;
@@ -32,6 +39,12 @@ export function ResourceSummary({resourceId,serviceId,collapsibleHistory=false}:
  const charts=<div className={`mt-5 grid gap-3 ${collapsibleHistory?'':'sm:grid-cols-2'}`}>{report?.cpuCount&&<History points={timeline} field="cpuPercent" factor={report.cpuCount/100} label="CPU" unit="vCPU"/>}<History points={timeline} field="memoryMb" label="RAM" unit="MB"/></div>;
  return <Card className="min-w-0 p-5 sm:p-6" data-testid="resource-usage" aria-busy={loading}>
   <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-base font-medium text-fg">{title}</h2><p className="mt-1 text-sm text-panel-muted">{pick({tr:resourceId?'Bu uygulamanın son ölçülen tüketimi.':serviceId?'Bu hizmetteki uygulama ve veritabanlarının toplam tüketimi.':'Uygulama ve veritabanlarının son ölçülen toplam tüketimi.',en:resourceId?'Latest measured usage for this application.':serviceId?'Combined usage of this service’s apps and databases.':'Latest combined usage of your apps and databases.',de:'Zuletzt gemessener Verbrauch deiner Anwendungen und Datenbanken.',fr:'Dernière consommation mesurée de vos applications et bases de données.',zh:'应用与数据库的最新采样使用量。'})}</p></div><div className="flex items-center gap-2"><label className="sr-only" htmlFor={`resource-range-${resourceId??serviceId??'all'}`}>{pick({tr:'Ölçüm aralığı',en:'Measurement range',de:'Messzeitraum',fr:'Période de mesure',zh:'统计时间范围'})}</label><select id={`resource-range-${resourceId??serviceId??'all'}`} value={range} onChange={e=>setRange(e.target.value)} className="min-h-10 rounded-lg border border-panel-border bg-panel-bg px-3 text-sm text-fg">{['1h','24h','7d'].map(value=><option key={value} value={value}>{value}</option>)}</select><button type="button" disabled={state.loading} onClick={()=>void state.refresh()} aria-label={pick({tr:'Ölçümleri yenile',en:'Refresh measurements',de:'Messwerte aktualisieren',fr:'Actualiser les mesures',zh:'刷新数据'})} className="flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-panel-border text-panel-muted hover:text-fg disabled:opacity-50"><RefreshCw size={15}/></button></div></div>
+  {notices.length>0&&<section aria-label={pick({tr:'Kaynak uyarıları',en:'Resource alerts',de:'Ressourcenwarnungen',fr:'Alertes de ressources',zh:'资源使用提醒'})} className="mt-5 space-y-2" data-testid="resource-alerts">
+    <div className="min-w-0">
+     <p className="text-sm font-medium text-fg">{notice.metrics.join(' / ')} · {pick({tr:'Yüksek kullanım',en:'High usage',de:'Hohe Auslastung',fr:'Utilisation élevée',zh:'使用率较高'})}</p>
+    </div>
+   </div>)}
+  </section>}
   <div className="mt-5 grid grid-cols-2 gap-5">
    {[{label:'CPU',value:cpu,limit:cpuLimit,unit:'vCPU'},{label:'RAM',value:memory,limit:memoryLimit,unit:'MB'}].map(m=><div key={m.label} className="min-w-0"><p className="text-sm text-panel-muted">{m.label}</p><p className="mt-1 text-2xl font-medium tabular-nums text-fg">{n(m.value)} <span className="text-sm text-panel-muted">{m.unit}</span></p>{m.limit!=null&&<p className="mt-1 text-xs text-panel-muted">{pick({tr:'Paket limiti',en:'Plan limit',de:'Tariflimit',fr:'Limite du forfait',zh:'套餐限额'})}: {n(m.limit)} {m.unit}</p>}{m.value!=null&&m.limit!=null&&m.limit>0&&<div role="meter" aria-label={`${m.label} / ${m.limit} ${m.unit}`} aria-valuemin={0} aria-valuemax={m.limit} aria-valuenow={Math.min(m.value,m.limit)} aria-valuetext={`${n(m.value)} / ${n(m.limit)} ${m.unit}`} className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-border"><div className="h-full rounded-full bg-brand" style={{width:`${Math.min(100,m.value/m.limit*100)}%`}}/></div>}</div>)}
   </div>

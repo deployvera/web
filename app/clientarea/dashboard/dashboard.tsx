@@ -1,4 +1,5 @@
 import { ResourceSummary } from "../resource-summary";
+import { SecurityNotices } from "../security-notices";
 import GettingStarted from "./getting-started";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
 import { useEffect, useState } from "react";
@@ -216,6 +217,8 @@ export default function Dashboard() {
           </div>
         }
       />
+
+      <SecurityNotices />
 
       {!internalMode && servicesState.data?.length === 0 && <Card className="free-plan-callout flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="permanent-free-notice">
       </Card>}
