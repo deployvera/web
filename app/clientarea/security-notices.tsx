@@ -58,6 +58,13 @@ export function SecurityNotices() {
                     <Link className="break-words hover:underline" to={`/clientarea/deployments/${notice.deploymentId}`}>{notice.deploymentName}</Link>
                     {" · "}{pick(securityNoticeLabels[notice.state])}
                   </p>
+                  {notice.advisory ? <div className="mt-1 text-sm text-panel-muted">
+                    <p className="font-medium text-fg">{notice.advisory.cve} · {notice.advisory.component}</p>
+                    <p className="mt-1">{pick({
+                      tr: "Önerilen yamalı sürüm", en: "Recommended fixed version", de: "Empfohlene korrigierte Version",
+                      fr: "Version corrigée recommandée", zh: "建议的修复版本",
+                    })} <strong>{notice.advisory.fixedVersion}</strong></p>
+                  </div> : <p className="mt-1 text-sm text-panel-muted">{pick(descriptions[notice.state])}</p>}
                   <p className="mt-2 text-xs text-panel-muted"><DateText value={notice.updatedAt} withTime /></p>
                 </div>
               </Card>

@@ -879,12 +879,14 @@ export type ApiEnvVar = {
 };
 
 export type SecurityNoticeState = "INVESTIGATING" | "CONTAINED" | "RESOLVED";
+export type SecurityAdvisory = { cve: string; component: string; fixedVersion: string };
 export type DeploymentSecurityNotice = {
   deploymentId: string;
   deploymentName: string;
   state: SecurityNoticeState;
   detectedAt: string;
   updatedAt: string;
+  advisory?: SecurityAdvisory | null;
 };
 
 export type ResourceUsagePoint = { at: string | null; cpuPercent: number | null; memoryMb: number | null };
@@ -1262,8 +1264,6 @@ export type AdminUserDetail = {
   gender: string | null;
   social_security_number: string | null;
   updated_at: string;
-};
-
 };
 
 export type AdminUser = {
@@ -2131,10 +2131,13 @@ export const api = {
     ),
 
   adminDeploymentSecurityNotice: (id: string) =>
+    request<{ state: SecurityNoticeState | null; advisory?: SecurityAdvisory | null }>(
       `/admin/deployments/${encodeURIComponent(id)}/security-notice`, { auth: true, unlock: true },
     ),
+  updateAdminDeploymentSecurityNotice: (id: string, state: SecurityNoticeState, advisory: SecurityAdvisory | null) =>
     request<{ state: SecurityNoticeState }>(
       `/admin/deployments/${encodeURIComponent(id)}/security-notice`,
+      { method: "PATCH", body: { state, advisory }, auth: true, unlock: true, reauth: true },
     ),
 
   adminDeploymentBuildSettings: (id: string) =>
