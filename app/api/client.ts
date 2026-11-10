@@ -910,6 +910,10 @@ export type DeploymentBuildSettings = {
   installCommand: string; buildCommand: string; startCommand: string;
 };
 
+
+export type PublicPortProtocol = "TCP" | "UDP" | "TCP_UDP";
+export type PublicPortSlot = {publicPort:number;targetPort:number;protocol:PublicPortProtocol;host:string|null;address:string|null};
+
 export type NewDeploymentInput = {
   previewAuth?: {enabled:true;username:string;password:string};
   envVars?: Array<{ key: string; value: string }>;
@@ -1266,10 +1270,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-export type AdminUser = {
-  id: string;
-  email: string;
-  name: string | null;
   surname: string | null;
   role: string;
   status: string;
@@ -1868,6 +1868,10 @@ export const api = {
   buildResourceUsage:(id:string,buildId:string)=>request<{buildUsage:{scope:'BUILD_HELPER_ONLY';buildId:string;status:string;sampledAt:string|null;current:{at:string;cpuVcpu:number|null;memoryMb:number}|null;peakMemoryMb:number|null;peakCpuVcpu:number|null}}>(`/deployments/${id}/builds/${buildId}/resource-usage`,{auth:true,unlock:true}),
   deploymentPreviewAuth:(id:string)=>request<{previewAuth:{supported:boolean;reason:string|null;configured:boolean;username:string;liveProtected:boolean|null}}>(`/deployments/${id}/preview-auth`,{auth:true,unlock:true}),
   setDeploymentPreviewAuth:(id:string,input:{enabled:boolean;username?:string;password?:string},accountReauthToken:string)=>request<{previewAuth:{configured:boolean;applying:boolean}}>(`/deployments/${id}/preview-auth`,{method:"PATCH",body:input,auth:true,unlock:true,accountReauthToken}),
+
+  // Genel IP'de ayrılmış TCP/UDP port yuvası: konteyner gerçek istemci IP'sini header'sız görür.
+  assignDeploymentPublicPort:(id:string,input:{targetPort:number;protocol:PublicPortProtocol})=>request<{publicPort:PublicPortSlot}>(`/deployments/${id}/public-port`,{method:"PUT",body:input,auth:true,unlock:true}),
+  releaseDeploymentPublicPort:(id:string)=>request<{released:boolean}>(`/deployments/${id}/public-port`,{method:"DELETE",auth:true,unlock:true}),
 
   setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
