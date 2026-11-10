@@ -29,6 +29,8 @@ import { PreferencesProvider, usePreferences } from "./i18n/context";
 import PageShell from "./components/page-shell";
 import MarketingMeasurement from "./marketing/analytics";
 import MeasurementChoicePanel from "./marketing/measurement-choice";
+import Memorial from "./memorial/memorial";
+import { isMemorialActive, memorialAnniversary } from "./memorial/date";
 import ComingSoon from "./publication/coming-soon";
 import { NOINDEX, publicationFor } from "./publication/publication.server";
 
@@ -90,6 +92,7 @@ export function loader({ request }: Route.LoaderArgs) {
     sessionUser,
     publication: { comingSoon, noindex, panel },
     documentation: pathname === "/docs" || pathname.startsWith("/docs/"),
+    memorial: isMemorialActive() ? memorialAnniversary() : null,
   };
 }
 
@@ -162,6 +165,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const theme: Theme = data?.theme ?? DEFAULT_THEME;
 
   return (
+    <html lang={lang} data-theme={theme === "system" ? undefined : theme} data-memorial={data?.memorial ? "true" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -175,6 +179,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <PreferencesProvider initialLang={lang} initialTheme={theme} dictionary={data?.dictionary}>
           <ConfirmationProvider>{data?.publication.comingSoon ? <ComingSoon /> : children}</ConfirmationProvider>
+          {data?.memorial ? <Memorial years={data.memorial} /> : null}
         </PreferencesProvider>
         <ScrollRestoration />
         <Scripts />
