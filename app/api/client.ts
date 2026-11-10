@@ -1870,6 +1870,7 @@ export const api = {
   setDeploymentPreviewAuth:(id:string,input:{enabled:boolean;username?:string;password?:string},accountReauthToken:string)=>request<{previewAuth:{configured:boolean;applying:boolean}}>(`/deployments/${id}/preview-auth`,{method:"PATCH",body:input,auth:true,unlock:true,accountReauthToken}),
 
   // Genel IP'de ayrılmış TCP/UDP port yuvası: konteyner gerçek istemci IP'sini header'sız görür.
+  deploymentPublicPort:(id:string)=>request<{publicPort:PublicPortSlot|null;available?:boolean}>(`/deployments/${id}/public-port`,{auth:true,unlock:true}),
   assignDeploymentPublicPort:(id:string,input:{targetPort:number;protocol:PublicPortProtocol})=>request<{publicPort:PublicPortSlot}>(`/deployments/${id}/public-port`,{method:"PUT",body:input,auth:true,unlock:true}),
   releaseDeploymentPublicPort:(id:string)=>request<{released:boolean}>(`/deployments/${id}/public-port`,{method:"DELETE",auth:true,unlock:true}),
 

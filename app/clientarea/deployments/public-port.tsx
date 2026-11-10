@@ -15,17 +15,24 @@ const copy={
  zh:{title:'直连端口（真实 IP）',lead:'为 Minecraft、游戏服务器或非 HTTP 服务获取公网端口。应用可直接看到连接客户端的真实 IP，无需解析请求头。',none:'暂无端口',address:'连接地址',target:'应用监听的端口',protocol:'协议',assign:'获取端口',update:'更新设置',release:'释放端口',releaseHint:'释放的端口在 24 小时内不会分配给他人。',copied:'已复制',copy:'复制地址',ddos:'此端口不经过网站 DDoS 防护，流量直接到达服务器。',apply:'规则将在 15 秒内生效。应用未运行时端口显示为关闭。',both:'TCP 和 UDP',errors:{PUBLIC_PORT_QUOTA:'每个账户最多 10 个端口。',PUBLIC_PORT_POOL_EXHAUSTED:'当前没有可用端口，请联系支持。',PUBLIC_PORT_TARGET_INVALID:'端口必须在 1 到 65535 之间。',PUBLIC_PORT_PRIVATE:'私有应用无法获取端口。',PUBLIC_PORT_UNSUPPORTED:'此资源类型无法获取端口。',SERVICE_SUSPENDED:'服务未激活。',FAILED:'无法应用更改，请重试。'}}
 };
 
- const {lang,t}=usePreferences(),c=copy[lang];
+ // API varsayılan olarak kapalı (PUBLIC_PORTS_ENABLED). Kapalıyken yalnız mevcut
+ // bir yuvayı bırakmak için kart görünür; yeni yuva alınamaz.
+ const state=useApi(()=>api.deploymentPublicPort(deploymentId),[deploymentId]);
+ const slot=state.data?.publicPort;
+ const available=state.data?.available===true;
  const [target,setTarget]=useState(String(defaultPort||25565)),[protocol,setProtocol]=useState<PublicPortProtocol>('TCP');
  const [busy,setBusy]=useState(false),[failed,setFailed]=useState<string|null>(null),[copied,setCopied]=useState(false);
  useEffect(()=>{if(slot){setTarget(String(slot.targetPort));setProtocol(slot.protocol)}},[slot?.targetPort,slot?.protocol]);
  const targetNumber=Number(target),targetValid=/^\d{1,5}$/.test(target)&&targetNumber>=1&&targetNumber<=65535;
  const shown=slot?.address??(slot?`:${slot.publicPort}`:'');
+ if(state.loading&&!state.data)return null;
+ if(state.error||(!available&&!slot))return null;
  return (
   <Card className="p-4 sm:p-5">
    <div className="flex items-center gap-2">
    </div>
    <p className="mt-1 text-xs leading-relaxed text-panel-muted">{c.lead}</p>
+   <>
      {slot ? (
        </div>
       </div>
@@ -35,6 +42,8 @@ const copy={
       </label>
       <div className="flex flex-wrap gap-2 sm:col-span-2">
       </div>
+     </form>}
+    </>
   </Card>
  );
 }
