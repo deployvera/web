@@ -164,6 +164,34 @@
 .nv-btn-ghost:hover { border-color: var(--color-fg); }
 .nv-mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 
+/* Selection, native controls and autofill follow the tokens (dark and light). */
+:root { accent-color: var(--color-accent); }
+::selection { background: color-mix(in srgb, var(--color-accent) 32%, transparent); color: var(--color-fg); }
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-fg);
+  caret-color: var(--color-fg);
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+}
+
+@media print {
+  :root, :root[data-theme="dark"], :root[data-theme="light"] {
+    --color-bg: #ffffff; --color-bg-2: #ffffff; --color-surface: #ffffff;
+    --color-line: #d6dad3; --color-line-strong: #aeb4ab;
+    --color-fg: #0a0f15; --color-fg-muted: #47515c; --color-fg-subtle: #5f6a76;
+    --color-elev: rgba(10, 15, 21, 0.05); --color-elev-2: rgba(10, 15, 21, 0.11);
+    --color-panel-bg: #ffffff; --color-panel-sidebar: #ffffff; --color-panel-card: #ffffff;
+    --color-panel-hover: #ffffff; --color-panel-active: #ffffff; --color-panel-border: #d6dad3;
+    --color-panel-muted: #47515c; --color-panel-text: #0a0f15;
+    --color-danger: #c0392b; --color-warning: #b45309; --color-success: #157f4f;
+    color-scheme: light;
+  }
+  html, body { background: #ffffff !important; color: #0a0f15 !important; }
+}
+
 html,
 body {
   @apply bg-bg text-fg min-h-screen antialiased;

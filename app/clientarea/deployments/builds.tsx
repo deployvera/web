@@ -17,6 +17,10 @@ import { BuildFailureNotice } from "./build-failure";
 const RUNNING = new Set(["in_progress", "queued", "running"]);
 
 const TONES: Record<string, string> = {
+  finished: "text-success",
+  failed: "text-danger",
+  in_progress: "text-blue",
+  queued: "text-warning",
 };
 
 /**
@@ -174,6 +178,7 @@ function BuildRow({
             type="button"
             disabled={cancelDisabled}
             onClick={() => void onCancel(build)}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-danger/30 px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
           >
             <Square size={13} />
             {t("dp.cancelBuild")}
@@ -201,6 +206,7 @@ function BuildRow({
         />
       )}
 
+      {build.startupWarning && <p role="status" className="mt-2 text-xs leading-relaxed text-warning">{t(build.startupWarning === "missing_start" ? "dp.startCommandMissing" : "dp.startCommandDevelopment")}</p>}
 
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
@@ -300,11 +306,15 @@ export function BuildsSection({
       </div>}
 
       {onDeployCommit && latestCommit && (latestSuccessfulBuild || activeBuild) && (
+        <div className={`mt-4 flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${activeBuild ? "border-blue/25 bg-blue/5" : latestIsDeployed ? "border-success/25 bg-success/5" : "border-warning/30 bg-warning/5"}`}>
           <div className="flex min-w-0 items-start gap-2.5">
             {latestIsDeployed ? (
+              <Check size={15} className="mt-0.5 shrink-0 text-success" />
             ) : (
+              <GitCommit size={15} className="mt-0.5 shrink-0 text-warning" />
             )}
             <div className="min-w-0">
+              <p className={`text-xs font-medium ${activeBuild ? "text-blue" : latestIsDeployed ? "text-success" : "text-warning"}`}>
                 {activeBuild ? pick(activeBuild.status === "queued" ? {tr:"Commit sırada; henüz yayına alınmadı.",en:"Commit queued; not published yet.",de:"Commit wartet; noch nicht veröffentlicht.",fr:"Commit en attente ; pas encore publié.",zh:"提交排队中，尚未发布。"} : {tr:"Commit derleniyor; henüz yayına alınmadı.",en:"Commit building; not published yet.",de:"Commit wird gebaut; noch nicht veröffentlicht.",fr:"Commit en construction ; pas encore publié.",zh:"提交构建中，尚未发布。"}) : latestIsDeployed ? t("dp.sourceUpToDate") : behind ? t("dp.sourceUpdateAvailable") : pick({tr:"Canlı sürüm farklı bir commit’te; dal yönünü kontrol edin.",en:"Live version uses a different commit; check the branch relationship.",de:"Live-Version auf anderem Commit; Branch-Verhältnis prüfen.",fr:"Version sur un autre commit ; vérifiez la branche.",zh:"线上版本使用不同提交，请检查分支关系。"})}
               </p>
               <p className="mt-1 truncate font-mono text-[11px] text-panel-muted" title={latestCommit.sha}>
@@ -317,6 +327,7 @@ export function BuildsSection({
               type="button"
               disabled={rollbackDisabled}
               onClick={() => void onDeployCommit(latestCommit)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-warning/30 px-3 py-2 text-xs font-medium text-warning transition-colors hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GitCommit size={13} />
               {t("dp.deployLatestCommit")}
@@ -368,10 +379,12 @@ export function BuildsSection({
           {commitsState.loading && (
             <p className="mt-2 text-[11px] text-panel-muted">{t("common.loading")}</p>
           )}
+            <p className="mt-2 text-[11px] text-danger">{t("dp.commitLoadError")}</p>
           )}
         </div>
       )}
 
+      {state.error && <div role="alert" className="mt-4 rounded-xl border border-warning/25 p-3 text-xs leading-6 text-panel-muted">
         <ApiErrorText error={state.error} />
         <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-2 block rounded-full border border-panel-border px-3 py-1 text-fg disabled:opacity-50">{t("common.retry")}</button>
       </div>}

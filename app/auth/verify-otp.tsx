@@ -165,6 +165,7 @@ export default function VerifyOtp() {
       titleAriaLabel={`${t("otp.titleA")} ${t("otp.titleB")}`}
       title={
         <>
+          {t("otp.titleA")} <span>{t("otp.titleB")}</span>
         </>
       }
       subtitle={t(subtitleKey, { target })}

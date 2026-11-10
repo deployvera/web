@@ -27,6 +27,7 @@ export default function AuthShell({
   const root = useRouteLoaderData<{ publication: { panel: boolean } }>("root");
 
   return (
+    <div className="auth-shell min-h-screen bg-bg lg:grid lg:grid-cols-2">
       {/* Form tarafı */}
       <div className="auth-form-side flex flex-col min-h-screen px-5 sm:px-10 lg:px-14 py-8">
         <div className="flex items-center justify-between gap-3">

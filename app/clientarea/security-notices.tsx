@@ -53,6 +53,8 @@ export function SecurityNotices() {
           const Icon = resolved ? ShieldCheck : ShieldAlert;
           return (
             <li key={notice.deploymentId}>
+              <Card className={`flex gap-3 p-4 sm:p-5 ${resolved ? "" : "border-warning/30 bg-warning/[0.07]"}`}>
+                <Icon size={20} className={`mt-0.5 shrink-0 ${resolved ? "text-accent" : "text-warning dark:text-warning"}`} aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-fg">
                     <Link className="break-words hover:underline" to={`/clientarea/deployments/${notice.deploymentId}`}>{notice.deploymentName}</Link>

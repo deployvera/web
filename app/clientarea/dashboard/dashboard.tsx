@@ -243,6 +243,7 @@ export default function Dashboard() {
                 healthLoading
                   ? "border-panel-border text-fg-muted"
                   : healthError || actionCount > 0
+                  ? "border-warning/40 text-warning"
                   : "border-panel-border text-accent"
               }`}
             >
@@ -299,6 +300,7 @@ export default function Dashboard() {
           <div className="flex items-start gap-3">
             <Clock
               size={18}
+              className={`mt-0.5 shrink-0 ${trialService.status === "ACTIVE" ? "text-accent" : "text-warning"}`}
             />
             <p className="text-sm text-fg">
               {trialService.status === "ACTIVE"
@@ -321,16 +323,20 @@ export default function Dashboard() {
         {actionsOpen && pendingActions > 0 && (
           <div
             id="dashboard-attention-items"
+            className="mt-4 grid gap-2 border-t border-warning/20 pt-4"
             aria-label={t("panel.attentionList")}
           >
             {failed.map((deployment) => (
               <Link
                 key={`deployment-${deployment.id}`}
                 to={`/clientarea/deployments/${deployment.id}`}
+                className="flex items-center gap-3 rounded-xl border border-danger/20 bg-danger/[0.06] px-4 py-3 transition-colors hover:bg-danger/[0.11]"
               >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-danger" />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">
                   {t("panel.failedAction", { name: deployment.name })}
                 </span>
+                <span className="shrink-0 text-xs font-medium text-danger">
                   {t("panel.openAction")} →
                 </span>
               </Link>
@@ -339,13 +345,16 @@ export default function Dashboard() {
               <Link
                 key={`invoice-${invoice.id}`}
                 to={`/clientarea/invoices/${invoice.id}/pay`}
+                className="flex items-center gap-3 rounded-xl border border-warning/20 bg-warning/[0.06] px-4 py-3 transition-colors hover:bg-warning/[0.11]"
               >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-warning" />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">
                   {t("panel.invoiceAction", {
                     number: invoice.number,
                     amount: formatPrice(Number(invoice.total), lang, invoice.currency),
                   })}
                 </span>
+                <span className="shrink-0 text-xs font-medium text-warning">
                   {t("panel.payAction")} →
                 </span>
               </Link>
@@ -354,10 +363,13 @@ export default function Dashboard() {
               <Link
                 key={`ticket-${ticket.id}`}
                 to={`/clientarea/support/${ticket.id}`}
+                className="flex items-center gap-3 rounded-xl border border-blue/20 bg-blue/[0.06] px-4 py-3 transition-colors hover:bg-blue/[0.11]"
               >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-blue" />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">
                   {t("panel.ticketAction", { subject: ticket.subject })}
                 </span>
+                <span className="shrink-0 text-xs font-medium text-blue">
                   {t("panel.replyAction")} →
                 </span>
               </Link>
@@ -395,6 +407,7 @@ export default function Dashboard() {
                 </div>
 
                 {servicesState.error ? (
+                  <Card className="mt-4 p-8 text-center text-sm text-danger">
                     {t(servicesState.error.key, servicesState.error.vars)}
                   </Card>
                 ) : services.length === 0 ? (
@@ -464,6 +477,7 @@ export default function Dashboard() {
               </section>
 
               {deploymentsState.error && (
+                <Card className="p-8 text-center text-sm text-danger">
                   {t(deploymentsState.error.key, deploymentsState.error.vars)}
                 </Card>
               )}

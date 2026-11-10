@@ -63,6 +63,7 @@ function OAuthConnectionCard({
 
       <div className="space-y-4 p-5 sm:p-6">
         {!status.configured && (
+          <p role="status" className="rounded-xl border border-warning/25 bg-warning/10 p-3 text-xs leading-relaxed text-warning">
             {provider === "github"
               ? pick({ tr: "GitHub bağlantısı API tarafında yapılandırılmamış. DeployVera yöneticisi kontrol etmeli.", en: "GitHub is not configured in the API. A DeployVera administrator must check the server settings.", zh: "API 尚未配置 GitHub。请联系 DeployVera 管理员检查服务器设置。", de: "GitHub ist in der API nicht konfiguriert. Ein DeployVera-Administrator muss die Servereinstellungen prüfen.", fr: "GitHub n’est pas configuré dans l’API. Un administrateur DeployVera doit vérifier les paramètres." })
               : pick({ tr: "GitLab bağlantısı API tarafında yapılandırılmamış. DeployVera yöneticisi kontrol etmeli.", en: "GitLab is not configured in the API. A DeployVera administrator must check the server settings.", zh: "API 尚未配置 GitLab。请联系 DeployVera 管理员检查服务器设置。", de: "GitLab ist in der API nicht konfiguriert. Ein DeployVera-Administrator muss die Servereinstellungen prüfen.", fr: "GitLab n’est pas configuré dans l’API. Un administrateur DeployVera doit vérifier les paramètres." })}
@@ -86,6 +87,7 @@ function OAuthConnectionCard({
               {busy ? pick({ tr: "Bağlanıyor…", en: "Connecting…", zh: "正在连接…", de: "Verbindung wird hergestellt…", fr: "Connexion…" }) : pick({ tr: `${name} ile bağlan (OAuth)`, en: `Connect ${name} (OAuth)`, zh: `通过 OAuth 连接 ${name}`, de: `${name} verbinden (OAuth)`, fr: `Connecter ${name} (OAuth)` })}
             </button>
           ) : (
+            <button type="button" disabled={busy} onClick={onDisconnect} className="nv-btn nv-btn-ghost inline-flex items-center gap-2 font-medium hover:border-danger/40 hover:text-danger disabled:opacity-50">
               <GitBranch size={15} />
               {busy ? pick({ tr: "İşleniyor…", en: "Working…", zh: "处理中…", de: "Wird verarbeitet…", fr: "Traitement…" }) : pick({ tr: "Bağlantıyı kes", en: "Disconnect", zh: "断开连接", de: "Verbindung trennen", fr: "Déconnecter" })}
             </button>
@@ -217,15 +219,18 @@ export default function GitConnections() {
               )}
 
               {gitea.needsReconnect && (
+                <p role="alert" className="rounded-xl border border-danger/25 bg-danger/10 p-3 text-xs leading-relaxed text-danger">
                   {pick({ tr: "Gitea erişim bilgisi artık çalışmıyor. OAuth ile yeniden bağlanın veya yeni PAT tokenı doğrulayın; mevcut dağıtımlarınız silinmez.", en: "The saved Gitea credential no longer works. Reconnect with OAuth or verify a new PAT; existing deployments will remain.", zh: "已保存的 Gitea 凭据已失效。请使用 OAuth 重新连接或验证新的 PAT；现有部署不会被删除。", de: "Die gespeicherten Gitea-Zugangsdaten funktionieren nicht mehr. Verbinden Sie sich erneut per OAuth oder prüfen Sie ein neues PAT; bestehende Deployments bleiben erhalten.", fr: "Les identifiants Gitea enregistrés ne fonctionnent plus. Reconnectez-vous avec OAuth ou vérifiez un nouveau PAT ; les déploiements existants seront conservés." })}
                 </p>
               )}
 
               {!gitea.configured && (
+                <p role="status" className="rounded-xl border border-warning/25 bg-warning/10 p-3 text-xs leading-relaxed text-warning">
                   {pick({ tr: "Gitea sunucu bağlantısı API tarafında yapılandırılmamış. Bu ayarı DeployVera yöneticisi kontrol etmeli.", en: "The Gitea server connection is not configured in the API. A DeployVera administrator must check the server settings.", zh: "API 尚未配置 Gitea 服务器连接。请联系 DeployVera 管理员检查服务器设置。", de: "Die Gitea-Serververbindung ist in der API nicht konfiguriert. Ein DeployVera-Administrator muss die Servereinstellungen prüfen.", fr: "La connexion au serveur Gitea n’est pas configurée dans l’API. Un administrateur DeployVera doit vérifier les paramètres." })}
                 </p>
               )}
               {gitea.configured && !gitea.connectorAllowed && (
+                <p role="alert" className="rounded-xl border border-warning/25 bg-warning/10 p-3 text-xs leading-relaxed text-warning">
                   {pick({ tr: "Bu hesap için Gitea connector izni kapalı. Tokenı girmeden önce yetkinizin açıldığını ve API’nin güncel olduğunu doğrulayın.", en: "The Gitea connector is not enabled for this account. Before entering a token, confirm your access is enabled and the API is up to date.", zh: "此帐户未启用 Gitea 连接器。输入令牌前，请确认权限已启用且 API 已更新。", de: "Der Gitea-Connector ist für dieses Konto nicht aktiviert. Prüfen Sie vor der Token-Eingabe Ihre Berechtigung und den API-Stand.", fr: "Le connecteur Gitea n’est pas activé pour ce compte. Avant de saisir un jeton, vérifiez votre autorisation et la version de l’API." })}
                 </p>
               )}
@@ -264,6 +269,7 @@ export default function GitConnections() {
                 <p className="text-xs leading-relaxed text-panel-muted">
                   {pick({ tr: "Gitea → Ayarlar → Uygulamalar bölümünden oluşturun. Depo listeleme ve klonlama için hesap/depo okuma izni yeterlidir; webhook için ayrıca depo yazma ve yönetici yetkisi gerekir.", en: "Create it in Gitea → Settings → Applications. Account/repository read access is enough to list and clone repositories; webhooks also need repository write and admin access.", zh: "在 Gitea → 设置 → 应用中创建。列出和克隆仓库需要帐户/仓库读取权限；Webhook 还需要仓库写入和管理员权限。", de: "Erstellen Sie ihn unter Gitea → Einstellungen → Anwendungen. Lesezugriff genügt zum Auflisten und Klonen; Webhooks benötigen zusätzlich Schreib- und Adminrechte.", fr: "Créez-le dans Gitea → Paramètres → Applications. La lecture suffit pour lister et cloner ; les webhooks nécessitent aussi l’écriture et les droits administrateur." })}
                 </p>
+                {saved && <p role="status" className="text-xs text-success">{pick({ tr: "Gitea hesabı bağlandı. Artık yeni dağıtım oluşturmadan depolarınızı kullanabilirsiniz.", en: "Gitea account connected. You can now use its repositories without creating a deployment.", zh: "Gitea 帐户已连接。现在无需创建部署即可使用其仓库。", de: "Gitea-Konto verbunden. Sie können die Repositorys jetzt ohne Bereitstellung verwenden.", fr: "Compte Gitea connecté. Vous pouvez utiliser ses dépôts sans créer de déploiement." })}</p>}
                 <button
                   type="submit"
                   disabled={!token.trim() || !gitea.configured || !gitea.connectorAllowed || busy}

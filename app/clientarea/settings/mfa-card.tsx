@@ -85,6 +85,7 @@ export default function MfaCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium text-fg">
           {enabled ? (
+            <ShieldCheck size={16} className="text-success" />
           ) : (
             <ShieldOff size={16} className="text-panel-muted" />
           )}
@@ -102,6 +103,7 @@ export default function MfaCard() {
 
       {/* Kurtarma kodları yalnızca bir kez gösteriliyor. */}
       {recovery && (
+        <div className="mt-5 rounded-xl border border-warning/30 bg-warning/[0.07] p-4">
           <h3 className="text-sm font-medium text-fg">{t("mfa.recoveryTitle")}</h3>
           <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{t("mfa.recoveryLead")}</p>
           <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-xs text-fg">
@@ -185,6 +187,7 @@ export default function MfaCard() {
           {isAdmin ? (
             // Yöneticide kapatma veritabanı seviyesinde engelli; düğmeyi
             // göstermek yerine nedenini söylüyoruz.
+            <p className="mt-3 rounded-xl border border-warning/25 bg-warning/[0.07] px-4 py-3 text-xs text-fg-muted">
               {t("mfa.adminLocked")}
             </p>
           ) : (
@@ -202,6 +205,7 @@ export default function MfaCard() {
         </div>
       )}
 
+      {error && <p className="mt-3 text-xs text-danger">{t(error.key, error.vars)}</p>}
     </Card>
   );
 }

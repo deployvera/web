@@ -67,6 +67,7 @@ export default function ResetPassword() {
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
+          <span>{t("auth.forgotTitleB")}</span>
         </>
       }
       subtitle={t("rs.lead")}

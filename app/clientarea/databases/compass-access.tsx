@@ -59,6 +59,7 @@ export function CompassAccess({ id, disabled }: { id: string; disabled: boolean 
  de: "Zugriff widerrufen",
  fr: "Révoquer l’accès", zh: "撤销访问" })}</button>
       </div>
+      {error && <p role="alert" className="text-danger">{pick({ tr: "Geçici bağlantı işlemi tamamlanamadı. Tekrar deneyin veya Mongo Express’i kullanın.", en: "Could not complete the temporary connection operation. Try again or use Mongo Express.",
  de: "Die temporäre Verbindung kann nicht beendet werden. Versuchen Sie es erneut oder verwenden Sie Mongo Express.",
  fr: "Impossible de terminer l'opération de connexion temporaire. Essayez à nouveau ou utilisez Mongo Express.", zh: "无法完成临时连接操作。请重试或使用 Mongo Express。" })}</p>}
     </div>}

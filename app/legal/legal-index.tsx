@@ -21,6 +21,7 @@ export default function LegalIndex() {
         </p>
         <h1 aria-label={`${t("legal.titleA")} ${t("legal.titleB")}`} className="mt-4 text-4xl sm:text-5xl text-fg tracking-[-0.04em] leading-[1.05]">
           {t("legal.titleA")}{" "}
+          <span>{t("legal.titleB")}</span>
         </h1>
         <p className="mt-5 max-w-xl text-base text-fg-muted leading-relaxed">{t("legal.lead")}</p>
 

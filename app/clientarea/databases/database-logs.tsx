@@ -24,6 +24,7 @@ export function DatabaseLogPanel({ load, onClose }: { load: () => Promise<LogRes
       <div><h3 className="text-xs font-semibold text-fg">{pick(databaseLogCopy.title)}</h3><p className="mt-1 text-xs text-panel-muted">{pick(databaseLogCopy.note)}</p>{state.data && <time className="mt-1 block text-xs text-panel-muted" dateTime={state.data.fetchedAt}>{new Date(state.data.fetchedAt).toLocaleTimeString(lang)}</time>}</div>
       <div className="flex gap-1"><button type="button" disabled={state.loading} onClick={() => void state.reload()} aria-label={pick(databaseLogCopy.refresh)} className="rounded-lg p-2 text-panel-muted hover:text-accent disabled:opacity-50"><RefreshCw size={15} /></button><button type="button" onClick={onClose} aria-label={t("common.cancel")} className="rounded-lg p-2 text-panel-muted hover:text-fg"><X size={15} /></button></div>
     </div>
+    {state.error ? <p role="alert" className="p-4 text-xs text-danger">{t(state.error.key, state.error.vars)}</p> : <LogOutput className="max-h-80 min-h-24 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-fg">{state.loading && !state.data ? t("common.loading") : state.data?.logs || pick(databaseLogCopy.empty)}</LogOutput>}
   </section>;
 }
 

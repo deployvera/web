@@ -53,6 +53,8 @@ const COPY = {
 
   const { pick } = usePreferences();
   return (
+    <details open={expanded||undefined} className="mt-2 rounded-xl border border-warning/25 bg-warning/5 px-3 py-2 text-xs">
+      <summary className="cursor-pointer font-medium text-warning">{pick(copy.title)}</summary>
       <p className="mt-2 leading-relaxed text-panel-muted">{pick(copy.body)}</p>
     </details>
   );

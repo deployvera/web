@@ -95,6 +95,7 @@ export function DatabaseReauthDialog({
           </label>
  de: "Authentifizierungscode (wenn 2FA aktiviert ist)",
  fr: "Code de l'authentification (si 2FA est activé)", zh: "验证器代码（若已启用双重验证）" })}
+          {error && <p role="alert" className="text-xs text-danger"><ApiErrorText error={error} /></p>}
           <button type="submit" disabled={busy || !password} className="nv-btn nv-btn-primary w-full disabled:opacity-50">
             {busy ? t("auth.pending") : pick({ tr: "Doğrula ve devam et", en: "Verify and continue",
  de: "Prüfen und fortsetzen",

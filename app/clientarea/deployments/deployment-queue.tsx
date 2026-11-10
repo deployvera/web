@@ -63,6 +63,7 @@ const copy = {
             {group&&group!==previousGroup&&<p className="px-4 pt-3 text-[11px] font-medium uppercase tracking-wider text-panel-muted">{group}</p>}
             <Link to={`${base}/deployments/${deployment.id}`} className="block px-4 py-3 hover:bg-panel-hover/60">
               <span className="flex items-start justify-between gap-2"><span className="min-w-0 truncate text-sm font-medium text-fg">{deployment.name}</span>
+                {position>0&&<span data-queue-position={position} title={admin?c.global:c.scope} className="shrink-0 text-xs text-warning">#{position}</span>}
               </span>
               {admin&&'user_email' in deployment&&deployment.user_email&&<span className="mt-1 block truncate text-xs text-panel-muted">{deployment.user_email}</span>}
               <span className="mt-1 block truncate font-mono text-xs text-panel-muted">{deployment.branch}{commit&&/^[a-f\d]{7,40}$/i.test(commit)&&` · ${commit.slice(0,7)}`}</span>

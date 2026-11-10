@@ -126,6 +126,7 @@ export default function Signup() {
       title={
         <>
           {t("auth.registerTitleA")}{" "}
+          <span>{t("auth.registerTitleB")}</span>
         </>
       }
       subtitle={t("auth.registerSubtitle")}

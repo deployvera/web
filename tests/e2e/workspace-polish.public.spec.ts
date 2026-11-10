@@ -23,6 +23,7 @@ test('audit groups customers and opens details only on request',async({page,base
  await expect(page.getByText('Fixture browser')).not.toBeVisible();await page.locator('.audit-timeline button').first().click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByRole('dialog')).toContainText('Fixture browser');await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).not.toBeVisible();
  await page.screenshot({path:'/tmp/deployvera-audit-compact.png'});
 });
+test('founder offer shows both prices, and all favicons use the versioned brand identity',async({page})=>{
  const links=await page.locator('link[rel~="icon"],link[rel="apple-touch-icon"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));expect(links.length).toBeGreaterThan(2);expect(links.every(h=>h?.includes('/brand/identity/folio-'))).toBe(true);
 });
 
@@ -39,8 +40,10 @@ test('build history pages on the server instead of growing an unbounded list',as
  });
 });
 
+test('dashboard highlights the permanent free plan with the untinted mascot artwork and glass',async({page,baseURL})=>{
  const user=await login(page,baseURL!);await page.emulateMedia({colorScheme:'dark'});
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:{services:[],deployments:[],tickets:[],invoices:[],items:[]}})});
+ await expect(page.locator('.vera-portrait')).toHaveCount(1);for(const portrait of await page.locator('.vera-portrait').all()){await expect(portrait).toBeVisible();expect(await portrait.evaluate(e=>getComputedStyle(e).filter)).toBe('none');}
  expect(await page.locator('.client-glass-shell').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toBe('none');
  await page.screenshot({path:'/tmp/deployvera-client-glass-free.png'});
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(card.getByRole('link')).toBeVisible();

@@ -43,6 +43,7 @@ export function AttachmentPicker({ files, onChange, disabled = false }: {
     </button>
     <p className="text-xs text-panel-muted">{pick({ tr: "JPG, PNG, WebP, PDF, TXT, LOG veya CSV · en fazla 3 dosya · dosya başına 5 MB", en: "JPG, PNG, WebP, PDF, TXT, LOG or CSV · up to 3 files · 5 MB each", de: "JPG, PNG, WebP, PDF, TXT, LOG oder CSV · bis zu 3 Dateien · je 5 MB", fr: "JPG, PNG, WebP, PDF, TXT, LOG ou CSV · 3 fichiers max. · 5 Mo chacun", zh: "JPG、PNG、WebP、PDF、TXT、LOG 或 CSV · 最多 3 个 · 每个 5 MB" })}</p>
     {files.length > 0 && <div className="flex flex-wrap gap-2">{files.map((file, index) => <span key={`${file.name}-${file.size}`} className="inline-flex max-w-full items-center gap-2 rounded-lg bg-panel-hover px-3 py-2 text-xs text-fg"><span className="truncate">{file.name}</span><button type="button" aria-label="Remove" onClick={() => onChange(files.filter((_, item) => item !== index))}><X size={13} /></button></span>)}</div>}
+    {error && <p role="alert" className="text-xs text-danger">{error}</p>}
   </div>;
 }
 
@@ -72,5 +73,6 @@ export function AttachmentList({ attachments, onDownload }: {
       const Icon = attachment.mime_type.startsWith("image/") ? Image : FileText;
       return <button key={attachment.id} type="button" disabled={busy === attachment.id} onClick={() => void download(attachment)} className="inline-flex max-w-full items-center gap-2 rounded-xl border border-panel-border bg-panel-bg px-3 py-2 text-xs text-fg hover:bg-panel-hover disabled:opacity-50"><Icon size={14} /><span className="truncate">{attachment.filename}</span><span className="text-panel-muted">{Math.max(1, Math.ceil(attachment.size_bytes / 1024))} KB</span><Download size={13} /></button>;
     })}</div>
+    {error && <p role="alert" className="text-xs text-danger">{error}</p>}
   </div>;
 }

@@ -32,6 +32,7 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
         className={`${inputClass} mt-1.5`}
       />
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }
@@ -128,6 +129,7 @@ export default function PasswordCard() {
         <p className="text-xs text-fg-subtle">{t("pc.minHint", { min: minLength })}</p>
         <p className="text-xs text-fg-subtle">{t("pc.changeHint")}</p>
 
+        {error && <p className="text-xs text-danger">{t(error.key, error.vars)}</p>}
 
         <button
           type="submit"
@@ -181,6 +183,8 @@ export default function PasswordCard() {
 
           {/* Kapalıyken sorumluluğun kullanıcıda olduğunu açıkça yazıyoruz. */}
           {!policyData.enabled && (
+            <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/25 bg-warning/[0.07] px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
+              <ShieldAlert size={14} className="mt-px shrink-0 text-warning" />
               {t("pc.expiryWarning")}
             </p>
           )}

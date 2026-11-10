@@ -97,6 +97,8 @@ type PayFormProps = {
   if (paid) {
     return (
       <div className="mx-auto max-w-lg space-y-6 py-10 text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-success/25 bg-success/12">
+          <CheckCircle2 size={30} className="text-success" />
         </span>
         <div>
           <h1 className="text-2xl tracking-[-0.035em] text-fg sm:text-3xl">
@@ -147,6 +149,8 @@ type PayFormProps = {
       </div>
 
       {(returnStatus === "failed" || returnStatus === "error") && (
+        <div className="flex items-start gap-3 rounded-2xl border border-warning/25 bg-warning/[0.07] p-5">
+          <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warning" />
           <p className="text-sm leading-relaxed text-fg">
             {t(returnStatus === "failed" ? "iv.paymentFailed" : "iv.paymentError")}
           </p>
@@ -154,6 +158,8 @@ type PayFormProps = {
       )}
 
       {returnStatus === "review" && (
+        <div className="flex items-start gap-3 rounded-2xl border border-blue/25 bg-blue/[0.07] p-5">
+          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-blue" />
           <p className="text-sm leading-relaxed text-fg">{t("iv.paymentReview")}</p>
         </div>
       )}
@@ -164,6 +170,7 @@ type PayFormProps = {
               <p className="text-sm leading-relaxed text-panel-muted">{t("iv.freeNotice")}</p>
             ) : (
               <div className="flex items-start gap-3 rounded-2xl border border-panel-border bg-panel-hover/40 p-4">
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" />
                 <p className="text-sm leading-relaxed text-fg">{t("iv.redirectNotice")}</p>
               </div>
             )}

@@ -46,7 +46,9 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   return <Card id="build-settings" className={`scroll-mt-8 ${admin ? "p-5 sm:p-6" : "p-4 sm:p-5"}`}>
     <h2 className="text-sm font-medium text-fg">{t("bs.title")}</h2>
     {(admin || settings?.buildPack !== "dockercompose") && <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("bs.lead")}</p>}
+    {(error || state.error) && <p role="alert" className="mt-3 text-xs text-danger">{t((error || state.error)!.key, (error || state.error)!.vars)}</p>}
     {state.error && <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-3 rounded-full border border-panel-border px-4 py-2 text-xs text-fg disabled:opacity-50">{t("common.retry")}</button>}
+    {notice && <p role="status" className="mt-3 text-xs text-success">{notice}</p>}
     {!settings && state.loading && <p className="mt-4 text-xs text-panel-muted">{t("auth.pending")}</p>}
     {settings?.buildPack === "dockercompose" && <div className="mt-3 space-y-2 text-sm text-fg">
       <p>Docker Compose · <code className="break-all">{settings.composeFile || "/docker-compose.yml"}</code></p>
@@ -61,6 +63,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
       </div>
       <p className="text-xs leading-relaxed text-panel-muted">{t("bs.versionHint")}</p>
       <p className="text-xs leading-relaxed text-panel-muted">{t("dp.staticFrontendHint")}</p>
+      {settings.isStatic && <p className="text-xs leading-relaxed text-warning">{t("dp.staticFrontendWarning")}</p>}
       <details className="rounded-xl border border-panel-border p-3"><summary className="cursor-pointer text-sm text-accent">{t("bs.commands")}</summary><p className="mt-3 text-xs leading-relaxed text-panel-muted">{t("bs.commandHint")}</p><div className="mt-3 space-y-3">{([['installCommand','bs.install'],['buildCommand','bs.build'],['startCommand','bs.start']] as const).map(([key,label]) => <label key={key} className="grid gap-1.5 text-xs text-panel-muted">{t(label)}<input aria-label={t(label)} className={`${inputClass} font-mono`} disabled={blocked} maxLength={2000} value={settings[key]} onChange={e => setSettings({...settings,[key]:e.target.value})} /></label>)}</div></details>
       <div className="flex flex-wrap gap-3"><button type="submit" disabled={blocked} className="rounded-full border border-panel-border px-4 py-2.5 text-xs text-fg disabled:opacity-50">{t("common.save")}</button><button type="button" disabled={blocked} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-50" onClick={() => void save(true)}>{t("bs.redeploy")}</button></div>
     </form>}

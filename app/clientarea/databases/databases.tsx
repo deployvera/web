@@ -158,9 +158,11 @@ export default function Databases() {
             const running = database.status === "RUNNING";
             const pending = database.status === "PROVISIONING";
             const serviceActive = database.service_status === "ACTIVE";
+            const statusClass = running ? "bg-success/10 text-success" : database.status === "FAILED" ? "bg-danger/10 text-danger" : pending ? "bg-warning/10 text-warning" : "bg-elev text-panel-muted";
               <DatabaseConnectionHelp engine={database.engine} copied={copied===database.id} disabled={!running||busy!==null} onCopy={()=>void copy(database.id)}/>
                 {running ? <button type="button" disabled={busy !== null} onClick={() => void control(database.id, "stop")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Square size={13} />{t("svc.stopDatabase")}</button> : <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "start")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Play size={13} />{t("svc.startDatabase")}</button>}
                 <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "restart")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><RefreshCw size={13} />{t("svc.restartDatabase")}</button>
+                <button type="button" disabled={busy !== null} onClick={() => void remove(database.id)} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-danger/25 px-3.5 py-2 text-xs text-danger disabled:opacity-40"><Trash2 size={13} />{t("svc.deleteDatabase")}</button>
               </div>
 
               <ManagedDatabaseLogs id={database.id} />

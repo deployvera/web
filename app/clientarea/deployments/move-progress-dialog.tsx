@@ -38,6 +38,7 @@ export function MoveProgressDialog({ deployment, progress, onClose }: {
       })}
     </ol>
     <p role="status" aria-live="polite" className="mt-6 text-sm leading-6 text-fg">{message}</p>
+    {progress?.error && <div role="alert" className="mt-3 text-sm text-danger"><ApiErrorText error={progress.error} /></div>}
     {(pending || progress?.requesting) && <p className="mt-4 text-xs leading-5 text-panel-muted">{c.close}</p>}
   </Modal>;
 }

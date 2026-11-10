@@ -38,6 +38,7 @@ export default function ForgotPassword() {
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
+          <span>{t("auth.forgotTitleB")}</span>
         </>
       }
       subtitle={t("auth.forgotSubtitle")}

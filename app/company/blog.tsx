@@ -27,6 +27,7 @@ export default function Blog() {
           {BLOG_POSTS.map((source, index) => {
             const post = localizedBlogPost(source, lang);
             return (
+              <article key={post.slug} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-1 hover:border-accent/35 hover:shadow-[0_20px_55px_color-mix(in_srgb,var(--color-accent)_10%,transparent)]">
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex flex-wrap items-center gap-4 text-xs text-fg-subtle"><span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${post.published}T12:00:00Z`))}</span><span>{post.minutes} {t.minutes}</span></div>
                   <h2 className="mt-5 text-2xl font-semibold tracking-[-0.035em] text-fg">{post.title}</h2>

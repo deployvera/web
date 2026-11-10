@@ -29,8 +29,10 @@ const copy={
     <h2 className="text-sm font-semibold text-fg">{c.title}</h2>
    </div>
    {state.loading && !s ? <p className="mt-2 text-sm text-panel-muted">{t('common.loading')}</p>
+    : state.error ? <p role="alert" className="mt-2 text-sm text-warning">{c.failed}</p>
     : s && !s.supported ? <p className="mt-2 text-sm leading-relaxed text-panel-muted">{c.unsupported}</p>
     : s && <>
+     <p role="status" className={`mt-2 flex items-center gap-2 text-sm ${pending ? 'text-warning' : s.configured ? 'text-accent' : 'text-panel-muted'}`}>
       <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
       {s.configured ? (s.liveProtected === true ? c.protected : c.pending) : (s.liveProtected === true ? c.removing : c.off)}
      </p>

@@ -99,8 +99,11 @@ export function CommitFreshnessBadge({
         : GitCommitHorizontal;
   const tone =
     active || checking
+      ? "text-blue"
       : result === "current"
+        ? "text-success"
         : result === "behind"
+          ? "text-warning"
           : "text-panel-muted";
   if (!supported && !active) return null;
   return (

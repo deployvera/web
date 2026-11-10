@@ -20,6 +20,8 @@
   --tone-blue: var(--color-blue, #4d9bff);
 }
 
+/* Text on a warning fill stays dark. */
+.client-glass-shell :is(.bg-warning, .hover\:bg-warning:hover).text-white { color: var(--color-brand-ink); }
 
 /* Focus */
 .client-glass-shell :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,

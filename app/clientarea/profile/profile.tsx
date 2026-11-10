@@ -37,6 +37,7 @@ const initialForm = (profile: ApiProfile): UpdateProfileInput => ({
 
 function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (profile: ApiProfile) => void }) {
   const { t, pick } = usePreferences();
+  const RequiredMark = () => <><span aria-hidden="true" className="ml-0.5 text-danger">*</span><span className="sr-only"> {pick({ tr: "zorunlu", en: "required", de: "erforderlich", fr: "obligatoire", zh: "必填" })}</span></>;
   const [form, setForm] = useState(() => initialForm(profile));
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -94,6 +95,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
   return <>
     <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-4 sm:grid-cols-2">
     {!internalMode && <p className="sm:col-span-2 rounded-xl border border-accent/20 bg-accent/10 px-4 py-3 text-xs leading-relaxed text-panel-muted">{t("pa.encryptionNotice")}</p>}
+    {!internalMode && <p className="sm:col-span-2 -mt-2 text-xs text-panel-muted"><span aria-hidden="true" className="text-danger">*</span> {pick({ tr: "Pilot veya hizmet başvurusu için zorunlu alan", en: "Required for a pilot or service application", de: "Für eine Pilot- oder Dienstleistungsanfrage erforderlich", fr: "Obligatoire pour une demande de pilote ou de service", zh: "试点或服务申请必填" })}</p>}
     <label className="text-xs font-medium text-panel-muted">{t("pa.firstName")}<RequiredMark /><input maxLength={100} {...field("name")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.lastName")}<RequiredMark /><input maxLength={100} {...field("surname")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.email")}<input value={profile.email} type="email" disabled className={`${inputClass} cursor-not-allowed opacity-60`} /><span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.emailLocked")}</span></label>
@@ -104,6 +106,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
  fr: "Enregistrer — saisissez une nouvelle valeur à remplacer", zh: "已保存 — 输入新值以替换" }) : ""} {...field("socialSecurityNumber")} className={inputClass} /><span className="mt-1 block text-[11px] text-fg-subtle">{profile.has_identity_record ? pick({ tr: "Numara güvenlik nedeniyle gösterilmez.", en: "The number is hidden for security.",
  de: "Die Nummer ist für die Sicherheit versteckt.",
  fr: "Le numéro est caché pour la sécurité.", zh: "出于安全原因，该号码不会显示。" }) : t(currencyForCountry(form.country) === "TRY" ? "pa.nationalIdPurchaseHint" : "pa.identityDocumentHint")}</span></label></>}
+    <div className="sm:col-span-2">{saved && <p className="mb-3 text-xs text-success">{t("pa.profileSaved")}</p>}{error && <p role="alert" className="mb-3 text-xs text-danger">{t(error.key, error.vars)}</p>}<button type="submit" disabled={busy} className="nv-btn nv-btn-primary disabled:opacity-50">{busy ? t("auth.pending") : t("pa.saveChanges")}</button></div>
     </form>
     {pendingSensitiveUpdate && (
       <DatabaseReauthDialog

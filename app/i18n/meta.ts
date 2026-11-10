@@ -193,6 +193,11 @@ export function homeAlternateTags(): Array<Record<string, string>> {
  * İngilizce kart nötr bir yedek olarak kullanılıyor.
  */
 const OG_IMAGE: Record<Language, string> = {
+  tr: `${SITE_URL}/brand/og/deployvera-og-image-tr.png?v=${OG_IMAGE_VERSION}`,
+  en: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
+ de: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
+ fr: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
+  zh: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
 };
 
 const OG_LOCALE: Record<Language, string> = {

@@ -19,5 +19,6 @@ import { usePreferences } from "../i18n/context";
       }}>{copied ? <Check size={14} /> : <Copy size={14} />}{t(copied ? "network.copied" : "network.copy")}</button>
     </div>
     <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("network.scope")}</p>
+    {error && <p role="alert" className="mt-2 text-xs text-danger">{t("network.copyError")}</p>}
   </div>;
 }

@@ -33,6 +33,7 @@ function StatusLine({ label, description, status }: StatusLineProps) {
           {description}
         </p>
       </div>
+      <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] ${active ? "border-success/25 bg-success/10 text-success" : "border-panel-border bg-elev text-panel-muted"}`}>
         {active ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}
         {t(status === "active" ? "pa.statusActive" : status === "choice" ? "pa.statusAtLogin" : "pa.statusPlanned")}
       </span>
@@ -77,6 +78,7 @@ function BuildFailureToggle({ profile, onChanged }: { profile: ApiProfile; onCha
           className="panel-toggle mt-0.5 disabled:opacity-50"
         />
       </div>
+      {error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
     </div>
   );
 }

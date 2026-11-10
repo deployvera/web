@@ -197,6 +197,7 @@ export function UsageBar({
   const { lang } = usePreferences();
   const percent = total > 0 ? Math.min(100, (used / total) * 100) : 0;
   const tone =
+    percent > 90 ? "bg-danger" : percent > 70 ? "bg-warning" : "bg-accent";
 
   return (
     <div>

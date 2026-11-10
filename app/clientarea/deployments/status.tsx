@@ -49,6 +49,7 @@ export function RuntimeNotice({ lastError, compact = false, deploymentId }: { la
   const { t, pick } = usePreferences();
   if (lastError !== "runtime_crash_loop" && lastError !== "runtime_unhealthy") return null;
   return (
+    <div role="status" className="mt-3 rounded-xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
       <p className="font-medium">{t(lastError === "runtime_crash_loop" ? "dp.crashLoop" : "dp.runtimeUnhealthy")}</p>
       {!compact && <p className="mt-1 text-xs leading-relaxed">{t("dp.runtimeFailureHint")}</p>}
       {!compact && <>

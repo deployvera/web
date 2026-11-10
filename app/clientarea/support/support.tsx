@@ -97,6 +97,9 @@ export default function Support() {
       <MetricCard icon={MessageSquarePlus} label={t("pa.metricAnsweredTickets")} value={state.data ? answeredTickets.length : "—"} tone="amber" />
       <MetricCard icon={CheckCircle2} label={t("pa.metricClosedTickets")} value={state.data ? closedTickets.length : "—"} tone="emerald" />
     </div>
+    {sent && <div className="rounded-2xl border border-success/25 bg-success/[0.07] p-5 text-sm text-fg">{t("pa.ticketCreated")}</div>}
+    {uploadWarning && <div role="alert" className="rounded-2xl border border-warning/25 bg-warning/[0.07] p-5 text-sm text-fg">{pick({ tr: "Talep oluşturuldu ancak eklerden biri güvenli biçimde yüklenemedi. Talep içinden yeniden deneyebilirsiniz.", en: "The ticket was created, but one attachment could not be uploaded safely. You can try again from the ticket.", de: "Das Ticket wurde erstellt, aber ein Anhang konnte nicht sicher hochgeladen werden. Versuchen Sie es im Ticket erneut.", fr: "Le ticket a été créé, mais une pièce jointe n’a pas pu être chargée en toute sécurité. Réessayez depuis le ticket.", zh: "工单已创建，但有一个附件未能安全上传。您可以在工单中重试。" })}</div>}
+    {pilotStarted && <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-success/25 bg-success/[0.07] p-5 text-sm text-fg"><span>{pilotCopy.started}</span><Link to="/clientarea/services" className="nv-btn nv-btn-ghost panel-btn-sm">{pick({ tr: "Hizmetleri aç", en: "Open services", de: "Dienste öffnen", fr: "Ouvrir les services", zh: "打开服务" })}</Link></div>}
     {composing && <Card className="p-5 sm:p-6"><h2 className="text-sm font-semibold text-fg">{pilotApplication ? pilotCopy.title : t("pa.newTicketHeading")}</h2>{pilotApplication && <p className="mt-2 text-xs leading-5 text-panel-muted">{pilotCopy.lead}</p>}<form onSubmit={(event) => void handleSubmit(event)} className="mt-5 space-y-4">
       {pilotApplication ? <>
         <label className="block text-xs font-medium text-panel-muted">{pilotCopy.project}<input minLength={2} maxLength={120} value={projectName} onChange={(event) => setProjectName(event.target.value)} required className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label>
@@ -108,6 +111,7 @@ export default function Support() {
       <label className="block text-xs font-medium text-panel-muted">{t("pa.message")}<textarea maxLength={10000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} required placeholder={t("pa.messagePlaceholder")} className="mt-2 w-full resize-y rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label>
       <AttachmentPicker files={files} onChange={setFiles} disabled={busy} />
       </>}
+      {error && <p role="alert" className="text-xs text-danger">{t(error.key, error.vars)}</p>}<div className="flex gap-2"><button type="submit" disabled={busy} className="nv-btn nv-btn-primary inline-flex items-center gap-2 disabled:opacity-50"><Send size={15} />{busy ? t("auth.pending") : pilotApplication ? pilotCopy.start : t("pa.send")}</button><button type="button" onClick={() => { setComposing(false); setFiles([]); setSearchParams({}, { replace: true }); navigate("/clientarea/support", { replace: true }); }} className="nv-btn nv-btn-ghost ">{t("pa.cancel")}</button></div>
     </form></Card>}
   </div>;
 }

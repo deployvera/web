@@ -198,6 +198,7 @@ export default function Login() {
       title={
         <>
           {t("auth.loginTitleA")}{" "}
+          <span>{t("auth.loginTitleB")}</span>
         </>
       }
       subtitle={
@@ -225,7 +226,9 @@ export default function Login() {
         {reasonKey && (
           <p
             role="status"
+            className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs text-fg"
           >
+            <ShieldAlert size={15} className="mt-px shrink-0 text-warning" />
             {t(reasonKey)}
           </p>
         )}

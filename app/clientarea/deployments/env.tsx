@@ -34,6 +34,7 @@ function EnvRow({ env, onRemove, onEdit, disabled }: { env: ApiEnvVar; onRemove:
         disabled={disabled}
         onClick={() => onRemove(env.uuid)}
         aria-label={t("dp.envRemove")}
+        className="shrink-0 rounded-lg p-1.5 text-panel-muted transition-colors hover:bg-panel-hover hover:text-danger"
       >
         <Trash2 size={14} />
       </button>
@@ -128,6 +129,7 @@ function EnvUpload({
             {t("dp.envFound", { count: parsed.vars.length })}
           </span>
           {parsed.invalid.length > 0 && (
+            <span className="text-xs text-warning">
               {t("dp.envInvalidLines", {
                 lines: parsed.invalid.map((entry) => entry.line).join(", "),
               })}
@@ -294,6 +296,7 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
       }} className="nv-btn nv-btn-ghost mt-4 disabled:opacity-50">{applyMode==="RESTART"?c.restart:c.rebuild}</button>}
 
 
+      {error && <p className="mt-3 text-xs text-danger"><ApiErrorText error={error} /></p>}
       {!error && notice && <p className="mt-3 text-xs text-accent">{notice}</p>}
 
       {authorization && (
