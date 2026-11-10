@@ -1270,6 +1270,8 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
+  email: string;
+  name: string | null;
   surname: string | null;
   role: string;
   status: string;
