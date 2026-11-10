@@ -35,6 +35,7 @@
   route("register", "auth/signup.tsx"),
   route("verify-otp", "auth/verify-otp.tsx"),
   route("forgot-password", "auth/forgot-password.tsx"),
+  route("unsubscribe", "marketing/unsubscribe.tsx"),
   route("reset-password", "auth/reset-password.tsx"),
 
   // Oturum gerektirmeyen ürün vitrinleri. Fiyat ve limitler canlı API'den.

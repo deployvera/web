@@ -1316,7 +1316,11 @@ export type LoginEvent = {
 
 const intent = (method: string, path: string): ReauthIntent => ({ method, path });
 
+export type NewsletterKind = "MARKETING" | "NOTICE";
+
 export const adminActionIntent = {
+  newsletterTest: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`),
+  newsletterSend: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`),
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
   complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
@@ -1970,6 +1974,20 @@ export const api = {
       reauth: true,
     }),
 
+  adminNewsletterAudience: (kind: NewsletterKind) =>
+    request<{ total: number; rows: { language: string; source: string; count: number }[] }>(`/admin/newsletter/audience?kind=${kind}`, { auth: true, unlock: true }),
+  adminNewsletterCampaigns: () =>
+    request<{ campaigns: NewsletterCampaign[] }>("/admin/newsletter/campaigns", { auth: true, unlock: true }),
+  adminCreateNewsletterCampaign: (input: { kind: NewsletterKind; subjects: Record<string, string>; bodies: Record<string, string> }) =>
+    request<{ campaign: { id: string } }>("/admin/newsletter/campaigns", { method: "POST", body: input, auth: true, unlock: true }),
+  adminTestNewsletterCampaign: (id: string, language: string) =>
+    request<{ status: string; language: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`, { method: "POST", body: { language }, auth: true, unlock: true, reauth: true }),
+  adminSendNewsletterCampaign: (id: string) =>
+    request<{ status: string; recipients: number }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  unsubscribeNewsletter: (email: string, token: string) =>
+    request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
+
+  adminOverview: () =>
       auth: true,
       unlock: true,
     }),

@@ -434,6 +434,7 @@ export const manageTr = {
   "ad.audit": "İşlem kaydı",
   "ad.logins": "Girişler",
   "ad.mobileDevices": "Mobil cihaz",
+  "ad.newsletter": "Bülten",
   "ad.reauthTitle": "Kimliğinizi doğrulayın",
   "ad.reauthHint":
     "Bu bölüm hassas bilgiler veya işlemler içeriyor. Devam etmek için şifrenizi ve authenticator kodunuzu tekrar girin.",
@@ -1356,6 +1357,7 @@ export const manageEn: ManageDict = {
   "ad.audit": "Audit log",
   "ad.logins": "Logins",
   "ad.mobileDevices": "Mobile device",
+  "ad.newsletter": "Newsletter",
   "ad.reauthTitle": "Verify your identity",
   "ad.reauthHint":
     "This area contains sensitive information or actions. Enter your password and authenticator code again to continue.",
@@ -2265,6 +2267,7 @@ export const manageDe: ManageDict = {
   "ad.audit": "Prüfprotokoll",
   "ad.logins": "Logins",
   "ad.mobileDevices": "Mobilgerät",
+  "ad.newsletter": "Newsletter",
   "ad.reauthTitle": "Überprüfen Sie Ihre Identität",
   "ad.reauthHint":
     "Dieser Bereich enthält sensible Informationen oder Aktionen. Geben Sie Ihr Passwort und Authentifizierungscode erneut ein, um fortzufahren.",
@@ -2670,9 +2673,6 @@ export const manageDe: ManageDict = {
     "Ein Auftrag wurde erstellt für {domain}. Füllen Sie die Zahlung aus Ihren Rechnungen.",
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
-
-  "otp.wrongEmail": "Falsche E-Mail-Adresse?",
-  "otp.startOver": "Melden Sie sich noch einmal an.",
 
   "err.network": "Kann den Server nicht erreichen. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "err.credentials": "E-Mail oder Passwort ist falsch.",
@@ -3155,6 +3155,7 @@ export const manageFr: ManageDict = {
   "ad.audit": "Registre d'audit",
   "ad.logins": "Connexions",
   "ad.mobileDevices": "Appareil mobile",
+  "ad.newsletter": "Newsletter",
   "ad.reauthTitle": "Vérifiez votre identité",
   "ad.reauthHint":
     "Cette zone contient des informations ou des actions sensibles. Entrez à nouveau votre mot de passe et code authentificateur pour continuer.",
@@ -4038,6 +4039,7 @@ export const manageZh: ManageDict = {
   "ad.audit": "操作日志",
   "ad.logins": "登录记录",
   "ad.mobileDevices": "移动设备",
+  "ad.newsletter": "邮件通讯",
   "ad.reauthTitle": "验证您的身份",
   "ad.reauthHint": "此区域包含敏感信息或操作。请再次输入密码和身份验证器代码以继续。",
   "ad.reauthCode": "身份验证器代码",
