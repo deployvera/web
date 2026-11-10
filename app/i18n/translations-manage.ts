@@ -873,6 +873,7 @@ export const manageTr = {
   // --- API hata mesajları (sunucunun `code` alanına göre) ---
   "err.network":
     "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
+  "err.serviceUnavailable": "Hizmet şu anda kullanılamıyor: uygulamanın çalışan bir sunucusu bulunamadı. Birkaç dakika sonra tekrar deneyin; sürerse hizmetin deploy durumunu ve son derleme/başlatma loglarını kontrol edin.",
   "err.credentials": "E-posta veya şifre hatalı.",
   "err.identityTaken": "Bu bilgilerle kayıtlı bir hesap zaten var.",
   "err.nationalIdTaken": "Bu T.C. kimlik numarası daha önce başka bir hesapta kullanılmış.",
@@ -1788,6 +1789,7 @@ export const manageEn: ManageDict = {
   "otp.startOver": "Sign up again",
 
   "err.network": "Can't reach the server. Check your connection and try again.",
+  "err.serviceUnavailable": "The service is currently unavailable: no running server instance could be reached for this app. Try again in a few minutes; if it persists, check the service deployment status and its latest build or start logs.",
   "err.credentials": "Email or password is incorrect.",
   "err.identityTaken": "An account with these details already exists.",
   "err.nationalIdTaken": "This national ID or identity document number is already used by an account.",
@@ -2674,7 +2676,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "err.network": "Kann den Server nicht erreichen. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "err.credentials": "E-Mail oder Passwort ist falsch.",
   "err.identityTaken": "Ein Konto mit diesen Details existiert bereits.",
   "err.nationalIdTaken": "Diese nationale ID- oder Ausweisnummer wird bereits von einem Konto verwendet.",
@@ -3584,6 +3585,7 @@ export const manageFr: ManageDict = {
   "otp.startOver": "Inscrivez-vous à nouveau",
 
   "err.network": "Impossible d'atteindre le serveur. Vérifiez votre connexion et essayez à nouveau.",
+  "err.serviceUnavailable": "Le service est actuellement indisponible : aucune instance du serveur en cours d’exécution n’a pu être jointe pour cette application. Réessayez dans quelques minutes ; si le problème persiste, vérifiez l’état du déploiement du service et ses derniers journaux de build ou de démarrage.",
   "err.credentials": "Le courriel ou le mot de passe est incorrect.",
   "err.identityTaken": "Un compte avec ces détails existe déjà.",
   "err.nationalIdTaken": "Ce numéro d'identité nationale ou de pièce d'identité est déjà utilisé par un compte.",
@@ -4434,6 +4436,7 @@ export const manageZh: ManageDict = {
   "otp.startOver": "重新注册",
 
   "err.network": "无法连接服务器。请检查网络后重试。",
+  "err.serviceUnavailable": "服务当前不可用：无法连接到该应用正在运行的服务器实例。请几分钟后重试；若仍然出现，请检查服务的部署状态及最近的构建或启动日志。",
   "err.credentials": "邮箱或密码不正确。",
   "err.identityTaken": "该信息已被注册。",
   "err.nationalIdTaken": "该身份证件号码已被其他账户使用。",

@@ -14,14 +14,27 @@ export type ApiMessage = {
   code?: string;
 };
 
+/** Proxy/ağ geçidi durumları: sunucu arkasında çalışan bir servis yok demektir. */
+const GATEWAY_UNAVAILABLE_STATUSES = [502, 503, 504];
+const SERVICE_UNAVAILABLE_CODE = "SERVICE_UNAVAILABLE";
+
 export function apiMessage(error: unknown): ApiMessage {
   const message = translatedApiMessage(error);
+  const raw = error instanceof HostingApiError ? errorCode(error) : undefined;
   const code = typeof raw === "string" && /^[A-Z][A-Z0-9_]{0,79}$/.test(raw) ? raw : "UNEXPECTED_ERROR";
   return { ...message, code };
 }
 
+function errorCode(error: HostingApiError): string | undefined {
+  if (error.code) return error.code;
+  return GATEWAY_UNAVAILABLE_STATUSES.includes(error.httpStatus) ? SERVICE_UNAVAILABLE_CODE : undefined;
+}
+
 function translatedApiMessage(error: unknown): ApiMessage {
   if (!(error instanceof HostingApiError)) return { key: "err.unknown" };
+  if (!error.code && GATEWAY_UNAVAILABLE_STATUSES.includes(error.httpStatus)) {
+    return { key: "err.serviceUnavailable" };
+  }
 
   switch (error.code) {
     case "PREVIEW_AUTH_INVALID": return {key:"pa.invalid"};

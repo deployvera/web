@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 
 const source = readFileSync(new URL("../../app/api/errors.ts", import.meta.url), "utf8")
+  .replace('import { HostingApiError } from "./client";', 'export class HostingApiError extends Error { constructor(code, httpStatus) { super(); this.code = code; this.httpStatus = httpStatus; } }');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { apiMessage, HostingApiError } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
@@ -14,6 +15,14 @@ test("support codes preserve API identity without exposing raw messages", () => 
   assert.deepEqual(apiMessage(new HostingApiError("GITEA_WEBHOOK_FORBIDDEN")), { key: "err.giteaWebhookForbidden", code: "GITEA_WEBHOOK_FORBIDDEN" });
   assert.equal(apiMessage(new HostingApiError("secret https://user:password@example.com")).code, "UNEXPECTED_ERROR");
   assert.deepEqual(apiMessage(new Error("private details")), { key: "err.unknown", code: "UNEXPECTED_ERROR" });
+});
+
+test("gateway 503 without an API code explains that no backend is running", () => {
+  assert.deepEqual(apiMessage(new HostingApiError(undefined, 503)), { key: "err.serviceUnavailable", code: "SERVICE_UNAVAILABLE" });
+  assert.deepEqual(apiMessage(new HostingApiError(undefined, 502)), { key: "err.serviceUnavailable", code: "SERVICE_UNAVAILABLE" });
+  assert.deepEqual(apiMessage(new HostingApiError(undefined, 504)), { key: "err.serviceUnavailable", code: "SERVICE_UNAVAILABLE" });
+  assert.equal(apiMessage(new HostingApiError(undefined, 500)).key, "err.unknown");
+  assert.equal(apiMessage(new HostingApiError("NETWORK", 503)).key, "err.network");
 });
 
 test("account reauthentication uses the shared support-code renderer", () => {
