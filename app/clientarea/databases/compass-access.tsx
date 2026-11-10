@@ -30,6 +30,7 @@ export function CompassAccess({ id, disabled }: { id: string; disabled: boolean 
     finally { setBusy(false); }
   };
   return <div className="mt-3 border-t border-panel-border pt-3">
+    <button type="button" onClick={() => expanded ? setExpanded(false) : void inspect()} aria-expanded={expanded} className="text-sm font-medium text-accent">{pick({ tr: "Compass ile bağlan", en: "Connect with Compass",
  de: "Mit Compass verbinden",
  fr: "Se connecter avec Compass", zh: "使用 Compass 连接" })}</button>
     {expanded && <div className="mt-3 space-y-3 text-xs text-panel-muted">
@@ -51,6 +52,7 @@ export function CompassAccess({ id, disabled }: { id: string; disabled: boolean 
  fr: "Copier l’URI Compass", zh: "复制 Compass URI" })}</button>
       </>}
       <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={disabled || busy} onClick={() => setVerify(true)} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-40">{pick({ tr: "30 dakikalık erişim oluştur", en: "Create 30-minute access",
  de: "30-Minuten-Zugriff erstellen",
  fr: "Créer un accès 30 minutes", zh: "创建 30 分钟访问" })}</button>
         <button type="button" disabled={busy} onClick={() => void close()} className="rounded-full border border-panel-border px-4 py-2 text-fg disabled:opacity-40">{pick({ tr: "Erişimi kapat", en: "Revoke access",

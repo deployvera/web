@@ -70,6 +70,7 @@ export default function LegalConsent({
           href={"/legal/" + slug}
           target="_blank"
           rel="noopener noreferrer"
+          className="text-accent underline underline-offset-2"
         >
           {pick(LEGAL_POLICY_TITLES[slug as keyof typeof LEGAL_POLICY_TITLES])}
         </a>

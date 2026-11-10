@@ -18,7 +18,9 @@ test('mobile hero prioritizes its action and footer disclosures keep legal links
 test('hero and footer follow automatic light and explicit dark themes',async({page})=>{
  await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
  await page.emulateMedia({colorScheme:'light'});await page.goto('/tr');
+ expect(await page.locator('footer').evaluate(el=>getComputedStyle(el).getPropertyValue('--color-bg').trim())).toBe('#f3f4f0');
  await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+ await expect(page.locator('.nova-hero h1')).toBeVisible();await page.screenshot({path:'/tmp/deployvera-airy-after-desktop.png'});
 });
 test('trial context shares the priority region and secondary counts stay available',async({page,baseURL})=>{
  const user={id:'fixture',name:'Fixture',surname:'User',email:'fixture@example.invalid',role:'user',status:'ACTIVE',email_verified:true};

@@ -73,6 +73,7 @@ export default function GettingStarted({
                 </span>
                 <span className="min-w-0 flex-1">
                   {i === step && (
+                    <span className="mb-1 block text-[11px] text-accent">
                       {c.next}
                     </span>
                   )}

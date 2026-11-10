@@ -29,6 +29,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   ).toBeVisible();
   await expect(
   ).toBeVisible();
+  await expect(page.locator("#offer-heading")).toBeVisible();
   await page.locator("#plans").scrollIntoViewIfNeeded();
   await page.locator("#faq summary").first().click();
   await expect(page.locator("#faq details[open]")).toHaveCount(1);
@@ -78,6 +79,12 @@ test("all languages work on narrow screens with reduced motion", async ({
 });
 
  await page.setViewportSize({width:1440,height:960});await page.goto('/tr');
+ const titleTop=await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top);
+ expect(await page.locator('.nova-hero').evaluate(e=>getComputedStyle(e).position)).not.toBe('sticky');
+ await page.locator('#docker').scrollIntoViewIfNeeded();
+ expect(await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(titleTop-100);
+ await expect(page.locator('#docker .nova-steps li').first()).toBeVisible();
+ await page.evaluate(()=>scrollTo(0,0));
 });
 
  await page.setViewportSize({width:390,height:844});await page.goto('/tr');

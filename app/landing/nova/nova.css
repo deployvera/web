@@ -1,0 +1,63 @@
+
+.nova,
+.nova-landing {
+  --nv-bg: var(--color-bg); --nv-bg2: var(--color-bg-2); --nv-panel-solid: var(--color-surface);
+  --nv-line: var(--color-line); --nv-line-strong: var(--color-line-strong);
+  --nv-ink: var(--color-fg); --nv-mute: var(--color-fg-muted); --nv-faint: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  --nv-accent: var(--color-brand); --nv-accent-ink: var(--color-brand-ink); --nv-blue: var(--color-blue);
+  --nv-sans: "Inter", system-ui, sans-serif;
+  --nv-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+.nova-landing { background: var(--nv-bg); }
+.nova { background: var(--nv-bg); color: var(--nv-ink); overflow-x: clip; font-family: var(--nv-sans); -webkit-font-smoothing: antialiased; }
+.nova *, .nova *::before, .nova *::after { box-sizing: border-box; }
+
+/* ───────── Shared pieces ───────── */
+.nova section[id], .nova-landing section[id] { scroll-margin-top: 96px; }
+:where(.nova a) { color: inherit; text-decoration: none; }
+
+
+
+
+.nova-button-primary { background: var(--nv-accent); color: var(--nv-accent-ink); }
+}
+
+
+}
+
+.nova-free strong { color: var(--nv-ink); font-weight: 600; }
+
+
+
+
+
+/* ───────── Live proof ───────── */
+@keyframes nova-blink { 50% { opacity: 0; } }
+
+
+}
+
+@media (max-width: 680px) {
+}
+
+.nova-plan-controls label { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1 var(--nv-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--nv-mute); }
+.nova-plan-controls select option { background: var(--nv-panel-solid); color: var(--nv-ink); }
+@media (max-width: 680px) { .nova-founder span { display: block; margin: 4px 0 0; } }
+.nova-regular-price { font-size: 14px; color: var(--nv-mute); text-decoration: line-through; }
+.nova-plans li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
+.nova-plans li svg { flex: none; color: var(--color-accent); }
+.nova-plans .nova-button { margin-top: auto; width: 100%; justify-content: space-between; }
+.nova-plans .is-featured:hover { border-color: var(--color-accent); }
+.nova-plans .is-featured h3 { color: var(--nv-ink); }
+
+/* ───────── FAQ ───────── */
+.nova-faq summary::-webkit-details-marker { display: none; }
+.nova-faq summary svg { flex: none; color: var(--nv-mute); }
+
+
+}
+@media (max-width: 760px) {
+}
+
+}
+

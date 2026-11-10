@@ -25,6 +25,7 @@ const copy={
  return (
   <Card className="p-4 sm:p-5">
    <div className="flex items-center gap-2">
+    <LockKeyhole size={16} className="shrink-0 text-accent" aria-hidden="true" />
     <h2 className="text-sm font-semibold text-fg">{c.title}</h2>
    </div>
    {state.loading && !s ? <p className="mt-2 text-sm text-panel-muted">{t('common.loading')}</p>
@@ -33,6 +34,7 @@ const copy={
       <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
       {s.configured ? (s.liveProtected === true ? c.protected : c.pending) : (s.liveProtected === true ? c.removing : c.off)}
      </p>
+      <summary className="cursor-pointer rounded-lg py-2.5 text-sm font-medium text-fg focus-visible:outline focus-visible:outline-accent">
        {pick({tr:'Şifre ayarları',en:'Password settings',de:'Passworteinstellungen',fr:'Paramètres du mot de passe',zh:'密码设置'})}
       </summary>
       <form noValidate className="mt-2 space-y-3" onSubmit={event => {
@@ -47,6 +49,7 @@ const copy={
        <PreviewCredentials username={username} password={password} onUsername={setUsername} onPassword={setPassword} />
        <p className="text-xs leading-relaxed text-panel-muted">{policy.restart}</p>
        <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy || Boolean(previewCredentialIssue(username, password))} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-40">{c.save}</button>
         {s.configured && <button type="button" disabled={busy} onClick={() => setAuth('remove')} className="rounded-lg border border-panel-border px-4 py-2.5 text-sm text-fg">{c.remove}</button>}
        </div>
       </form>

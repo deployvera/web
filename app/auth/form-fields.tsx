@@ -9,6 +9,7 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 const inputClass =
+  "w-full bg-elev border rounded-xl px-4 py-3 text-sm text-fg placeholder:text-fg-subtle outline-none transition-colors focus:bg-elev-2 focus:ring-2 focus:ring-accent/30";
 
 export function Field({ label, name, error, className = "", ...rest }: FieldProps) {
   return (
@@ -22,10 +23,12 @@ export function Field({ label, name, error, className = "", ...rest }: FieldProp
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${name}-error` : undefined}
         className={`${inputClass} ${
+          error ? "border-danger/60 focus:border-danger focus:ring-danger/30" : "border-line focus:border-accent"
         }`}
         {...rest}
       />
       {error && (
+        <p id={`${name}-error`} className="mt-1.5 text-xs text-danger">
           {error}
         </p>
       )}
@@ -50,6 +53,7 @@ export function PasswordField({ label, name, error, className = "", ...rest }: F
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${name}-error` : undefined}
           className={`${inputClass} pr-12 ${
+            error ? "border-danger/60 focus:border-danger focus:ring-danger/30" : "border-line focus:border-accent"
           }`}
           {...rest}
         />
@@ -63,6 +67,7 @@ export function PasswordField({ label, name, error, className = "", ...rest }: F
         </button>
       </div>
       {error && (
+        <p id={`${name}-error`} className="mt-1.5 text-xs text-danger">
           {error}
         </p>
       )}
@@ -98,6 +103,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending || !hydrated}
+      className="nv-btn nv-btn-primary w-full !h-12 disabled:opacity-60 disabled:hover:bg-brand"
     >
       {pending ? t("auth.pending") : children}
     </button>

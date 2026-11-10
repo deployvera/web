@@ -90,8 +90,10 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     await save(payload);
   };
 
+  const inputClass = "mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none transition-colors focus:border-accent/70";
   return <>
     <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-4 sm:grid-cols-2">
+    {!internalMode && <p className="sm:col-span-2 rounded-xl border border-accent/20 bg-accent/10 px-4 py-3 text-xs leading-relaxed text-panel-muted">{t("pa.encryptionNotice")}</p>}
     <label className="text-xs font-medium text-panel-muted">{t("pa.firstName")}<RequiredMark /><input maxLength={100} {...field("name")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.lastName")}<RequiredMark /><input maxLength={100} {...field("surname")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.email")}<input value={profile.email} type="email" disabled className={`${inputClass} cursor-not-allowed opacity-60`} /><span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.emailLocked")}</span></label>
@@ -130,6 +132,7 @@ export default function Profile() {
 
         <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("pa.profilePrivacyDesc")}</p>
         <div className="mt-4 flex flex-wrap gap-2">
+          <Link to="/legal/kvkk-notice" className="nv-btn nv-btn-ghost panel-btn-sm">
             {t("pa.reviewKvkkConsent")}
           </Link>
           <Link to="/legal/privacy-policy" className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg transition-colors hover:bg-panel-hover">

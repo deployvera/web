@@ -14,12 +14,19 @@ import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import { ApiErrorText } from "../api/error-text";
 
+const STATUS_TONE: Record<string, "green" | "amber" | "red" | "blue" | "neutral"> = {
+  active: "green", paid: "green", succeeded: "green", running: "green", live: "green",
+  pending: "amber", pending_verification: "amber", queued: "amber", expiring: "amber", answered: "amber",
+  unpaid: "red", failed: "red", banned: "red", suspended: "red", overdue: "red",
+};
+
 export function StatusBadge({ status }: { status: string }) {
   const { t } = usePreferences();
   // API durumları büyük harfle, sözlük ve renk paleti küçük harfle tutulur.
   // Normalizasyon yapılmadığında kullanıcıya `st.PAID` gibi ham anahtarlar
   // görünüyordu ve tüm rozetler nötr renge düşüyordu.
   const normalized = status.trim().toLowerCase().replaceAll("-", "_");
+  const tone = STATUS_TONE[normalized] ?? "neutral";
   const Icon = normalized === "active" || normalized === "paid" || normalized === "succeeded" || normalized === "running" || normalized === "live"
     ? CheckCircle2
     : normalized === "failed" || normalized === "unpaid" || normalized === "banned"
@@ -33,8 +40,11 @@ export function StatusBadge({ status }: { status: string }) {
             : CircleDot;
   return (
     <span
+      data-tone={tone}
+      className="status-pill"
     >
       <Icon size={12} aria-hidden="true" />
+      {normalized === "overdue" ? t("ad.overdue") : t(`st.${normalized}` as TranslationKey)}
     </span>
   );
 }
@@ -55,8 +65,7 @@ export function Card({
 
 export type MetricTone = "blue" | "emerald" | "amber" | "red" | "violet" | "cyan";
 
-};
-
+/** Gerçek API sayaçları için ortak özet kartı. Renk yalnızca anlam taşır: hata kırmızı, uyarı amber, gerisi vurgu. */
 export function MetricCard({
   label,
   value,
@@ -72,6 +81,14 @@ export function MetricCard({
   layout?: "stacked" | "horizontal";
 }) {
   return (
+      <div className="flex items-start justify-between gap-4">
+        <p className="panel-metric__value truncate">{value}</p>
+        <span className="panel-metric__icon" aria-hidden="true">
+          <Icon size={18} strokeWidth={1.75} />
+        </span>
+      </div>
+      <p className="panel-metric__label mt-3">{label}</p>
+      {detail && <p className="mt-1 text-xs leading-relaxed text-fg-subtle">{detail}</p>}
     </Card>
   );
 }
@@ -98,6 +115,7 @@ export function SkeletonBlock({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
+      className={`block rounded-lg bg-elev-2 motion-safe:animate-pulse ${className}`}
     />
   );
 }
@@ -295,6 +313,7 @@ export function RefreshButton({
         onClick={() => void handleClick()}
         disabled={pending}
         aria-live="polite"
+        className="nv-btn nv-btn-ghost disabled:opacity-60"
       >
         {t("dp.refresh")}
       </button>

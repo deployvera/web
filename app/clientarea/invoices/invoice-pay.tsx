@@ -125,11 +125,13 @@ type PayFormProps = {
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
           <Link
             to="/clientarea/invoices"
+            className="nv-btn nv-btn-primary "
           >
             {t("iv.backToInvoices")}
           </Link>
           <Link
             to={`/clientarea/invoices/${invoice.id}`}
+            className="nv-btn nv-btn-ghost "
           >
             {t("iv.viewInvoice")}
           </Link>
@@ -171,6 +173,7 @@ type PayFormProps = {
                 {error.key === "err.paymentProfileIncomplete" && (
                   <Link
                     to="/clientarea/profile"
+                    className="inline-block text-sm font-medium text-accent hover:text-fg"
                   >
                     {t("iv.completeProfile")}
                   </Link>
@@ -187,6 +190,7 @@ type PayFormProps = {
                   className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                 />
                 <span>
+                  {t("iv.agreementBefore")} <Link className="text-accent underline" to="/legal/pre-information-form" target="_blank" rel="noopener noreferrer">{t("iv.preInformation")}</Link>, <Link className="text-accent underline" to="/legal/distance-sales-agreement" target="_blank" rel="noopener noreferrer">{t("iv.distanceSales")}</Link>, <Link className="text-accent underline" to="/legal/refund-policy" target="_blank" rel="noopener noreferrer">{t("iv.refundPolicy")}</Link> {t("iv.agreementAfter")}
                 </span>
               </label>
             )}

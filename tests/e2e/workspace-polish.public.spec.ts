@@ -12,6 +12,7 @@ test('cancelled attempts stay cancelled while the previous version stays live',a
  const deployments=[{id:'cancelled',name:'Cancelled app',service_id:'fixture-service',repo_url:null,branch:'main',status:'LIVE',created_at:'2026-10-01',last_deployed_at:'2026-10-01',latest_build:{id:'attempt',status:'cancelled-by-user',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:00:00Z'}}];
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/deployments')?{deployments}:{services:[],tickets:[],invoices:[]}})});
  await page.setViewportSize({width:1700,height:1000});await page.goto('/clientarea/deployments');
+ const queue=page.locator('[data-deployment-queue]');const toggle=queue.locator('button[aria-expanded]').first();await expect(toggle).toHaveAttribute('aria-expanded','false');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(queue.locator('[data-attempt-outcome="cancelled"]')).toBeVisible();await expect(queue).toContainText('Önceki sürüm yayında');
  await page.screenshot({path:'/tmp/deployvera-cancelled-queue.png'});
 });
 test('audit groups customers and opens details only on request',async({page,baseURL})=>{
@@ -40,6 +41,7 @@ test('build history pages on the server instead of growing an unbounded list',as
 
  const user=await login(page,baseURL!);await page.emulateMedia({colorScheme:'dark'});
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:{services:[],deployments:[],tickets:[],invoices:[],items:[]}})});
+ expect(await page.locator('.client-glass-shell').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toBe('none');
  await page.screenshot({path:'/tmp/deployvera-client-glass-free.png'});
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect(card.getByRole('link')).toBeVisible();
  await page.screenshot({path:'/tmp/deployvera-client-glass-free-mobile.png'});

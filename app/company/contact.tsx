@@ -34,15 +34,20 @@ export default function Contact() {
     } catch (caught) { setError(apiMessage(caught)); }
     finally { setBusy(false); }
   };
+  const input = "mt-2 w-full rounded-xl border border-line-strong bg-bg px-4 py-3 text-sm text-fg outline-none placeholder:text-fg-subtle focus:border-accent focus:ring-2 focus:ring-accent/30";
   return (
     <PageShell>
       <main className="mx-auto min-h-[70vh] max-w-5xl px-5 py-24 sm:px-6 sm:py-32">
+        <p className="nv-mono font-medium text-accent">{c.eyebrow}</p>
         <h1 className="mt-5 text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{c.title}</h1>
         <p className="mt-6 max-w-2xl text-base leading-7 text-fg-muted">{c.lead}</p>
 
         <section className="mt-12 grid gap-4 sm:grid-cols-3">
+          <a className="rounded-3xl border border-line bg-surface p-6 text-fg" href={`mailto:${COMPANY.email}`}><Mail className="text-accent" /><strong className="mt-5 block">{c.email}</strong><span className="mt-2 block text-sm text-fg-muted">{COMPANY.email}</span></a>
+          <div className="rounded-3xl border border-line bg-surface p-6 text-fg"><MapPin className="text-accent" /><strong className="mt-5 block">{c.address}</strong><span className="mt-2 block text-sm leading-6 text-fg-muted">{COMPANY.address}</span></div>
         </section>
 
+        <section className="mt-8 rounded-3xl border border-line bg-surface p-7 text-sm leading-7 text-fg-muted">
           <p><strong className="text-fg">{c.business}:</strong> {COMPANY.legalName} — {COMPANY.brand}</p>
           <p><strong className="text-fg">{c.registration}:</strong> {COMPANY.registrationStatus}</p>
           <p>{c.pending}</p>
@@ -57,6 +62,9 @@ export default function Contact() {
             <label className="text-xs font-medium text-fg-muted sm:col-span-2">{c.message}<textarea required minLength={10} maxLength={5000} rows={6} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={`${input} resize-y`} /></label>
             <label className="absolute -left-[9999px]" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label>
             <div className="sm:col-span-2">
+              {sent && <p className="mb-3 text-sm text-success">{c.sent}</p>}
+              {error && <p role="alert" className="mb-3 text-sm text-danger">{c.invalid}</p>}
+              <button disabled={busy} className="nv-btn nv-btn-primary disabled:opacity-50">{busy ? c.sending : c.send}</button>
             </div>
           </form>
         </section>

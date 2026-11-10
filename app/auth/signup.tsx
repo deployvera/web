@@ -133,6 +133,7 @@ export default function Signup() {
         <>
           {t("auth.hasAccount")}{" "}
             to={withNext("/login", intendedNext)}
+            className="text-accent hover:text-accent transition-colors"
           >
             {t("auth.doLogin")}
           </Link>
@@ -141,6 +142,7 @@ export default function Signup() {
     >
       <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
                 <label
+                      ? "border-accent/70 bg-accent/10"
                       : "border-line bg-elev hover:border-line-strong"
                   }`}
                 >
@@ -164,6 +166,7 @@ export default function Signup() {
 
 
         {formError && (
+          <p role="alert" className="text-xs text-danger">
             {t(formError.key, formError.vars)}
           </p>
         )}

@@ -210,6 +210,7 @@ export default function Dashboard() {
             />
             <Link
                 to="/clientarea/order"
+                className={`nv-btn ${!internalMode && servicesState.data?.length === 0 ? "nv-btn-ghost" : "nv-btn-primary"}`}
               >
                 {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("panel.newService")}
                 <ArrowRight size={15} />
@@ -229,13 +230,20 @@ export default function Dashboard() {
         data-testid="dashboard-priority"
         className={`p-5 ${
           healthLoading
+            ? ""
+            : healthError || actionCount > 0
+            ? "panel-alert-amber"
+            : ""
         }`}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <span
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border ${
                 healthLoading
+                  ? "border-panel-border text-fg-muted"
                   : healthError || actionCount > 0
+                  : "border-panel-border text-accent"
               }`}
             >
               {healthLoading ? (
@@ -273,6 +281,7 @@ export default function Dashboard() {
               onClick={() => setActionsOpen((value) => !value)}
               aria-expanded={actionsOpen}
               aria-controls="dashboard-attention-items"
+              className="panel-btn-amber shrink-0"
             >
               {actionsOpen ? t("panel.hideActions") : t("panel.reviewActions")}
             </button>
@@ -300,6 +309,8 @@ export default function Dashboard() {
             to="/clientarea/invoices"
             className={
               trialService.status === "ACTIVE"
+                ? "nv-btn nv-btn-ghost shrink-0"
+                : "panel-btn-amber shrink-0"
             }
           >
             {t("dp.payNow")}
@@ -408,6 +419,7 @@ export default function Dashboard() {
                       const remaining = Math.max(0, linkedDeployments.length - shownDeployments.length);
 
                       return (
+                                </span>
                               </span>
                               </span>
                           </div>
@@ -478,6 +490,7 @@ export default function Dashboard() {
                         to={`/clientarea/deployments/${deployment.id}`}
                         className="flex items-center gap-3 border-t border-panel-border py-3 first:border-t-0 first:pt-0"
                       >
+                        <span className="min-w-0 flex-1 truncate text-sm text-fg hover:text-accent">
                           {deployment.name}
                         </span>
                         <DeployStatus status={deployment.status} lastError={deployment.last_error} />

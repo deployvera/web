@@ -1,3 +1,4 @@
+import { Link, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import Logo from "./logo";
 import { PreferenceControls } from "./preference-controls";
@@ -63,14 +64,28 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
     };
   }, [menuOpen]);
 
+  const { pathname } = useLocation();
+  const isCurrent = (to: string) => {
+    const base = to.startsWith("/docs/") ? "/docs" : to;
+    return pathname === base || pathname.startsWith(`${base}/`);
+  };
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <nav
+      className={`site-nav ${onHero ? "site-nav-on-hero" : ""}`}
+      data-scrolled={scrolled || undefined}
+      data-open={menuOpen || undefined}
     >
+      <div className="site-nav-bar">
         <Logo />
 
+        <div className="site-nav-links">
           {PRIMARY_PRODUCTS.map((category) => (
               key={category.id}
               to={category.href}
+              className="site-nav-link"
+              aria-current={isCurrent(category.href) ? "page" : undefined}
             >
               {shortProductName(category.id)}
             </Link>
@@ -78,13 +93,18 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
           {navigationLinks.map((link) => (
               key={link.to}
               to={link.to}
+              className="site-nav-link"
+              aria-current={isCurrent(link.to) ? "page" : undefined}
             >
               {link.label}
             </Link>
           ))}
         </div>
 
+        <div className="site-nav-actions">
+          <PreferenceControls className="site-nav-prefs" />
           {sessionUser ? (
+            <Link to="/clientarea" className="site-nav-cta">
               {t("nav.panel")}
             </Link>
           ) : (
@@ -102,26 +122,36 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
           onClick={() => setMenuOpen((open) => !open)}
           aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
           aria-expanded={menuOpen}
+          className="site-nav-toggle"
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
+          <div className="site-nav-sheet-links">
             {/* Ürün hatları mobilde de tek tek ve doğrudan görünür. */}
+            <p className="site-nav-sheet-label">{t("sv.menu")}</p>
                 key={category.id}
                 to={category.href}
+                onClick={closeMenu}
+                aria-current={isCurrent(category.href) ? "page" : undefined}
               >
                 {pick(category.name)}
               </Link>
             ))}
                 key={link.to}
                 to={link.to}
+                onClick={closeMenu}
+                aria-current={isCurrent(link.to) ? "page" : undefined}
               >
                 {link.label}
               </Link>
             ))}
           </div>
+          <div className="site-nav-sheet-foot">
+            <PreferenceControls className="site-nav-prefs" />
             {sessionUser ? (
+              <Link to="/clientarea" onClick={closeMenu} className="site-nav-cta">
                 {t("nav.panel")}
               </Link>
             ) : (

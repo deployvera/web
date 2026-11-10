@@ -138,6 +138,7 @@ export default function VerifyOtp() {
         title={t("otp.missingTitle")}
         subtitle={t("otp.missingLead")}
         footer={
+            className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
           </Link>
@@ -170,6 +171,7 @@ export default function VerifyOtp() {
       footer={
         <>
           {t("otp.wrongEmail")}{" "}
+            className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
           </Link>
@@ -177,6 +179,8 @@ export default function VerifyOtp() {
       }
     >
       {verified ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm text-fg">
+          <CheckCircle2 size={20} className="shrink-0 text-accent" />
           {t("otp.verified")}
         </div>
       ) : (
@@ -202,10 +206,12 @@ export default function VerifyOtp() {
           />
 
           {error && (
+            <p role="alert" className="text-xs text-danger">
               {t(error.key, error.vars)}
             </p>
           )}
           {notice && (
+            <p role="status" className="flex items-center gap-2 text-xs text-accent">
               <MailCheck size={14} />
               {notice}
             </p>

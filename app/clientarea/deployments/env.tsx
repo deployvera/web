@@ -10,6 +10,7 @@ import { Card } from "../ui";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 
 const inputClass =
+  "min-w-0 w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60";
 
 /** Ortam değişkenleri sır olabilir; varsayılan olarak gizli gösteriliyor. */
 function EnvRow({ env, onRemove, onEdit, disabled }: { env: ApiEnvVar; onRemove: (uuid: string) => void; onEdit:(env:ApiEnvVar)=>void; disabled:boolean }) {
@@ -69,6 +70,7 @@ function EnvUpload({
 
   return (
     <details className="mt-3 border-t border-panel-border pt-1">
+      <summary className="cursor-pointer rounded-lg py-2.5 text-sm font-medium text-fg focus-visible:outline focus-visible:outline-accent">
         {t("dp.envUpload")}
       </summary>
       <div className="flex flex-wrap items-center gap-2">
@@ -115,6 +117,7 @@ function EnvUpload({
         spellCheck={false}
         placeholder={"DATABASE_URL=postgres://…\nAPI_KEY=…"}
         className={`${inputClass} mt-3 resize-y font-mono text-xs ${
+          dragging ? "border-accent/60 bg-accent/5" : ""
         }`}
       />
 
@@ -137,6 +140,7 @@ function EnvUpload({
               await onSave(parsed.vars.map(entry=>({...entry,buildTime:buildTime||inferredBuildTime(entry.key)})));
               setText("");
             }}
+            className="nv-btn nv-btn-ghost panel-btn-sm ml-auto disabled:opacity-50"
           >
             {t("dp.envUploadSave")}
           </button>
@@ -273,6 +277,7 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
         />
         <button
           type="submit"
+          className="nv-btn nv-btn-ghost panel-btn-sm shrink-0 disabled:opacity-50"
         >
           {editingKey?c.save:t("dp.envAdd")}
         </button>
@@ -286,8 +291,10 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
         setSaving(true);setError(null);
         try{const result=applyMode==="RESTART"?await api.applyRuntimeEnv(deploymentId):await api.redeploy(deploymentId);onApplied?.(result.deployment);setApplyMode(null);setEnvs(null);setNotice(c.applying);}
         catch(caught){setError(apiMessage(caught));}finally{setSaving(false);}
+      }} className="nv-btn nv-btn-ghost mt-4 disabled:opacity-50">{applyMode==="RESTART"?c.restart:c.rebuild}</button>}
 
 
+      {!error && notice && <p className="mt-3 text-xs text-accent">{notice}</p>}
 
       {authorization && (
         <DatabaseReauthDialog

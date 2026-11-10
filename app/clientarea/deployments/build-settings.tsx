@@ -61,6 +61,8 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
       </div>
       <p className="text-xs leading-relaxed text-panel-muted">{t("bs.versionHint")}</p>
       <p className="text-xs leading-relaxed text-panel-muted">{t("dp.staticFrontendHint")}</p>
+      <details className="rounded-xl border border-panel-border p-3"><summary className="cursor-pointer text-sm text-accent">{t("bs.commands")}</summary><p className="mt-3 text-xs leading-relaxed text-panel-muted">{t("bs.commandHint")}</p><div className="mt-3 space-y-3">{([['installCommand','bs.install'],['buildCommand','bs.build'],['startCommand','bs.start']] as const).map(([key,label]) => <label key={key} className="grid gap-1.5 text-xs text-panel-muted">{t(label)}<input aria-label={t(label)} className={`${inputClass} font-mono`} disabled={blocked} maxLength={2000} value={settings[key]} onChange={e => setSettings({...settings,[key]:e.target.value})} /></label>)}</div></details>
+      <div className="flex flex-wrap gap-3"><button type="submit" disabled={blocked} className="rounded-full border border-panel-border px-4 py-2.5 text-xs text-fg disabled:opacity-50">{t("common.save")}</button><button type="button" disabled={blocked} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-50" onClick={() => void save(true)}>{t("bs.redeploy")}</button></div>
     </form>}
   </Card>;
 }

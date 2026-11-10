@@ -114,6 +114,7 @@ export default function Databases() {
     <div className="space-y-8">
       <PageHeader
         action={
+          <button type="button" onClick={() => setShowCreate((value) => !value)} className={`nv-btn ${showCreate ? "nv-btn-ghost" : "nv-btn-primary"} inline-flex items-center justify-center gap-2`}>
             <Plus size={16} />{t("svc.addDatabase")}
           </button>
         }
@@ -126,6 +127,7 @@ export default function Databases() {
           ["PROVISIONING", t("db.metricPreparing"), counts.PROVISIONING, RefreshCw, "amber"],
           ["FAILED", t("db.metricFailed"), counts.FAILED, CircleAlert, "red"],
         ] as const).map(([value, label, count, icon, tone]) => (
+          <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`rounded-2xl text-left transition ${filter === value ? "ring-1 ring-accent" : "hover:-translate-y-0.5"}`}>
             <MetricCard label={label} value={count} icon={icon} tone={tone} />
           </button>
         ))}
@@ -143,6 +145,7 @@ export default function Databases() {
             </label>
             <label className="text-xs font-medium text-panel-muted">{t("svc.databaseEngine")}
             </label>
+            <button type="submit" disabled={!name.trim() || !selectedServiceId || busy === "create"} className="nv-btn nv-btn-primary disabled:opacity-50">{busy === "create" ? t("auth.pending") : t("svc.createDatabase")}</button>
           </form>
         </Card>
       )}

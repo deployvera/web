@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import fs from "node:fs";
+
 
 const LIVE_CATALOG = {
   status: "ok",
@@ -145,10 +147,14 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
   await expect(page.locator('link[rel="alternate"][hreflang="zh"]')).toHaveAttribute("href", "https://deployvera.com/zh");
 });
 
+test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yazılıdır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   await expect.poll(async () => {
+    const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY), order);
+    return tops.every((top, index) => index === 0 || top > tops[index - 1]);
   }).toBe(true);
+  await databases.locator("summary").click();
 
   await page.goto("/en");
 });
@@ -225,6 +231,7 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect
     .poll(
@@ -253,6 +260,8 @@ test("landing footer imzası kırpılmadan kendi alanına sığar", async ({ pag
   const fits = await wordmark.evaluate(node => {
     const word = node.getBoundingClientRect();
     const box = node.parentElement!.getBoundingClientRect();
+    // The outlined signature is intentionally clipped by the footer's bottom edge.
+    return word.left >= box.left && word.right <= box.right && word.top >= box.top && word.top < box.bottom;
   });
   expect(fits).toBe(true);
 });
@@ -260,25 +269,55 @@ test("landing footer imzası kırpılmadan kendi alanına sığar", async ({ pag
 test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
+  const primary = page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Paketler", exact: true });
+  await expect(primary).toHaveAttribute("href", "#plans");
   await primary.click();
   await expect(page).toHaveURL(/#plans$/);
+  await expect(page.locator("#plans")).toBeInViewport();
+  await expect(page.locator("#plans .nova-plans article")).toHaveCount(3);
 });
 
+test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönlendirir", async ({ page }) => {
   await mockCatalog(page);
+  await page.goto("/tr");
+  const flow = page.locator("#docker");
+  const steps = flow.locator(".nova-steps li");
+  await flow.scrollIntoViewIfNeeded();
+    const step = page.locator(`#publish-step-${index}`);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toBeVisible();
+    await expect(step.getByRole("heading", { name: title })).toBeVisible();
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
+    const step = page.locator(`#publish-step-${index}`);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toBeVisible();
+    const box = (await step.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+
+test("azaltılmış hareket tercihi yayın adımlarını ve bölümleri hemen görünür kılar", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/tr#docker");
+  const steps = page.locator("#docker .nova-steps li");
   await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
+test("landing yalnız sunulan Docker ürününü gösterir ve sık sorulan sorular açılır", async ({ page }) => {
   await page.goto("/");
 
+  const nav = page.locator("nav.site-nav");
+  await expect(nav.getByRole("link", { name: "Docker", exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "VPS" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "VDS" })).toHaveCount(0);
   await expect(page.getByText("12.400+")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sunucular" })).toHaveCount(0);
 
@@ -418,20 +457,31 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect.poll(async () => Math.round(await page.locator("#faq").evaluate((element) => element.getBoundingClientRect().top)), { timeout: 5_000 }).toBe(96);
 });
 
+test("mobil fiyat kartları bütün paketleri yatay kaydırma olmadan gösterir", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockCatalog(page);
+  await page.goto("/#plans");
 
+  const plans = page.locator("#plans");
+  await expect(plans.getByRole("heading", { name: "Konteyner Başlangıç" })).toBeVisible();
+  await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.getByRole("heading", { name: "Konteyner Pro" })).toBeVisible();
+  await expect(plans.locator("table")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("aylık fiyat, yıllık toplam ve kurucu indirimi birbirinden ayrılır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   const starter = plans.getByRole("article").filter({ has: page.getByRole("heading", { name: "Konteyner Başlangıç", exact: true }) });
 
-
+  await expect(plans.getByRole("button", { name: /Yıllık/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(starter.locator(".nova-regular-price")).toHaveText("₺99");
+  await expect(starter.locator(".nova-price")).toContainText("₺49,5");
 });
 
+test("tükenen kurucu indirimi gösterilmez; liste fiyatı API'den gelen tutarla kalır", async ({ page }) => {
   await page.route("**/api/plans**", (route) => route.fulfill({ json: {
     ...LIVE_CATALOG,
     founderOffer: { ...LIVE_CATALOG.founderOffer, remaining: 0, claimed: 10 },
@@ -440,27 +490,59 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.locator(".nova-founder")).toHaveCount(0);
+  await expect(plans.locator(".nova-regular-price")).toHaveCount(0);
   await expect(plans.getByText("14 gün ücretsiz dene")).toHaveCount(0);
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
+test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır", async ({ page }) => {
+  await page.route("**/api/plans**", (route) => route.fulfill({ json: PLANS_FIXTURE }));
   await page.goto("/#plans");
+  const card = page.locator("#plans .nova-plans article.is-free");
+  const title = card.getByRole("heading", { name: "Konteyner Ücretsiz" });
+  await expect(card).toBeVisible();
+  const contrast = () => page.evaluate(() => {
+    const parse = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = ([r, g, b]: number[]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const el = document.querySelector("#plans .nova-plans article.is-free h3")!;
+    let bg = el as HTMLElement | null, back = [0, 0, 0, 0];
+    while (bg) { back = parse(getComputedStyle(bg).backgroundColor); if (back.length < 4 || back[3] > 0.5) break; bg = bg.parentElement; }
+    if (!bg) back = parse(getComputedStyle(document.body).backgroundColor);
+    const [a, b] = [lum(parse(getComputedStyle(el).color)), lum(back)].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  });
   await page.getByRole("radio", { name: "Açık" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(title).toBeVisible();
+  const light = await title.evaluate((el) => getComputedStyle(el).color);
+  expect(await contrast()).toBeGreaterThanOrEqual(4.5);
   await page.getByRole("radio", { name: "Koyu" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(title).not.toHaveCSS("color", light);
+  expect(await contrast()).toBeGreaterThanOrEqual(4.5);
 });
 
   await mockCatalog(page);
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveAttribute("id", "offer-heading");
 });
 
 test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, context }) => {
   await context.addCookies([{ name: "deployvera_theme", value: "light", url: test.info().project.use.baseURL! }]);
   await mockCatalog(page);
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/tr");
+  await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
+  const lightColor = await heading.evaluate((el) => getComputedStyle(el).color);
   await page.getByRole("radio", { name: "Koyu", exact: true }).click();
+  await expect(hero).toHaveCSS("background-color", "rgb(6, 8, 11)");
+  await expect(heading).not.toHaveCSS("color", lightColor);
   await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("radio", { name: "Sistem", exact: true }).click();
+  await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
+  await expect(heading).toHaveCSS("color", lightColor);
 });
 
 test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async ({ page }) => {
@@ -470,6 +552,7 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await expect(page.getByRole("button", { name: /Akıcı kaydırma/ })).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   for (const width of [1440, 390, 375]) {
+    await page.setViewportSize({ width, height: 844 });
     await expect(page.locator("h1")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
@@ -477,8 +560,17 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
+test("beş dilde SEO başlığı ve tek H1 SSR çıktısında bulunur; slogan H1 değildir", async ({ request }) => {
+  const expected = {
+  } as const;
+  for (const [lang, [title, heading]] of Object.entries(expected)) {
+    const response = await request.get("/", { headers: { Cookie: `deployvera_lang=${lang}` } });
+    const html = (await response.text()).replaceAll("&#x27;", "'");
     expect(response.status()).toBe(200);
+    expect(html).toContain(`<title>${title}</title>`);
+    expect(html).toContain(heading);
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
+    expect(html).toContain("application/ld+json");
     expect(html).toContain('rel="canonical"');
     expect(html).not.toContain('content="noindex');
   }
@@ -488,6 +580,9 @@ test("404 sayfası belge başlığı ve site navigasyonuyla açılır", async ({
   await page.goto("/olmayan-sayfa");
   await expect(page).toHaveTitle("Sayfa bulunamadı — DeployVera");
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+  // Site gezintisi + altbilgi bağlantı grupları ayrı landmark'lardır; ana gezinti ilk olandır.
+  await expect(page.locator("nav.site-nav")).toBeVisible();
+  await expect(page.getByRole("navigation").first()).toBeVisible();
 });
 
 test("bülten formu geçerli e-postayı API'ye gönderir ve sonucu duyurur", async ({ page }) => {
@@ -612,7 +707,7 @@ test("ortak özet kartları dashboard ve clientarea sayfalarında yatay, taşmad
   const valueBox = await firstMetric.getByText("1", { exact: true }).boundingBox();
   expect(iconBox).not.toBeNull();
   expect(valueBox).not.toBeNull();
-  expect(iconBox!.x + iconBox!.width).toBeLessThan(valueBox!.x);
+  expect(Math.abs((iconBox!.y + iconBox!.height / 2) - (valueBox!.y + valueBox!.height / 2))).toBeLessThan(valueBox!.height);
 
   await page.goto("/clientarea/services");
   const serviceMetric = page.locator('[data-tour="services-summary"] > *').first();
@@ -620,6 +715,8 @@ test("ortak özet kartları dashboard ve clientarea sayfalarında yatay, taşmad
   const serviceValueBox = await serviceMetric.getByText("1", { exact: true }).boundingBox();
   expect(serviceIconBox).not.toBeNull();
   expect(serviceValueBox).not.toBeNull();
+  expect(serviceValueBox!.x + serviceValueBox!.width).toBeLessThan(serviceIconBox!.x);
+  expect(Math.abs((serviceIconBox!.y + serviceIconBox!.height / 2) - (serviceValueBox!.y + serviceValueBox!.height / 2))).toBeLessThan(serviceValueBox!.height);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(serviceMetric).toBeVisible();
@@ -751,12 +848,14 @@ test("service reference, temporary Compass access and PHP selection are discover
   await page.reload();
 });
 
+test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara sığar", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   for (const theme of ["light", "dark"]) {
     await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
     for (const width of [375, 1440, 2300]) {
       await page.setViewportSize({ width, height: 900 });
+      const cta = page.locator(".nova-closing");
       await cta.scrollIntoViewIfNeeded();
       await expect(cta).toBeVisible();
       const box = await cta.boundingBox();
@@ -766,6 +865,7 @@ test("service reference, temporary Compass access and PHP selection are discover
       await wordmark.scrollIntoViewIfNeeded();
       const word = await wordmark.boundingBox();
       const parent = await page.locator(".footer-wordmark").boundingBox();
+      expect(word!.y).toBeLessThan(parent!.y + parent!.height);
       expect(word!.x).toBeGreaterThanOrEqual(parent!.x);
       expect(word!.x + word!.width).toBeLessThanOrEqual(parent!.x + parent!.width);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -777,6 +877,8 @@ test("service reference, temporary Compass access and PHP selection are discover
   await page.goto("/tr");
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
+    expect(stage).not.toBeNull();
+    await expect(page.locator("#offer-heading")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
@@ -841,6 +943,8 @@ test("landing content is visible without JavaScript or third-party fonts", async
   });
   await page.goto(`${baseURL}/tr`);
   await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".nova-hero .nova-actions .nova-button-primary")).toBeVisible();
+  expect(await page.locator("[data-reveal]").evaluateAll(elements => elements.every(el => getComputedStyle(el).opacity === "1"))).toBe(true);
   expect(fontRequests).toEqual([]);
   await context.close();
 });

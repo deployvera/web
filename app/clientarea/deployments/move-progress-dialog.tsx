@@ -31,6 +31,7 @@ export function MoveProgressDialog({ deployment, progress, onClose }: {
         const done = complete || (!failed && !progress?.requesting && index < active);
         const running = !complete && deployment.status !== "FAILED" && (!failed || pending) && index === active;
         return <li key={label} aria-current={running ? "step" : undefined} className="flex items-center gap-3 text-sm">
+          <span className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${done || running ? "border-accent/50 text-accent" : "border-panel-border text-panel-muted"}`}>
             {done ? <Check size={17} aria-hidden="true" /> : running ? <LoaderCircle size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : failed && index === active ? <AlertCircle size={17} aria-hidden="true" /> : <Circle size={10} aria-hidden="true" />}
           </span><span>{label}</span>
         </li>;

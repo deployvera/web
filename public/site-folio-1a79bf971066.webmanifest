@@ -6,6 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "background_color": "#06080b",
+  "theme_color": "#06080b",
   "icons": [
     {
       "src": "/brand/identity/folio-1a79bf971066/icon-192.png",

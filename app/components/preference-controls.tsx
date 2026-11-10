@@ -25,6 +25,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label={t("prefs.theme")}
+      className={`relative inline-grid grid-cols-3 rounded-xl border border-line bg-elev p-0.5 ${className}`}
     >
       {/*
         Seçili olanın arkasındaki vurgu kayar — ikonlar dik durur, dönmez.
@@ -48,6 +49,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             aria-label={labels[option]}
             title={labels[option]}
             onClick={() => setTheme(option)}
+            className={`relative z-10 flex items-center justify-center rounded-[10px] p-1.5 transition-colors ${
               active ? "text-fg" : "text-fg-subtle hover:text-fg"
             }`}
           >
@@ -120,6 +122,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("prefs.language")}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-elev px-3 py-2 text-xs font-medium text-fg-muted transition-colors hover:text-fg"
       >
         <Globe size={14} />
         {LANGUAGE_LABELS[lang].short}
@@ -158,6 +161,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                 }`}
               >
                 {LANGUAGE_LABELS[option].name}
+                {option === lang && <Check size={14} className="text-accent" />}
               </button>
             </li>
           ))}

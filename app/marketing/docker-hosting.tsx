@@ -29,16 +29,21 @@ export default function DockerHostingLanding() {
       <section className="border-b border-line bg-bg-2">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
           <div>
+            <p className="nv-mono font-medium text-accent">DeployVera PaaS · Docker hosting Türkiye</p>
             <h1 className="mt-5 text-5xl tracking-[-0.055em] text-fg sm:text-7xl">GitHub’dan canlıya, sunucu yönetmeden.</h1>
             <div className="mt-8 flex flex-wrap gap-3">
             </div>
           </div>
 
+          <div aria-label="DeployVera dağıtım akışı" className="rounded-3xl border border-line bg-surface p-6 shadow-2xl shadow-accent/10">
             <ol className="mt-5 space-y-3">
               {[
                 [ScrollText, "Build ve uygulama loglarını izleyin"],
                 [ListChecks, "Durumu ve geçici uygulama adresini görün"],
               ].map(([Icon, label], index) => (
+                <li key={label as string} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-fg-muted">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">{index + 1}</span>
+                  <Icon size={18} className="shrink-0 text-accent" />
                   <span>{label as string}</span>
                 </li>
               ))}
@@ -49,6 +54,7 @@ export default function DockerHostingLanding() {
 
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-24">
         <div className="grid gap-5 md:grid-cols-3">
+            <div key={feature} className="rounded-2xl border border-line bg-surface p-5 text-sm text-fg-muted"><Check size={17} className="mb-3 text-accent" />{feature}</div>
           ))}
         </div>
 
@@ -60,6 +66,7 @@ export default function DockerHostingLanding() {
           )}
         </div>
 
+        <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">
         </aside>
 
       </section>

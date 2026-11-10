@@ -53,6 +53,7 @@ export default function InvoiceDetail() {
               {invoice.status === "UNPAID" && (
                 <Link
                   to={`/clientarea/invoices/${invoice.id}/pay`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2 text-xs font-medium text-brand-ink transition-colors hover:bg-brand-dark"
                 >
                   <CreditCard size={13} />
                   {t("iv.pay")}

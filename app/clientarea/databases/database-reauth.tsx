@@ -46,6 +46,7 @@ export function DatabaseReauthDialog({
       <div className="panel-modal-surface w-full max-w-sm rounded-2xl border border-panel-border bg-panel-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
+            <ShieldCheck size={19} className="mt-0.5 shrink-0 text-accent" />
             <div>
               <h2 id={titleId} className="text-sm font-semibold text-fg">
                 {purpose === "logs"
@@ -90,9 +91,11 @@ export function DatabaseReauthDialog({
 
           <label className="block text-xs font-medium text-panel-muted">
             {t("pc.current")}
+            <input type="password" autoComplete="current-password" autoFocus required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent/60" />
           </label>
  de: "Authentifizierungscode (wenn 2FA aktiviert ist)",
  fr: "Code de l'authentification (si 2FA est activé)", zh: "验证器代码（若已启用双重验证）" })}
+          <button type="submit" disabled={busy || !password} className="nv-btn nv-btn-primary w-full disabled:opacity-50">
             {busy ? t("auth.pending") : pick({ tr: "Doğrula ve devam et", en: "Verify and continue",
  de: "Prüfen und fortsetzen",
  fr: "Vérifier et poursuivre", zh: "验证并继续" })}

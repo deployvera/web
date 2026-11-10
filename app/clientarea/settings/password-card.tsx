@@ -9,6 +9,7 @@ import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
 
 const inputClass =
+  "w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60";
 
 function Field({
   label,
@@ -104,6 +105,7 @@ export default function PasswordCard() {
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex items-center gap-2.5">
+        <KeyRound size={17} className="text-accent" />
         <h2 className="text-sm font-semibold text-fg">{t("pc.changeTitle")}</h2>
       </div>
 
@@ -130,6 +132,7 @@ export default function PasswordCard() {
         <button
           type="submit"
           disabled={busy || !current || next.length < minLength}
+          className="nv-btn nv-btn-primary inline-flex items-center gap-2 disabled:opacity-50"
         >
           <KeyRound size={15} />
           {t("pa.changePassword")}
@@ -156,6 +159,7 @@ export default function PasswordCard() {
                 onChange={(event) => void updateExpiry(event.target.checked)}
                 className="peer sr-only"
               />
+              <span className="panel-toggle" />
             </label>
           </div>
 

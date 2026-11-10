@@ -31,11 +31,13 @@ export default function MfaStep({
   return (
     <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
       <p className="flex items-start gap-2.5 rounded-xl border border-line bg-elev px-4 py-3 text-xs leading-relaxed text-fg-muted">
+        <ShieldCheck size={15} className="mt-px shrink-0 text-accent" />
         {recoveryMode ? t("mfa.recoveryHint") : t("mfa.lead")}
       </p>
 
 
       {error && (
+        <p role="alert" className="text-xs text-danger">
           {t(error.key, error.vars)}
         </p>
       )}

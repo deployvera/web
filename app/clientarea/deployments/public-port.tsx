@@ -27,20 +27,35 @@ const copy={
  const shown=slot?.address??(slot?`:${slot.publicPort}`:'');
  if(state.loading&&!state.data)return null;
  if(state.error||(!available&&!slot))return null;
+ const releaseButton=(<button type="button" disabled={busy} onClick={()=>{if(window.confirm(`${c.release}? ${c.releaseHint}`))void run(()=>api.releaseDeploymentPublicPort(deploymentId))}} className="nv-btn nv-btn-ghost panel-btn-sm">{c.release}</button>);
  return (
   <Card className="p-4 sm:p-5">
    <div className="flex items-center gap-2">
+    <Network size={16} className="shrink-0 text-accent" aria-hidden="true" />
+    <h2 className="text-sm font-medium text-fg">{c.title}</h2>
    </div>
    <p className="mt-1 text-xs leading-relaxed text-panel-muted">{c.lead}</p>
    <>
      {slot ? (
+      <div className="mt-3 rounded-xl border border-panel-border p-3">
+       <p className="panel-eyebrow">{c.address}</p>
+       <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <code className="break-all font-mono text-sm font-medium tabular-nums text-fg">{shown}</code>
+        <span data-tone="blue" className="status-pill font-mono tabular-nums">{slot.protocol==='TCP_UDP'?c.both:slot.protocol} → {slot.targetPort}</span>
+        {slot.address && <button type="button" onClick={async()=>{await navigator.clipboard.writeText(slot.address!);setCopied(true);setTimeout(()=>setCopied(false),1500)}} className="nv-btn nv-btn-ghost panel-btn-sm inline-flex items-center gap-1.5" aria-label={c.copy}><Copy size={12} aria-hidden="true" />{copied?c.copied:c.copy}</button>}
        </div>
       </div>
+      <label className="panel-eyebrow">{c.target}
+       <input inputMode="numeric" value={target} onChange={event=>setTarget(event.target.value.trim())} className="mt-1.5 w-full px-3 py-2 font-mono text-sm normal-case tracking-normal tabular-nums text-fg focus:border-accent" aria-invalid={!targetValid} />
       </label>
+      <label className="panel-eyebrow">{c.protocol}
+       <select value={protocol} onChange={event=>setProtocol(event.target.value as PublicPortProtocol)} className="mt-1.5 w-full px-3 py-2 font-mono text-sm normal-case tracking-normal text-fg focus:border-accent">
         <option value="TCP">TCP</option><option value="UDP">UDP</option><option value="TCP_UDP">{c.both}</option>
        </select>
       </label>
       <div className="flex flex-wrap gap-2 sm:col-span-2">
+       <button type="submit" disabled={busy||disabled||!targetValid} className="nv-btn nv-btn-ghost panel-btn-sm">{slot?c.update:c.assign}</button>
+       {slot && releaseButton}
       </div>
      </form>}
     </>

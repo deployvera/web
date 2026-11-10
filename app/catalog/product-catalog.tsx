@@ -151,14 +151,19 @@ export default function ProductCatalog() {
           url: "https://deployvera.com/docker",
       )}
       <section className="relative overflow-hidden border-b border-line bg-bg-2">
+        <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-accent/15 blur-[110px]" />
         <div className="relative mx-auto max-w-7xl px-5 py-20 text-center sm:px-6 sm:py-28">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent"><Icon size={26} /></span>
+          <p className="mt-6 nv-mono font-medium text-accent">{pick(copy.eyebrow)}</p>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-fg-muted sm:text-lg">{pick(category.description)}</p>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-fg-subtle">{pick(copy.liveCatalog)}</p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
+        <div className="flex flex-wrap items-center justify-center gap-4"><CurrencySelect value={currency} onChange={setCurrency}/><div className="inline-flex rounded-xl border border-line p-1">{(["monthly", "yearly"] as const).map((value) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)} className={`rounded-lg px-5 py-2 text-sm font-semibold ${period === value ? "bg-fg text-bg" : "text-fg-muted"}`}>{pick(copy[value])}</button>)}</div></div>
 
+        {state.loading && !state.data ? <p className="py-20 text-center text-fg-muted">{pick(copy.loading)}</p> : state.error ? <p className="py-20 text-center text-danger">{pick(copy.loadError)}</p> : (
           <div className="mx-auto mt-12 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-4">
             {(state.data?.plans ?? []).map((plan, index) => {
               const price = planPrice(plan, period);
@@ -167,11 +172,14 @@ export default function ProductCatalog() {
               const free=plan.id===FREE_PLAN_ID;
               const query = `category=${categoryId}&plan=${plan.id}&period=${period}&currency=${currency}`;
               const href = sessionUser ? `/clientarea/order?${query}` : `/register?${query}`;
+                {popular && <span className="absolute -top-3 left-7 rounded-md bg-brand px-3 py-1 text-[11px] font-semibold text-brand-ink">{pick(copy.popular)}</span>}
+                {!plan.active && <span className="absolute right-6 top-6 rounded-md border border-line bg-surface px-3 py-1 text-xs text-fg-muted">{pick(copy.soon)}</span>}
                 <h2 className="pr-20 text-xl font-semibold text-fg">{pick(plan.name)}</h2>
                 <div className="mt-7">
                   <span className="text-4xl font-medium tracking-[-0.05em] text-fg">{formatPrice(price.monthly, lang, plan.currency)}</span><span className="ml-1 text-sm text-fg-muted">{free ? "" : period === "yearly" ? terms.monthlyEquivalent : pick(copy.perMonth)}</span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-fg-subtle">{free ? freePlanCopy(lang).scope : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}</p>
+                {offerOpen && plan.active && !free && <p className="mt-3 rounded-xl border border-accent/20 bg-accent/5 p-3 text-xs leading-relaxed text-fg-muted">{period === "yearly" ? terms.directOfferAnnual(offerPercent, formatPrice(discounted.total, lang, plan.currency)) : terms.directOffer(offerPercent, formatPrice(discounted.monthly, lang, plan.currency))}</p>}
               </article></Reveal>;
             })}
           </div>

@@ -30,11 +30,14 @@ export default function Status() {
   return (
     <PageShell>
       <div className="mx-auto min-h-[70vh] max-w-5xl px-5 py-24 sm:px-6 sm:py-32">
+        <p className="nv-mono font-medium text-accent">{c.eyebrow}</p>
         <h1 className="mt-5 text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{c.title}</h1>
         <p className="mt-7 max-w-2xl text-lg leading-8 text-fg-muted">{c.lead}</p>
         <div className="mt-12 grid gap-4 md:grid-cols-2">
         </div>
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="text-sm font-medium text-fg">{c.history}</p>{checkedLabel && <p className="mt-1 text-xs text-fg-subtle">{c.checked}: <time dateTime={checkedAt!.toISOString()}>{checkedLabel}</time></p>}</div>
+          <div className="flex flex-wrap gap-3"><button type="button" onClick={() => void state.reload()} disabled={state.loading} className="nv-btn nv-btn-ghost inline-flex items-center gap-2 bg-surface disabled:opacity-60"><RefreshCw size={15} className={state.loading ? "animate-spin" : ""} />{c.refresh}</button><a href="https://status.deployvera.com" target="_blank" rel="noopener noreferrer" className="nv-btn nv-btn-primary inline-flex items-center gap-2">{c.details}<ExternalLink size={15} /></a></div>
         </div>
       </div>
     </PageShell>

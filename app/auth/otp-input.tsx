@@ -101,7 +101,10 @@ export default function OtpInput({
             aria-label={`${label} ${index + 1}`}
             aria-invalid={invalid || undefined}
               invalid
+                ? "border-danger/60 focus:border-danger focus:ring-danger/30"
                 : digits[index]
+                  ? "border-accent/70"
+                  : "border-line focus:border-accent"
             } ${justFilled === index ? "otp-filled" : ""}`}
           />
         ))}

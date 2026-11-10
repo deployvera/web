@@ -42,6 +42,7 @@ export default function DockerHostingEnglish() {
           <section>
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">From repository to a managed container</h2>
             <div className="mt-9 grid gap-4 md:grid-cols-2">
+              {benefits.map(([Icon, heading, text]) => <article key={heading} className="rounded-2xl border border-line bg-surface p-6"><Icon className="text-accent" size={22} /><h3 className="mt-5 text-xl font-semibold text-fg">{heading}</h3><p className="mt-3 leading-7 text-fg-muted">{text}</p></article>)}
             </div>
           </section>
           <section className="mt-24">

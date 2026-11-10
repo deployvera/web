@@ -154,6 +154,7 @@ export default function PanelTour() {
       {target ? (
         <div
           aria-hidden="true"
+          className="pointer-events-none fixed rounded-xl border-2 border-accent bg-transparent shadow-[0_0_0_9999px_rgba(0,0,0,0.64)] transition-all duration-200"
           style={target}
         />
       ) : (
@@ -164,6 +165,7 @@ export default function PanelTour() {
         style={{ top: tooltipTop, left: tooltipLeft, width: tooltipWidth }}
       >
         <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-accent">{progress}</span>
           <button type="button" onClick={close} aria-label={t("tour.skip")} className="rounded-full p-1 text-panel-muted hover:bg-panel-hover hover:text-fg">
             <X size={17} />
           </button>
@@ -186,6 +188,7 @@ export default function PanelTour() {
             <button
               type="button"
               onClick={() => step === TOUR_STEPS.length - 1 ? close() : setStep((value) => value + 1)}
+              className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-brand-ink hover:bg-brand-dark"
             >
               {step === TOUR_STEPS.length - 1 ? <>{t("tour.finish")} <Check size={14} /></> : <>{t("tour.next")} <ArrowRight size={14} /></>}
             </button>

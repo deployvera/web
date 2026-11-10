@@ -72,6 +72,7 @@ export default function Invoices() {
       />
 
       <div data-tour="invoices-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link to="/clientarea/invoices" className={`rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === "all" ? "ring-1 ring-accent" : ""}`}>
           <MetricCard
           icon={FileText}
           label={t("pa.metricTotalInvoices")}
@@ -79,6 +80,7 @@ export default function Invoices() {
           tone="blue"
           />
         </Link>
+        <Link to="/clientarea/invoices?status=due-soon" className={`rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === "due-soon" ? "ring-1 ring-accent" : ""}`}>
           <MetricCard
           icon={Clock}
           label={t("pa.metricDueSoon")}
@@ -86,6 +88,7 @@ export default function Invoices() {
           tone="amber"
           />
         </Link>
+        <Link to="/clientarea/invoices?status=overdue" className={`rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === "overdue" ? "ring-1 ring-accent" : ""}`}>
           <MetricCard
           icon={AlertTriangle}
           label={t("pa.metricOverdueInvoices")}
@@ -93,6 +96,7 @@ export default function Invoices() {
           tone="red"
           />
         </Link>
+        <Link to="/clientarea/invoices?status=paid" className={`rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === "paid" ? "ring-1 ring-accent" : ""}`}>
           <MetricCard
           icon={CheckCircle2}
           label={t("pa.metricPaidInvoices")}
@@ -107,12 +111,14 @@ export default function Invoices() {
         açık faturaya gidiyor çünkü vadesi en yakın olan odur.
       */}
       {unpaid.length > 0 && (
+        <div className="flex flex-col gap-3 panel-alert-amber rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-fg">
             {t("pa.pendingPayment")}{" "}
             <span className="font-medium text-fg">{unpaidTotal}</span>
           </p>
           <Link
             to={`/clientarea/invoices/${unpaid[unpaid.length - 1].id}/pay`}
+            className="nv-btn nv-btn-primary shrink-0"
           >
             {t("pa.payNow")}
           </Link>
@@ -131,6 +137,7 @@ export default function Invoices() {
               action={
                 <Link
                   to="/clientarea/order"
+                  className="nv-btn nv-btn-primary "
                 >
                   {t("sv.orderTitle")}
                 </Link>
@@ -152,6 +159,7 @@ export default function Invoices() {
                       <th
                         key={heading || `spacer-${index}`}
                         scope="col"
+                        className={`px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-panel-muted sm:px-5 ${index === 1 || index === 2 ? "max-sm:hidden" : ""}`}
                       >
                         {heading ? t(heading) : ""}
                       </th>
@@ -167,12 +175,15 @@ export default function Invoices() {
                       <th scope="row" className="px-5 py-4 text-left font-medium">
                         <Link
                           to={`/clientarea/invoices/${invoice.id}`}
+                          className="font-mono text-fg transition-colors hover:text-accent"
                         >
                           {invoice.number}
                         </Link>
                       </th>
+                      <td className="px-3 py-4 text-sm text-panel-muted max-sm:hidden sm:px-5">
                         {invoice.description ?? invoice.service_label ?? "—"}
                       </td>
+                      <td className="px-3 py-4 text-sm text-panel-muted max-sm:hidden sm:px-5">
                         <DateText value={invoice.issued_at} />
                       </td>
                       <td className="px-5 py-4 text-sm text-panel-muted">
@@ -188,6 +199,7 @@ export default function Invoices() {
                         {invoice.status === "UNPAID" ? (
                           <Link
                             to={`/clientarea/invoices/${invoice.id}/pay`}
+                            className="nv-btn nv-btn-ghost panel-btn-sm inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap"
                           >
                             {t("iv.pay")}
                           </Link>

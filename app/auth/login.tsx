@@ -205,6 +205,7 @@ export default function Login() {
       footer={
           {t("auth.noAccount")}{" "}
             to={withNext("/register", next)}
+            className="text-accent hover:text-accent transition-colors"
           >
             {t("auth.createAccount")}
           </Link>
@@ -232,7 +233,9 @@ export default function Login() {
         {justVerified && (
           <p
             role="status"
+            className="flex items-center gap-2.5 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-xs text-fg"
           >
+            <CheckCircle2 size={15} className="shrink-0 text-accent" />
             {t("otp.verifiedLogin")}
           </p>
         )}
@@ -276,6 +279,7 @@ export default function Login() {
         </div>
 
         {formError && (
+          <p role="alert" className="text-xs text-danger">
             {t(formError.key, formError.vars)}
           </p>
         )}

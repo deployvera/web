@@ -74,6 +74,8 @@ function BuildFailureToggle({ profile, onChanged }: { profile: ApiProfile; onCha
           aria-label={t("pa.buildFailureAlerts")}
           disabled={busy}
           onClick={() => void toggle()}
+          className="panel-toggle mt-0.5 disabled:opacity-50"
+        />
       </div>
     </div>
   );
@@ -96,6 +98,7 @@ export default function Settings() {
       */}
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
+            <GitBranch size={17} className="text-accent" />
             <h2 className="text-sm font-semibold text-fg">{pick({ tr: "Git bağlantıları", en: "Git connections", zh: "Git 连接", de: "Git-Verbindungen", fr: "Connexions Git" })}</h2>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-panel-muted">{pick({ tr: "GitHub ve GitLab hesaplarınızı bağlayın veya mevcut bağlantılarınızı yönetin. Yeni dağıtım oluşturmanız gerekmez.", en: "Connect your GitHub and GitLab accounts or manage existing connections without creating a deployment.", de: "Verbinden Sie Ihre GitHub- und GitLab-Konten oder verwalten Sie bestehende Verbindungen, ohne eine Bereitstellung zu erstellen.", fr: "Connectez vos comptes GitHub et GitLab ou gérez vos connexions existantes sans créer de déploiement.", zh: "连接 GitHub 和 GitLab 账户或管理现有连接，无需创建部署。" })}</p>
@@ -110,6 +113,7 @@ export default function Settings() {
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
+            <ShieldCheck size={17} className="text-accent" />
             <h2 className="text-sm font-semibold text-fg">
               {t("pa.security")}
             </h2>
@@ -132,6 +136,7 @@ export default function Settings() {
         </Card>
 
         <Card data-tour="settings-notifications" className="p-5 sm:p-6">
+          <div className="flex items-center gap-2.5"><Bell size={17} className="text-accent" /><h2 className="text-sm font-semibold text-fg">{t("pa.notifications")}</h2></div>
           <div className="mt-2 divide-y divide-panel-border">
             <AsyncSection state={profileState}>
               {(profile) => <BuildFailureToggle profile={profile} onChanged={profileState.setData} />}

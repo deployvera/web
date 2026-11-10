@@ -20,6 +20,7 @@ export default function Blog() {
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
+        <p className="nv-mono font-medium text-accent">DeployVera blog</p>
         <h1 className="mt-5 max-w-4xl text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{t.heading}</h1>
         <p className="mt-7 max-w-2xl text-lg leading-8 text-fg-muted">{t.lead}</p>
         <div className="mt-14 grid gap-5 md:grid-cols-2">

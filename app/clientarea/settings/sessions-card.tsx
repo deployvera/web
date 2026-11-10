@@ -35,6 +35,7 @@ export default function SessionsCard() {
 
   return (
     <Card className="p-5 sm:p-6">
+      <div className="flex items-center gap-2.5"><Laptop size={17} className="text-accent" /><h2 className="text-sm font-semibold text-fg">{t("pa.activeSessions")}</h2></div>
       <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("pa.activeSessionsDesc")}</p>
       <div className="mt-4 divide-y divide-panel-border">
         {(state.data ?? []).map((session) => (

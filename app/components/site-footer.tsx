@@ -181,7 +181,112 @@ export default function SiteFooter({
   const platformLinks = [...columns[0].links, ...columns[1].links];
   const companyLinks = [...columns[2].links, ...columns[3].links];
 
+  const cookieLabel = pick({tr:"Çerez tercihleri",en:"Cookie preferences",de:"Cookie-Einstellungen",fr:"Préférences des cookies",zh:"Cookie偏好"});
+
   return (
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div className="site-footer-top">
+          <div className="site-footer-brand">
+              to="/"
+              className="site-footer-logo"
+            >
+              <LogoMark size={28} />
+              <span>{BRAND_NAME}</span>
+            </Link>
+            <h2>
+              {pick({
+                en: "Ship your app. Focus on your product.",
+              })}
+            </h2>
+            <p>
+              {pick({
+                en: "Manage your code, applications and data in one place.",
+              })}
+            </p>
+              {t("nav.plans")}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="site-footer-cols">
+            {[
+              { title: "footer.colPlatform", links: platformLinks },
+              { title: "footer.colCompany", links: companyLinks },
+            ].map((column) => (
+              <FooterLinks key={column.title} title={t(column.title as TranslationKey)}>
+                <ul>
+                  {column.links.map((link) => (
+                    <li key={link.to}>
+                    </li>
+                  ))}
+                </ul>
+              </FooterLinks>
+            ))}
+            <FooterLinks title={t("footer.colLegal")}>
+              <ul>
+                {LEGAL_DOCUMENTS.map((doc) => (
+                  <li key={doc.slug}>
+                  </li>
+                ))}
+              </ul>
+            </FooterLinks>
+          </div>
+        </div>
+
+        <section className="site-footer-newsletter">
+          <h3>
+            {t("footer.newsletterTitleA")} {t("footer.newsletterTitleB")}
+          </h3>
+          <form onSubmit={(event) => void subscribe(event)} noValidate>
+            <label htmlFor="newsletter-email" className="sr-only">
+              {t("footer.emailLabel")}
+            </label>
+            <div className="site-footer-field">
+              <input
+                id="newsletter-email"
+                type="email"
+                name="email"
+                onChange={() => setNewsletterState("idle")}
+                autoComplete="email"
+                placeholder={t("auth.emailPlaceholder")}
+                aria-invalid={newsletterState === "invalid" ? true : undefined}
+                aria-describedby="newsletter-message newsletter-privacy"
+              />
+              <button type="submit" disabled={newsletterState === "pending"}>
+                {newsletterState === "pending"
+                  ? newsletter.pending
+                  : newsletter.button}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p
+              id="newsletter-message"
+              role="status"
+              className="site-footer-status"
+              data-state={newsletterState}
+            >
+              {newsletterState === "success"
+                ? newsletter.success
+                : newsletterState === "invalid"
+                  ? newsletter.invalid
+            </p>
+            <p id="newsletter-privacy" className="site-footer-privacy">
+            </p>
+          </form>
+        </section>
+
+        <div className="site-footer-bottom">
+          <div className="site-footer-meta">
+            <p className="site-footer-copyright">{t("footer.rights")}</p>
+            <button
+              type="button"
+              className="site-footer-cookie"
+              onClick={() => window.dispatchEvent(new Event("deployvera:privacy-settings"))}
+            >
+              {cookieLabel}
+            </button>
+          </div>
+          <div className="site-footer-socials">
             {socialLinks.map((social) => (
               <a
                 key={social.label}
@@ -191,6 +296,8 @@ export default function SiteFooter({
                 aria-label={social.label}
               >
                 <svg
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="currentColor"
                   aria-hidden="true"

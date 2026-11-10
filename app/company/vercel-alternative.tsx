@@ -157,6 +157,7 @@ export function VercelAlternativePage() {
       <article>
         <header className="border-b border-line bg-bg-2">
           <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
+            <p className="nv-mono font-medium text-accent">{copy.eyebrow}</p>
             <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] tracking-[-0.055em] text-fg sm:text-7xl">{copy.heading}</h1>
             <p className="mt-7 max-w-3xl text-lg leading-8 text-fg-muted">{copy.intro}</p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -166,6 +167,7 @@ export function VercelAlternativePage() {
         <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
           <section>
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{copy.fitHeading}</h2>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">{copy.fit.map((item) => <div key={item} className="flex gap-3 rounded-2xl border border-line bg-surface p-5 text-sm leading-6 text-fg-muted"><Check className="mt-0.5 shrink-0 text-accent" size={18} />{item}</div>)}</div>
           </section>
           <section className="mt-24">
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{copy.comparisonHeading}</h2>
@@ -173,11 +175,13 @@ export function VercelAlternativePage() {
             <div className="mt-9 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full min-w-[720px] border-collapse text-left">
                 <caption className="sr-only">{copy.caption}</caption>
+                <thead className="bg-elev"><tr><th scope="col" className="p-4 text-sm font-medium text-fg">{copy.category}</th><th scope="col" className="p-4 text-sm font-medium text-accent">DeployVera</th><th scope="col" className="p-4 text-sm font-medium text-fg">Vercel</th></tr></thead>
                 <tbody>{copy.rows.map(([label, deployvera, vercel]) => <tr key={label} className="border-t border-line"><th scope="row" className="p-4 text-sm font-medium text-fg">{label}</th><td className="p-4 text-sm leading-6 text-fg-muted">{deployvera}</td><td className="p-4 text-sm leading-6 text-fg-muted">{vercel}</td></tr>)}</tbody>
               </table>
             </div>
           </section>
           <section className="mt-24 grid gap-6 lg:grid-cols-2">
+            <div className="rounded-3xl border border-accent/35 bg-accent/[0.05] p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.costHeading}</h2>
               <p className="mt-4 leading-7 text-fg-muted">{copy.costBody}</p>
             </div>
@@ -190,6 +194,7 @@ export function VercelAlternativePage() {
             <h2 id="migration-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{migration.heading}</h2>
             <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{migration.intro}</p>
             <ol className="mt-8 grid gap-4 sm:grid-cols-2">
+              {migration.steps.map((step, index) => <li key={step} className="flex gap-4 rounded-2xl border border-line bg-bg p-5 text-sm leading-6 text-fg-muted"><span className="font-semibold text-accent">{index + 1}.</span>{step}</li>)}
             </ol>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
             </div>

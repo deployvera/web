@@ -40,6 +40,11 @@ test('destructive service prompts require DELETE and keep the reauthentication s
  const initial=[item('running','BUILDING'),item('waiting','QUEUED'),{...item('cancelled','LIVE'),latest_build:{id:'cancel',status:'cancelled-by-user',commit:'1234567',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:00:00Z'}},{...item('failed','LIVE'),latest_build:{id:'failure',status:'failed',commit:'abcdef1',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:05:00Z'}},...Array.from({length:9},(_,i)=>item('older-'+i,'LIVE'))];
  const completed=initial.map(d=>d.id==='running'||d.id==='waiting'?{...d,status:'LIVE'}:d);
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;if(p.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});if(p.endsWith('/me'))return r.fulfill({json:{user}});if(p.endsWith('/deployments')){requests++;return r.fulfill({json:{deployments:version?completed:initial}});}return r.fulfill({json:{services:[],invoices:[],tickets:[]}});});
+ // Off the dashboard the card starts collapsed: title, summary and an active-build dot only.
+ const toggle=queue.locator('button[aria-expanded]').first();
+ await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toContainText('Dağıtım kuyruğu');
+ await expect(queue.getByRole('status')).toContainText('1 çalışıyor · 1 bekliyor');await expect(queue.locator('[data-queue-active-dot]')).toHaveCount(1);
+ await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
  await expect(queue.locator('[data-queue-position="1"]')).toHaveCount(1);await expect(queue.getByRole('link').filter({hasText:'running'}).locator('[data-queue-position]')).toHaveCount(0);
  await queue.getByRole('button',{name:/Sonuçlar/}).click();await expect(queue.locator('[data-attempt-outcome="cancelled"]')).toBeVisible();await expect(queue.locator('[data-attempt-outcome="failed"]')).toBeVisible();await expect(queue).toContainText('Önceki sürüm yayında');await expect(queue.getByRole('link',{name:/Tüm dağıtımlar/})).toHaveAttribute('href','/clientarea/deployments');await expect(queue.getByRole('link',{name:/Tüm dağıtımlar/})).toBeInViewport();
  await page.screenshot({path:'/tmp/deployvera-veyra-queue.png'});

@@ -53,8 +53,10 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
   return <>{children}{request && <Modal key={request.id} title={c[request.kind]} descriptionId={label} onClose={()=>finish(null)}>
     <form onSubmit={event=>{event.preventDefault();finish(request.kind==="prompt"?value:true);}}>
       <p id={label} className="whitespace-pre-line break-words text-sm leading-7 text-fg-muted">{request.message}</p>
+      {request.kind==="prompt" && <input aria-labelledby={label} data-dialog-focus="" autoFocus autoComplete="off" maxLength={4096} value={value} onChange={event=>setValue(event.target.value)} onFocus={event=>event.currentTarget.select()} className="mt-4 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent"/>}
       <div className="mt-7 flex flex-wrap justify-end gap-3">
         {request.kind!=="notice" && <button type="button" data-dialog-focus={request.kind==="confirm"?"":undefined} autoFocus={request.kind==="confirm"} onClick={()=>finish(null)} className="rounded-full border border-panel-border px-5 py-2.5 text-sm hover:bg-panel-hover">{c.cancel}</button>}
+        <button type="submit" data-dialog-focus={request.kind==="notice"?"":undefined} autoFocus={request.kind==="notice"} className="rounded-full bg-brand px-5 py-2.5 text-sm font-medium text-brand-ink hover:bg-brand-dark">{request.kind==="notice"?c.close:request.kind==="prompt"?c.continue:c.accept}</button>
       </div>
     </form>
   </Modal>}</>;

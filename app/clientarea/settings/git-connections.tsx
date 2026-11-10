@@ -13,6 +13,7 @@ export function meta({ matches }: Route.MetaArgs) {
   return metaFor("settings", langFromMatches(matches));
 }
 
+const inputClass = "w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60";
 
 type OAuthProvider = "github" | "gitlab";
 
@@ -43,6 +44,7 @@ function OAuthConnectionCard({
     <Card className="max-w-3xl overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-panel-border p-5 sm:p-6">
         <div className="flex min-w-0 items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><GitBranch size={19} /></span>
           <div>
             <h2 className="text-sm font-semibold text-fg">{name}</h2>
             <p className="mt-1 text-xs leading-relaxed text-panel-muted">
@@ -53,6 +55,7 @@ function OAuthConnectionCard({
           </div>
         </div>
         {status.connected ? (
+          <span data-tone="green" className="status-pill"><CheckCircle2 size={13} />{pick({ tr: "Bağlı", en: "Connected", zh: "已连接", de: "Verbunden", fr: "Connecté" })}</span>
         ) : (
           <span className="rounded-full border border-panel-border px-3 py-1.5 text-xs text-panel-muted">{pick({ tr: "Bağlı değil", en: "Not connected", zh: "未连接", de: "Nicht verbunden", fr: "Non connecté" })}</span>
         )}
@@ -73,11 +76,13 @@ function OAuthConnectionCard({
           </div>
         )}
         {status.connected && installUrl && (
+          <a href={installUrl} target="_blank" rel="noreferrer" className="inline-flex text-xs text-accent hover:underline">
             {pick({ tr: "GitHub depo erişimini yönet", en: "Manage GitHub repository access", zh: "管理 GitHub 仓库访问权限", de: "GitHub-Repositoryzugriff verwalten", fr: "Gérer l’accès aux dépôts GitHub" })}
           </a>
         )}
         <div className="flex flex-wrap gap-2">
           {!status.connected ? (
+            <button type="button" disabled={!status.configured || busy} onClick={onConnect} className={`nv-btn ${provider === "github" ? "nv-btn-primary" : "nv-btn-ghost"} inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50`}>
               {busy ? pick({ tr: "Bağlanıyor…", en: "Connecting…", zh: "正在连接…", de: "Verbindung wird hergestellt…", fr: "Connexion…" }) : pick({ tr: `${name} ile bağlan (OAuth)`, en: `Connect ${name} (OAuth)`, zh: `通过 OAuth 连接 ${name}`, de: `${name} verbinden (OAuth)`, fr: `Connecter ${name} (OAuth)` })}
             </button>
           ) : (
@@ -188,6 +193,7 @@ export default function GitConnections() {
           <Card className="max-w-3xl overflow-hidden">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-panel-border p-5 sm:p-6">
               <div className="flex min-w-0 items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><GitBranch size={19} /></span>
                 <div>
                   <h2 className="text-sm font-semibold text-fg">Gitea</h2>
                   <p className="mt-1 text-xs leading-relaxed text-panel-muted">
@@ -196,6 +202,7 @@ export default function GitConnections() {
                 </div>
               </div>
               {gitea.connected ? (
+                <span data-tone="green" className="status-pill"><CheckCircle2 size={13} />{pick({ tr: "Kayıtlı bağlantı", en: "Connection saved", zh: "已保存连接", de: "Verbindung gespeichert", fr: "Connexion enregistrée" })}</span>
               ) : (
                 <span className="rounded-full border border-panel-border px-3 py-1.5 text-xs text-panel-muted">{pick({ tr: "Bağlı değil", en: "Not connected", zh: "未连接", de: "Nicht verbunden", fr: "Non connecté" })}</span>
               )}
@@ -231,6 +238,7 @@ export default function GitConnections() {
                       {pick({ tr: "Gitea OAuth tokenları sürelidir; DeployVera yenileme tokenını güvenli saklayıp süresi dolmadan otomatik yeniler.", en: "Gitea OAuth tokens expire; DeployVera stores the refresh token securely and renews access automatically.", zh: "Gitea OAuth 令牌会过期；DeployVera 会安全保存刷新令牌并自动续期。", de: "Gitea-OAuth-Tokens laufen ab; DeployVera speichert das Refresh-Token sicher und erneuert den Zugriff automatisch.", fr: "Les jetons OAuth Gitea expirent ; DeployVera stocke le jeton de renouvellement de manière sécurisée et renouvelle l’accès automatiquement." })}
                     </p>
                   </div>
+                  <button type="button" disabled={giteaOAuthBusy} onClick={() => void connectGiteaOAuth()} className="inline-flex items-center gap-2 rounded-full border border-panel-border px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/50 disabled:opacity-50">
                     {giteaOAuthBusy
                       ? pick({ tr: "Gitea’ya yönlendiriliyor…", en: "Redirecting to Gitea…", zh: "正在跳转到 Gitea…", de: "Weiterleitung zu Gitea…", fr: "Redirection vers Gitea…" })
                       : gitea.connected
@@ -259,6 +267,7 @@ export default function GitConnections() {
                 <button
                   type="submit"
                   disabled={!token.trim() || !gitea.configured || !gitea.connectorAllowed || busy}
+                  className="nv-btn nv-btn-ghost inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busy
                     ? pick({ tr: "Bağlanıyor…", en: "Connecting…", zh: "正在连接…", de: "Verbindung wird hergestellt…", fr: "Connexion…" })

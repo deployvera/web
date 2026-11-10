@@ -39,5 +39,6 @@ export function sculptureMotion(progress:number,time:number) {
   wing:.26+Math.sin(t*(1.7+r.moving*2.2))*(.22+r.moving*.16)+Math.sin(p*Math.PI*4)*.10,
   bank:clamp(-vx*.012,-.28,.28)+Math.sin(p*Math.PI*3)*.03, // lean into sideways travel
   pitch:clamp(vy*.035,-.2,.2)+Math.sin(t*1.1)*.012,       // nose follows climb/dive
+  flight:r.moving,                                        // 0 at a chapter, 1 mid-flight
  };
 }

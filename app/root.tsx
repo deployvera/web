@@ -51,6 +51,7 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
   { rel:"icon",href:brandAssets.png32,type:"image/png",sizes:"32x32" },
   { rel:"shortcut icon",href:brandAssets.ico,type:"image/x-icon" },
   { rel:"apple-touch-icon",href:brandAssets.apple,sizes:"180x180" },
+  { rel:"mask-icon",href:brandAssets.mask,color:"#06080b" },
   { rel:"manifest",href:brandAssets.manifest },
 ];
 
@@ -169,8 +170,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content={data?.memorial ? "#000000" : "#06080b"} />
         {/* Paint SSR content without a second render-blocking request for base styles. */}
         <style dangerouslySetInnerHTML={{ __html: appStyles }} />
+        {/* Tek robots meta: route meta (i18n/meta.ts) artık robots üretmez; stricter set X-Robots-Tag başlığında. */}
+        {data?.publication.noindex && <meta name="robots" content="noindex, nofollow" />}
         <Links />
         {/* JavaScript kapalıyken giriş animasyonları içeriği gizlemesin */}
         <noscript>
@@ -219,6 +223,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <h1 className="mt-4 text-6xl tracking-[-0.05em] text-fg">{message}</h1>
         <p className="mt-4 text-fg-muted">{details}</p>
           to="/"
+          className="nv-btn nv-btn-primary mt-8"
         >
           {copy.home}
         </Link>

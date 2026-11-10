@@ -44,6 +44,8 @@ const copy = {
   const running=active.filter(item=>item.status!=="QUEUED"),waiting=active.filter(item=>item.status==="QUEUED");
   const selectedTab=tab??(active.length?"active":"recent");
   const selected=selectedTab==="active"?active:recent;const rows=selected.slice(0,8);
+  // Collapsed by default everywhere except the panel dashboard; an explicit toggle wins until the route changes.
+  const expanded = open ?? (dashboard && active.length > 0);
   const base=admin?"/tiramisu":"/clientarea";
   usePolling(() => void state.refresh(), active.length ? 8_000 : 30_000);
   useEffect(() => {setOpen(null);setTab(null);}, [location.pathname]);
@@ -68,6 +70,7 @@ const copy = {
                 {observedTime&&<span className="text-[11px] text-panel-muted">{working?(position?c.queued:c.request):c.result} · <TimeAgo value={observedTime}/></span>}
               </span>
               {(cancelled||failed)&&deployment.status==='LIVE'&&<span className="mt-1 block text-xs text-panel-muted">{c.previous}</span>}
+              {working&&<span className="mt-2 inline-flex items-center gap-1 text-xs text-accent">{c.open}<ArrowRight size={12}/></span>}
             </Link>
           </li>;
         })}</ul>

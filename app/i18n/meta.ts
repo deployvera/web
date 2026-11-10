@@ -281,5 +281,7 @@ export function ogTags({
   const cardEntry = META[page][cardLang] ?? META[page][DEFAULT_LANGUAGE];
   if (path) tags.push(canonicalTag(path));
 
+  // Hesap/panel sayfalarının robots meta'sı app/root.tsx'te tek yerden üretilir
+  // (publicationFor.noindex); burada ikinci bir etiket eklenmez.
   return tags;
 }

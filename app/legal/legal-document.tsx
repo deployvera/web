@@ -53,6 +53,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
                       aria-current={active ? "page" : undefined}
                       className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
                         active
+                          ? "bg-accent/10 text-accent"
                           : "text-fg-muted hover:text-fg hover:bg-elev"
                       }`}
                     >
@@ -76,6 +77,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
             </p>
 
             {lang !== "tr" && (
+              <p className="mt-6 rounded-xl border border-accent/25 bg-accent/[0.07] p-4 text-sm text-fg-muted leading-relaxed">
                 {t("legal.turkishNotice")}
               </p>
             )}
@@ -98,6 +100,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
                     <ul className="mt-4 space-y-2.5">
                       {section.list.map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
+                          <Check size={15} className="mt-1 shrink-0 text-accent" />
                           <span className="text-sm text-fg-muted leading-[1.7]">{item}</span>
                         </li>
                       ))}
@@ -107,6 +110,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
               ))}
             </div>
 
+            <div className="mt-14 rounded-2xl border border-line bg-surface p-6">
               <h2 className="text-sm font-semibold text-fg">{t("legal.contact")}</h2>
               <p className="mt-2 text-sm text-fg-muted leading-relaxed">
                 {COMPANY.legalName} — {COMPANY.address}

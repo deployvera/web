@@ -50,6 +50,8 @@ export default function ForgotPassword() {
       }
     >
       {sent ? (
+        <div className="rounded-2xl border border-accent/30 bg-accent/10 p-6">
+          <MailCheck size={22} className="text-accent" />
           <p className="mt-3 text-sm text-fg leading-relaxed">{t("auth.resetSent", { email })}</p>
           <button
             type="button"

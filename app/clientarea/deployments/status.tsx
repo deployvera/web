@@ -11,6 +11,10 @@ import type { TranslationKey } from "../../i18n/translations";
  * bekleyen sarı, hata kırmızı, durdurulmuş nötr.
  */
 const TONES: Record<DeploymentStatus, string> = {
+  LIVE: "green",
+  QUEUED: "amber",
+  FAILED: "red",
+  STOPPED: "neutral",
 };
 
 const LABELS: Record<DeploymentStatus, TranslationKey> = {
@@ -31,6 +35,7 @@ export const isTransitional = (status: DeploymentStatus) =>
   return (
     <span
       title={label}
+      className="status-pill"
     >
       {/* Geçiş halindeyken nokta yanıp söner: bir şeyin sürdüğü belli olsun. */}
       )}

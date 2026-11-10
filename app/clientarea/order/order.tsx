@@ -78,10 +78,12 @@ function InternalProjectCreator() {
   if (created) {
     return <div className="mx-auto max-w-lg space-y-6 py-10 text-center">
       <div><h1 className="text-3xl tracking-[-0.035em] text-fg">{pick({ tr: "Proje hazır", en: "Project ready", de: "Projekt bereit", fr: "Projet prêt", zh: "项目已就绪" })}</h1><p className="mt-3 text-sm text-panel-muted">{pick({ tr: "Kaynaklar ayrıldı. Bu projeye en fazla 10 repo/uygulama bağlayabilirsiniz.", en: "Resources are allocated. You can attach up to 10 repositories/apps to this project.", de: "Ressourcen wurden zugewiesen. Bis zu 10 Repositorys/Apps sind möglich.", fr: "Les ressources sont allouées. Jusqu’à 10 dépôts/applications sont possibles.", zh: "资源已分配。此项目最多可连接 10 个仓库/应用。" })}</p></div>
+      <Link to={`/clientarea/services/${created}`} className="nv-btn nv-btn-primary inline-flex">{pick({ tr: "Projeyi aç", en: "Open project", de: "Projekt öffnen", fr: "Ouvrir le projet", zh: "打开项目" })}</Link>
     </div>;
   }
 
   return <div className="space-y-8">
+    <Card className="p-5 sm:p-6"><label className="text-sm font-medium text-fg">{pick({ tr: "Proje adı", en: "Project name", de: "Projektname", fr: "Nom du projet", zh: "项目名称" })}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="ERP API" className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label><p className="mt-3 flex items-center gap-2 text-xs text-panel-muted"><FolderGit2 size={14} />{pick({ tr: "Her proje için 10 repo/uygulama hakkı", en: "10 repositories/apps per project", de: "10 Repositorys/Apps pro Projekt", fr: "10 dépôts/applications par projet", zh: "每个项目 10 个仓库/应用" })}</p></Card>
   </div>;
 }
 
@@ -195,13 +197,14 @@ function PaidOrder() {
         </div>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
           <Link
-            to="/clientarea/services"
+            className="nv-btn nv-btn-primary "
           >
             {t("sv.goToServices")}
           </Link>
           <button
             type="button"
             onClick={() => setTrialPlaced(null)}
+            className="nv-btn nv-btn-ghost "
           >
             {t("sv.orderMore")}
           </button>
@@ -245,6 +248,7 @@ function PaidOrder() {
               <p className="text-xs leading-relaxed text-panel-muted">{t("sv.complimentary")}</p>
             )}
             {!placed.complimentary && Number(placed.service.discount_percent) > 0 && (
+              <p className="text-xs leading-relaxed text-accent">
                 {t("plans.founderOfferApplied", { percent: Number(placed.service.discount_percent) })}
               </p>
             )}
@@ -257,12 +261,14 @@ function PaidOrder() {
               placed.invoice.paid
                 ? `/clientarea/invoices/${placed.invoice.id}`
             }
+            className="nv-btn nv-btn-primary "
           >
             {placed.invoice.paid ? t("sv.goToInvoice") : t("pa.payNow")}
           </Link>
           <button
             type="button"
             onClick={() => setPlaced(null)}
+            className="nv-btn nv-btn-ghost "
           >
             {t("sv.orderMore")}
           </button>
@@ -276,12 +282,16 @@ function PaidOrder() {
       <PageHeader title={t("sv.orderTitle")} description={t("sv.orderLead")} />
 
       {offerOpen && (
+        <Card className="flex items-start gap-3 border-accent/30 bg-accent/10 p-4 text-sm leading-relaxed text-fg">
+          <Sparkles size={18} className="mt-0.5 shrink-0 text-accent" />
           <p>{copy.offerTerms}</p>
         </Card>
       )}
 
       {!canPurchase && state.data && (
+        <Card className="flex flex-col gap-4 border-accent/30 bg-accent/10 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
+            <ShieldCheck size={21} className="mt-0.5 shrink-0 text-accent" />
             <div>
               <h2 className="text-sm font-semibold text-fg">{t("sv.profileRequiredTitle")}</h2>
               <p className="mt-1 text-sm leading-relaxed text-panel-muted">{freeCopy.paidProfile}</p>
@@ -289,6 +299,7 @@ function PaidOrder() {
           </div>
           <Link
             to="/clientarea/profile"
+            className="shrink-0 rounded-full bg-brand px-5 py-2.5 text-center text-xs font-medium text-brand-ink transition-colors hover:bg-brand-dark"
           >
             {t("sv.profileRequiredCta")}
           </Link>
@@ -307,6 +318,7 @@ function PaidOrder() {
               aria-pressed={selected}
               className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
                 selected
+                  ? "border-accent/50 bg-accent/10 text-accent"
                   : "border-panel-border bg-panel-card text-fg-muted hover:text-fg"
               }`}
             >
@@ -319,14 +331,18 @@ function PaidOrder() {
 
         <p className="text-sm leading-relaxed text-panel-muted">{pick(category.description)}</p>
         {category.highlight && (
+          <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-accent">
             <Container size={16} className="mt-0.5 shrink-0" />
             {pick(category.highlight)}
           </p>
         )}
 
       {showTrialSpotlight && trialPlan && (
+        <section className="trial-spotlight relative overflow-hidden rounded-2xl border border-accent/45 p-5 shadow-xl shadow-accent/10 sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full bg-accent/25 blur-3xl" />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
+              <p className="trial-spotlight__accent inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em]"><Sparkles size={13} />{t("sv.trialSpotlightEyebrow")}</p>
               <h2 className="trial-spotlight__title mt-3 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">{t("sv.trialSpotlightTitle", { days: trialDays })}</h2>
               <p className="trial-spotlight__copy mt-2 max-w-2xl text-sm leading-relaxed">{t("sv.trialSpotlightLead", { plan: pick(trialPlan.name) })}</p>
               <div className="trial-spotlight__copy mt-3 max-w-2xl space-y-2 text-sm leading-relaxed">
@@ -344,6 +360,7 @@ function PaidOrder() {
               type="button"
               disabled={trialing === trialPlan.id}
               onClick={() => void startTrial(trialPlan.id, pick(trialPlan.name), trialDays)}
+              className={`nv-btn ${canPurchase ? "nv-btn-primary" : "nv-btn-ghost"} shrink-0 disabled:cursor-not-allowed disabled:opacity-55`}
             >
               {trialing === trialPlan.id ? t("auth.pending") : !canPurchase ? t("sv.profileRequiredCta") : t("sv.trialSpotlightCta")}
             </button>
@@ -391,11 +408,14 @@ function PaidOrder() {
                   key={plan.id}
                   className={`relative flex flex-col p-6 ${
                     requestedPlan === plan.id
+                      ? "border-accent/70 ring-2 ring-accent/15"
                       : popular
+                        ? "border-accent/45"
                         : "hover:border-line-strong"
                   }`}
                 >
                   {popular && (
+                    <span className="absolute -top-3 left-6 inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-[11px] font-semibold text-brand-ink">
                       <Sparkles size={12} />
                       {t("sv.popular")}
                     </span>
@@ -406,11 +426,13 @@ function PaidOrder() {
                   </h2>
 
                   <div className="mt-4">
+                    {offerOpen && !isFreePlan(plan) && <p className="mt-3 text-xs font-medium text-accent">{founderDiscountTitle(lang, offerPercent)} · <del className="text-panel-muted">{formatPrice(price.monthly, lang, plan.currency)}</del></p>}
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                       <span className="text-3xl font-medium tracking-[-0.04em] text-fg">{formatPrice(discounted.monthly, lang, plan.currency)}</span>
                       <span className="text-sm text-panel-muted">{period === "yearly" ? copy.monthlyEquivalent : t("plans.perMonth")}</span>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-panel-muted">{isFreePlan(plan) ? freeCopy.scope : period === "yearly" ? copy.annualBilling(formatPrice(discounted.total, lang, plan.currency)) : copy.monthlyBilling}</p>
+                    {offerOpen && !isFreePlan(plan) && <p className="mt-3 rounded-xl border border-accent/20 bg-accent/5 p-3 text-xs leading-relaxed text-panel-muted">{period === "yearly" ? copy.directOfferAnnual(offerPercent, formatPrice(discounted.total, lang, plan.currency)) : copy.directOffer(offerPercent, formatPrice(discounted.monthly, lang, plan.currency))}</p>}
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-2.5">
@@ -418,6 +440,7 @@ function PaidOrder() {
                         key={spec}
                         className="flex items-start gap-2 text-sm text-panel-muted"
                       >
+                        <Check size={15} className="mt-0.5 shrink-0 text-accent" />
                         <span>{spec}</span>
                       </li>
                     ))}
@@ -431,6 +454,7 @@ function PaidOrder() {
                       onClick={() =>
                         void startTrial(plan.id, pick(plan.name), plan.trial_days!)
                       }
+                      className="nv-btn nv-btn-ghost mt-2 w-full disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {trialBusy
                         ? t("auth.pending")
@@ -448,6 +472,8 @@ function PaidOrder() {
                       trialEligible
                         ? "mt-2 border border-panel-border bg-panel-bg text-fg enabled:hover:bg-panel-hover"
                         : `mt-6 ${
+                            popular && canPurchase && !showTrialSpotlight
+                              ? "bg-brand text-brand-ink enabled:hover:bg-brand-dark"
                               : "border border-panel-border bg-panel-bg text-fg enabled:hover:bg-panel-hover"
                           }`
                     }`}

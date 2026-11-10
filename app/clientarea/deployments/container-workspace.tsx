@@ -55,6 +55,7 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
   void (async()=>{
    try{
     const [{Terminal},{FitAddon}]=await Promise.all([import('@xterm/xterm'),import('@xterm/addon-fit')]);if(disposed)return;
+    term=new Terminal({cursorBlink:true,fontSize:13,scrollback:2000,convertEol:false,theme:{background:'#06080b',foreground:'#d7dde3',cursor:'#c6f35c',green:'#c6f35c',brightGreen:'#c6f35c',blue:'#4d9bff',brightBlue:'#4d9bff',red:'#f87171',brightRed:'#f87171'}});terminal.current=term;
     const fit=new FitAddon();term.loadAddon(fit);term.open(terminalHost.current!);fit.fit();
     const result=await send('terminalOpen');localSession=result.session;session.current=localSession;
     if(disposed){await send('terminalClose',{session:localSession});return;}
@@ -72,6 +73,9 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
  const upload=async(file:File)=>{if(file.size>5*1024*1024){setError('5 MB '+pick({tr:'dosya sınırı aşıldı.',en:'file limit exceeded.',de:'Dateigrenze überschritten.',fr:'limite dépassée.',zh:'文件超限。'}));return;}setBusy(true);setError('');try{await action('upload',{path:join(file.name),data:bytesToBase64(new Uint8Array(await file.arrayBuffer()))});await refresh();}catch(e){report(e);}finally{setBusy(false);}};
  return <Card className="min-w-0 p-5 sm:p-6" data-testid="container-workspace">
   <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="flex items-center gap-2 text-sm font-semibold"><TerminalSquare size={17}/>{copy.title}</h3><p className="mt-2 max-w-3xl text-xs leading-relaxed text-panel-muted">{copy.lead}</p></div>
+  {connected?<button type="button" onClick={()=>{setGrant(null);setListing(null);}} className="inline-flex items-center gap-2 rounded-full border border-panel-border px-4 py-2 text-xs"><X size={14}/>{copy.close}</button>:<button type="button" disabled={!available} onClick={()=>{setError('');setAuthorize(true);}} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-50">{copy.connect}</button>}</div>
+  {connected&&<><div className="my-4 flex gap-2">{(['terminal','files'] as const).map(value=><button key={value} type="button" aria-pressed={tab===value} onClick={()=>setTab(value)} className={`rounded-full border px-4 py-2 text-xs ${tab===value?'border-accent text-accent':'border-panel-border text-panel-muted'}`}>{value==='terminal'?copy.terminal:copy.files}</button>)}</div>
+  {tab==='terminal'?<div ref={terminalHost} className="h-[360px] min-w-0 overflow-hidden panel-terminal rounded-xl p-2" aria-label={copy.terminal}/>:<div className="space-y-3">
    <div className="flex flex-wrap items-center gap-2"><span className="mr-auto max-w-full truncate font-mono text-xs" title={listing?.root}>{path==='.'?'/':`/${path}`}</span>
    <button type="button" disabled={busy||path==='.'} onClick={()=>void refresh(path.includes('/')?path.split('/').slice(0,-1).join('/')||'.':'.')} className="rounded-full border border-panel-border px-3 py-2 text-xs">{copy.parent}</button>
    <button type="button" disabled={busy} onClick={()=>void (async()=>{const name=await promptAction(copy.mkdir);if(!name)return;setBusy(true);try{await action('mkdir',{path:join(name)});await refresh();}catch(e){report(e);}finally{setBusy(false);}})()} className="inline-flex items-center gap-1 rounded-full border border-panel-border px-3 py-2 text-xs"><FolderPlus size={13}/>{copy.mkdir}</button>

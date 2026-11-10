@@ -91,6 +91,7 @@ export default function Deployments() {
         description={t("dp.lead")}
         action={<div className="flex flex-wrap items-center gap-2">
           <RefreshButton onRefresh={async () => { await refresh(); refreshCommitFreshness(); }} lastLoadedAt={state.lastLoadedAt} />
+          <Link to="/clientarea/deployments/new" className="nv-btn nv-btn-primary inline-flex items-center justify-center gap-2">
             <Plus size={15} /> {t("dp.newApp")}
           </Link>
         </div>}
@@ -100,6 +101,7 @@ export default function Deployments() {
         state={state}
         empty={{ when: (data) => data.deployments.length === 0, render: (
           <EmptyState icon={<Rocket size={26} />} title={t("dp.empty")} description={t("dp.emptyLead")} action={
+            <Link to="/clientarea/deployments/new" className="nv-btn nv-btn-ghost inline-flex items-center gap-2">
               <Plus size={15} /> {t("dp.newApp")}
             </Link>
           } />
@@ -142,6 +144,7 @@ export default function Deployments() {
                   type="button"
                   onClick={() => setFilter(metric.id)}
                   aria-pressed={filter === metric.id}
+                  className={`rounded-2xl text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === metric.id ? "ring-1 ring-accent" : "hover:-translate-y-0.5"}`}
                 >
                   <MetricCard icon={metric.icon} label={metric.label} value={metric.value} tone={metric.tone} />
                 </button>
@@ -156,6 +159,7 @@ export default function Deployments() {
                 onChange={(event) => setQuery(event.currentTarget.value)}
                 placeholder={t("dp.searchPlaceholder")}
                 aria-label={t("dp.search")}
+                className="w-full rounded-2xl border border-panel-border bg-panel-card py-3 pl-11 pr-4 text-sm text-fg outline-none placeholder:text-fg-subtle focus:border-accent/60"
               />
             </label>
 
@@ -164,6 +168,7 @@ export default function Deployments() {
                 icon={<Search size={26} />}
                 title={query.trim() ? t("dp.noSearchResults") : t("dp.filteredEmpty")}
                 description={query.trim() ? t("dp.searchPlaceholder") : t("dp.filteredEmptyLead")}
+                action={<button type="button" onClick={() => { setFilter("all"); setQuery(""); }} className="nv-btn nv-btn-ghost ">{t("dp.clearFilter")}</button>}
               />
             ) : (
               <div data-tour="deployments-list" className="space-y-6">
@@ -195,6 +200,7 @@ export default function Deployments() {
                     ? safeExternalUrl(deployment.custom_domain, true)
                     : safeExternalUrl(deployment.domain);
                   const repositoryUrl = safeExternalUrl(deployment.repo_url);
+                  return <Card key={deployment.id} className="flex h-full flex-col p-5 transition-all hover:border-line-strong hover:shadow-lg sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <h2 className="min-w-0 flex-1 truncate text-lg font-medium tracking-[-0.02em] text-fg">{deployment.name}</h2>
                     </div>
@@ -210,6 +216,7 @@ export default function Deployments() {
                       <div className="col-span-2 min-w-0">
                         <dt className="text-xs text-panel-muted">{t("dp.domainLabel")}</dt>
                         <dd className="mt-0.5 truncate text-sm text-fg">{projectUrl ? (
+                          <a href={projectUrl} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 text-accent hover:underline">
                             <span className="truncate">{projectUrl.replace(/^https?:\/\//, "")}</span><ExternalLink size={11} className="shrink-0" />
                           </a>
                         ) : deployment.exposure === "PRIVATE" ? t("network.private") : "—"}</dd>
@@ -218,6 +225,7 @@ export default function Deployments() {
                       <div><dt className="text-xs text-panel-muted">{t("dp.lastDeploy")}</dt><dd className="mt-0.5 text-sm text-fg">{!isTransitional(deployment.status) && deployment.last_deployed_at ? <TimeAgo value={deployment.last_deployed_at} /> : "—"}</dd></div>
                     </dl>
                     <div className="mt-auto grid grid-cols-2 gap-2 pt-6">
+                      {projectUrl ? <a href={projectUrl} target="_blank" rel="noreferrer" className="nv-btn nv-btn-ghost panel-btn-sm inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><ExternalLink size={17} /> {t("dp.openProject")}</a> : <span />}
                       <Link to={`/clientarea/deployments/${deployment.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-panel-border px-3 py-2.5 text-xs font-medium text-fg hover:bg-panel-hover">{t("dp.viewDetail")} <ArrowRight size={13} /></Link>
                     </div>
                     {repositoryUrl && <a href={repositoryUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center justify-center gap-1.5 text-xs text-panel-muted hover:text-fg"><GitBranch size={13} /> {t("dp.openRepository")}</a>}

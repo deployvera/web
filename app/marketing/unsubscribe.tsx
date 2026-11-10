@@ -42,11 +42,14 @@ export default function Unsubscribe() {
         {state === "done" ? (
           <p role="status" className="mt-4 text-fg-muted">{c.done}</p>
         ) : state === "invalid" ? (
+          <p role="alert" className="mt-4 text-danger">{c.invalid}</p>
         ) : (
           <>
             <p className="mt-4 break-all text-fg-muted">{c.body(email)}</p>
+            <button type="button" onClick={() => void submit()} disabled={state === "pending"} className="nv-btn nv-btn-primary mt-8 disabled:opacity-60">
               {state === "pending" ? c.pending : c.button}
             </button>
+            {state === "failed" && <p role="alert" className="mt-4 text-sm text-danger">{c.failed}</p>}
           </>
         )}
       </section>

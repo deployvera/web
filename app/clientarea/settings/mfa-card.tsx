@@ -91,6 +91,8 @@ export default function MfaCard() {
           {t("mfa.settingsTitle")}
         </h2>
         <span
+          data-tone={enabled ? "green" : "neutral"}
+          className="status-pill"
         >
           {enabled ? t("mfa.status.on") : t("mfa.status.off")}
         </span>
@@ -112,6 +114,7 @@ export default function MfaCard() {
             <button
               type="button"
               onClick={() => setRecovery(null)}
+              className="nv-btn nv-btn-ghost panel-btn-sm"
             >
               {t("mfa.done")}
             </button>
@@ -155,6 +158,7 @@ export default function MfaCard() {
           type="button"
           disabled={busy}
           onClick={() => setReauthOpen(true)}
+          className="nv-btn nv-btn-ghost panel-btn-sm mt-5 disabled:opacity-50"
         >
           {t("mfa.start")}
         </button>

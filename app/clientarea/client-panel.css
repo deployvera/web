@@ -1,38 +1,233 @@
+/*
+ * Customer panel, Nova language applied soberly: flat page, hairline panels,
+ * no decoration that does not carry information. Class names such as
+ * `client-glass-shell` and `panel-glass-card` are kept as stable hooks.
+ */
 .client-glass-shell {
   position: relative;
+  --workspace-edge: var(--color-panel-border);
+  --workspace-glass: var(--color-panel-card);
+  --mono-stack: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   background: var(--color-panel-bg);
 }
+/* Semantic tones come from the global tokens (dark/light switch there). Defined on the
+   shell and on .status-pill so the pill also works outside the shell (admin). */
+.client-glass-shell,
+.status-pill {
+  --tone-green: var(--color-success, #34d399);
+  --tone-amber: var(--color-warning, #fbbf24);
+  --tone-red: var(--color-danger, #f87171);
+  --tone-blue: var(--color-blue, #4d9bff);
 }
+
+
+/* Focus */
+.client-glass-shell :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.client-glass-shell .workspace-menu-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
+.client-glass-shell :is(input, select, textarea):focus-visible { outline: 0; }
+.admin-workspace button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
 }
+.panel-eyebrow,
+.client-glass-shell thead th {
+  font-family: var(--mono-stack);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
 }
+.client-glass-shell .panel-modal-surface,
+.client-glass-shell .panel-menu-surface { box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.free-plan-callout {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-panel-border)) !important;
+}
+
+/* Stat tiles */
 .client-glass-shell .overview-metrics {
+  border: 1px solid var(--color-panel-border);
+  border-radius: 16px;
   overflow: hidden;
+  background: var(--color-panel-card);
 }
 .client-glass-shell .overview-metrics .panel-metric {
   border: 0;
   border-radius: 0;
+  background: transparent;
 }
+.client-glass-shell .overview-metric-grid > a:hover { background: var(--color-panel-hover); }
+.client-glass-shell .panel-metric__icon {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
 }
-}
-}
-}
+.client-glass-shell .panel-metric__value {
   font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
 }
+.client-glass-shell .panel-metric__label { font-size: 13px; color: var(--color-fg-muted); }
+@media (max-width: 680px) {
+  .client-glass-shell .panel-metric__value { font-size: 26px; }
 }
+
+/* Status pills */
+.status-pill {
+  --t: var(--color-fg-muted);
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--t) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--t) 10%, transparent);
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
 }
+.status-pill[data-tone="green"] { --t: var(--tone-green); }
+.status-pill[data-tone="amber"] { --t: var(--tone-amber); }
+.status-pill[data-tone="red"] { --t: var(--tone-red); }
+.status-pill[data-tone="blue"] { --t: var(--tone-blue); }
+
+/* Tables and lists */
+.client-glass-shell tbody tr:hover { background: var(--color-panel-hover); }
+.client-glass-shell :is(table, td, th) { font-variant-numeric: tabular-nums; }
+.client-glass-shell tr, .client-glass-shell thead { border-color: var(--color-panel-border); }
+
+/* Forms */
+.client-glass-shell :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]) {
+  min-height: 44px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+  font-size: 14px;
+  outline: 0;
 }
+.client-glass-shell textarea { min-height: 88px !important; }
+.client-glass-shell :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"]):focus,
+.client-glass-shell :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"]):focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
+.client-glass-shell :is(input, select, textarea)::placeholder { color: var(--color-fg-subtle); }
+.client-glass-shell :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--color-accent); }
+.client-glass-shell label { font-weight: 500; }
+
+/* Toggle: off = line track + fg knob, on = brand track + ink knob */
+.panel-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-line-strong);
 }
+.panel-toggle::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-fg);
 }
+.panel-toggle[aria-checked="true"], .peer:checked ~ .panel-toggle { background: var(--color-brand); }
+.panel-toggle[aria-checked="true"]::after, .peer:checked ~ .panel-toggle::after { transform: translateX(20px); background: var(--color-brand-ink); }
+
+/* Buttons: pills become 12px controls */
+.client-glass-shell :is(button, a).rounded-full:not(.panel-toggle) { border-radius: 12px; }
+.client-glass-shell :is(button, a).rounded-full.bg-brand { font-weight: 600; }
+.client-glass-shell :is(button, a).rounded-full.bg-brand:hover { transform: none; }
+.client-glass-shell .active\:scale-95:active, .client-glass-shell .hover\:scale-\[1\.02\]:hover { transform: none; }
+
+/* Alerts */
+.panel-alert-amber {
+  border-color: color-mix(in srgb, var(--tone-amber) 45%, transparent) !important;
+  background: color-mix(in srgb, var(--tone-amber) 8%, var(--color-panel-card)) !important;
+  color: var(--color-fg);
 }
+.panel-btn-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--tone-amber) 55%, transparent);
+  border-radius: 12px;
+  background: transparent;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tone-amber);
 }
+.panel-btn-amber:hover { background: color-mix(in srgb, var(--tone-amber) 12%, transparent); }
+
+/* Terminals and log viewers: fixed dark in both themes */
+.client-glass-shell .panel-terminal {
+  background: #06080b !important;
+  color: #d7dde3 !important;
+  border: 1px solid #1b2028;
+  border-radius: 12px;
+  font-family: var(--mono-stack);
 }
+.client-glass-shell .panel-terminal .xterm-viewport { background: #06080b !important; }
+
+/* Existing hooks */
 .getting-started .is-next > a {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
 }
 .getting-started .is-done > a > span:first-child {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
+.getting-started li:not(.is-next) a { border-color: transparent; background: transparent; }
+.workspace-breadcrumb [aria-current="page"] { color: var(--color-panel-text); font-weight: 500; }
+.client-overview { --overview-gap: 32px; }
+.client-overview > :not([hidden]) ~ :not([hidden]) { margin-top: var(--overview-gap); }
+.dashboard-trial-context { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-panel-border); }
+.dashboard-account-summary { padding: 8px 0 24px; border-bottom: 1px solid var(--color-panel-border); }
+.dashboard-account-summary > summary { width: max-content; max-width: 100%; cursor: pointer; color: var(--color-panel-text); font-size: 14px; }
+.admin-workspace nav svg { color: var(--color-accent); }
 
+/* No drop shadows: depth comes from hairlines only */
+.client-glass-shell :is(.shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: none; }
+.client-glass-shell :is(.hover\:shadow-lg:hover, .hover\:shadow-md:hover) { box-shadow: none; }
 
+/* Disabled buttons: one neutral look for every variant, never a faded lime fill. */
+.client-glass-shell :is(.nv-btn, .panel-btn-amber, button[class*="bg-brand"], a[class*="bg-brand"], button[class*="disabled:opacity"]):is(:disabled, [aria-disabled="true"]),
+.client-glass-shell :is(.nv-btn, .panel-btn-amber, button[class*="bg-brand"], a[class*="bg-brand"], button[class*="disabled:opacity"]):is(:disabled, [aria-disabled="true"]):hover {
+  background: var(--color-elev-2);
+  color: var(--color-fg-subtle);
+  border-color: transparent;
+  cursor: not-allowed;
+  opacity: 1;
+  transform: none;
 }
+.client-glass-shell :is(.nv-btn, .panel-btn-amber, button[class*="bg-brand"], button[class*="disabled:opacity"]):is(:disabled, [aria-disabled="true"]) svg { color: inherit; }
 
+/* Compact control size for secondary (ghost) actions inside cards and forms. */
+.client-glass-shell .nv-btn.panel-btn-sm {
+  height: auto;
+  min-height: 36px;
+  padding: 7px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 8px;
+}

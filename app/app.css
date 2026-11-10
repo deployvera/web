@@ -43,18 +43,71 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
+  /* Nova: brand = eylem dolgusu (lime), brand-ink = dolgu üstündeki yazı,
+  --color-brand: #c6f35c;
+  --color-brand-dark: #b2e044;
+  --color-brand-ink: #0c1305;
+  --color-accent: #c6f35c;
+  --color-blue: #4d9bff;
+  --color-brand-light: #c6f35c;
+  --color-brand-accent: #e9f8c4;
+  --color-brand-warm: #4d9bff;
+  --color-brand-warm-ink: #1a5fc0;
+  --color-danger: #ef5b5b;
+  --color-warning: #f5a524;
+  --color-success: #3ecf8e;
 
   /* Anlamsal jetonlar — :root altında temaya göre yeniden tanımlanır */
+  --color-bg: #06080b;
+  --color-bg-2: #0a0d12;
+  --color-surface: #0e1217;
+  --color-line: #1b2028;
+  --color-line-strong: #2e3541;
+  --color-fg: #f2f5f7;
+  --color-fg-muted: #8d98a5;
+  --color-fg-subtle: #7b8693;
+  --color-elev: rgba(255, 255, 255, 0.04);
+  --color-elev-2: rgba(255, 255, 255, 0.09);
 
   /* Panel (clientarea) */
+  --color-panel-bg: #06080b;
+  --color-panel-sidebar: #0a0d12;
+  --color-panel-card: #0e1217;
+  --color-panel-hover: #151a21;
+  --color-panel-border: #1b2028;
+  --color-panel-muted: #8d98a5;
+  --color-panel-text: #f2f5f7;
+  --color-panel-active: #151a21;
 }
 
 /* Açık tema paleti */
 @layer base {
   :root[data-theme="light"] {
+    --color-bg: #f3f4f0;
+    --color-bg-2: #eaece6;
     --color-surface: #ffffff;
+    --color-line: #d6dad3;
+    --color-line-strong: #aeb4ab;
+    --color-fg: #0a0f15;
+    --color-fg-muted: #47515c;
+    --color-fg-subtle: #5f6a76;
+    --color-elev: rgba(10, 15, 21, 0.05);
+    --color-elev-2: rgba(10, 15, 21, 0.11);
 
+    --color-panel-bg: #eceee8;
+    --color-panel-sidebar: #f7f8f5;
     --color-panel-card: #ffffff;
+    --color-panel-hover: #e4e7e0;
+    --color-panel-border: #d6dad3;
+    --color-panel-muted: #47515c;
+    --color-panel-text: #0a0f15;
+    --color-panel-active: #e4e7e0;
+    --color-brand: #b9f03a;
+    --color-brand-dark: #a6dc2c;
+    --color-blue: #1a5fc0;
+    --color-danger: #c0392b;
+    --color-warning: #b45309;
+    --color-success: #157f4f;
 
     color-scheme: light;
   }
@@ -62,9 +115,31 @@
   /* Sistem modu: data-theme yokken işletim sistemi tercihi geçerli olur */
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]):not([data-theme="light"]) {
+      --color-bg: #f3f4f0;
+      --color-bg-2: #eaece6;
       --color-surface: #ffffff;
+      --color-line: #d6dad3;
+    --color-line-strong: #aeb4ab;
+      --color-fg: #0a0f15;
+      --color-fg-muted: #47515c;
+      --color-fg-subtle: #5f6a76;
+      --color-elev: rgba(10, 15, 21, 0.05);
+      --color-elev-2: rgba(10, 15, 21, 0.11);
 
+      --color-panel-bg: #eceee8;
+      --color-panel-sidebar: #f7f8f5;
       --color-panel-card: #ffffff;
+      --color-panel-hover: #e4e7e0;
+      --color-panel-border: #d6dad3;
+      --color-panel-muted: #47515c;
+      --color-panel-text: #0a0f15;
+      --color-panel-active: #e4e7e0;
+      --color-brand: #b9f03a;
+      --color-brand-dark: #a6dc2c;
+      --color-blue: #1a5fc0;
+      --color-danger: #c0392b;
+      --color-warning: #b45309;
+      --color-success: #157f4f;
 
       color-scheme: light;
     }
@@ -77,6 +152,17 @@
     color-scheme: dark;
   }
 }
+
+/* Nova primitives: token-driven, shared by every area. Fill = brand, ink on fill = brand-ink, accent = text/icon/line. */
+.nv-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; }
+.nv-chip { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 9px; border: 1px solid var(--color-line-strong); border-radius: 3px; color: var(--color-fg-muted); font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }
+.nv-chip-accent { background: var(--color-brand); color: var(--color-brand-ink); border: 0; }
+.nv-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.nv-btn-primary { background: var(--color-brand); color: var(--color-brand-ink); }
+.nv-btn-primary:hover { background: var(--color-brand-dark); }
+.nv-btn-ghost { background: transparent; border-color: var(--color-line-strong); color: var(--color-fg); }
+.nv-btn-ghost:hover { border-color: var(--color-fg); }
+.nv-mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 
 html,
 body {
@@ -117,6 +203,11 @@ html {
  * renklerini birlikte tema değişkenlerinden yönetiyoruz.
  */
 .trial-spotlight {
+  --trial-title: var(--color-fg);
+  --trial-copy: var(--color-fg-muted);
+  --trial-accent: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .trial-spotlight__title {
@@ -202,3 +293,10 @@ html {
 
 /* 10 Kasım anma günü: tüm sayfa geçici olarak siyah-beyaz. Filtre html üzerinde olduğundan fixed öğeler bozulmaz. */
 html[data-memorial="true"]{filter:grayscale(1)}
+
+/* Public pages (PageShell main): Nova type and hairline surfaces over per-page utilities. */
+.public-main :is(h1, h2) { font-weight: 600; }
+.public-main h1 { letter-spacing: -0.05em; text-wrap: balance; }
+.public-main h2 { letter-spacing: -0.04em; }
+.public-main .rounded-3xl { border-radius: 20px; }
+.public-main [class*="shadow-"] { box-shadow: none; }
