@@ -1317,9 +1317,11 @@ export type LoginEvent = {
 const intent = (method: string, path: string): ReauthIntent => ({ method, path });
 
 export type NewsletterKind = "MARKETING" | "NOTICE";
+export type NewsletterCampaign = { id: string; kind: NewsletterKind; status: "DRAFT" | "SENDING" | "SENT" | "CANCELLED"; running: boolean; subjects: Record<string, string>; created_at: string; started_at: string | null; finished_at: string | null; sent: number; failed: number };
 
 export const adminActionIntent = {
   newsletterTest: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`),
+  newsletterCancel: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`),
   newsletterSend: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`),
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
@@ -1984,6 +1986,8 @@ export const api = {
     request<{ status: string; language: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`, { method: "POST", body: { language }, auth: true, unlock: true, reauth: true }),
   adminSendNewsletterCampaign: (id: string) =>
     request<{ status: string; recipients: number }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  adminCancelNewsletterCampaign: (id: string) =>
+    request<{ status: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 
