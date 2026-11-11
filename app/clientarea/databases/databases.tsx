@@ -57,6 +57,7 @@ export default function Databases() {
   const selectedServiceId = serviceId || services.find((service) => service.status === "ACTIVE")?.id || services[0]?.id || "";
   const databases = state.data?.managed.databases || [];
   const filtered = filter === "ALL" ? databases : databases.filter((database) => database.status === filter);
+  const serviceNames = new Map(services.map((service) => [service.id, serviceNameWithCode(service, pick(service.plan_name))]));
   const counts = {
     ALL: databases.length,
     RUNNING: databases.filter((database) => database.status === "RUNNING").length,

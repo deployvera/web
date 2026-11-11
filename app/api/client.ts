@@ -1594,6 +1594,15 @@ export const api = {
       unlock: true,
     }),
 
+  /** Hizmete müşterinin verdiği ad (label). Boş string adı kaldırır. */
+  renameService: (id: string, label: string) =>
+    request<{ service: ApiService }>(`/services/${id}`, {
+      method: "PATCH",
+      body: { label },
+      auth: true,
+      unlock: true,
+    }),
+
   cancelService: (id: string, accountReauthToken?: string) =>
       method: "POST",
       auth: true,
