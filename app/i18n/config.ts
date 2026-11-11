@@ -44,6 +44,21 @@ export function formatNumber(value: number, lang: Language): string {
   return value.toLocaleString(LOCALES[lang]);
 }
 
+const MB_PER_GB = 1024;
+
+/** Plan RAM'i: 1 GB altı "512 MB" diye okunur; "0,5 GB" değil. */
+export function formatPlanMemory(memoryMb: number | string, lang: Language): string {
+  const megabytes = Number(memoryMb);
+  return megabytes < MB_PER_GB
+    ? `${formatNumber(megabytes, lang)} MB`
+    : `${formatNumber(megabytes / MB_PER_GB, lang)} GB`;
+}
+
+/** API vCPU'yu sabit ölçekli metin ("0.50") gönderir; arayüzde "0,5" görünür. */
+export function formatPlanCpu(cpuLimit: number | string, lang: Language): string {
+  return formatNumber(Number(cpuLimit), lang);
+}
+
 export function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
 }

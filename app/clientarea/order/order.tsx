@@ -27,6 +27,7 @@ import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { currencyForCountry, formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
+import { formatPlanCpu, formatPlanMemory, type Language } from "../../i18n/config";
 import { Card, PageHeader, AsyncSection } from "../ui";
 import { trackJourney, trackMarketingEvent } from "../../marketing/analytics";
 import { internalMode } from "../../lib/internal-mode";
@@ -46,12 +47,21 @@ const ICONS: Record<ProductIcon, typeof Server> = {
 
 type Period = "monthly" | "yearly";
 
+function cpuAndMemory(plan: ApiPlan, lang: Language) {
+  const cpu = plan.cpu_limit ? formatPlanCpu(plan.cpu_limit, lang) : "—";
+  const memory = plan.memory_mb ? formatPlanMemory(plan.memory_mb, lang) : "— GB";
+  return `${cpu} vCPU · ${memory} RAM`;
+}
+
+function planHighlights(plan: ApiPlan, t: ReturnType<typeof usePreferences>["t"], lang: Language) {
   return [
+    cpuAndMemory(plan, lang),
     t("plans.deployIncluded"),
   ];
 }
 
 function InternalProjectCreator() {
+  const { pick, lang } = usePreferences();
   const state = useApi(() => api.plans().then((result) => result.plans.filter((plan) => plan.active)), []);
   const [name, setName] = useState("");
   const [creating, setCreating] = useState<string | null>(null);
@@ -442,6 +452,7 @@ function PaidOrder() {
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-2.5">
+                    {planHighlights(plan, t, lang).map((spec) => (
                       <li
                         key={spec}
                         className="flex items-start gap-2 text-sm text-panel-muted"

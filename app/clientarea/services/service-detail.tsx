@@ -5,6 +5,7 @@ import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
+import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
 import { formatPrice } from "../../data/plans";
 import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";

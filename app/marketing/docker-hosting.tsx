@@ -5,6 +5,7 @@ import StructuredData from "../components/structured-data";
 import { api } from "../api/client";
 import { useApi } from "../api/use-api";
 import { formatPrice } from "../data/plans";
+import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
 
 const path = "/tr/docker-hosting";

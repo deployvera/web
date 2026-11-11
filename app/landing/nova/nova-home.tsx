@@ -2,6 +2,7 @@ import CurrencySelect from "../../components/currency-select";
 import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
 import { freePlanCopy } from "../../data/free-plan";
 import { formatPrice } from "../../data/plans";
+import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
 import { usePreferences } from "../../i18n/context";
 import { useSessionHint } from "../../api/auth";
 import { api } from "../../api/client";

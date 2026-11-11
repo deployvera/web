@@ -42,6 +42,14 @@ test("pricing cards come from the API fixture and every CTA keeps plan, period a
   }
 });
 
+  await page.goto("/tr");
+  const cards = page.locator("#plans .nova-plans article");
+  await expect(free.getByText("0,5 vCPU", { exact: true })).toBeVisible();
+  await expect(free.getByText("512 MB RAM", { exact: true })).toBeVisible();
+  await page.goto("/en");
+  await expect(page.locator("#plans .nova-plans article").first().getByText("0.5 vCPU", { exact: true })).toBeVisible();
+});
+
 test("footer newsletter form is present with an accessible label", async ({ page }) => {
   await page.goto("/tr");
   const form = page.locator(".site-footer-newsletter form");
