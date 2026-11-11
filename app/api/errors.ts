@@ -52,6 +52,10 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "STATIC_BUILD_PACK_INVALID": return {key:"bs.unsupported"};
     case "BUILD_SETTINGS_NOT_APPLIED": return {key:"bs.failed"};
     case "BUILD_SETTINGS_INVALID": return { key: "bs.invalid" };
+    case "BASE_DIRECTORY_INVALID":
+    case "DOCKERFILE_LOCATION_INVALID":
+    case "DOCKERFILE_LOCATION_UNSUPPORTED": return { key: "err.sourceLocationInvalid" };
+    case "SOURCE_LOCATION_DISABLED": return { key: "err.sourceLocationDisabled" };
     case "EXPOSURE_INVALID":
       return { key: "err.unknown" };
     case "EXPOSURE_UNSUPPORTED":

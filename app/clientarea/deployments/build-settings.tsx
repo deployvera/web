@@ -4,6 +4,7 @@ import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { SourceLocationFields } from "./source-location-fields";
 
 
 

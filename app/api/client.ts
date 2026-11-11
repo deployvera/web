@@ -907,6 +907,7 @@ export type ResourceUsageReport = {
 
 export type DeploymentBuildSettings = {
   buildPack: string; port: number; isStatic: boolean; publishDirectory?: string; composeFile?: string;
+  baseDirectory?: string; dockerfileLocation?: string;
   nodeVersion: string; phpVersion: string; pythonVersion: string;
   installCommand: string; buildCommand: string; startCommand: string;
 };
@@ -933,6 +934,8 @@ export type NewDeploymentInput = {
   port?: number;
   isStatic?: boolean;
   publishDirectory?: string;
+  baseDirectory?: string;
+  dockerfileLocation?: string;
 };
 
 export type RepositoryStartupInspection = {
@@ -1271,9 +1274,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-  status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
   created_at: string;
   service_count: string;
   github_login: string | null;
@@ -1369,7 +1369,6 @@ export const databaseReauthIntent = {
   externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
   managedLogs: (id: string) => intent("GET", `/managed-databases/${id}/logs`),
   managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
-  managedCompass: (id: string) => intent("POST", `/managed-databases/${id}/compass`),
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 

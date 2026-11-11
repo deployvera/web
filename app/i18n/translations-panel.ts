@@ -60,6 +60,7 @@ export const panelTr = {
   "bs.keep": "Mevcut özel sürüm ayarını koru",
   "bs.portHint": "Uygulamanın dinlediği portla aynı olmalıdır. PORT ortam değişkeniniz varsa onu da kontrol edin. Uygulama 0.0.0.0 üzerinde dinlemelidir.",
   "bs.unsupported": "Bu kaynak türünün ayarları panelden düzenlenemiyor.",
+  "err.sourceLocationInvalid": "Derleme dizini ve Dockerfile yolu depo içinde göreli olmalı (örnek: apps/api, docker/Dockerfile); yalnız harf, rakam ve . _ @ + - kullanılabilir. Dockerfile yolu yalnız Dockerfile derleme yönteminde geçerlidir.",
   "bs.invalid": "Ayarları kontrol edin: port geçerli bir tam sayı, komutlar tek satır olmalı.",
 
   "network.internal": "İç bağlantı adresi",
@@ -409,6 +410,7 @@ export const panelEn: PanelDict = {
   "bs.keep": "Keep the existing custom version",
   "bs.portHint": "Match the port your app listens on. Also check an existing PORT environment variable. Your app must listen on 0.0.0.0.",
   "bs.unsupported": "Settings for this resource cannot be edited in the panel.",
+  "err.sourceLocationInvalid": "The build directory and Dockerfile path must be relative to the repository (examples: apps/api, docker/Dockerfile); only letters, digits and . _ @ + - are allowed. A Dockerfile path only applies to the Dockerfile build method.",
   "bs.invalid": "Check the settings: use a valid integer port and single-line commands.",
 
   "network.internal": "Internal connection address",
@@ -743,6 +745,7 @@ export const panelDe: PanelDict = {
   "bs.keep": "Eigene Versionseinstellung beibehalten",
   "bs.portHint": "Muss dem App-Port entsprechen. Prüfen Sie auch eine vorhandene PORT-Umgebungsvariable. Die App muss auf 0.0.0.0 lauschen.",
   "bs.unsupported": "Diese Ressourceneinstellungen sind im Panel nicht bearbeitbar.",
+  "err.sourceLocationInvalid": "Build-Verzeichnis und Dockerfile-Pfad müssen relativ zum Repository sein (Beispiele: apps/api, docker/Dockerfile); erlaubt sind nur Buchstaben, Ziffern und . _ @ + -. Ein Dockerfile-Pfad gilt nur für die Dockerfile-Buildmethode.",
   "bs.invalid": "Prüfen Sie die Einstellungen: gültige Port-Ganzzahl und einzeilige Befehle.",
 
   "network.internal": "Interne Verbindungsadresse",
@@ -1077,6 +1080,7 @@ export const panelFr: PanelDict = {
   "bs.keep": "Conserver la version personnalisée actuelle",
   "bs.portHint": "Doit correspondre au port de l’application. Vérifiez aussi une variable PORT existante. L’application doit écouter sur 0.0.0.0.",
   "bs.unsupported": "Les réglages de cette ressource ne sont pas modifiables ici.",
+  "err.sourceLocationInvalid": "Le répertoire de build et le chemin du Dockerfile doivent être relatifs au dépôt (exemples : apps/api, docker/Dockerfile) ; seuls les lettres, chiffres et . _ @ + - sont autorisés. Le chemin du Dockerfile ne s’applique qu’à la méthode Dockerfile.",
   "bs.invalid": "Vérifiez les réglages : port entier valide et commandes sur une ligne.",
 
   "network.internal": "Adresse de connexion interne",
@@ -1412,6 +1416,7 @@ export const panelZh: PanelDict = {
   "bs.keep": "保留当前自定义版本",
   "bs.portHint": "须与应用监听端口一致。请检查已有的 PORT 环境变量。应用需监听 0.0.0.0。",
   "bs.unsupported": "此资源的设置无法在面板中编辑。",
+  "err.sourceLocationInvalid": "构建目录和 Dockerfile 路径必须是相对于仓库的路径（例如 apps/api、docker/Dockerfile），只能包含字母、数字和 . _ @ + -。Dockerfile 路径仅适用于 Dockerfile 构建方式。",
   "bs.invalid": "请检查设置：端口应为有效整数，命令应为单行。",
 
   "network.internal": "内部连接地址",
