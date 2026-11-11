@@ -11,21 +11,40 @@ import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("services", langFromMatches(matches));
+}
+
+  return (
   );
+}
+
+  const { t, pick } = usePreferences();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
 
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setBusy(true);
     setError(null);
     try {
+      await api.renameService(service.id, draft.trim());
+      await onSaved();
+      setEditing(false);
     } catch (caught) {
       setError(apiMessage(caught));
     } finally {
+      setBusy(false);
     }
   };
 
   return (
-      )}
+          <div className="flex gap-2">
           </div>
+        </form>
       )}
   );
 }
@@ -77,7 +96,6 @@ export default function ServiceDetail() {
 
               />
 
-                  )}
 
 
 
