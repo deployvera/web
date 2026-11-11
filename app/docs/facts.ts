@@ -17,6 +17,8 @@ export const platformFacts = {
     publicInternetEndpointGuaranteed:false,
     resources:'Shares the parent service CPU, RAM and disk pool.',
   },
+  managedDatabases: { engines:['postgresql','mysql','mongodb','redis'], separateQuotaFromApplications:true, redisPersistenceGuaranteed:false },
+  dockerCompose: { selfServiceSupported:false, reason:'User-supplied Compose files can request privileged containers, host networking or host mounts; not safe on a multi-tenant server.', alternative:'Split services into separate applications and managed databases in one service; see /docs/en/compose-migration.' },
   persistence: {
     containerWritableLayer:'ephemeral',
     persistentMounts:'Retained across normal application redeployment when correctly configured.',

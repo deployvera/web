@@ -667,6 +667,7 @@ export type ApiManagedDatabase = {
   id: string;
   service_id: string;
   name: string;
+  engine: "POSTGRESQL" | "MONGODB" | "MYSQL" | "REDIS";
   database_name: string;
   status: "PROVISIONING" | "RUNNING" | "STOPPED" | "FAILED";
   created_at: string;
@@ -1270,8 +1271,6 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
-  surname: string | null;
-  role: string;
   status: string;
   email_verified: boolean;
   phone_verified: boolean;
@@ -1657,6 +1656,7 @@ export const api = {
 
   createManagedDatabase: (
     serviceId: string,
+    input: { name: string; engine: "POSTGRESQL" | "MONGODB" | "MYSQL" | "REDIS" },
   ) =>
     request<{ database: ApiManagedDatabase }>(
       `/services/${serviceId}/managed-databases`,

@@ -221,6 +221,57 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       ]
     },
     {
+      "slug": "compose-migration",
+      "title": "Compose projesini DeployVera'ya uyarla",
+      "summary": "Docker Compose dosyasındaki servisleri ayrı uygulamalara ve yönetilen veritabanlarına dönüştürme rehberi.",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Docker Compose şu an desteklenmiyor",
+          "body": [
+            "Panelde Docker Compose dosyası olduğu gibi çalıştırılmaz. Kullanıcının yazdığı Compose dosyası ayrıcalıklı konteyner, ana makine ağı ya da sunucu klasörü bağlama gibi ayarlar isteyebildiği için çok kiracılı sunucuda güvenli kabul edilmez.",
+          ]
+        },
+        {
+          "id": "mapping",
+          "title": "Hangi parça nereye gider",
+          "body": [],
+          "items": [
+            "Kodunuzdan derlenen servis (`build:`): depodaki Dockerfile ile ayrı bir uygulama olur. Her uygulama bir uygulama hakkı kullanır; hak sayısı paketinize bağlıdır.",
+            "`redis`, `postgres`, `mysql`, `mongo` imajları: yönetilen Redis, PostgreSQL, MySQL ve MongoDB veritabanları. Veritabanı kotası uygulama kotasından ayrıdır.",
+            "`ports:`: uygulamanın dinlediği tek port. İnternetten erişilecekse açık, yalnız diğer uygulamalar kullanacaksa özel (PRIVATE) erişim modunu seçin.",
+            "`environment:` ve `env_file:`: uygulamanın ortam değişkenleri. Parola ve anahtarları depoya yazmayın; panelden girin.",
+            "Servis adları (`http://api:3000`, `redis:6379`): özel ağda adresler `dv-` ile başlayan iç adrestir. Panel, uygulama detayında ve her veritabanı için bu adresi gösterir. Adresi ortam değişkeni olarak diğer uygulamaya verin.",
+            "`depends_on:`: başlatma sırası yoktur. Uygulamalarınız bağımlı oldukları servise bağlanamazsa yeniden denemelidir.",
+            "`volumes:`: taşınmaz. Kalıcı veri için yönetilen veritabanını kullanın."
+          ]
+        },
+        {
+          "id": "redis",
+          "title": "Yönetilen Redis",
+          "body": [
+            "Veritabanları sayfasında motor olarak Redis seçilebilir. Bağlantı değerini panelden kopyalayıp uygulamanın ortam değişkenlerine `REDIS_URL` adıyla kendiniz ekleyin; kullanıcı adı `default`, veritabanı numarası 0'dır.",
+            "Redis verisinin diske kalıcılığı garanti edilmez. Önbellek, oturum ve yeniden üretilebilir kuyruk verisi için kullanın; tek doğruluk kaynağı olarak kullanmayın. Redis'in bellek sınırı vardır; dolarsa süreç kapanıp yeniden başlayabilir, bu yüzden uygulamanızda bellek kullanımını sınırlayın. Redis için tarayıcıdan yönetim ekranı yoktur."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Bilmeniz gerekenler",
+          "body": [],
+          "items": [
+            "Ana makine ağı, ayrıcalıklı konteyner ve sunucu klasörü bağlama desteklenmez.",
+            "Hizmetin CPU, RAM ve disk sınırı hizmetteki uygulamalar arasında paylaşılır; her yönetilen veritabanının da kendi bellek ve CPU sınırı vardır."
+          ]
+        },
+        {
+          "id": "help",
+          "title": "Birlikte uyarlayalım",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
       "slug": "ai-reference",
       "title": "AI asistanları için referans",
       "sections": [
@@ -472,6 +523,57 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "When must it run again?",
           "body": [
             "If the same persistent database is retained, a completed one-off import does not need to run on every deploy. A new dataset or recreated database may require another import. Determine repeat behaviour from the script’s insert/upsert logic, not its filename."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "compose-migration",
+      "title": "Adapt a Compose project to DeployVera",
+      "summary": "How to turn the services in a Docker Compose file into separate applications and managed databases.",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Docker Compose is not supported yet",
+          "body": [
+            "The panel does not run a Docker Compose file as written. A customer-written Compose file can ask for privileged containers, host networking or host folder mounts, which is not safe on a multi-tenant server.",
+          ]
+        },
+        {
+          "id": "mapping",
+          "title": "Where each part goes",
+          "body": [],
+          "items": [
+            "A service built from your code (`build:`): a separate application using the Dockerfile in the repository. Each application uses one application slot; the number of slots depends on your plan.",
+            "`redis`, `postgres`, `mysql`, `mongo` images: managed Redis, PostgreSQL, MySQL and MongoDB databases. The database quota is separate from the application quota.",
+            "`ports:`: the single port the application listens on. Choose public access if it must be reachable from the internet, or private (PRIVATE) access if only other applications use it.",
+            "`environment:` and `env_file:`: the application's environment variables. Do not commit passwords or keys; enter them in the panel.",
+            "Service names (`http://api:3000`, `redis:6379`): on the private network, addresses are internal addresses starting with `dv-`. The panel shows this address on the application detail page and for each database. Pass it to the other application as an environment variable.",
+            "`depends_on:`: there is no start order. Your applications should retry when the service they depend on is not reachable yet.",
+            "`volumes:`: not carried over. Use a managed database for persistent data."
+          ]
+        },
+        {
+          "id": "redis",
+          "title": "Managed Redis",
+          "body": [
+            "Redis can be chosen as an engine on the Databases page. Copy the connection value from the panel and add it yourself to the application's environment variables as `REDIS_URL`; the user name is `default` and the database number is 0.",
+            "Persistence of Redis data to disk is not guaranteed. Use it for cache, sessions and rebuildable queue data, not as the single source of truth. Redis has a memory limit; if it fills up, the process can stop and restart, so limit memory use in your application. There is no browser management screen for Redis."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "What to know",
+          "body": [],
+          "items": [
+            "Host networking, privileged containers and host folder mounts are not supported.",
+            "The service's CPU, RAM and disk limit is shared by the applications inside it; each managed database also has its own memory and CPU limit."
+          ]
+        },
+        {
+          "id": "help",
+          "title": "Let's adapt it together",
+          "body": [
           ]
         }
       ]

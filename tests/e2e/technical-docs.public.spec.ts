@@ -32,3 +32,16 @@ for(const width of [320,390,1280])test(`technical documentation fits ${width}px`
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  if(width===1280||width===320)await page.screenshot({path:`/tmp/deployvera-docs-${width}.png`,fullPage:true});
 });
+
+test('compose migration guide is published in both languages, as markdown and in the machine-readable facts',async({page,request})=>{
+ await page.goto('/docs/tr/compose-migration');
+ await expect(page.getByRole('heading',{level:1,name:"Compose projesini DeployVera'ya uyarla"})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Docker Compose şu an desteklenmiyor'})).toBeVisible();
+ await expect(page.getByText('yönetilen Redis',{exact:false}).first()).toBeVisible();
+ await page.goto('/docs/en/compose-migration');
+ await expect(page.getByRole('heading',{level:1,name:'Adapt a Compose project to DeployVera'})).toBeVisible();
+ const markdown=await request.get('/docs/en/compose-migration.md');expect(markdown.ok()).toBe(true);expect(await markdown.text()).toContain('depends_on');
+ const facts=await (await request.get('/docs/platform.json')).json();
+ expect(facts.dockerCompose.selfServiceSupported).toBe(false);expect(facts.managedDatabases.engines).toContain('redis');expect(facts.managedDatabases.redisPersistenceGuaranteed).toBe(false);
+ const full=await (await request.get('/llms-full.txt')).text();expect(full).toContain('Adapt a Compose project to DeployVera');
+});
