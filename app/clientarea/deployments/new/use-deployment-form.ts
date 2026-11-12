@@ -8,6 +8,7 @@ import type { TranslationKey } from "../../../i18n/translations";
 import { previewCredentialIssue } from "../preview-credentials";
 import { publishDirectoryProblem } from "../publish-directory";
 import { detectionDefaults, methodOf, methodSettings, type DetectionDefaults, type ProjectMethod } from "./detection-defaults";
+import { emptyEnvNames } from "./env-names";
 import { inspectRepository, useRepositoryBranches } from "./use-repository-lookup";
 import { useSourceConnections } from "./use-source-connections";
 
@@ -179,6 +180,9 @@ export function useDeploymentForm() {
     }
   };
 
+  const envVars = useMemo(() => parseDotenv(values.initialEnv).vars, [values.initialEnv]);
+  const envCount = envVars.length;
+  const emptyEnv = useMemo(() => emptyEnvNames(envVars), [envVars]);
 
   return {
     services, values, update, step, goToStep, method, setMethod, setName, chooseSource, selectRepository, clearRepository,

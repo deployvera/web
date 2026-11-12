@@ -1,8 +1,10 @@
+import { useState, type ReactNode } from "react";
 import { usePreferences } from "../../../i18n/context";
 import { PreviewCredentials, usePreviewCopy } from "../preview-credentials";
 import { publishDirectoryProblem } from "../publish-directory";
 import { SourceLocationFields } from "../source-location-fields";
 import type { NodeVersion, PhpVersion, PythonVersion } from "./detection-defaults";
+import { addableEnvNames, appendEnvNames } from "./env-names";
 import { Field, inputClass } from "./form-field";
 import type { DeploymentForm } from "./use-deployment-form";
 
@@ -84,6 +86,30 @@ function CommandFields({ form }: { form: DeploymentForm }) {
   );
 }
 
+/** Offers the variable NAMES found in the repository; adds empty `NAME=` lines only on click and never overwrites typed text. */
+function EnvNamesAction({ form }: { form: DeploymentForm }) {
+  const { t } = usePreferences();
+  const { values, update, defaults } = form;
+  const [added, setAdded] = useState(0);
+  const names = defaults?.envNames ?? [];
+  const addable = addableEnvNames(names, values.initialEnv);
+  if (!names.length || (!addable.length && !added)) return null;
+  const file = defaults?.envFile;
+  const label = file ? t("dw.envAddFromFile", { file, count: addable.length }) : t("dw.envAddFromRepo", { count: addable.length });
+  const addNames = () => {
+    const result = appendEnvNames(values.initialEnv, names);
+    update({ initialEnv: result.text });
+    setAdded((count) => count + result.added.length);
+  };
+  return (
+    <div data-testid="env-names-action" className="space-y-2">
+      {addable.length > 0 && <button type="button" onClick={addNames} className="nv-btn inline-flex items-center gap-2 text-sm">{label}</button>}
+      {added > 0 && <p role="status" className="text-xs text-fg-muted">{t("dw.envAdded", { count: added })}</p>}
+      <p className="text-xs leading-5 text-panel-muted">{t("dw.envAddNote")}</p>
+    </div>
+  );
+}
+
 function AccessFields({ form }: { form: DeploymentForm }) {
   const { t, pick } = usePreferences();
   const previewCopy = usePreviewCopy();
@@ -114,6 +140,7 @@ function AccessFields({ form }: { form: DeploymentForm }) {
       >
         <textarea value={values.initialEnv} onChange={(event) => update({ initialEnv: event.target.value })} rows={6} maxLength={65536} autoComplete="off" spellCheck={false} placeholder={"DATABASE_URL=\nAPI_KEY="} className={`${inputClass} font-mono`} />
       </Field>
+      <EnvNamesAction form={form} />
     </Group>
   );
 }

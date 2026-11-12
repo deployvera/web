@@ -19,8 +19,14 @@ function Row({ label, children, editStep, onEdit }: { label: string; children: R
   );
 }
 
+const MAX_LISTED_EMPTY = 8;
+/** Names only, never values; long lists are shortened. */
+const emptyEnvList = (names: string[]) =>
+  names.length > MAX_LISTED_EMPTY ? `${names.slice(0, MAX_LISTED_EMPTY).join(", ")} +${names.length - MAX_LISTED_EMPTY}` : names.join(", ");
+
 export function StepReview({ form, selected }: { form: DeploymentForm; selected?: ApiService }) {
   const { t, pick } = usePreferences();
+  const { values, formError, pending, envCount, emptyEnv, goToStep } = form;
   const isStatic = values.isStatic && values.buildPack === "nixpacks";
   const extras = advancedRows(values);
   const previewOn = values.previewEnabled && values.exposure === "PUBLIC";
@@ -38,6 +44,11 @@ export function StepReview({ form, selected }: { form: DeploymentForm; selected?
         {values.source === "gitea" && <Row label={label("dw.rvAutoDeploy")}>{values.autoDeploy ? t("dw.rvOn") : t("dw.rvOff")}</Row>}
         <Row label={label("dw.rvPreview")}>{previewOn ? t("dw.rvPreviewOn", { user: values.previewUsername }) : t("dw.rvOff")}</Row>
         <Row label={label("dw.rvEnv")} editStep={2} onEdit={goToStep}>{envCount > 0 ? t("dw.rvEnvCount", { count: envCount }) : t("dw.rvEnvNone")}</Row>
+        {emptyEnv.length > 0 && (
+          <Row label={label("dw.rvEnvEmpty")} editStep={2} onEdit={goToStep}>
+            <span data-testid="review-empty-env" className="font-mono">{t("dw.rvEnvEmptyNote", { names: emptyEnvList(emptyEnv) })}</span>
+          </Row>
+        )}
       </dl>
 
       <section aria-labelledby="review-advanced" className="space-y-2">

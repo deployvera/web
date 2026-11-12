@@ -175,3 +175,39 @@ test("detectionDefaults does not mutate its input", () => {
   detectionDefaults(input);
   assert.equal(JSON.stringify(input), snapshot);
 });
+
+test("port provenance is kept only for a valid port and a known source", () => {
+  const map = (overrides) => detectionDefaults(detection({ packageJson: true, recommended: "nixpacks", ...overrides }));
+  for (const source of ["dockerfile", "env", "package", "framework"]) {
+    const result = map({ portHint: 3000, portSource: source });
+    assert.equal(result.port, "3000");
+    assert.equal(result.portSource, source);
+  }
+  assert.equal(map({ portHint: 3000, portSource: "magic" }).portSource, null);
+  assert.equal(map({ portHint: 3000, portSource: 5 }).portSource, null);
+  assert.equal(map({ portHint: 3000 }).portSource, null, "older API without portSource");
+  assert.equal(map({ portHint: null, portSource: "env" }).portSource, null, "no port, no provenance");
+  assert.equal(map({ portHint: 70000, portSource: "env" }).portSource, null);
+  assert.equal(map({ portHint: 3000, portSource: "env", portFile: ".env.production" }).portFile, ".env.production");
+  assert.equal(map({ portHint: 3000, portSource: "env", portFile: "../../etc/passwd" }).portFile, null);
+  assert.equal(map({ portHint: 3000, portSource: "env", portFile: ".env.example" }).portFile, ".env.example");
+  assert.equal(map({ portHint: 3000, portSource: "dockerfile", portFile: ".env" }).portFile, null, "file only matters for env");
+});
+
+test("env names are validated, deduplicated and capped; the file name must be a known env file", () => {
+  const map = (overrides) => detectionDefaults(detection({ packageJson: true, recommended: "nixpacks", ...overrides }));
+  const ok = map({ envNames: ["A", "B_2", "A", "_x"], envFile: ".env.example" });
+  assert.deepEqual(ok.envNames, ["A", "B_2", "_x"]);
+  assert.equal(ok.envFile, ".env.example");
+  const hostile = map({ envNames: ["OK", "a b", "x=1", "1A", "<img>", "a\nb", "", 5, null, {}, "X".repeat(65), "é"], envFile: ".env.example" });
+  assert.deepEqual(hostile.envNames, ["OK"]);
+  assert.equal(map({ envNames: Array.from({ length: 500 }, (_, index) => `V${index}`), envFile: ".env" }).envNames.length, 60);
+  assert.equal(map({ envNames: ["A"], envFile: "secrets.txt" }).envFile, null);
+  assert.equal(map({ envNames: ["A"], envFile: 7 }).envFile, null);
+  assert.equal(map({ envNames: [], envFile: ".env" }).envFile, null, "no names, no file");
+  for (const bad of ["A", 3, {}, null, undefined, true]) assert.deepEqual(map({ envNames: bad }).envNames, []);
+  assert.deepEqual(FALLBACK_DEFAULTS.envNames, []);
+  assert.equal(FALLBACK_DEFAULTS.portSource, null);
+  assert.deepEqual(detectionDefaults(null).envNames, []);
+  assert.deepEqual(detectionDefaults(detection()).envNames, []);
+});

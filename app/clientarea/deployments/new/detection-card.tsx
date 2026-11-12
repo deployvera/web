@@ -4,6 +4,7 @@ import { usePreferences } from "../../../i18n/context";
 import type { TranslationKey } from "../../../i18n/translations";
 import { publishDirectoryProblem } from "../publish-directory";
 import { FALLBACK_DEFAULTS, type FoundLineKey, type ProjectMethod } from "./detection-defaults";
+import { portSourceText } from "./port-source-text";
 import type { DeploymentForm } from "./use-deployment-form";
 
 const METHOD_LABEL: Record<ProjectMethod, TranslationKey> = {
@@ -68,6 +69,7 @@ export function DetectionCard({ form }: { form: DeploymentForm }) {
   const [choosing, setChoosing] = useState(false);
   const defaults = form.defaults ?? FALLBACK_DEFAULTS;
   const { method, values } = form;
+  const portText = values.isStatic && values.buildPack === "nixpacks" ? null : portSourceText(t, defaults);
 
   return (
     <section aria-labelledby="detection-title" data-testid="detection-card" className="space-y-4">
@@ -97,6 +99,7 @@ export function DetectionCard({ form }: { form: DeploymentForm }) {
             {choosing ? t("dw.hideMethod") : t("dw.changeMethod")}
           </button>
         </p>
+        {portText && <p data-testid="detected-port" className="mt-2 text-xs text-fg-muted">{portText}</p>}
         {method === "static" && (
           <p className="mt-2 text-xs text-fg-muted">
             {t("dw.publishDirLine")} <code className="font-mono text-fg">{values.publishDirectory || "/dist"}</code> {t("dw.publishDirChange")}

@@ -13,6 +13,9 @@ export type PhpVersion = "auto" | "8.2" | "8.3" | "8.4";
 export type DetectionHeadline = "dockerfile" | "nixpacks" | "static" | "unknown" | "unavailable";
 export type FoundLineKey = "dockerfile" | "packageJson" | "composer" | "python" | "staticSite" | "staticIndex";
 
+/** Where the detected port came from. `framework` is a low-confidence guess. */
+export type PortSource = "dockerfile" | "env" | "package" | "framework";
+
 export const DEFAULT_PUBLISH_DIRECTORY = "/dist";
 export const DEFAULT_PORT = "3000";
 
@@ -30,6 +33,12 @@ export type DetectionDefaults = {
   publishDirectory: string;
   /** `null` keeps whatever port the form already has. */
   port: string | null;
+  portSource: PortSource | null;
+  /** Env file the port came from; only with `portSource: "env"`. */
+  portFile: string | null;
+  /** Variable names found in the repository's env file (never values). */
+  envNames: string[];
+  envFile: string | null;
   nodeVersion: NodeVersion;
   pythonVersion: PythonVersion;
   phpVersion: PhpVersion;
@@ -41,6 +50,11 @@ const PYTHON_VERSIONS: readonly string[] = ["3.10", "3.11", "3.12", "3.13"];
 const PHP_VERSIONS: readonly string[] = ["8.2", "8.3", "8.4"];
 const PUBLISH_DIRECTORY_PATTERN = /^\/(?:[a-z0-9._-]+\/)*[a-z0-9._-]+$/i;
 const MAX_PUBLISH_DIRECTORY_LENGTH = 200;
+const PORT_SOURCES: readonly string[] = ["dockerfile", "env", "package", "framework"];
+const ENV_FILES: readonly string[] = [".env.example", ".env.sample", ".env.template", ".env.production", ".env"];
+const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const MAX_ENV_NAME_LENGTH = 64;
+const MAX_ENV_NAMES = 60;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -51,6 +65,21 @@ function pickVersion<T extends string>(value: unknown, allowed: readonly string[
 
 function portFrom(value: unknown): string | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 65535 ? String(value) : null;
+}
+
+function envFileFrom(value: unknown): string | null {
+  return typeof value === "string" && ENV_FILES.includes(value) ? value : null;
+}
+
+/** Identifier-only, deduplicated, capped; anything else from the API is dropped. */
+function envNamesFrom(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const names: string[] = [];
+  for (const entry of value.slice(0, MAX_ENV_NAMES * 2)) {
+    if (names.length >= MAX_ENV_NAMES) break;
+    if (typeof entry === "string" && entry.length <= MAX_ENV_NAME_LENGTH && ENV_NAME_PATTERN.test(entry) && !names.includes(entry)) names.push(entry);
+  }
+  return names;
 }
 
 function publishDirectoryFrom(value: unknown): string | null {
@@ -83,6 +112,10 @@ export const FALLBACK_DEFAULTS: DetectionDefaults = {
   isStatic: false,
   publishDirectory: DEFAULT_PUBLISH_DIRECTORY,
   port: null,
+  portSource: null,
+  portFile: null,
+  envNames: [],
+  envFile: null,
   nodeVersion: "auto",
   pythonVersion: "auto",
   phpVersion: "auto",
@@ -102,6 +135,9 @@ export function detectionDefaults(detection: unknown): DetectionDefaults {
   // A plain index.html at the repository root has no folder to publish. "/" is
   // kept so the existing root guidance (move files to /public or use a
   // Dockerfile) appears instead of a build that fails later on a missing /dist.
+  const port = portFrom(detection.portHint);
+  const portSource = port !== null && PORT_SOURCES.includes(detection.portSource as string) ? (detection.portSource as PortSource) : null;
+  const envNames = envNamesFrom(detection.envNames);
   const plainRootSite = method === "static" && hinted === null && detection.packageJson !== true && detection.staticIndex === true;
 
   return {
@@ -112,6 +148,11 @@ export function detectionDefaults(detection: unknown): DetectionDefaults {
     composeIgnored: detection.composeIgnored === true,
     ...settings,
     publishDirectory: hinted ?? (plainRootSite ? "/" : DEFAULT_PUBLISH_DIRECTORY),
+    port,
+    portSource,
+    portFile: portSource === "env" ? envFileFrom(detection.portFile) : null,
+    envNames,
+    envFile: envNames.length ? envFileFrom(detection.envFile) : null,
     nodeVersion: pickVersion<"20" | "22">(hint.node, NODE_VERSIONS),
     pythonVersion: pickVersion<"3.10" | "3.11" | "3.12" | "3.13">(hint.python, PYTHON_VERSIONS),
     // The API refuses a fixed PHP version together with static mode.

@@ -1014,6 +1014,13 @@ export type RepositoryDetection = {
     php?: "8.2" | "8.3" | "8.4" | null;
   } | null;
   portHint?: number | null;
+  /** Where `portHint` came from; absent on older APIs. */
+  portSource?: "dockerfile" | "env" | "package" | "framework" | null;
+  /** Env file the port was read from (only with `portSource: "env"`). */
+  portFile?: string | null;
+  /** Environment variable NAMES found in the repository's env example file; values are never sent. */
+  envNames?: string[];
+  envFile?: string | null;
 };
 
 export type GitHubStatus = {

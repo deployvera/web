@@ -3,7 +3,9 @@ import { ApiErrorText } from "../../../api/error-text";
 import { usePreferences } from "../../../i18n/context";
 import { AdvancedSettings } from "./advanced-settings";
 import { DetectionCard } from "./detection-card";
+import { addableEnvNames } from "./env-names";
 import { Field, inputClass } from "./form-field";
+import { portSourceText } from "./port-source-text";
 import { StartupNotes } from "./startup-notes";
 import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
@@ -12,6 +14,9 @@ export function StepSettings({ form }: { form: DeploymentForm }) {
   const { t } = usePreferences();
   const { values, update, setName, formError } = form;
   const isStatic = values.isStatic && values.buildPack === "nixpacks";
+  // The provenance note only describes the prefilled port; once the user edits it, the plain hint returns.
+  const portNote = form.defaults && values.port === form.defaults.port ? portSourceText(t, form.defaults) : null;
+  const envFound = addableEnvNames(form.defaults?.envNames ?? [], values.initialEnv).length;
   return (
     <div className="space-y-6">
       <DetectionCard form={form} />
@@ -24,6 +29,7 @@ export function StepSettings({ form }: { form: DeploymentForm }) {
         {isStatic ? (
           <p role="note" className="self-end rounded-lg border border-panel-border bg-panel-subtle px-3 py-2 text-xs leading-5 text-panel-muted">{t("dw.staticPortNote")}</p>
         ) : (
+          <Field label={t("dp.port")} hint={portNote ?? t("dp.portHint")}>
             <input inputMode="numeric" value={values.port} onChange={(event) => update({ port: event.target.value.replace(/\D/g, "") })} placeholder="3000" className={`${inputClass} font-mono`} />
           </Field>
         )}
@@ -37,6 +43,10 @@ export function StepSettings({ form }: { form: DeploymentForm }) {
             <option value="PRIVATE">{t("network.private")}</option>
           </select>
         </Field>
+
+      {envFound > 0 && (
+        <p role="note" data-testid="env-names-hint" className="rounded-lg border border-panel-border bg-panel-subtle px-3 py-2 text-xs leading-5 text-panel-muted">{t("dw.envFound", { count: envFound })}</p>
+      )}
 
       <AdvancedSettings form={form} />
 

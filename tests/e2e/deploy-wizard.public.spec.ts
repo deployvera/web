@@ -287,3 +287,124 @@ test("while the repository is inspected an announced progress card is shown, the
   await expect(heading(page)).toHaveText("Ayarlar");
   await expect(progress).toHaveCount(0);
 });
+
+// --- Port ve ortam değişkeni adı tespiti ---
+
+const PORT_CASES: Array<[string, Record<string, unknown>, string]> = [
+  ["dockerfile", { dockerfile: true, recommended: "dockerfile", portHint: 8080, portSource: "dockerfile" }, "Port 8080 — Dockerfile'daki EXPOSE satırından bulundu"],
+  ["env", { packageJson: true, recommended: "nixpacks", portHint: 4100, portSource: "env", portFile: ".env.production" }, "Port 4100 — .env.production dosyasından bulundu"],
+  ["package", { packageJson: true, recommended: "nixpacks", portHint: 4200, portSource: "package" }, "Port 4200 — package.json başlangıç komutundan bulundu"],
+  ["framework", { packageJson: true, recommended: "nixpacks", portHint: 3000, portSource: "framework" }, "Port 3000 — Tahmin: framework varsayılanı, doğruysa değiştirmeyin"],
+];
+
+for (const [source, overrides, text] of PORT_CASES) {
+  test(`port is prefilled and its ${source} source is shown in the card and as the field hint`, async ({ page, baseURL }) => {
+    const { bodies } = await setup(page, baseURL!, { inspection: inspection(detection(overrides)) });
+    await toSettings(page);
+    const port = String(overrides.portHint);
+    await expect(page.getByLabel("Servis portu")).toHaveValue(port);
+    await expect(page.getByTestId("detected-port")).toHaveText(text);
+    await expect(page.getByText(text, { exact: true })).toHaveCount(2);
+    // Kullanıcı portu değiştirince kaynak notu yerini normal ipucuna bırakır.
+    await page.getByLabel("Servis portu").fill("9999");
+    await expect(page.getByText(text, { exact: true })).toHaveCount(1);
+    await next(page).click();
+    await deploy(page).click();
+    await expect.poll(() => bodies.length).toBe(1);
+    expect(bodies[0].port).toBe(9999);
+  });
+}
+
+test("no port source line appears when detection has no provenance or the site is static", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, { inspection: inspection(detection({ packageJson: true, recommended: "nixpacks", portHint: 5000 })) });
+  await toSettings(page);
+  await expect(page.getByLabel("Servis portu")).toHaveValue("5000");
+  await expect(page.getByTestId("detected-port")).toHaveCount(0);
+
+  const second = await page.context().newPage();
+  await setup(second, baseURL!, { inspection: inspection(detection({ staticIndex: true, staticSite: true, recommended: "static", portHint: null, portSource: null })) });
+  await second.goto("/clientarea/deployments/new");
+  await second.locator("input[type=url]").fill(REPO);
+  await next(second).click();
+  await expect(heading(second)).toHaveText("Ayarlar");
+  await expect(second.getByTestId("detected-port")).toHaveCount(0);
+  await expect(second.getByText("Statik siteler 80 numaralı portta yayınlanır")).toBeVisible();
+});
+
+const SECRET = "SENTINEL_SECRET_DO_NOT_SHOW";
+const envDetection = (overrides: Record<string, unknown> = {}) =>
+  detection({ packageJson: true, recommended: "nixpacks", envNames: ["PORT", "DATABASE_URL", "API_KEY", "NODE_ENV", "COOLIFY_FQDN"], envFile: ".env.example", ...overrides });
+const addButton = (page: Page, count: number) => page.getByRole("button", { name: `.env.example dosyasındaki ${count} değişken adını ekle` });
+
+test("env names: a hint on step 2, nothing added without a click, button appends only missing names and keeps typed text", async ({ page, baseURL }) => {
+  const { bodies } = await setup(page, baseURL!, { inspection: inspection(envDetection()) });
+  await toSettings(page);
+  await expect(page.getByTestId("env-names-hint")).toHaveText("Projenizde 3 ortam değişkeni bulundu: Gelişmiş ayarlardan ekleyebilirsiniz");
+  const advanced = page.getByTestId("advanced-settings");
+  await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
+  const textarea = advanced.locator("textarea");
+  await expect(textarea).toHaveValue("");
+
+  // Kullanıcının yazdıkları korunur; yalnız eksik adlar eklenir (PORT ve platforma ayrılmış önekler atlanır).
+  await textarea.fill(`API_KEY=${SECRET}\n# not`);
+  await expect(addButton(page, 2)).toBeVisible();
+  await expect(advanced).toContainText("Değerleri siz girin; gizli değerler depodan okunmaz.");
+  await addButton(page, 2).click();
+  await expect(textarea).toHaveValue(`API_KEY=${SECRET}\n# not\nDATABASE_URL=\nNODE_ENV=\n`);
+  await expect(advanced.getByRole("status")).toHaveText("2 değişken adı eklendi. Değerlerini doldurun.");
+  // İkinci tıklama için eklenecek bir şey kalmaz.
+  await expect(page.getByRole("button", { name: /değişken adını ekle/ })).toHaveCount(0);
+  await expect(page.getByTestId("env-names-hint")).toHaveCount(0);
+
+  await next(page).click();
+  const summary = page.locator("main");
+  await expect(summary).toContainText("3 değişken (değerleri gösterilmez)");
+  await expect(summary).not.toContainText(SECRET);
+  // Boş değerli değişkenler adlarıyla listelenir; değer gösterilmez.
+  await expect(page.getByTestId("review-empty-env")).toHaveText("DATABASE_URL, NODE_ENV — değer girilmedi, boş olarak kaydedilir");
+  await deploy(page).click();
+  await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0].envVars).toEqual([{ key: "API_KEY", value: SECRET }, { key: "DATABASE_URL", value: "" }, { key: "NODE_ENV", value: "" }]);
+});
+
+test("env names are never added without a click and never shown with values", async ({ page, baseURL }) => {
+  const { bodies } = await setup(page, baseURL!, { inspection: inspection(envDetection()) });
+  await toSettings(page);
+  await next(page).click();
+  await expect(heading(page)).toHaveText("Gözden geçirin ve dağıtın");
+  await expect(page.getByText("Boş değerli değişkenler")).toHaveCount(0);
+  await deploy(page).click();
+  await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0].envVars).toEqual([]);
+});
+
+test("env names without a file name use the generic button label; hostile names from the API are ignored", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, { inspection: inspection(envDetection({ envNames: ["GOOD_ONE", "<img src=x onerror=alert(1)>", "a=b", "X".repeat(80)], envFile: "../../secret" })) });
+  await toSettings(page);
+  await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Depodaki 1 değişken adını ekle" })).toBeVisible();
+  await page.getByRole("button", { name: "Depodaki 1 değişken adını ekle" }).click();
+  await expect(page.getByTestId("advanced-settings").locator("textarea")).toHaveValue("GOOD_ONE=\n");
+});
+
+test("without env names nothing is offered", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, { inspection: inspection(detection({ packageJson: true, recommended: "nixpacks", envNames: [], envFile: null })) });
+  await toSettings(page);
+  await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
+  await expect(page.getByTestId("env-names-hint")).toHaveCount(0);
+  await expect(page.getByTestId("env-names-action")).toHaveCount(0);
+});
+
+test("port source, env hint and env action fit a 375px viewport without horizontal scrolling", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await setup(page, baseURL!, { inspection: inspection(envDetection({ portHint: 3000, portSource: "framework", envNames: ["A_VERY_LONG_VARIABLE_NAME_THAT_KEEPS_GOING_FOR_A_WHILE_ON_AND", "SECOND"] })) });
+  const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  await toSettings(page);
+  expect(await noOverflow()).toBe(true);
+  await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
+  await addButton(page, 2).click();
+  expect(await noOverflow()).toBe(true);
+  await next(page).click();
+  await expect(page.getByTestId("review-empty-env")).toBeVisible();
+  expect(await noOverflow()).toBe(true);
+});
