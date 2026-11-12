@@ -21,14 +21,24 @@ test('new deployment sends the build directory, and the Dockerfile path only for
   });
   await page.goto('/clientarea/deployments/new');
   await page.locator('input[type=url]').fill('https://github.com/example/monorepo');
+  await page.getByRole('button', { name: 'Devam et' }).click();
+  await expect(page.getByTestId('step-heading')).toHaveText('Ayarlar');
+  await page.getByText('Gelişmiş ayarlar', { exact: true }).click();
   await expect(page.getByLabel('Dockerfile yolu')).toHaveCount(0);
   await page.getByLabel('Derleme dizini').fill('services/web');
+  await page.getByRole('button', { name: 'Devam et' }).click();
+  await page.getByRole('button', { name: 'Dağıtımı oluştur' }).click();
   await expect.poll(() => bodies.length).toBe(1);
   expect(bodies[0].baseDirectory).toBe('services/web');
   expect(bodies[0].dockerfileLocation).toBeUndefined();
 
+  await page.getByRole('button', { name: 'Geri', exact: true }).click();
+  await page.getByRole('button', { name: 'Yöntemi değiştir' }).click();
+  await page.getByRole('radio', { name: 'Dockerfile', exact: true }).check();
   await expect(page.getByLabel('Dockerfile yolu')).toBeVisible();
   await page.getByLabel('Dockerfile yolu').fill('docker/Dockerfile.prod');
+  await page.getByRole('button', { name: 'Devam et' }).click();
+  await page.getByRole('button', { name: 'Dağıtımı oluştur' }).click();
   await expect.poll(() => bodies.length).toBe(2);
   expect(bodies[1].baseDirectory).toBe('services/web');
   expect(bodies[1].dockerfileLocation).toBe('docker/Dockerfile.prod');

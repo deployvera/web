@@ -1,6 +1,7 @@
 import type { Language } from "./config";
 import { panelEn, panelTr, panelZh, panelDe, panelFr } from "./translations-panel";
 import { manageEn, manageTr, manageZh, manageDe, manageFr } from "./translations-manage";
+import { wizardEn, wizardTr, wizardZh, wizardDe, wizardFr } from "./translations-wizard";
 
 /**
  * Arayüz metinleri. Anahtarlar `bolum.alan` biçiminde.
@@ -8,6 +9,7 @@ import { manageEn, manageTr, manageZh, manageDe, manageFr } from "./translations
  */
 import { tr } from "./base-tr";
 
+const trAll = { ...tr, ...panelTr, ...manageTr, ...wizardTr };
 
 export type TranslationKey = keyof typeof trAll;
 export type Dictionary = Record<TranslationKey, string>;
@@ -15,6 +17,7 @@ export type Dictionary = Record<TranslationKey, string>;
 const en: Dictionary = {
   ...panelEn,
   ...manageEn,
+  ...wizardEn,
   "nav.plans": "Plans",
   "nav.features": "Features",
   "nav.comparison": "Compare",
@@ -255,6 +258,7 @@ const en: Dictionary = {
 const de: Dictionary = {
   ...panelDe,
   ...manageDe,
+  ...wizardDe,
   "nav.plans": "Tarife",
   "nav.features": "Merkmale",
   "nav.comparison": "Vergleich",
@@ -493,6 +497,7 @@ const de: Dictionary = {
 const fr: Dictionary = {
   ...panelFr,
   ...manageFr,
+  ...wizardFr,
   "nav.plans": "Offres",
   "nav.features": "Caractéristiques",
   "nav.comparison": "Comparer",
@@ -556,7 +561,6 @@ const fr: Dictionary = {
   "plans.titleB": "Docker",
   "plans.titleC": "plans pour votre code",
   "plans.trialDays": "Essayez gratuitement pour {days} jours",
-  "plans.monthly": "Mensuel",
   "plans.discount": "Économisez {percent} %",
   "plans.popular": "Recommandé",
   "plans.billedYearly": "Facturation annuelle : {amount}",
@@ -731,6 +735,7 @@ const fr: Dictionary = {
 const zh: Dictionary = {
   ...panelZh,
   ...manageZh,
+  ...wizardZh,
   "nav.plans": "套餐",
   "nav.features": "功能",
   "nav.comparison": "对比",

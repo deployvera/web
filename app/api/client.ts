@@ -960,6 +960,29 @@ export type RepositoryStartupInspection = {
   startScript: string | null;
   suggestedStartCommand: string | null;
   warning: "manifest_missing" | "missing_start" | "development_only" | "development_start" | "unavailable" | null;
+  /** Added by the API separately; absent on older API versions. */
+  detection?: RepositoryDetection | null;
+};
+
+/** Repository root detection (additive API contract; every field may be missing or malformed on older APIs). */
+export type RepositoryDetection = {
+  rootFiles?: string[];
+  dockerfile?: boolean;
+  dockerCompose?: boolean;
+  packageJson?: boolean;
+  composer?: boolean;
+  python?: boolean;
+  staticIndex?: boolean;
+  staticSite?: boolean;
+  recommended?: "dockerfile" | "nixpacks" | "static" | null;
+  composeIgnored?: boolean;
+  publishDirectoryHint?: string | null;
+  versionHints?: {
+    node?: "20" | "22" | null;
+    python?: "3.10" | "3.11" | "3.12" | "3.13" | null;
+    php?: "8.2" | "8.3" | "8.4" | null;
+  } | null;
+  portHint?: number | null;
 };
 
 export type GitHubStatus = {
@@ -1292,29 +1315,6 @@ export type AdminUserDetail = {
 
 };
 
-  monthlyPrice: number;
-  yearlyPrice: number;
-  monthlyPriceEur?: number | null;
-  yearlyPriceEur?: number | null;
-  monthlyPriceUsd: number;
-  yearlyPriceUsd: number;
-  active: boolean;
-  cpuLimit?: number | null;
-  memoryMb?: number | null;
-  diskGb?: number | null;
-  appQuota?: number | null;
-};
-
-export type AdminUser = {
-  id: string;
-  email: string;
-  name: string | null;
-  surname: string | null;
-  role: string;
-  status: string;
-  email_verified: boolean;
-  phone_verified: boolean;
-  created_at: string;
   service_count: string;
   github_login: string | null;
 };

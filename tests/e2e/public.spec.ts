@@ -836,9 +836,14 @@ test("service reference, temporary Compass access and PHP selection are discover
   await page.getByRole("button", { name: "Compass ile bağlan" }).click();
   await expect(page.getByText(/30 dakikalık, TLS korumalı/)).toBeVisible();
   await page.goto("/clientarea/deployments/new?service=" + service.id);
+  await page.locator("input[type=url]").fill("https://github.com/example/site");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
   const php = page.locator("select").filter({ has: page.locator('option[value="8.3"]') });
   await php.selectOption("8.3");
   await expect(php).toHaveValue("8.3");
+  await page.getByRole("button", { name: "Yöntemi değiştir" }).click();
+  await page.getByRole("radio", { name: /Statik site/ }).check();
   await expect(php).toHaveCount(0);
 });
 

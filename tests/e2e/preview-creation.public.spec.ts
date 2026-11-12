@@ -16,8 +16,16 @@ test('customer chooses an initial preview password; invalid input cannot create 
   return r.fulfill({json:{services:[service],deployments:[],github:{configured:false,connected:false},gitlab:{configured:false,connected:false},items:[],sessions:[]}});
  });
  await page.goto('/clientarea/deployments/new');await page.locator('input[type=url]').fill('https://github.com/example/repository');
+ await page.getByRole('button',{name:'Devam et'}).click();
+ await expect(page.getByTestId('advanced-settings')).not.toHaveAttribute('open','');
+ await page.getByText('Gelişmiş ayarlar',{exact:true}).click();
  await page.getByRole('checkbox',{name:'İlk yayından itibaren şifreyle koru',exact:true}).check();
  await expect(page.getByText('Kendi şifreni belirle veya güvenli bir şifre oluştur.',{exact:true})).toBeVisible();
+ const password=page.locator('input[name=previewPassword]');const next=page.getByRole('button',{name:'Devam et'});
+ await password.fill('short');await next.click();await expect(page.getByRole('alert').filter({hasText:'Şifreyi ve kullanıcı adını'})).toBeVisible();expect(requests).toHaveLength(0);
+ await password.fill('ş'.repeat(37));await next.click();expect(requests).toHaveLength(0);await expect(page.locator('#preview-password-rules')).toContainText('(74/72)');
+ await password.fill('Customer-selected-password-longer-than-32-characters');await next.click();
+ await page.getByRole('button',{name:'Dağıtımı oluştur'}).click();await expect.poll(()=>requests.length).toBe(1);
  expect(requests[0].previewAuth).toEqual({enabled:true,username:'preview',password:'Customer-selected-password-longer-than-32-characters'});
  await expect(page).toHaveURL(/\/clientarea\/deployments\/new$/);
  await expect(page.getByRole('alert').filter({hasText:'Proje şifre koruması uygulanamadı. Dağıtım başlatılmadı;'})).toBeVisible();
