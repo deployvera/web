@@ -76,6 +76,46 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       ]
     },
     {
+      "slug": "static-html",
+      "title": "Düz HTML sitesi yayınla",
+      "summary": "package.json ve derleme adımı olmayan bir index.html sitesini güvenle yayınlayın.",
+      "sections": [
+        {
+          "id": "root",
+          "title": "Depo kökü neden yayınlanmaz",
+          "body": [
+            "Statik frontend modu tek bir klasörü Nginx ile sunar. Depo kökü (`/`) yayın klasörü olarak kabul edilmez; aksi durumda README, yapılandırma dosyaları ve yanlışlıkla commit edilmiş dosyalar dahil deponun tamamı herkese açılırdı. Yayınlanacak dosyaları bir alt klasöre koyun."
+          ]
+        },
+        {
+          "id": "public-folder",
+          "title": "Yöntem 1: public klasörü (önerilen)",
+          "body": [],
+          "items": [
+            "`index.html` dosyasını ve kullandığı CSS, JavaScript ve görsel dosyalarını depo kökündeki `public/` klasörüne taşıyın; göreli bağlantılar aynı kalır.",
+            "Panelde derleme yöntemini otomatik bırakın, Statik frontend / SPA seçeneğini açın ve yayın klasörüne `/public` yazın. Port otomatik olarak 80 olur.",
+            "Dağıtımı başlatın; derleme logu bittiğinde adresi açın."
+          ],
+          "code": "my-site/\n├── README.md\n└── public/\n    ├── index.html\n    ├── styles.css\n    └── images/\n        └── logo.png"
+        },
+        {
+          "id": "dockerfile",
+          "title": "Yöntem 2: Dockerfile",
+          "body": [
+            "`index.html` dosyasını depo kökünde tutmak istiyorsanız yalnız yayınlanacak dosyaları Nginx imajına kopyalayan bir Dockerfile ekleyin. Derleme yöntemi olarak Dockerfile seçin ve uygulama portunu 80 yapın. Kopyalanmayan dosya yayınlanmaz; sitenin ihtiyaç duyduğu her dosya ve klasörü listeleyin."
+          ],
+          "code": "FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n# Sitenin ihtiyaç duyduğu diğer dosya ve klasörleri de kopyalayın, örneğin:\n# COPY assets/ /usr/share/nginx/html/assets/"
+        },
+        {
+          "id": "routing",
+          "title": "Bilinmeyen adresler",
+          "body": [
+            "Statik frontend modu bulunamayan yolları `index.html` dosyasına yönlendirir; eksik bir sayfa 404 yerine ana sayfayı döndürür. Gerçek 404 yanıtı gereken çok sayfalı sitelerde Dockerfile yöntemini kullanın."
+          ]
+        }
+      ]
+    },
+    {
       "slug": "plans-and-databases",
       "title": "Paketler ve PostgreSQL",
       "sections": [
@@ -378,6 +418,46 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "verify",
           "title": "Verify the live revision",
           "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "static-html",
+      "title": "Deploy a plain HTML site",
+      "summary": "Publish an index.html site with no package.json or build step, without exposing the rest of the repository.",
+      "sections": [
+        {
+          "id": "root",
+          "title": "Why the repository root is not published",
+          "body": [
+            "Static frontend mode serves one folder with Nginx. The repository root (`/`) is rejected as the publish directory, because Nginx would then serve every file in the repository, including README, configuration files and anything committed by mistake. Put the files you want online in a subfolder."
+          ]
+        },
+        {
+          "id": "public-folder",
+          "title": "Option 1: public folder (recommended)",
+          "body": [],
+          "items": [
+            "Move `index.html` and the CSS, JavaScript and image files it uses into a `public/` folder at the repository root; relative links stay the same.",
+            "In the panel, keep the automatic build method, enable Static frontend / SPA and set the publish directory to `/public`. The port is set to 80 automatically.",
+            "Start the deployment and open the address once the build log finishes."
+          ],
+          "code": "my-site/\n├── README.md\n└── public/\n    ├── index.html\n    ├── styles.css\n    └── images/\n        └── logo.png"
+        },
+        {
+          "id": "dockerfile",
+          "title": "Option 2: Dockerfile",
+          "body": [
+            "To keep `index.html` at the repository root, add a Dockerfile that copies only the files to publish into the Nginx image. Choose the Dockerfile build method and set the application port to 80. Files that are not copied are not published, so list every file and folder the site needs."
+          ],
+          "code": "FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n# Copy every other file or folder the site needs, for example:\n# COPY assets/ /usr/share/nginx/html/assets/"
+        },
+        {
+          "id": "routing",
+          "title": "Unknown paths",
+          "body": [
+            "Static frontend mode falls back to `index.html` for paths it cannot find, so a missing page returns the home page instead of a 404. Use the Dockerfile option for a multi-page site that needs real 404 responses."
           ]
         }
       ]

@@ -590,6 +590,9 @@ export const manageTr = {
   "dp.staticFrontendWarning":
     "Vite, React veya Vue frontend yayımlıyorsanız bu seçeneği açın; aksi durumda build başarılı olsa bile kaynak index.html sunulup beyaz ekran oluşabilir.",
   "dp.publishDirectory": "Yayın klasörü",
+  "dp.publishDirectoryHint": "Vite için genelde /dist; framework'ünüzün build çıktı klasörü. Derleme adımı olmayan düz HTML sitesinde dosyaları /public klasörüne taşıyıp burada /public yazın.",
+  "dp.publishDirectoryRoot":
+    "Depo kökü (/) yayınlanamaz; README ve yapılandırma dosyaları dahil deponun tamamı herkese açılır. Yalnız index.html içeren bir site için HTML, CSS ve görsel dosyalarını /public klasörüne taşıyıp burada /public yazın ya da nginx imajı kullanan bir Dockerfile ile dağıtın.",
   "dp.buildPackDockerfile": "Dockerfile",
   "dp.buildPackCompose": "Docker Compose",
   "dp.create": "Dağıtımı oluştur",
@@ -640,6 +643,7 @@ export const manageTr = {
   "err.targetServiceSharingRequired": "Projeyi oluşturan hesabın da hedef hizmete erişimi olmalıdır. Önce hizmet paylaşımını düzenleyin.",
   "err.repositoryChangeUnsupported": "Bu kaynak türü yerinde değiştirilemez. Farklı repo veya şirket Gitea kaynağı için yeni dağıtım oluşturun.",
   "err.publishDirectoryInvalid":
+    "Yayın klasörü /dist veya /public gibi depo kökünden başlayan bir alt klasör olmalı; depo kökü (/) yayınlanamaz. Derleme adımı olmayan bir HTML sitesi için dosyaları /public klasörüne taşıyın veya Dockerfile kullanın.",
   "err.staticBuildPackInvalid":
     "Statik frontend modu yalnız Nixpacks veya Railpack ile kullanılabilir.",
   "err.quotaExceeded": "Bu hizmetin dağıtım kotası dolu.",
@@ -1514,6 +1518,9 @@ export const manageEn: ManageDict = {
   "dp.staticFrontendWarning":
     "Enable this for a Vite, React, or Vue frontend. Otherwise a build may succeed while serving the source index.html, resulting in a blank page.",
   "dp.publishDirectory": "Publish directory",
+  "dp.publishDirectoryHint": "Usually /dist for Vite; use your framework's build output directory. For a plain HTML site with no build step, move the files into /public and enter /public here.",
+  "dp.publishDirectoryRoot":
+    "The repository root (/) cannot be published: it would expose every file in the repository, including README and configuration files. For a site that is just index.html, move your HTML, CSS and image files into /public and enter /public here, or deploy with a Dockerfile based on the nginx image.",
   "dp.buildPackDockerfile": "Dockerfile",
   "dp.buildPackCompose": "Docker Compose",
   "dp.create": "Create deployment",
@@ -1563,6 +1570,7 @@ export const manageEn: ManageDict = {
   "err.targetServiceSharingRequired": "The project's original owner must also have access to the target service. Update service sharing first.",
   "err.repositoryChangeUnsupported": "This source type cannot be changed in place. Create a new deployment for a different repository or company Gitea source.",
   "err.publishDirectoryInvalid":
+    "The publish directory must be a subfolder such as /dist or /public; the repository root (/) cannot be published. For an HTML site without a build step, move the files into /public or use a Dockerfile.",
   "err.staticBuildPackInvalid":
     "Static frontend mode can only be used with Nixpacks or Railpack.",
   "err.quotaExceeded": "This service has reached its deployment quota.",
@@ -2425,6 +2433,9 @@ export const manageDe: ManageDict = {
   "dp.staticFrontendWarning":
     "Aktivieren Sie dies für ein Vite-, React- oder Vue-Frontend. Andernfalls kann ein Build beim Servieren des Source index.html erfolgreich sein, was zu einer leeren Seite führt.",
   "dp.publishDirectory": "Ausgabeverzeichnis",
+  "dp.publishDirectoryHint": "Für Vite meist /dist; das Build-Ausgabeverzeichnis Ihres Frameworks. Bei einer reinen HTML-Website ohne Build-Schritt verschieben Sie die Dateien nach /public und tragen hier /public ein.",
+  "dp.publishDirectoryRoot":
+    "Das Repository-Stammverzeichnis (/) kann nicht veröffentlicht werden, da sonst alle Dateien des Repositorys einschließlich README und Konfigurationsdateien öffentlich wären. Verschieben Sie bei einer Website, die nur aus index.html besteht, HTML-, CSS- und Bilddateien nach /public und tragen Sie hier /public ein, oder stellen Sie mit einem Dockerfile auf Basis des nginx-Images bereit.",
   "dp.buildPackDockerfile": "Dockerfile",
   "dp.buildPackCompose": "Docker Compose",
   "dp.create": "Bereitstellung erstellen",
@@ -2474,6 +2485,7 @@ export const manageDe: ManageDict = {
   "err.targetServiceSharingRequired": "Der ursprüngliche Projektinhaber benötigt ebenfalls Zugriff auf den Zieldienst. Passen Sie zuerst die Dienstfreigabe an.",
   "err.repositoryChangeUnsupported": "Dieser Quelltyp kann nicht direkt geändert werden. Erstellen Sie eine neue Bereitstellung für ein anderes Repository oder eine Unternehmens-Gitea-Quelle.",
   "err.publishDirectoryInvalid":
+    "Das Ausgabeverzeichnis muss ein Unterordner wie /dist oder /public sein; das Repository-Stammverzeichnis (/) kann nicht veröffentlicht werden. Verschieben Sie bei einer HTML-Website ohne Build-Schritt die Dateien nach /public oder verwenden Sie ein Dockerfile.",
   "err.staticBuildPackInvalid":
     "Statischer Frontend-Modus kann nur mit Nixpacks oder Railpack verwendet werden.",
   "err.quotaExceeded": "Dieser Dienst hat seine Einsatzquote erreicht.",
@@ -2676,24 +2688,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "err.credentials": "E-Mail oder Passwort ist falsch.",
-  "err.identityTaken": "Ein Konto mit diesen Details existiert bereits.",
-  "err.nationalIdTaken": "Diese nationale ID- oder Ausweisnummer wird bereits von einem Konto verwendet.",
-  "err.suspended": "Ihr Konto ist gesperrt. Bitte kontaktieren Sie den Support.",
-  "err.banned": "Ihr Konto wurde geschlossen. Bitte kontaktieren Sie den Support.",
-  "err.deleted": "Dieses Konto wurde gelöscht.",
-  "err.otpInvalid": "Dieser Code ist falsch.",
-  "err.otpExpired": "Der Code ist abgelaufen.",
-  "err.tooManyAttempts": "Zu viele gescheiterte Versuche. Fordern Sie einen neuen Code an.",
-  "err.alreadyVerified": "Ihr Konto ist bereits verifiziert. Sie können sich anmelden.",
-  "err.userNotFound": "Kein Konto für diese E-Mail gefunden.",
-  "err.resendCooldown": "Warte. {seconds} Sekunden vor der Anforderung eines neuen Codes.",
-  "err.unknown": "Bitte versuchen Sie es noch mal.",
-  "err.buildInProgress":
-    "Diese Anwendung wird bereits erstellt oder Ihr Konto hat zwei gleichzeitige manuelle Builds erreicht. Versuchen Sie es erneut, wenn ein Build abgeschlossen ist.",
-  "err.servicesUnavailable":
-    "Ihre Dienste konnten im Moment nicht geladen werden. Sie können die anderen Panel-Abschnitte weiter verwenden.",
-  "err.deploymentsUnavailable":
     "Ihre Bereitstellungen konnten im Moment nicht geladen werden. Ihre Dienste sind unbeeinflusst; aktualisieren Sie in Kürze.",
   "err.rateLimited": "Zu viele Versuche. Versuchen Sie es noch einmal in {duration}.",
   "err.sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
@@ -3306,11 +3300,15 @@ export const manageFr: ManageDict = {
   "dp.buildPack": "Méthode de construction",
   "dp.buildPackAutoHint":
     "Trouvez votre langue et vos dépendances quand il n'y a pas de Dockerfile.",
+  "dp.staticFrontend": "Frontend statique / SPA (Vite, React, Vue)",
   "dp.staticFrontendHint":
     "Sert à la sortie de construction avec Nginx, permet à SPA fallback à index.html, et utilise le port 80.",
   "dp.staticFrontendWarning":
     "Activez cette option pour une fenêtre Vite, React ou Vue. Sinon, une compilation peut réussir tout en servant l'index source.html, ce qui donne une page vide.",
   "dp.publishDirectory": "Répertoire de publication",
+  "dp.publishDirectoryHint": "Généralement /dist pour Vite ; indiquez le répertoire de sortie du build de votre framework. Pour un site HTML simple sans étape de build, déplacez les fichiers dans /public et saisissez /public ici.",
+  "dp.publishDirectoryRoot":
+    "La racine du dépôt (/) ne peut pas être publiée : tous les fichiers du dépôt, y compris le README et les fichiers de configuration, seraient exposés. Pour un site composé uniquement d’un index.html, déplacez vos fichiers HTML, CSS et images dans /public et saisissez /public ici, ou déployez avec un Dockerfile basé sur l’image nginx.",
   "dp.buildPackDockerfile": "Dockerfile",
   "dp.buildPackCompose": "Docker Compose",
   "dp.create": "Créer un déploiement",
@@ -3360,6 +3358,7 @@ export const manageFr: ManageDict = {
   "err.targetServiceSharingRequired": "Le propriétaire initial du projet doit aussi avoir accès au service cible. Modifiez d’abord le partage du service.",
   "err.repositoryChangeUnsupported": "Ce type de source ne peut pas être modifié sur place. Créez un nouveau déploiement pour un autre dépôt ou une source Gitea d’entreprise.",
   "err.publishDirectoryInvalid":
+    "Le répertoire de publication doit être un sous-dossier comme /dist ou /public ; la racine du dépôt (/) ne peut pas être publiée. Pour un site HTML sans étape de build, déplacez les fichiers dans /public ou utilisez un Dockerfile.",
   "err.staticBuildPackInvalid":
     "Le mode frontend statique ne peut être utilisé qu'avec Nixpacks ou Railpack.",
   "err.quotaExceeded": "Ce service a atteint son quota de déploiement.",
@@ -4183,6 +4182,9 @@ export const manageZh: ManageDict = {
   "dp.staticFrontendHint": "使用 Nginx 提供构建产物，启用 SPA 回退到 index.html，并使用 80 端口。",
   "dp.staticFrontendWarning": "部署 Vite、React 或 Vue 前端时请启用此选项，否则构建可能成功但仍提供源码 index.html，导致空白页面。",
   "dp.publishDirectory": "发布目录",
+  "dp.publishDirectoryHint": "Vite 通常使用 /dist；请填写框架的构建输出目录。没有构建步骤的纯 HTML 网站请将文件移到 /public，并在此填写 /public。",
+  "dp.publishDirectoryRoot":
+    "不能发布仓库根目录（/）：这会公开仓库中的所有文件，包括 README 和配置文件。若网站只有 index.html，请将 HTML、CSS 和图片文件移到 /public 并在此填写 /public，或使用基于 nginx 镜像的 Dockerfile 部署。",
   "dp.buildPackDockerfile": "Dockerfile",
   "dp.buildPackCompose": "Docker Compose",
   "dp.create": "创建部署",
@@ -4225,6 +4227,7 @@ export const manageZh: ManageDict = {
   "err.targetServiceInvalid": "目标服务不存在或已不可用。",
   "err.targetServiceSharingRequired": "项目的原始所有者也必须有权访问目标服务。请先调整服务共享。",
   "err.repositoryChangeUnsupported": "此类来源无法原地更改。请为其他仓库或公司 Gitea 来源新建部署。",
+  "err.publishDirectoryInvalid": "发布目录必须是 /dist 或 /public 这样的子目录；不能发布仓库根目录（/）。没有构建步骤的 HTML 网站请将文件移到 /public，或使用 Dockerfile。",
   "err.staticBuildPackInvalid": "静态前端模式只能与 Nixpacks 或 Railpack 一起使用。",
   "err.quotaExceeded": "该服务的部署配额已用完。",
   "err.serviceInactive": "服务未启用。",

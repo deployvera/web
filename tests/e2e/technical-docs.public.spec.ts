@@ -45,3 +45,17 @@ test('compose migration guide is published in both languages, as markdown and in
  expect(facts.dockerCompose.selfServiceSupported).toBe(false);expect(facts.managedDatabases.engines).toContain('redis');expect(facts.managedDatabases.redisPersistenceGuaranteed).toBe(false);
  const full=await (await request.get('/llms-full.txt')).text();expect(full).toContain('Adapt a Compose project to DeployVera');
 });
+
+test('plain HTML guide never suggests publishing the repository root',async({page,request})=>{
+ await page.goto('/docs/tr/static-html');
+ await expect(page.getByRole('heading',{level:1,name:'Düz HTML sitesi yayınla'})).toBeVisible();
+ await expect(page.locator('main')).toContainText('/public');
+ await page.goto('/docs/en/static-html');
+ await expect(page.getByRole('heading',{level:1,name:'Deploy a plain HTML site'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ const md=await request.get('/docs/en/static-html.md');expect(md.status()).toBe(200);const text=await md.text();
+ expect(text).toContain('FROM nginx:alpine');expect(text).toContain('`/public`');
+ expect(await (await request.get('/llms.txt')).text()).toContain('/docs/en/static-html');
+ expect(await (await request.get('/docs/llms.txt')).text()).toContain('/docs/en/static-html.md');
+ expect(await (await request.get('/sitemap.xml')).text()).toContain('/docs/tr/static-html');
+});
