@@ -310,6 +310,7 @@ export function BuildsSection({
 
         {freshness.data?.deployed && <p className="mt-1 font-mono text-xs">Live: {freshness.data.deployed.slice(0,7)}</p>}
         <GitSourceNotice
+          deploymentId={deploymentId}
           sourceError={freshness.data?.sourceError}
           sourceProvider={sourceProvider}
           repoUrl={repoUrl}

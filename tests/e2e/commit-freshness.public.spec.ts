@@ -105,9 +105,15 @@ test("client area distinguishes current, older, active and unverified commits", 
     await expect(card(id).getByRole("link", {name: label, exact: true})).toHaveAttribute("href", "/clientarea/settings");
     await expect(card(id)).toContainText("Commit karşılaştırması yapılamıyor");
   }
+  // Reconnect/check notices also offer a quick refresh and a way to change the repository link.
+  await card("reconnect").scrollIntoViewIfNeeded();
+  await expect(card("reconnect").locator("[data-git-refresh]")).toHaveText("Yenile");
+  await expect(card("reconnect").locator("[data-git-change-link]")).toHaveAttribute("href", "/clientarea/deployments/reconnect#deployment-settings");
+  await expect(card("ratelimited").locator("[data-git-change-link]")).toHaveCount(0);
   await card("ratelimited").scrollIntoViewIfNeeded();
   await expect(card("ratelimited")).toContainText("GitHub geçici olarak istek sınırında; birazdan yeniden denenecek");
   await expect(card("ratelimited").getByRole("link")).toHaveCount(0);
+  await expect(card("unsupported").locator("[data-git-refresh]")).toHaveCount(0);
   await card("unsupported").scrollIntoViewIfNeeded();
   await expect(card("unsupported")).toContainText("Commit karşılaştırması yapılamıyor");
   await expect(card("unsupported")).not.toContainText("bağlantı");

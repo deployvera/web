@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Check, GitCommitHorizontal, LoaderCircle } from "lucide-react";
 import { api, type ApiDeployment } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
+import { cachedRead } from "../../api/read-cache";
 import { usePreferences } from "../../i18n/context";
 import { GitSourceNotice } from "./git-source-notice";
 
+import { REFRESH_EVENT, refreshCommitFreshness } from "./commit-freshness-refresh";
+
+export { refreshCommitFreshness };
 
 export function CommitFreshnessBadge({
   deployment,
@@ -123,6 +127,7 @@ export function CommitFreshnessBadge({
       />
       <span className="min-w-0">
         <GitSourceNotice
+          deploymentId={deployment.id}
           sourceError={state.data?.sourceError}
           sourceProvider={deployment.source_provider}
           repoUrl={deployment.repo_url}

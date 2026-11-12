@@ -61,3 +61,19 @@ export function sourceNoticeText(key: NoticeKey, sourceProvider?: string | null)
     zh: `${who.zh} 暂时达到请求限制，稍后将自动重试`,
   };
 }
+
+export type ActionKey = "refresh" | "changeLink";
+
+/** Bildirimin yanındaki eylem düğmelerinin metni: yeniden dene ve depo bağlantısını değiştir. */
+export function sourceActionText(key: ActionKey): Localized {
+  if (key === "refresh") {
+    return { tr: "Yenile", en: "Refresh", de: "Aktualisieren", fr: "Actualiser", zh: "刷新" };
+  }
+  return {
+    tr: "Bağlantıyı değiştir",
+    en: "Change repository link",
+    de: "Repository-Link ändern",
+    fr: "Changer le lien du dépôt",
+    zh: "更改仓库链接",
+  };
+}
