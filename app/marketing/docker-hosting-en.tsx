@@ -36,6 +36,7 @@ export default function DockerHostingEnglish() {
             <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] tracking-[-0.055em] text-fg sm:text-7xl">Deploy your Docker project without managing the server</h1>
             <p className="mt-7 max-w-3xl text-lg leading-8 text-fg-muted">{description}</p>
             <div className="mt-9 flex flex-wrap gap-3">
+              <Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">See current plans</Link>
             </div>
           </div>
         </header>

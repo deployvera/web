@@ -61,6 +61,7 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-press) var(--ease-out);
 }
 .site-footer-cta { margin-top: 26px; }
 .site-footer-cta:hover,
@@ -85,11 +86,13 @@
   color: var(--color-fg-muted);
   text-decoration: underline transparent 1px;
   text-underline-offset: 5px;
+  transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
 }
 .site-footer-cols nav a:hover { color: var(--color-fg); text-decoration-color: var(--sf-accent); }
 
 .footer-link-group summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; cursor: pointer; color: var(--color-fg-subtle); }
 .footer-link-group summary::-webkit-details-marker { display: none; }
+.footer-link-group summary > svg { flex-shrink: 0; transition: transform var(--dur-fast) var(--ease-out); }
 .footer-link-group details[open] summary > svg { transform: rotate(180deg); }
 @media (min-width: 761px) { .footer-link-group summary > svg { display: none; } .footer-link-group summary { cursor: default; } }
 
@@ -122,6 +125,7 @@
   color: var(--color-fg);
   font-size: 15px;
   outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 .site-footer-field input::placeholder { color: var(--color-fg-subtle); }
 .site-footer-field input:focus { border-color: var(--sf-accent); }
@@ -154,6 +158,7 @@
   letter-spacing: .12em;
   color: var(--color-fg-subtle);
 }
+.site-footer-cookie { text-decoration: underline transparent 1px; text-underline-offset: 5px; transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out); }
 .site-footer-cookie:hover { color: var(--color-fg); text-decoration-color: var(--sf-accent); }
 .site-footer-socials { display: flex; gap: 10px; }
 .site-footer-socials a {
@@ -163,6 +168,7 @@
   border: 1px solid var(--color-line);
   border-radius: 50%;
   color: var(--color-fg-muted);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 .site-footer-socials a:hover { color: var(--sf-accent); border-color: var(--sf-accent); }
 

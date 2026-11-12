@@ -21,14 +21,21 @@ export default function NovaHome() {
   const terms = offerCopy(lang);
   const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
 
+  // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
     const host = root.current;
     if (!host) return;
     const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) { entry.target.classList.add("is-in"); reveal.unobserve(entry.target); }
     }), { threshold: 0.12 });
+    host.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => reveal.observe(el));
+    return () => reveal.disconnect();
+  }, [plans.data, plans.loading]);
 
   useEffect(() => {
+    const host = root.current;
+    if (!host) return;
+    host.dataset.motionReady = "true";
   }, []);
 
   return (
@@ -65,6 +72,7 @@ export default function NovaHome() {
           <p role="alert">{t(plans.error.key, plans.error.vars)}</p>
         ) : (
           <div className="nova-plans">
+            {plans.data?.plans.map((plan, planIndex) => {
               const regular = planPrice(plan, period);
               const price = planPrice(plan, period, founderPercent);
               const free = Number(plan.monthly_price) === 0 && Number(plan.yearly_price) === 0;
@@ -78,6 +86,7 @@ export default function NovaHome() {
                       <li key={spec}><Check size={16} />{spec}</li>
                     ))}
                   </ul>
+                  <Link viewTransition={!session}
                     className={`nova-button ${free || featured ? "nova-button-primary" : "nova-button-ghost"}`}
                     to={`${session ? "/clientarea/order" : "/register"}?category=container&plan=${encodeURIComponent(plan.id)}&period=${period}&currency=${currency}`}
                   >
@@ -94,6 +103,9 @@ export default function NovaHome() {
       {/* ───────── FAQ ───────── */}
       <section id="faq" className="nova-section nova-faq" aria-labelledby="faq-heading">
         <div>
+          {c.faq.filter(([q, a]) => q && a).map(([q, a], faqIndex) => (
+            <details key={q} className="motion-details" data-reveal style={{ "--i": faqIndex } as CSSProperties}>
+              <summary>{q}<span className="nova-faq-icon" aria-hidden="true"><Plus size={20} className="nova-plus" /><Minus size={20} className="nova-minus" /></span></summary>
               <p>{a}</p>
             </details>
           ))}

@@ -31,6 +31,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-5 sm:px-6 py-12 sm:py-16">
+        <Link viewTransition
           to="/legal"
           className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg transition-colors"
         >
@@ -49,6 +50,7 @@ export default function LegalDocument({ loaderData }: Route.ComponentProps) {
                 const active = item.slug === document.slug;
                 return (
                   <li key={item.slug}>
+                    <Link viewTransition
                       to={`/legal/${item.slug}`}
                       aria-current={active ? "page" : undefined}
                       className={`block rounded-lg px-3 py-2 text-sm transition-colors ${

@@ -60,6 +60,7 @@
   border-radius: 0;
   background: transparent;
 }
+.client-glass-shell .overview-metric-grid > a { transition: background-color 100ms var(--ease-out); }
 .client-glass-shell .overview-metric-grid > a:hover { background: var(--color-panel-hover); }
 .client-glass-shell .panel-metric__icon {
   display: inline-flex;
@@ -105,6 +106,7 @@
 .status-pill[data-tone="blue"] { --t: var(--tone-blue); }
 
 /* Tables and lists */
+.client-glass-shell tbody tr { transition: background-color 100ms var(--ease-out); }
 .client-glass-shell tbody tr:hover { background: var(--color-panel-hover); }
 .client-glass-shell :is(table, td, th) { font-variant-numeric: tabular-nums; }
 .client-glass-shell tr, .client-glass-shell thead { border-color: var(--color-panel-border); }
@@ -118,6 +120,7 @@
   color: var(--color-fg);
   font-size: 14px;
   outline: 0;
+  transition: border-color 100ms var(--ease-out), box-shadow 100ms var(--ease-out);
 }
 .client-glass-shell textarea { min-height: 88px !important; }
 .client-glass-shell :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="file"], [type="range"]):focus,
@@ -138,6 +141,7 @@
   flex: none;
   border-radius: 999px;
   background: var(--color-line-strong);
+  transition: background-color 100ms var(--ease-out);
 }
 .panel-toggle::after {
   content: "";
@@ -148,6 +152,7 @@
   height: 18px;
   border-radius: 50%;
   background: var(--color-fg);
+  transition: transform 100ms var(--ease-out), background-color 100ms var(--ease-out);
 }
 .panel-toggle[aria-checked="true"], .peer:checked ~ .panel-toggle { background: var(--color-brand); }
 .panel-toggle[aria-checked="true"]::after, .peer:checked ~ .panel-toggle::after { transform: translateX(20px); background: var(--color-brand-ink); }
@@ -176,6 +181,7 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--tone-amber);
+  transition: background-color 100ms var(--ease-out), scale var(--dur-press) var(--ease-out);
 }
 .panel-btn-amber:hover { background: color-mix(in srgb, var(--tone-amber) 12%, transparent); }
 

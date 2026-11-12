@@ -27,6 +27,7 @@ export default function LegalIndex() {
 
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
           {LEGAL_DOCUMENTS.map((doc) => (
+            <Link viewTransition
               key={doc.slug}
               to={`/legal/${doc.slug}`}
               className="group flex flex-col rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-line-strong"

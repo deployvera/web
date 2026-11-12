@@ -222,6 +222,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <section className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
         <h1 className="mt-4 text-6xl tracking-[-0.05em] text-fg">{message}</h1>
         <p className="mt-4 text-fg-muted">{details}</p>
+        <Link viewTransition
           to="/"
           className="nv-btn nv-btn-primary mt-8"
         >

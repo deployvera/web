@@ -138,6 +138,7 @@ export default function VerifyOtp() {
         title={t("otp.missingTitle")}
         subtitle={t("otp.missingLead")}
         footer={
+          <Link viewTransition
             className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
@@ -172,6 +173,7 @@ export default function VerifyOtp() {
       footer={
         <>
           {t("otp.wrongEmail")}{" "}
+          <Link viewTransition
             className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}

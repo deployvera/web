@@ -61,6 +61,7 @@ export default function AuthShell({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link viewTransition
               key={doc.slug}
               to={`/legal/${doc.slug}`}
               className="text-xs text-fg-subtle hover:text-fg-muted transition-colors"

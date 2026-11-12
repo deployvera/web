@@ -307,6 +307,7 @@ test("azaltılmış hareket tercihi yayın adımlarını ve bölümleri hemen g�
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr#docker");
   const steps = page.locator("#docker .nova-steps li");
+  for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1"); // reduced motion: 150ms opacity fade, no travel
   await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });

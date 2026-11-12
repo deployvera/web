@@ -205,6 +205,7 @@ export default function Login() {
       }
       footer={
           {t("auth.noAccount")}{" "}
+          <Link viewTransition
             to={withNext("/register", next)}
             className="text-accent hover:text-accent transition-colors"
           >
@@ -273,6 +274,7 @@ export default function Login() {
               />
               {t("auth.remember")}
             </label>
+            <Link viewTransition
               to="/forgot-password"
               className="text-xs text-fg-muted hover:text-fg transition-colors"
             >

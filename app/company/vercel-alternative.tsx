@@ -161,6 +161,7 @@ export function VercelAlternativePage() {
             <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] tracking-[-0.055em] text-fg sm:text-7xl">{copy.heading}</h1>
             <p className="mt-7 max-w-3xl text-lg leading-8 text-fg-muted">{copy.intro}</p>
             <div className="mt-9 flex flex-wrap gap-3">
+              <Link viewTransition to="/docker" className="nv-btn nv-btn-primary">{copy.pricing}</Link>
             </div>
           </div>
         </header>
@@ -184,6 +185,7 @@ export function VercelAlternativePage() {
             <div className="rounded-3xl border border-accent/35 bg-accent/[0.05] p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.costHeading}</h2>
               <p className="mt-4 leading-7 text-fg-muted">{copy.costBody}</p>
+              <Link viewTransition to="/docker" className="mt-6 inline-flex text-sm font-medium text-accent hover:underline">{copy.costLink} →</Link>
             </div>
             <div className="rounded-3xl border border-line bg-surface p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.limitsHeading}</h2>

@@ -1,3 +1,4 @@
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import Logo from "./logo";
@@ -44,6 +45,8 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
   const sessionUser = useSessionHint();
   const [scrolled, setScrolled] = useState(variant === "solid");
   const [menuOpen, setMenuOpen] = useState(false);
+  // The sheet stays mounted for one close transition so toggling mid-animation reverses along the same path.
+  const [sheetMounted, setSheetMounted] = useState(false);
   const onHero = variant === "overlay" && !scrolled && !menuOpen;
 
   useEffect(() => {
@@ -53,6 +56,12 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [variant]);
+
+  useEffect(() => {
+    if (menuOpen) { setSheetMounted(true); return; }
+    const timer = window.setTimeout(() => setSheetMounted(false), 260);
+    return () => window.clearTimeout(timer);
+  }, [menuOpen]);
 
   // Menü açıkken arka planın kaymasını engelle.
   useEffect(() => {
@@ -82,6 +91,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
 
         <div className="site-nav-links">
           {PRIMARY_PRODUCTS.map((category) => (
+            <Link viewTransition
               key={category.id}
               to={category.href}
               className="site-nav-link"
@@ -91,6 +101,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
             </Link>
           ))}
           {navigationLinks.map((link) => (
+            <Link viewTransition
               key={link.to}
               to={link.to}
               className="site-nav-link"
@@ -128,19 +139,27 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
         </button>
       </div>
 
+      {(menuOpen || sheetMounted) && (
+        <div className="site-nav-sheet" data-state={menuOpen ? "open" : "closed"} inert={!menuOpen}>
           <div className="site-nav-sheet-links">
             {/* Ürün hatları mobilde de tek tek ve doğrudan görünür. */}
             <p className="site-nav-sheet-label">{t("sv.menu")}</p>
+            {PRIMARY_PRODUCTS.map((category, index) => (
+              <Link viewTransition
                 key={category.id}
                 to={category.href}
+                style={{ "--i": index } as CSSProperties}
                 onClick={closeMenu}
                 aria-current={isCurrent(category.href) ? "page" : undefined}
               >
                 {pick(category.name)}
               </Link>
             ))}
+            {navigationLinks.map((link, index) => (
+              <Link viewTransition
                 key={link.to}
                 to={link.to}
+                style={{ "--i": PRIMARY_PRODUCTS.length + index } as CSSProperties}
                 onClick={closeMenu}
                 aria-current={isCurrent(link.to) ? "page" : undefined}
               >

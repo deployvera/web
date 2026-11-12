@@ -69,7 +69,27 @@ export function PreferencesProvider({
     setThemeState(next);
     writeCookie(THEME_COOKIE, next);
     if (typeof document !== "undefined") {
+      const apply = () => {
+        // "system" seçildiğinde öznitelik kaldırılır; CSS medya sorgusu devralır.
+        if (next === "system") {
+          delete document.documentElement.dataset.theme;
+        } else {
+          document.documentElement.dataset.theme = next;
+        }
+      };
+      // Cross-fade the whole page for 200ms so the switch has no brightness jump. Feature-detected;
+      // without the API, or under reduced motion, the change is applied instantly as before.
+      const root = document.documentElement;
+      if (
+        typeof document.startViewTransition === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        root.dataset.vt = "theme";
+        const transition = document.startViewTransition(apply);
+        const done = () => { if (root.dataset.vt === "theme") delete root.dataset.vt; };
+        transition.finished.then(done, done);
       } else {
+        apply();
       }
     }
   }, []);

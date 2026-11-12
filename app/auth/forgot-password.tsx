@@ -45,6 +45,7 @@ export default function ForgotPassword() {
       footer={
         <>
           {t("auth.rememberedPassword")}{" "}
+          <Link viewTransition to="/login" className="text-accent hover:text-accent transition-colors">
             {t("auth.doLogin")}
           </Link>
         </>

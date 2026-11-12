@@ -47,6 +47,7 @@ export default function Logo({
   const { t } = usePreferences();
 
   return (
+    <Link viewTransition
       to="/"
       className={`flex items-center gap-2 text-fg ${className}`}
       aria-label={`${BRAND_NAME} — ${t("nav.home")}`}

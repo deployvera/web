@@ -109,6 +109,7 @@
     0 25px 65px #00000066;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  transition: transform var(--dur-sheet) var(--ease-out);
 }
 .auth-glass-rear {
   background: linear-gradient(120deg, #4d9bff2e, #0e121700 80%), #0a0d12cc;
@@ -138,6 +139,10 @@
   );
   pointer-events: none;
 }
+@media (hover: hover) and (pointer: fine) {
+  .auth-mark-stage:hover .auth-glass-front {
+    transform: translate(-32px, 10px) rotateY(-8deg) rotateZ(-8deg);
+  }
 }
 .auth-mark-stage > span {
   position: absolute;

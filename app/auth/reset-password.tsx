@@ -74,6 +74,7 @@ export default function ResetPassword() {
       footer={
         <>
           {t("auth.rememberedPassword")}{" "}
+          <Link viewTransition to="/login" className="text-accent hover:text-accent transition-colors">
             {t("auth.doLogin")}
           </Link>
         </>
@@ -88,6 +89,7 @@ export default function ResetPassword() {
     return shell(
       <div className="rounded-2xl border border-line bg-elev p-6">
         <p className="text-sm leading-relaxed text-fg-muted">{t("rs.missingToken")}</p>
+        <Link viewTransition
           to="/forgot-password"
           className="mt-4 inline-block text-sm text-accent transition-colors hover:text-accent"
         >

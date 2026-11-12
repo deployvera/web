@@ -33,6 +33,7 @@ export default function DockerHostingLanding() {
             <p className="nv-mono font-medium text-accent">DeployVera PaaS · Docker hosting Türkiye</p>
             <h1 className="mt-5 text-5xl tracking-[-0.055em] text-fg sm:text-7xl">GitHub’dan canlıya, sunucu yönetmeden.</h1>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">Canlı fiyatları gör</Link>
             </div>
           </div>
 

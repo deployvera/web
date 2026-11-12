@@ -1,3 +1,4 @@
+import { Link, useLocation } from "react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { BRAND_NAME, LogoMark } from "./logo";
@@ -141,11 +142,14 @@ const footerColumns = (
 
 function FooterLinks({title,children}:{title:string;children:ReactNode}) {
   const [expanded,setExpanded]=useState(true);
+  const [armed,setArmed]=useState(false); // animate only after the visitor toggles it, never for the viewport-driven open/close
   useEffect(()=>{
     const media=matchMedia("(min-width:761px)");
     const update=()=>setExpanded(media.matches);update();
     media.addEventListener("change",update);return()=>media.removeEventListener("change",update);
   },[]);
+  return <nav aria-label={title} className="footer-link-group"><details className={armed?"motion-details":undefined} open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)}>
+    <summary onClick={()=>setArmed(true)}><h3>{title}</h3><ChevronDown size={16} aria-hidden="true"/></summary>{children}
   </details></nav>;
 }
 
@@ -158,6 +162,7 @@ export default function SiteFooter({
   const socialLinks = SOCIALS.filter(
     (social) => !social.languages || social.languages.includes(lang),
   );
+  const { pathname } = useLocation();
   const newsletter = NEWSLETTER_COPY[lang];
   const [newsletterState, setNewsletterState] = useState<
   >("idle");
@@ -188,6 +193,7 @@ export default function SiteFooter({
       <div className="site-footer-inner">
         <div className="site-footer-top">
           <div className="site-footer-brand">
+            <Link viewTransition
               to="/"
               className="site-footer-logo"
             >
@@ -226,6 +232,7 @@ export default function SiteFooter({
               <ul>
                 {LEGAL_DOCUMENTS.map((doc) => (
                   <li key={doc.slug}>
+                    <Link viewTransition to={`/legal/${doc.slug}`}>{pick(doc.short)}</Link>
                   </li>
                 ))}
               </ul>
@@ -271,6 +278,7 @@ export default function SiteFooter({
                   ? newsletter.invalid
             </p>
             <p id="newsletter-privacy" className="site-footer-privacy">
+              <Link viewTransition to="/legal/privacy-policy">{newsletter.privacy}</Link>
             </p>
           </form>
         </section>

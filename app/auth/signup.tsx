@@ -133,6 +133,7 @@ export default function Signup() {
       footer={
         <>
           {t("auth.hasAccount")}{" "}
+          <Link viewTransition
             to={withNext("/login", intendedNext)}
             className="text-accent hover:text-accent transition-colors"
           >

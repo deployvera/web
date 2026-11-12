@@ -152,6 +152,7 @@ export default function SecurityPage() {
               <p className="mt-4 text-sm leading-7 text-fg-muted">{t.reportBody}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href={`mailto:${COMPANY.email}?subject=Güvenlik%20bildirimi`} className="nv-btn nv-btn-primary inline-flex items-center gap-2">{t.reportCta}<ArrowRight size={16} /></a>
+                <Link viewTransition to="/legal/privacy-policy" className="nv-btn nv-btn-ghost inline-flex items-center gap-2">{t.privacyCta}</Link>
               </div>
             </article>
           </div>

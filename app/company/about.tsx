@@ -125,8 +125,10 @@ export default function AboutPage() {
 
         <section className="px-5 py-20 sm:px-8 sm:py-28">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4">
+            <Link viewTransition to="/" className="nv-btn nv-btn-ghost inline-flex items-center gap-2">
               {t.landingLink} <ArrowRight size={17} />
             </Link>
+            <Link viewTransition to="/docker" className="nv-btn nv-btn-primary inline-flex items-center gap-2">
               {t.dockerLink} <ArrowRight size={17} />
             </Link>
           </div>
