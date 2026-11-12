@@ -25,6 +25,17 @@ export function apiMessage(error: unknown): ApiMessage {
   return { ...message, code };
 }
 
+/** GitHub OAuth dönüşündeki `?code=` değerini kullanıcıya gösterilecek mesaja çevirir. */
+export function githubCallbackMessage(code: string | null): ApiMessage {
+  switch (code) {
+    case "GITHUB_RATE_LIMITED": return { key: "err.githubRateLimited" };
+    case "GITHUB_UNAVAILABLE": return { key: "err.githubUnavailable" };
+    case "GITHUB_NOT_CONNECTED":
+    case "GITHUB_RECONNECT_REQUIRED": return { key: "err.githubReconnect" };
+    default: return { key: "err.githubOauthFailed" };
+  }
+}
+
 function errorCode(error: HostingApiError): string | undefined {
   if (error.code) return error.code;
   return GATEWAY_UNAVAILABLE_STATUSES.includes(error.httpStatus) ? SERVICE_UNAVAILABLE_CODE : undefined;
@@ -242,10 +253,13 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.githubRepoForbidden" };
     case "GITHUB_INSTALLATION_UNSUPPORTED":
       return { key: "err.githubInstallationUnsupported" };
+    case "GITHUB_RATE_LIMITED":
     case "GITHUB_UNAVAILABLE":
+      return { key: "err.githubUnavailable" };
     case "GITHUB_OAUTH_FAILED":
     case "GITHUB_STATE_INVALID":
     case "GITHUB_FAILED":
+      return { key: "err.githubOauthFailed" };
     case "GITLAB_NOT_CONFIGURED":
       return { key: "err.gitlabNotConfigured" };
     case "GITLAB_NOT_CONNECTED":

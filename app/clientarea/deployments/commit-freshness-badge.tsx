@@ -3,6 +3,7 @@ import { Check, GitCommitHorizontal, LoaderCircle } from "lucide-react";
 import { api, type ApiDeployment } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
+import { GitSourceNotice } from "./git-source-notice";
 
 
 export function CommitFreshnessBadge({
@@ -121,6 +122,12 @@ export function CommitFreshnessBadge({
         className={active ? "motion-safe:animate-spin shrink-0" : "shrink-0"}
       />
       <span className="min-w-0">
+        <GitSourceNotice
+          sourceError={state.data?.sourceError}
+          sourceProvider={deployment.source_provider}
+          repoUrl={deployment.repo_url}
+          linkClassName="block underline underline-offset-4"
+        />
       </span>
     </span>
   );

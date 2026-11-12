@@ -864,6 +864,22 @@ export type ApiRollbackOption = {
 };
 
 /** Bağlı Git sağlayıcısından gelen doğrulanmış repository commit'i. */
+/**
+ * `sourceError`, karşılaştırmanın neden yapılamadığını söyler. null: kaynak için
+ * karşılaştırma sunulmuyor (hata değil).
+ */
+export type ApiCommitSourceError =
+  | "GIT_RECONNECT_REQUIRED"
+  | "GIT_ACCESS_FORBIDDEN"
+  | "GIT_RATE_LIMITED"
+  | "GIT_CONNECTION_UNAVAILABLE";
+export type ApiCommitStatus = {
+  state: "current" | "behind" | "ahead" | "different" | "unknown";
+  latest: string | null;
+  deployed: string | null;
+  sourceError?: ApiCommitSourceError | null;
+};
+
 export type ApiRepositoryCommit = {
   sha: string;
   shortSha: string;
@@ -1274,6 +1290,30 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
+};
+
+  monthlyPrice: number;
+  yearlyPrice: number;
+  monthlyPriceEur?: number | null;
+  yearlyPriceEur?: number | null;
+  monthlyPriceUsd: number;
+  yearlyPriceUsd: number;
+  active: boolean;
+  cpuLimit?: number | null;
+  memoryMb?: number | null;
+  diskGb?: number | null;
+  appQuota?: number | null;
+};
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
   created_at: string;
   service_count: string;
   github_login: string | null;
@@ -1369,6 +1409,7 @@ export const databaseReauthIntent = {
   externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
   managedLogs: (id: string) => intent("GET", `/managed-databases/${id}/logs`),
   managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
+  managedCompass: (id: string) => intent("POST", `/managed-databases/${id}/compass`),
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 
@@ -2004,7 +2045,6 @@ export const api = {
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 
-  adminOverview: () =>
       auth: true,
       unlock: true,
     }),
@@ -2352,6 +2392,7 @@ export const api = {
       { method: "POST", auth: true, unlock: true },
     ),
 
+  deploymentCommitStatus: (id: string, refresh = false) => request<ApiCommitStatus>(`/deployments/${id}/commit-status${refresh ? "?refresh=1" : ""}`, {auth:true, unlock:true}),
 
   repositoryCommits: (id: string) =>
     request<{ commits: ApiRepositoryCommit[] }>(`/deployments/${id}/repository-commits`, {

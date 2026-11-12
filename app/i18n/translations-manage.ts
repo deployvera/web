@@ -673,6 +673,11 @@ export const manageTr = {
   "err.githubInstallationUnsupported":
     "Bu GitHub hesabının özel depo dağıtımı henüz sunucuda etkinleştirilmedi.",
   "err.githubUnavailable":
+    "GitHub'a şu an ulaşılamıyor. Birkaç dakika sonra tekrar deneyin.",
+  "err.githubRateLimited":
+    "GitHub şu an istek sınırına ulaştı. Birkaç dakika sonra tekrar deneyin.",
+  "err.githubOauthFailed":
+    "GitHub bağlantısı tamamlanamadı. Lütfen tekrar deneyin.",
   "err.gitlabNotConfigured": "GitLab bağlantısı henüz sunucuda yapılandırılmadı.",
   "err.gitlabReconnect": "GitLab bağlantınızın süresi doldu. Lütfen yeniden bağlanın.",
   "err.gitlabRepoForbidden": "Bu depoya bağlı GitLab hesabı üzerinden erişilemiyor.",
@@ -1598,6 +1603,10 @@ export const manageEn: ManageDict = {
   "err.githubInstallationUnsupported":
     "Private repository deployment has not been enabled for this GitHub account yet.",
   "err.githubUnavailable":
+    "GitHub is currently unreachable. Please try again in a few minutes.",
+  "err.githubRateLimited":
+    "GitHub has reached its request limit. Please try again in a few minutes.",
+  "err.githubOauthFailed":
     "The GitHub connection could not be completed. Please try again.",
   "err.gitlabNotConfigured": "GitLab integration has not been configured on the server yet.",
   "err.gitlabReconnect": "Your GitLab connection expired. Please reconnect it.",
@@ -2513,6 +2522,10 @@ export const manageDe: ManageDict = {
   "err.githubInstallationUnsupported":
     "Private Repository-Deployment wurde für dieses GitHub-Konto noch nicht aktiviert.",
   "err.githubUnavailable":
+    "GitHub ist derzeit nicht erreichbar. Bitte versuchen Sie es in einigen Minuten erneut.",
+  "err.githubRateLimited":
+    "GitHub hat das Anfragelimit erreicht. Bitte versuchen Sie es in einigen Minuten erneut.",
+  "err.githubOauthFailed":
     "Die GitHub-Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "err.gitlabNotConfigured": "Die GitLab-Integration wurde auf dem Server noch nicht konfiguriert.",
   "err.gitlabReconnect": "Ihre GitLab-Verbindung ist abgelaufen. Bitte verbinden Sie sie erneut.",
@@ -2688,20 +2701,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-    "Ihre Bereitstellungen konnten im Moment nicht geladen werden. Ihre Dienste sind unbeeinflusst; aktualisieren Sie in Kürze.",
-  "err.rateLimited": "Zu viele Versuche. Versuchen Sie es noch einmal in {duration}.",
-  "err.sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
-  "err.sessionRevoked":
-    "Alle Sitzungen wurden aus Sicherheitsgründen geschlossen. Bitte melden Sie sich erneut an.",
-  "err.ticketNotFound": "Support-Ticket nicht gefunden.",
-  "err.ticketNotReplyable":
-    "Dieses Ticket ist geschlossen oder kann nicht mehr beantwortet werden.",
-  "err.ticketInvalid": "Überprüfen Sie die Support-Ticket-Details und versuchen Sie es erneut.",
-  "err.profileBirthdate":
-    "Geben Sie ein gültiges Geburtsdatum ein, das nicht in der Zukunft ist.",
-  "err.profileInvalid": "Überprüfen Sie Ihre Profildetails und versuchen Sie es erneut.",
-  "err.alreadyPaid": "Diese Rechnung wurde bereits bezahlt.",
-  "err.invoiceNotPayable": "Diese Rechnung kann jetzt nicht bezahlt werden.",
   "err.paymentNotConfigured":
     "Der Zahlungsanbieter ist noch nicht eingerichtet. Bitte versuchen Sie es später noch einmal.",
   "err.paymentsDisabled":
@@ -3386,6 +3385,10 @@ export const manageFr: ManageDict = {
   "err.githubInstallationUnsupported":
     "Le déploiement du dépôt privé n'a pas encore été activé pour ce compte GitHub.",
   "err.githubUnavailable":
+    "GitHub est actuellement inaccessible. Veuillez réessayer dans quelques minutes.",
+  "err.githubRateLimited":
+    "GitHub a atteint sa limite de requêtes. Veuillez réessayer dans quelques minutes.",
+  "err.githubOauthFailed":
     "La connexion GitHub n'a pas pu être terminée. Veuillez réessayer.",
   "err.gitlabNotConfigured": "L'intégration GitLab n'a pas encore été configurée sur le serveur.",
   "err.gitlabReconnect": "Votre connexion GitLab a expiré.",
@@ -4248,6 +4251,9 @@ export const manageZh: ManageDict = {
   "err.githubReconnect": "GitHub 连接已过期，请重新连接。",
   "err.githubRepoForbidden": "无法通过 GitHub App 访问此仓库。",
   "err.githubInstallationUnsupported": "此 GitHub 帐户尚未启用私有仓库部署。",
+  "err.githubUnavailable": "暂时无法访问 GitHub，请几分钟后重试。",
+  "err.githubRateLimited": "GitHub 当前已达到请求上限，请几分钟后重试。",
+  "err.githubOauthFailed": "暂时无法完成 GitHub 连接，请重试。",
   "err.gitlabNotConfigured": "服务器尚未配置 GitLab 集成。",
   "err.gitlabReconnect": "GitLab 连接已过期，请重新连接。",
   "err.gitlabRepoForbidden": "无法通过已连接的 GitLab 帐户访问此仓库。",

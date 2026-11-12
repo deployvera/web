@@ -27,6 +27,7 @@ test("client area distinguishes current, older, active and unverified commits", 
   await page.addInitScript(() =>
     localStorage.setItem("deployvera:panel-tour:v3", "done"),
   );
+  const deployments = ["current", "behind", "active", "unknown", "locked", "partial", "reconnect", "forbidden", "ratelimited", "unsupported"].map((id) => ({
     id,
     name: id,
     service_id: "fixture-service",
@@ -60,6 +61,9 @@ test("client area distinguishes current, older, active and unverified commits", 
         return route.fulfill({ json: { services: [] } });
       if (path.includes("/locked/") && path.endsWith("/commit-status")) return route.fulfill({status:403,json:{code:"ADMIN_UNLOCK_REQUIRED"}});
       if (path.includes("/partial/") && path.endsWith("/commit-status")) return route.fulfill({json:{state:"unknown",latest:null,deployed:"123456789abcdef0",sourceError:"GIT_CONNECTION_UNAVAILABLE"}});
+      const sourceErrors: Record<string, string | null> = { reconnect: "GIT_RECONNECT_REQUIRED", forbidden: "GIT_ACCESS_FORBIDDEN", ratelimited: "GIT_RATE_LIMITED", unsupported: null };
+      const sourceCase = Object.keys(sourceErrors).find((id) => path.includes(`/${id}/`));
+      if (sourceCase && path.endsWith("/commit-status")) return route.fulfill({json:{state:"unknown",latest:null,deployed:"123456789abcdef0",sourceError:sourceErrors[sourceCase]}});
       if (path.includes("/unknown/"))
         return route.fulfill({ status: 503, json: { message: "Unavailable" } });
       if (path.endsWith("/commit-status")) return route.fulfill({json:{state:path.includes("/current/")?"current":"behind", latest:"abcdef1234567890",deployed:path.includes("/current/")?"abcdef1":"1234567"}});
@@ -83,14 +87,31 @@ test("client area distinguishes current, older, active and unverified commits", 
     },
   );
   await page.goto("/clientarea/deployments");
+  for (const state of ["current", "behind", "active", "unknown", "locked", "partial", "reconnect", "forbidden", "ratelimited", "unsupported"]) {
     await page
       .locator(".panel-glass-card")
       .filter({ has: page.getByRole("heading", { name: state, exact: true }) })
       .locator("[data-commit-freshness]")
       .scrollIntoViewIfNeeded();
     await expect(
+      page.locator(".panel-glass-card").filter({has:page.getByRole("heading",{name:state,exact:true})}).locator(`[data-commit-freshness="${["partial", "reconnect", "forbidden", "ratelimited", "unsupported"].includes(state) ? "unknown" : state}"]`),
     ).toHaveCount(1);
   }
+
+  const card = (id: string) => page.locator(".panel-glass-card").filter({has:page.getByRole("heading",{name:id,exact:true})}).locator("[data-commit-freshness]");
+  // sourceError decides what the user is told: link only when they can act on it.
+  for (const [id, label] of [["partial", "Git bağlantısını kontrol et"], ["forbidden", "Git bağlantısını kontrol et"], ["reconnect", "GitHub bağlantını yenile"]]) {
+    await card(id).scrollIntoViewIfNeeded();
+    await expect(card(id).getByRole("link", {name: label, exact: true})).toHaveAttribute("href", "/clientarea/settings");
+    await expect(card(id)).toContainText("Commit karşılaştırması yapılamıyor");
+  }
+  await card("ratelimited").scrollIntoViewIfNeeded();
+  await expect(card("ratelimited")).toContainText("GitHub geçici olarak istek sınırında; birazdan yeniden denenecek");
+  await expect(card("ratelimited").getByRole("link")).toHaveCount(0);
+  await card("unsupported").scrollIntoViewIfNeeded();
+  await expect(card("unsupported")).toContainText("Commit karşılaştırması yapılamıyor");
+  await expect(card("unsupported")).not.toContainText("bağlantı");
+  await expect(card("unsupported").getByRole("link")).toHaveCount(0);
 
   const locked=page.locator('[data-commit-freshness="locked"]');await locked.scrollIntoViewIfNeeded();
   await expect(page.locator('a a')).toHaveCount(0);

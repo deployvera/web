@@ -12,6 +12,8 @@ import { HistoryPager } from "./history-pager";
 import { Card } from "../ui";
 import { LogOutput } from "./log-output";
 import { BuildFailureNotice } from "./build-failure";
+import { GitSourceNotice } from "./git-source-notice";
+import { sourceErrorNotice } from "./commit-source-notice";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
 const RUNNING = new Set(["in_progress", "queued", "running"]);
@@ -229,8 +231,12 @@ export function BuildsSection({
   onRequestSensitiveAccess,
   pendingLogBuildId,
   onSensitiveAccessOpened,
+  sourceProvider,
+  repoUrl,
 }: {
   deploymentId: string;
+  sourceProvider?: string | null;
+  repoUrl?: string | null;
   refreshVersion?: number;
   rollbackDisabled?: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
@@ -303,6 +309,12 @@ export function BuildsSection({
       </p>
 
         {freshness.data?.deployed && <p className="mt-1 font-mono text-xs">Live: {freshness.data.deployed.slice(0,7)}</p>}
+        <GitSourceNotice
+          sourceError={freshness.data?.sourceError}
+          sourceProvider={sourceProvider}
+          repoUrl={repoUrl}
+          linkClassName="block text-accent underline"
+        />
       </div>}
 
       {onDeployCommit && latestCommit && (latestSuccessfulBuild || activeBuild) && (
