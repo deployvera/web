@@ -7,8 +7,10 @@ import { useApi } from "../api/use-api";
 import { formatPrice } from "../data/plans";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
+import RelatedLinks from "./related-links";
 
 const path = "/en/docker-hosting";
+const offer = platformOffer("en");
 
 export function meta(_: Route.MetaArgs) {
   return [
@@ -20,6 +22,7 @@ export function meta(_: Route.MetaArgs) {
 }
 
 const benefits = [
+  [GitBranch, "Connect your Git repository", "Select a GitHub or GitLab repository and branch."],
   [Container, "Build the container", "Use your Dockerfile or a supported automatic build flow."],
   [ScrollText, "Follow logs", "Inspect build progress and recent application logs from the panel."],
 ] as const;
@@ -33,9 +36,11 @@ export default function DockerHostingEnglish() {
       <article>
         <header className="border-b border-line bg-bg-2">
           <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
+            <p className="nv-mono font-medium text-accent">Docker hosting from Git</p>
             <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] tracking-[-0.055em] text-fg sm:text-7xl">Deploy your Docker project without managing the server</h1>
             <p className="mt-7 max-w-3xl text-lg leading-8 text-fg-muted">{description}</p>
             <div className="mt-9 flex flex-wrap gap-3">
+              <Link viewTransition to={cta} className="nv-btn nv-btn-primary">Start free</Link>
               <Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">See current plans</Link>
             </div>
           </div>
@@ -53,6 +58,10 @@ export default function DockerHostingEnglish() {
             <div className="mt-9 grid gap-4 md:grid-cols-3">
             </div>
           </section>
+          <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">
+            <p className="mt-3 text-sm leading-7 text-fg-muted">{offer.sources} are supported. {offer.databases} can be added from the panel. {offer.backups} {offer.compose} Rollback covers only successful application versions whose images are kept on the server; databases and persistent files are not rolled back.</p>
+          </aside>
+          <RelatedLinks lang="en" />
         </div>
       </article>
     </PageShell>

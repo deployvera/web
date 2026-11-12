@@ -7,8 +7,10 @@ import { useApi } from "../api/use-api";
 import { formatPrice } from "../data/plans";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
+import RelatedLinks from "./related-links";
 
 const path = "/tr/docker-hosting";
+const offer = platformOffer("tr");
 
 export function meta(_: Route.MetaArgs) {
   return [
@@ -32,14 +34,18 @@ export default function DockerHostingLanding() {
           <div>
             <p className="nv-mono font-medium text-accent">DeployVera PaaS · Docker hosting Türkiye</p>
             <h1 className="mt-5 text-5xl tracking-[-0.055em] text-fg sm:text-7xl">GitHub’dan canlıya, sunucu yönetmeden.</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-fg-muted">GitHub veya GitLab’daki Dockerfile’ınızı ya da desteklenen Node.js/Python projenizi bağlayın. Build durumunu ve uygulama loglarını tek panelden izleyin; CPU, RAM ve disk sınırlarını satın almadan önce görün.</p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Link viewTransition to={cta} className="nv-btn nv-btn-primary">Ücretsiz başla</Link>
               <Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">Canlı fiyatları gör</Link>
             </div>
           </div>
 
           <div aria-label="DeployVera dağıtım akışı" className="rounded-3xl border border-line bg-surface p-6 shadow-2xl shadow-accent/10">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-fg-subtle">Dağıtım akışı</p>
             <ol className="mt-5 space-y-3">
               {[
+                [GitBranch, "GitHub veya GitLab deponuzu ve branch’i seçin"],
                 [ScrollText, "Build ve uygulama loglarını izleyin"],
                 [ListChecks, "Durumu ve geçici uygulama adresini görün"],
               ].map(([Icon, label], index) => (
@@ -69,7 +75,10 @@ export default function DockerHostingLanding() {
         </div>
 
         <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">
+          <p className="mt-3 text-sm leading-7 text-fg-muted">{offer.sources} desteklenir. {offer.databases} panelden eklenebilir. {offer.backups} {offer.compose} Geri dönüş yalnız imajı sunucuda tutulan başarılı uygulama sürümleri için geçerlidir; veritabanı ve kalıcı dosyalar geri alınmaz.</p>
         </aside>
+
+        <RelatedLinks lang="tr" />
 
       </section>
     </PageShell>

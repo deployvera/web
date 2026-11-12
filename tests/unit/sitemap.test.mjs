@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { isoFromTurkishDate, renderSitemap, sitemapEntries } from "../../app/publication/sitemap-data.ts";
+import { documentation, VERIFIED_AT } from "../../app/docs/content.ts";
+import { LEGAL_DOCUMENTS } from "../../app/legal/documents.ts";
+
+const vercel = {
+  modified: "2026-10-07",
+  alternates: [
+    { hrefLang: "tr", path: "/tr/vercel-alternatifi" },
+    { hrefLang: "en", path: "/vercel-alternative" },
+    { hrefLang: "zh", path: "/zh/vercel-alternative" },
+    { hrefLang: "x-default", path: "/vercel-alternative" },
+  ],
+};
+const sources = {
+  docs: documentation,
+  verifiedAt: VERIFIED_AT,
+  legal: LEGAL_DOCUMENTS,
+  vercel,
+};
+const xml = renderSitemap(sitemapEntries(sources));
+const urlBlock = (path) => xml.split("<url>").find((block) => block.includes(`<loc>https://deployvera.com${path}</loc>`));
+
+test("Turkish legal dates become ISO dates; unknown formats get no lastmod", () => {
+  assert.equal(isoFromTurkishDate("15 Eylül 2026"), "2026-09-15");
+  assert.equal(isoFromTurkishDate("1 Ocak 2027"), "2027-01-01");
+  assert.equal(isoFromTurkishDate("Eylül 2026"), undefined);
+  assert.equal(isoFromTurkishDate("32 Eylül 2026"), undefined);
+});
+
+test("blog posts use their real updated date and never a guessed one", () => {
+  assert.match(urlBlock("/blog/post-a"), /<lastmod>2026-10-07<\/lastmod>/);
+  assert.doesNotMatch(urlBlock("/blog/post-b"), /lastmod/);
+  assert.doesNotMatch(urlBlock("/about"), /lastmod/);
+});
+
+test("every docs page is listed in both languages with lastmod = VERIFIED_AT and reciprocal hreflang", () => {
+  for (const { slug } of documentation.en) {
+    for (const lang of ["tr", "en"]) {
+      const block = urlBlock(`/docs/${lang}/${slug}`);
+      assert.ok(block, `${lang}/${slug} missing`);
+      assert.ok(block.includes(`<lastmod>${VERIFIED_AT}</lastmod>`));
+      assert.ok(block.includes(`hreflang="tr" href="https://deployvera.com/docs/tr/${slug}"`));
+      assert.ok(block.includes(`hreflang="en" href="https://deployvera.com/docs/en/${slug}"`));
+      assert.ok(block.includes(`hreflang="x-default" href="https://deployvera.com/docs/en/${slug}"`));
+    }
+  }
+});
+
+test("compose tool, docker hosting pair, legal documents and home alternates are present", () => {
+  assert.ok(urlBlock("/tools/compose-check"));
+  assert.match(urlBlock("/en/docker-hosting"), /hreflang="tr" href="https:\/\/deployvera.com\/tr\/docker-hosting"/);
+  assert.match(urlBlock("/tr/docker-hosting"), /hreflang="en" href="https:\/\/deployvera.com\/en\/docker-hosting"/);
+  for (const doc of LEGAL_DOCUMENTS) assert.ok(urlBlock(`/legal/${doc.slug}`), doc.slug);
+  assert.match(urlBlock("/tr"), /hreflang="x-default" href="https:\/\/deployvera.com\/"/);
+});
+
+test("unreviewed German and French Vercel pages are not listed or advertised; tr/en/zh are", () => {
+  assert.doesNotMatch(xml, /\/de\/vercel-alternative|\/fr\/vercel-alternative|hreflang="(de|fr)"/);
+  for (const path of ["/tr/vercel-alternatifi", "/vercel-alternative", "/zh/vercel-alternative"]) {
+    assert.match(urlBlock(path), /<lastmod>2026-10-07<\/lastmod>/);
+    assert.match(urlBlock(path), /hreflang="x-default"/);
+  }
+});
+
+test("changefreq and priority are not emitted and the document is well formed", () => {
+  assert.doesNotMatch(xml, /changefreq|priority/);
+  assert.equal((xml.match(/<url>/g) ?? []).length, (xml.match(/<\/url>/g) ?? []).length);
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+});

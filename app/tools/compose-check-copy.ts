@@ -93,7 +93,9 @@ interface PageCopy {
 
 export const pageCopy: Record<ComposeCopyLang, PageCopy> = {
   tr: {
+    metaTitle: "docker-compose.yml uyumluluk kontrolü — ücretsiz, tarayıcıda",
     metaDescription:
+      "docker-compose.yml yapıştırın: hangi servis uygulama, hangisi yönetilen veritabanı olur, neler taşınamaz? Ücretsiz; tarayıcıda çalışır, hiçbir şey yüklenmez.",
     eyebrow: "ÜCRETSİZ ARAÇ",
     title: "docker-compose.yml dosyanızı taşımadan önce kontrol edin.",
     lead: "Bir Compose dosyası yapıştırın; her servisin DeployVera'da nereye gittiğini görün: hangileri uygulama, hangileri yönetilen veritabanı olur, hangileri olduğu gibi taşınamaz ve nedeni. DeployVera Compose dosyalarını olduğu gibi çalıştırmaz; bu denetim, dosyanızı nasıl böleceğinizi gösterir.",
@@ -137,6 +139,7 @@ export const pageCopy: Record<ComposeCopyLang, PageCopy> = {
   },
   en: {
     metaDescription:
+      "Paste a docker-compose.yml to see how each service maps to DeployVera apps and managed databases, and what cannot move. Runs in-browser; nothing is uploaded.",
     eyebrow: "FREE TOOL",
     title: "Check your docker-compose.yml before you move it.",
     lead: "Paste a Compose file and see where each service goes on DeployVera: which parts become applications, which become managed databases, and which cannot be migrated as written, with the reason. DeployVera does not run Compose files as they are; this check shows how to split yours.",

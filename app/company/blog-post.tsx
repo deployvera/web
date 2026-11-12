@@ -2,6 +2,7 @@ import { brandAssets } from "../components/brand-assets";
 import type { Route } from "./+types/blog-post";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
+import { freePlanCopy } from "../data/free-plan";
 import { LOCALES } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";

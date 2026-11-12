@@ -2,6 +2,8 @@ import {useState} from 'react';
 import {Link} from 'react-router';
 import {ArrowRight,Check,Copy,FileText,Search} from 'lucide-react';
 import {LogoMark,LogoWordmark} from '../components/logo';
+import StructuredData from '../components/structured-data';
+import {ogTags} from '../i18n/meta';
 import type {Route} from './+types/documentation';
 import './documentation.css';
 
@@ -11,17 +13,34 @@ export function loader({params}:Route.LoaderArgs) {
  if(parts.length>(explicit?2:1)||!documentation[lang].some(page=>page.slug===slug))throw new Response('Not found',{status:404});
  return {lang,slug};
 }
+const DOCS_ORIGIN='https://deployvera.com';
+const docsPath=(lang:DocLanguage,slug:string)=>`/docs/${lang}/${slug}`;
 export function meta({loaderData:data}:Route.MetaArgs) {
  if(!data)return [{title:'Documentation — DeployVera'}];
  const page=documentation[data.lang].find(page=>page.slug===data.slug)!;
+ const path=docsPath(data.lang,data.slug);const title=`${page.title} — DeployVera Docs`;
+ return [
+  {title},{name:'description',content:page.summary},{tagName:'link',rel:'canonical',href:DOCS_ORIGIN+path},
+  ...ogTags({title,description:page.summary,path,lang:data.lang,type:'article'}),
+ ];
 }
+const COMPOSE_CHECK_PATH='/tools/compose-check';
 function Inline({text}:{text:string}) {
 }
 export default function Documentation({loaderData:{lang,slug}}:Route.ComponentProps) {
  const [query,setQuery]=useState('');const [copied,setCopied]=useState(false);const [copyError,setCopyError]=useState(false);
  const tr=lang==='tr';const pages=documentation[lang];const page=pages.find(item=>item.slug===slug)!;
  const needle=query.trim().toLocaleLowerCase(lang);const filtered=pages.filter(item=>(item.title+' '+item.summary+' '+item.sections.map(section=>section.title+' '+section.body.join(' ')).join(' ')).toLocaleLowerCase(lang).includes(needle));
+ const url=DOCS_ORIGIN+docsPath(lang,slug);
  return <div className="docs-shell">
+  <StructuredData value={{'@context':'https://schema.org','@graph':[
+   {'@type':'TechArticle',headline:page.title,description:page.summary,url,inLanguage:lang,dateModified:VERIFIED_AT,author:{'@type':'Person',name:'Yusuf Celal Çelik',url:'https://yusufcelalcelik.com'},publisher:{'@type':'Organization',name:'DeployVera',url:DOCS_ORIGIN},mainEntityOfPage:url},
+   {'@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'DeployVera',item:DOCS_ORIGIN+'/'},
+    {'@type':'ListItem',position:2,name:tr?'Dokümantasyon':'Documentation',item:`${DOCS_ORIGIN}/docs/${lang}/overview`},
+    {'@type':'ListItem',position:3,name:page.title,item:url},
+   ]},
+  ]}}/>
   <header className="docs-header"><a href="https://deployvera.com/" className="docs-brand"><LogoMark size={25}/><LogoWordmark className="text-xl"/></a><span className="docs-word">Docs</span><nav aria-label={tr?'Dokümantasyon araçları':'Documentation tools'}>
   </nav></header>
   <div className="docs-layout"><aside className="docs-sidebar" aria-label={tr?'Dokümantasyon bölümleri':'Documentation sections'}>

@@ -5,11 +5,13 @@ import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
 import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
+import { VERCEL_PAGE_MODIFIED, vercelAlternateTags } from "./vercel-alternates";
 
 const content = {
   tr: {
     eyebrow: "DeployVera PaaS · Vercel alternatifi",
     pricing: "Paketleri incele",
+    startFree: "Ücretsiz hesap oluştur",
     fitHeading: "Yönetilen Docker ne zaman uygun?",
     comparisonHeading: "DeployVera ve Vercel: hangi projeye hangisi uygun?",
     comparisonLead: "Bu tablo bir “her koşulda daha iyi” iddiası değildir. Özellikler ve fiyatlar değişebilir; karar vermeden önce Vercel’in güncel resmi kaynaklarını kontrol edin.",
@@ -25,10 +27,12 @@ const content = {
     limitsHeading: "DeployVera’nın henüz sunmadıkları",
     ctaHeading: "DeployVera’yı gerçek bir projede deneyin.",
     motto: "Gönder. Yayınla. Bitti.",
+    ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
     eyebrow: "DeployVera PaaS · Vercel alternative",
     pricing: "See DeployVera pricing",
+    startFree: "Create a free account",
     fitHeading: "When is managed Docker a good fit?",
     comparisonHeading: "DeployVera vs Vercel: which fits your project?",
     comparisonLead: "This is a fit comparison, not a claim that one platform is universally better. Capabilities and pricing can change; check Vercel’s current official sources before deciding.",
@@ -43,22 +47,27 @@ const content = {
     costLink: "Review live plans",
     limitsHeading: "What DeployVera does not promise",
     ctaHeading: "Try DeployVera on a real project.",
+    ctaButton: "Create a free account",
   },
  de: {
+    startFree: "Kostenloses Konto erstellen",
     fitHeading: "Wann ist verwaltetes Docker die richtige Wahl?",
     category: "Kategorie",
     rows: [
     ],
     sources: "Vercel-Quellen:", dockerSource: "Unterstützung von Dockerfiles", pricingSource: "Preisgestaltung", deploymentsSource: "Bereitstellungen",
     limitsHeading: "Was DeployVera nicht verspricht",
+    ctaButton: "Kostenloses Konto erstellen",
   },
  fr: {
+    startFree: "Créer un compte gratuit",
     fitHeading: "Quand choisir un hébergement Docker géré ?",
     category: "Catégorie",
     rows: [
     ],
     limitsHeading: "Ce que DeployVera ne promet pas",
     ctaHeading: "Essayez DeployVera sur un vrai projet.",
+    ctaButton: "Créer un compte gratuit",
   },
   zh: {
     title: "DeployVera：定价清晰的 PaaS 与 Vercel 替代方案",
@@ -66,6 +75,7 @@ const content = {
     eyebrow: "DeployVera PaaS · Vercel 替代方案",
     heading: "面向 Docker 应用、定价清晰的 Vercel 替代方案",
     pricing: "查看 DeployVera 套餐",
+    startFree: "创建免费账户",
     fitHeading: "何时适合使用托管 Docker？",
     comparisonHeading: "DeployVera 与 Vercel：哪种更适合你的项目？",
     comparisonLead: "此表用于比较适用场景，并不表示某个平台适合所有项目。功能和价格可能变化；决定前请查看 Vercel 的最新官方资料。",
@@ -79,6 +89,7 @@ const content = {
     costLink: "查看当前套餐",
     limitsHeading: "DeployVera 目前不承诺什么？",
     motto: "推送。部署。完成。",
+    ctaButton: "创建免费账户",
   },
 } as const;
 
@@ -131,6 +142,7 @@ export function meta({ matches }: Route.MetaArgs) {
   const { title, description } = content[lang];
   return [
     { title }, { name: "description", content: description }, canonicalTag("/vercel-alternative"),
+    ...vercelAlternateTags(),
     ...ogTags({ title, description, path: "/vercel-alternative", lang }),
   ];
 }
@@ -145,6 +157,7 @@ export function VercelAlternativePage() {
       <StructuredData value={{
         "@context": "https://schema.org",
         "@graph": [
+          { "@type": "WebPage", name: copy.title, url: `https://deployvera.com${pathname}`, description: copy.description, inLanguage: lang, dateModified: VERCEL_PAGE_MODIFIED, author: { "@type": "Person", name: "Yusuf Celal Çelik", url: "https://yusufcelalcelik.com" }, reviewedBy: { "@type": "Person", name: "Yusuf Celal Çelik" } },
           { "@type": "BreadcrumbList", itemListElement: [
             { "@type": "ListItem", position: 1, name: "DeployVera", item: "https://deployvera.com/" },
             { "@type": "ListItem", position: 2, name: copy.heading, item: `https://deployvera.com${pathname}` },

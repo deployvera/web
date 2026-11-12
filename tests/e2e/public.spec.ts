@@ -173,6 +173,7 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await mockCatalog(page);
   await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
   await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
+  await expect(page.getByText(/30 günlük pilot|ilk üç/i)).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
   await page.goto("/blog");
@@ -223,6 +224,16 @@ test("ana SEO arama niyetleri bağımsız ve indekslenebilir sayfalarda açılı
 test("hesap sayfaları arama motorlarına noindex bildirir", async ({ page }) => {
   await page.goto("/login");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});
+
+test("dil sinyali olmayan istemci (tarayıcı olmayan bot) İngilizce alır; tr başlığı veya çerez Türkçe korur", async ({ baseURL }) => {
+  // Node fetch: Playwright'in locale'ini eklemez, Accept-Language göndermez.
+  const html = async (headers: Record<string, string>) => (await fetch(new URL("/", baseURL!), { headers })).text();
+  const bare = await html({});
+  expect(bare).toMatch(/<html[^>]*\blang="en"/);
+  expect(await html({ "Accept-Language": "tr-TR,tr;q=0.9" })).toMatch(/<html[^>]*\blang="tr"/);
+  expect(await html({ Cookie: "deployvera_lang=tr" })).toMatch(/<html[^>]*\blang="tr"/);
+  expect(await html({ "Accept-Language": "ja" })).toMatch(/<html[^>]*\blang="tr"/);
 });
 
 test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi saklanır", async ({ browser }) => {
@@ -403,6 +414,7 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   );
 
   await page.goto("/docker");
+  await expect(page.getByRole("heading", { level: 1, name: "Docker hosting paketleri" })).toBeVisible();
   await expect(page.getByText("Ölçüsüz trafik*")).toBeVisible();
   await expect(page.getByText("%99,9 hedef uptime")).toBeVisible();
   await expect(page.getByRole("heading", { name: "14 gün ücretsiz dene" })).toHaveCount(0);

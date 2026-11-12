@@ -107,6 +107,7 @@ const footerColumns = (
   {
     title: "footer.colResources",
     links: [
+      { label: "footer.dockerHosting", to: lang === "tr" ? "/tr/docker-hosting" : "/en/docker-hosting" },
       {
         label: "footer.vercelAlternative",
         to:
@@ -120,6 +121,7 @@ const footerColumns = (
                   ? "/fr/vercel-alternative"
                   : "/vercel-alternative",
       },
+      { label: "footer.composeCheck", to: "/tools/compose-check" },
     ],
   },
   {

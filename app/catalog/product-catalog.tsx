@@ -2,6 +2,7 @@ import CurrencySelect from "../components/currency-select";
 import {currencyForLanguage,type BillingCurrency} from "../data/currency";
 import {FREE_PLAN_ID, freePlanCopy} from "../data/free-plan";
 import { useState } from "react";
+import { Check, Container, Cpu, Gauge, HardDrive, Network, Server } from "lucide-react";
 import type { Route } from "./+types/product-catalog";
 import PageShell from "../components/page-shell";
 import Reveal from "../components/reveal";
@@ -60,6 +61,9 @@ const copy = {
   fairUse: { tr: "* Ölçüsüz trafik adil kullanım ve altyapı güvenliği politikasına tabidir; sabit bir GB kotası uygulanmaz.", en: "* Unmetered traffic is subject to fair-use and infrastructure security policies; no fixed GB quota applies.",
  de: "* Unmetered Traffic unterliegt einer Fair-Use- und Infrastruktursicherheitspolitik; es gilt keine feste GB-Quote.",
  fr: "* Le trafic non mesuré est soumis à des politiques d'utilisation équitable et de sécurité de l'infrastructure; aucun quota fixe de GB ne s'applique.", zh: "* 不限流量受公平使用与基础设施安全政策约束，不设置固定 GB 配额。" },
+  dockerHeading: { tr: "Docker hosting paketleri", en: "Docker hosting plans",
+ de: "Docker-Hosting-Tarife",
+ fr: "Forfaits d’hébergement Docker", zh: "Docker 托管套餐" },
   choose: { tr: "Paketi seç", en: "Choose plan",
  de: "Tarif auswählen",
  fr: "Choisir une offre", zh: "选择套餐" },
@@ -104,12 +108,16 @@ export function meta({ params, matches }: Route.MetaArgs) {
   } : {
     tr: { title: `${fallbackName} Paketleri — DeployVera`, description: `DeployVera ${fallbackName} paketleri, güncel fiyatlar ve kaynak limitleri.` },
     en: { title: `${fallbackName} Plans — DeployVera`, description: `Current DeployVera ${fallbackName} plans, pricing and resource limits.` },
+ de: { title: `${fallbackName} Pläne — DeployVera`, description: `Aktuelle DeployVera-${fallbackName}-Pläne mit Preisen und Ressourcenlimits.` },
+ fr: { title: `Forfaits ${fallbackName} — DeployVera`, description: `Forfaits DeployVera ${fallbackName} : prix actuels et limites de ressources.` },
     zh: { title: `${fallbackName} 套餐 — DeployVera`, description: `DeployVera ${fallbackName} 套餐、最新价格与资源限制。` },
   };
   const entry = entries[lang];
   const path = `/${slug}`;
   return [
     { title: entry.title },
+    // Only /docker has real, orderable content; the other catalog slugs are thin placeholders.
+    ...(slug === "docker" ? [] : [{ name: "robots", content: "noindex, follow" }]),
     { name: "description", content: entry.description },
     canonicalTag(path),
     ...ogTags({ title: entry.title, description: entry.description, path, lang }),
@@ -159,6 +167,7 @@ export default function ProductCatalog() {
         <div className="relative mx-auto max-w-7xl px-5 py-20 text-center sm:px-6 sm:py-28">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent"><Icon size={26} /></span>
           <p className="mt-6 nv-mono font-medium text-accent">{pick(copy.eyebrow)}</p>
+          <h1 className="mx-auto mt-4 max-w-3xl text-5xl tracking-[-0.055em] text-fg sm:text-7xl">{categoryId === "container" ? pick(copy.dockerHeading) : pick(category.name)}</h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-fg-muted sm:text-lg">{pick(category.description)}</p>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-fg-subtle">{pick(copy.liveCatalog)}</p>
         </div>
@@ -185,6 +194,7 @@ export default function ProductCatalog() {
                 <p className="mt-2 text-xs leading-relaxed text-fg-subtle">{free ? freePlanCopy(lang).scope : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}</p>
                 {offerOpen && plan.active && !free && <p className="mt-3 rounded-xl border border-accent/20 bg-accent/5 p-3 text-xs leading-relaxed text-fg-muted">{period === "yearly" ? terms.directOfferAnnual(offerPercent, formatPrice(discounted.total, lang, plan.currency)) : terms.directOffer(offerPercent, formatPrice(discounted.monthly, lang, plan.currency))}</p>}
                 <ul className="mt-7 flex-1 space-y-3">{resources(plan, categoryId, pick, lang).map((item) => <li key={item} className="flex gap-2.5 text-sm text-fg-muted"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{item}</li>)}<li className="flex gap-2.5 text-sm text-fg-muted"><Network size={16} className="mt-0.5 shrink-0 text-accent" />{pick(copy.traffic)}</li><li className="flex gap-2.5 text-sm text-fg-muted"><Gauge size={16} className="mt-0.5 shrink-0 text-accent" />{pick(copy.uptime)}</li><li className="flex gap-2.5 text-sm text-fg-muted"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{pick(copy.support)}</li></ul>
+                {plan.active ? <Link viewTransition={!href.startsWith("/clientarea")} to={href} className={`mt-8 nv-btn ${popular ? "nv-btn-primary" : "nv-btn-ghost"}`}>{pick(copy.choose)}</Link> : <span className="nv-btn nv-btn-ghost mt-8 text-center text-fg-muted">{pick(copy.soon)}</span>}
               </article></Reveal>;
             })}
           </div>

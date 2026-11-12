@@ -71,3 +71,32 @@ export const offerCopy = (lang: Language) => copy[lang];
 export function founderDiscountTitle(lang: Language, percent: number) {
  return {tr:`Kurucu indirimi · %${percent}`,en:`Founder discount · ${percent}%`,de:`Gründerrabatt · ${percent}%`,fr:`Remise de lancement · ${percent} %`,zh:`创始优惠 · ${percent}%`}[lang];
 }
+
+/**
+ * Single source for the offer sentences that public pages repeat (docs, llms
+ */
+
+const platform = {
+  tr: {
+    sources: "GitHub ve GitLab depoları",
+    compose: "Docker Compose dosyaları olduğu gibi çalıştırılmaz; taşıma rehberi ve ücretsiz Compose denetimi ile uygulamalara ve veritabanlarına bölebilirsiniz.",
+  },
+  en: {
+    sources: "GitHub and GitLab repositories",
+    compose: "Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.",
+  },
+  de: {
+    sources: "GitHub- und GitLab-Repositories",
+    compose: "Docker-Compose-Dateien werden nicht unverändert ausgeführt; Migrationsleitfaden und kostenloser Compose-Check helfen beim Aufteilen in Anwendungen und Datenbanken.",
+  },
+  fr: {
+    sources: "Dépôts GitHub et GitLab",
+    compose: "Les fichiers Docker Compose ne sont pas exécutés tels quels ; le guide de migration et le contrôle Compose gratuit aident à les répartir en applications et bases de données.",
+  },
+  zh: {
+    sources: "GitHub 和 GitLab 仓库",
+    compose: "Docker Compose 文件不会原样运行；迁移指南和免费 Compose 检查可帮助您拆分为应用和数据库。",
+  },
+};
+
+export const platformOffer = (lang: Language) => platform[lang];

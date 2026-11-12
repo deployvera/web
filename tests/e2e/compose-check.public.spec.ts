@@ -107,3 +107,40 @@ test("the migration guide links to the tool in both languages", async ({ page })
   await page.goto("/docs/en/compose-migration");
   await expect(page.locator("main")).toContainText("/tools/compose-check");
 });
+
+test.describe("server-rendered explanation and structured data", () => {
+  const get = async (request: import("@playwright/test").APIRequestContext, lang: "tr" | "en") =>
+    (await request.get("/tools/compose-check", { headers: { Cookie: `deployvera_lang=${lang}` } })).text();
+
+  test("English HTML carries the explanation, FAQ and JSON-LD without JavaScript", async ({ request }) => {
+    const html = (await get(request, "en")).replaceAll("&#x27;", "'");
+    for (const text of ["What the check looks at", "Example input and result", "Why Compose is not run as it is", "Frequently asked questions", "Is my docker-compose.yml uploaded anywhere?", "privileged: true"]) {
+      expect(html, text).toContain(text);
+    }
+    for (const question of ["Will my docker-compose.yml run on DeployVera as written?", "Which databases become managed databases?", "What does a blocker mean?", "How many applications and databases can I run?"]) expect(html, question).toContain(question);
+    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+    const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "";
+    expect(description.length).toBeLessThanOrEqual(160);
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1].replaceAll("\\u003c", "<")));
+    const graph = ld.flatMap((item) => item["@graph"] ?? [item]);
+    const app = graph.find((item) => item["@type"] === "WebApplication");
+    expect(app).toMatchObject({ applicationCategory: "DeveloperApplication", isAccessibleForFree: true, offers: { price: "0" } });
+    expect(graph.find((item) => item["@type"] === "BreadcrumbList").itemListElement).toHaveLength(2);
+  });
+
+  test("Turkish HTML has the Turkish title, a description of at most 160 characters and Turkish sections", async ({ request }) => {
+    const html = await get(request, "tr");
+    expect(html).toContain("<title>docker-compose.yml uyumluluk kontrolü — ücretsiz, tarayıcıda</title>");
+    const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "";
+    expect(description.length).toBeGreaterThan(60);
+    expect(description.length).toBeLessThanOrEqual(160);
+    for (const text of ["Denetim nelere bakar?", "Örnek girdi ve sonuç", "Compose neden olduğu gibi çalıştırılmıyor?", "Sık sorulan sorular"]) expect(html, text).toContain(text);
+  });
+
+  test("the explanation links to the migration guide and the Docker hosting page", async ({ page, baseURL }) => {
+    await open(page, "en", baseURL!);
+    const explainer = page.getByTestId("compose-explainer");
+    await expect(explainer.getByRole("link", { name: "Compose migration guide" })).toHaveAttribute("href", "/docs/en/compose-migration");
+    await expect(explainer.getByRole("link", { name: "See Docker hosting plans" })).toHaveAttribute("href", "/en/docker-hosting");
+  });
+});

@@ -1,4 +1,17 @@
+import { BLOG_POSTS } from "../company/blog-posts";
+import { documentation, VERIFIED_AT } from "../docs/content";
+import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { NOINDEX, publicationFor } from "./publication.server";
+import { renderSitemap, sitemapEntries } from "./sitemap-data";
+
+const liveSitemap = renderSitemap(
+  sitemapEntries({
+    docs: documentation,
+    verifiedAt: VERIFIED_AT,
+    legal: LEGAL_DOCUMENTS,
+    vercel: { modified: VERCEL_PAGE_MODIFIED, alternates: VERCEL_ALTERNATES },
+  }),
+);
 
 export function loader({ request }: { request: Request }) {
   const hidden = publicationFor(new URL(request.url)).noindex;

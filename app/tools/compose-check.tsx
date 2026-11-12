@@ -7,6 +7,7 @@ import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 import { usePreferences } from "../i18n/context";
 import { analyzeCompose } from "./compose-analysis";
 import { EXAMPLE_COMPOSE, composeCopyLang, pageCopy } from "./compose-check-copy";
+import ComposeCheckExplainer from "./compose-check-explainer";
 import { IssueList, ServiceCard } from "./compose-results";
 import type { ComposeAnalysis } from "./compose-types";
 
@@ -15,6 +16,7 @@ const PATH = "/tools/compose-check";
 export function meta({ matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
   const t = pageCopy[composeCopyLang(lang)];
+  const title = t.metaTitle;
   return [{ title }, { name: "description", content: t.metaDescription }, canonicalTag(PATH), ...ogTags({ title, description: t.metaDescription, path: PATH, lang })];
 }
 
@@ -136,6 +138,8 @@ export default function ComposeCheckPage() {
               <div className="mt-7"><Link viewTransition to="/contact" className="nv-btn nv-btn-ghost">{t.contactCta}<ArrowRight size={16} /></Link></div>
             </article>
           </div>
+
+          <ComposeCheckExplainer lang={lang} />
         </div>
       </section>
     </PageShell>

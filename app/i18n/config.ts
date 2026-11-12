@@ -1,6 +1,13 @@
 export const LANGUAGES = ["tr", "en", "zh", "de", "fr"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "tr";
+/**
+ * Language for a request that carries no signal at all (no language cookie and
+ * no Accept-Language header): crawlers and link-preview fetchers. Deliberately
+ * English, unlike DEFAULT_LANGUAGE which still applies to browsers that send a
+ * header without a language we support.
+ */
+export const NO_SIGNAL_LANGUAGE: Language = "en";
 
 export const LANGUAGE_LABELS: Record<Language, { name: string; short: string }> = {
   tr: { name: "Türkçe", short: "TR" },
@@ -71,9 +78,15 @@ export function isTheme(value: unknown): value is Theme {
  * İlk ziyarette HTTP Accept-Language başlığından desteklediğimiz en uygun
  * dili seçer. Tam bölge kodu gerekmez: `en-GB` İngilizceye, `zh-TW` Çinceye
  * düşer. q=0 açıkça kabul edilmeyen dili, bozuk değerler de yok sayılır.
+ * Başlık hiç yoksa (tarayıcı olmayan istemci, tarayıcı/çerez sinyali yok)
+ * sonuç İngilizcedir; başlık var ama desteklenen dil içermiyorsa Türkçe.
  */
 export function languageFromAcceptLanguage(header: string | null | undefined): Language {
+  const entries = (header ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  // Missing, empty or wildcard-only ("*", what Node's fetch sends) headers name no language.
+  if (entries.every((entry) => entry.split(";")[0].trim() === "*")) return NO_SIGNAL_LANGUAGE;
 
+  const preferences = entries
     .map((entry, index) => {
       const [rawTag, ...parameters] = entry.trim().split(";");
       const qualityParameter = parameters.find((value) => value.trim().startsWith("q="));
