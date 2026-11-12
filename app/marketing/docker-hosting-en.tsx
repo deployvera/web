@@ -9,6 +9,7 @@ import type { PlanCatalog } from "../catalog/plan-catalog";
 import { softwareApplicationJsonLd } from "../catalog/plan-offers";
 import { loadPlanCatalog } from "../catalog/plans.server";
 import { formatPrice } from "../data/plans";
+import SetupPackages from "../components/setup-packages";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
 import RelatedLinks from "./related-links";
@@ -71,6 +72,7 @@ export default function DockerHostingEnglish() {
             <p className="mt-5 max-w-3xl leading-7 text-fg-muted">Prices and limits below come from the live public plan catalog.</p>
             <div className="mt-9 grid gap-4 md:grid-cols-3">
             </div>
+            <SetupPackages currency="USD" />
           </section>
           <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">
             <p className="mt-3 text-sm leading-7 text-fg-muted">{offer.sources} are supported. {offer.databases} can be added from the panel. {offer.backups} {offer.compose} Rollback covers only successful application versions whose images are kept on the server; databases and persistent files are not rolled back.</p>

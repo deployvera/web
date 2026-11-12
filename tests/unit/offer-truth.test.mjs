@@ -37,4 +37,8 @@ test("llms.txt repeats the shared English offer sentences and hard-codes no pric
   const en = platformOffer("en");
     assert.ok(llms.includes(en[key]), `llms-live.txt is missing the shared sentence: ${key}`);
   }
+  // Plan prices come from the live catalog; only the one-time setup-package section may carry amounts.
+  const withoutSetup = llms.replace(/## Setup packages[\s\S]*?(?=\n## )/, "");
+  assert.ok(withoutSetup.length < llms.length, "setup packages section missing from llms-live.txt");
+  assert.doesNotMatch(withoutSetup, /[$€₺]\s?\d|\d\s?(USD|EUR|TRY)\b/);
 });

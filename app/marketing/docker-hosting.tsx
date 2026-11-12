@@ -9,6 +9,7 @@ import type { PlanCatalog } from "../catalog/plan-catalog";
 import { softwareApplicationJsonLd } from "../catalog/plan-offers";
 import { loadPlanCatalog } from "../catalog/plans.server";
 import { formatPrice } from "../data/plans";
+import SetupPackages from "../components/setup-packages";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
 import RelatedLinks from "./related-links";
@@ -86,6 +87,7 @@ export default function DockerHostingLanding() {
             <div className="mt-8 grid gap-4 md:grid-cols-3">
             </div>
           )}
+          <SetupPackages currency="TRY" />
         </div>
 
         <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">

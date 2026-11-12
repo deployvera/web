@@ -19,6 +19,7 @@ import { formatPrice } from "../data/plans";
 import { useSessionHint } from "../api/auth";
 import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 import StructuredData from "../components/structured-data";
+import SetupPackages from "../components/setup-packages";
 
 type ProductSlug = "hosting" | "docker" | "vps" | "vds";
 type BillingPeriod = "monthly" | "yearly";
@@ -214,6 +215,7 @@ export default function ProductCatalog() {
         )}
         {state.data && <div className="mx-auto mt-6 max-w-6xl space-y-2 text-sm leading-relaxed text-fg-muted"><p>{terms.taxNote}</p>{offerOpen && <p>{terms.offerTerms}</p>}</div>}
         {state.data && state.data.plans.every((plan) => !plan.active) && <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-fg-muted">{pick(copy.unavailable)}</p>}
+        {categoryId === "container" && <SetupPackages currency={currency} />}
         <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-fg-subtle">{pick(copy.fairUse)}</p>
       </section>
     </PageShell>
