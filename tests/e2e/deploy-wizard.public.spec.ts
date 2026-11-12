@@ -268,3 +268,22 @@ test("step indicator exposes the current step and finished steps are keyboard op
   await page.keyboard.press("Enter");
   await expect(heading(page)).toHaveText("Projeniz nerede?");
 });
+
+test("while the repository is inspected an announced progress card is shown, then step 2 opens", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, { inspection: inspection(detection({ dockerfile: true, recommended: "dockerfile" })) });
+  // Slow the inspection down so the progress card is observable.
+  await page.route("**/deployments/inspect-repository", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.fallback();
+  });
+  await page.goto("/clientarea/deployments/new");
+  await page.locator("input[type=url]").fill(REPO);
+  await next(page).click();
+  const progress = page.locator("[data-inspection-progress]");
+  await expect(progress).toBeVisible();
+  await expect(progress).toHaveAttribute("role", "status");
+  await expect(progress).toContainText("Projeniz inceleniyor…");
+  await expect(progress.locator("[data-inspection-step]")).not.toBeEmpty();
+  await expect(heading(page)).toHaveText("Ayarlar");
+  await expect(progress).toHaveCount(0);
+});

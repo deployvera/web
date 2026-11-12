@@ -424,6 +424,11 @@ details.motion-details > summary svg { transition: rotate var(--dur-fast) var(--
 @keyframes skeleton-pulse { 50% { opacity: .55; } }
 [class*="animate-pulse"] { animation: skeleton-pulse 1.4s linear infinite; }
 
+/* Wizard inspection progress: indeterminate sweep bar; static half bar when motion is reduced. */
+@keyframes dw-sweep { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+.dw-sweep { width: 40%; animation: dw-sweep 1.5s cubic-bezier(.4, 0, .2, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .dw-sweep { animation: none; transform: translateX(75%); } }
+
 /* Public page transitions (View Transitions API; React Router `viewTransition` on public links, theme switch). */
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(2px); } }

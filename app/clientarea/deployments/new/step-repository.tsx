@@ -6,6 +6,7 @@ import { Field, inputClass } from "./form-field";
 import { SourcePanel } from "./source-panels";
 import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
+import { InspectionProgress } from "./inspection-progress";
 
 const tabClass = (active: boolean) =>
   `flex items-center gap-2 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${active ? "border-accent bg-accent/10 text-fg" : "border-panel-border text-panel-muted hover:bg-panel-hover"}`;
@@ -80,6 +81,8 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
       <SourcePanel form={form} />
 
       {formError && <p role="alert" className="text-sm text-danger"><ApiErrorText error={formError} /></p>}
+
+      {inspecting && <InspectionProgress />}
 
       <WizardNav
         hintId="repository-needed"
