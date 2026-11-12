@@ -7,6 +7,7 @@
 - [Technical documentation](https://deployvera.com/docs/en/overview): Hosting scope, managed databases, idle behaviour, persistence and backup limits.
 - [Deploying a plain HTML site](https://deployvera.com/docs/en/static-html): Publish an index.html site with no package.json or build step from a /public folder or a Dockerfile; the repository root is never served.
 - [Moving a Docker Compose project](https://deployvera.com/docs/en/compose-migration): How to split a Compose file into separate applications and managed databases.
+- [Compose compatibility check](https://deployvera.com/tools/compose-check): Free browser-only tool; paste a docker-compose.yml to see how each service maps to applications and managed databases and which parts cannot be migrated. Nothing is uploaded.
 
 ## Primary pages
 

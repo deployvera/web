@@ -308,6 +308,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "help",
           "title": "Birlikte uyarlayalım",
           "body": [
+            "Projenizi uyarlamak için destek bileti açın ya da iletişim sayfasından yazın; Compose dosyanızı ve depo bağlantınızı ekleyin. İlk kurulumda birlikte bakarız.",
+            "Dosyanızı taşımadan önce ücretsiz Compose uyumluluk denetimine (/tools/compose-check) yapıştırabilirsiniz. Denetim tarayıcınızda çalışır; hiçbir şey yüklenmez ya da saklanmaz."
           ]
         }
       ]
@@ -655,6 +657,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "help",
           "title": "Let's adapt it together",
           "body": [
+            "Open a support ticket or write through the contact page and attach your Compose file and repository link. We will go through the first setup together.",
+            "Before you move, you can paste your file into the free Compose compatibility check (/tools/compose-check). It runs in your browser; nothing is uploaded or stored."
           ]
         }
       ]

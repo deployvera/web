@@ -29,6 +29,7 @@
   route("help", "company/help.tsx"),
   route("status", "company/status.tsx"),
   route("security", "company/security.tsx"),
+  route("tools/compose-check", "tools/compose-check.tsx"),
 
   // Kimlik doğrulama
   route("login", "auth/login.tsx"),
