@@ -208,6 +208,7 @@ export type { ReauthIntent };
 
 export const syncAdminSecurityFromPeers = (waitMs = 180) => adminSecurity.syncFromPeers(waitMs);
 export const setAdminUnlock = (token: string | null, expiresInSeconds = 0) => adminSecurity.setUnlock(token, expiresInSeconds);
+export const subscribeAdminSecurity = (listener: Parameters<typeof adminSecurity.subscribe>[0]) => adminSecurity.subscribe(listener);
 export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemaining();
 /**
  * Reauth kilitten ayrı ve çok daha kısa ömürlüdür. Kalıcı depoya yazılmaz;

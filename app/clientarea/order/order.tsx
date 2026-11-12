@@ -27,6 +27,7 @@ import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { currencyForCountry, formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
+import { AdminUnlockHint } from "../admin-unlock-context";
 import { formatPlanCpu, formatPlanMemory, type Language } from "../../i18n/config";
 import { Card, PageHeader, AsyncSection } from "../ui";
 import { trackJourney, trackMarketingEvent } from "../../marketing/analytics";
@@ -401,6 +402,7 @@ function PaidOrder() {
       </div>
 
 
+      {error && <p className="text-sm text-danger">{t(error.key, error.vars)}<AdminUnlockHint errorKey={error.key} /></p>}
 
       <CurrencySelect value={currency ?? billingCurrency(state.data?.plans[0]?.currency)} onChange={setCurrency}/>
         {() => (

@@ -330,6 +330,15 @@ export const manageTr = {
   "ad.unlockLead":
     "Giriş yapmış olsanız da bu alan ayrıca kod ister. Kilit 30 dakika açık kalır.",
   "ad.unlock": "Kilidi aç",
+  "unl.action": "Yönetim kilidini aç",
+  "unl.title": "Yönetim kilidini aç",
+  "unl.lead": "Bu işlem için yönetim kilidi açık olmalı. Kodu girin, kaldığınız yerden devam edin. Kilit 30 dakika açık kalır.",
+  "unl.leadPassword": "Bu işlem için yönetim kilidi açık olmalı. Parolanızı girin, kaldığınız yerden devam edin. Kilit 30 dakika açık kalır.",
+  "unl.codeLabel": "Doğrulama kodu",
+  "unl.codeHint": "Authenticator uygulamasındaki 6 haneli kodu ya da bir kurtarma kodunu girin.",
+  "unl.checking": "Hesabınız kontrol ediliyor…",
+  "unl.openAdmin": "Admin panelini aç",
+  "unl.done": "Kilit açıldı, tekrar deneyin.",
   "ad.lock": "Kilitle",
   "rs.title": "Yeni şifre belirleyin",
   "rs.lead":
@@ -1265,6 +1274,15 @@ export const manageEn: ManageDict = {
   "ad.unlockLead":
     "Even signed in, this area asks for a code. The lock stays open for 30 minutes.",
   "ad.unlock": "Unlock",
+  "unl.action": "Unlock administration",
+  "unl.title": "Unlock administration",
+  "unl.lead": "This action needs the admin lock to be open. Enter the code and pick up where you left off. The lock stays open for 30 minutes.",
+  "unl.leadPassword": "This action needs the admin lock to be open. Enter your password and pick up where you left off. The lock stays open for 30 minutes.",
+  "unl.codeLabel": "Verification code",
+  "unl.codeHint": "Enter the 6-digit code from your authenticator app, or a recovery code.",
+  "unl.checking": "Checking your account…",
+  "unl.openAdmin": "Open the admin panel",
+  "unl.done": "Unlocked, please try again.",
   "ad.lock": "Lock",
   "rs.title": "Choose a new password",
   "rs.lead":
@@ -2184,6 +2202,15 @@ export const manageDe: ManageDict = {
   "ad.unlockLead":
     "Sogar angemeldet, fragt dieser Bereich nach einem Code. Das Schloss bleibt für 30 Minuten offen.",
   "ad.unlock": "Entsperren",
+  "unl.action": "Verwaltung entsperren",
+  "unl.title": "Verwaltung entsperren",
+  "unl.lead": "Für diese Aktion muss die Verwaltung entsperrt sein. Geben Sie den Code ein und machen Sie dort weiter, wo Sie waren. Die Sperre bleibt 30 Minuten geöffnet.",
+  "unl.leadPassword": "Für diese Aktion muss die Verwaltung entsperrt sein. Geben Sie Ihr Passwort ein und machen Sie dort weiter, wo Sie waren. Die Sperre bleibt 30 Minuten geöffnet.",
+  "unl.codeLabel": "Bestätigungscode",
+  "unl.codeHint": "Geben Sie den 6-stelligen Code Ihrer Authenticator-App oder einen Wiederherstellungscode ein.",
+  "unl.checking": "Ihr Konto wird geprüft…",
+  "unl.openAdmin": "Admin-Bereich öffnen",
+  "unl.done": "Entsperrt – bitte versuchen Sie es erneut.",
   "ad.lock": "Sperren",
   "rs.title": "Wählen Sie ein neues Passwort",
   "rs.lead":
@@ -2701,31 +2728,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "err.paymentNotConfigured":
-    "Der Zahlungsanbieter ist noch nicht eingerichtet. Bitte versuchen Sie es später noch einmal.",
-  "err.paymentsDisabled":
-    "Der Online-Zahlungsanbieter ist noch nicht zugelassen. Live-Gebühren sind noch nicht aktiviert.",
-  "err.paymentProfileIncomplete":
-    "Ihr Profil benötigt einen vollständigen Namen, Telefon, nationale ID und Adresse, bevor Sie bezahlen können.",
-  "err.agreementsRequired": "Akzeptieren Sie die Vereinbarungen und sofortige Erbringung von Dienstleistungen, bevor Sie die Zahlung fortsetzen.",
-  "err.adminUnlockRequired": "Entsperren Sie das Admin-Panel, bevor Sie Infrastrukturaktionen von einem Administrator-Konto verwenden.",
-  "err.authorizationUnavailable": "Die Autorisierung ist vorübergehend nicht verfügbar. Die Aktion wurde aus Sicherheitsgründen nicht gestartet.",
-  "err.purchaseProfileIncomplete":
-    "Ergänzen Sie Ihre erforderlichen Rechnungs- und Identitätsangaben vor der Bestellung.",
-  "pa.encryptionNotice":
-    "Telefon, Straßenadresse und Identitäts- oder Steuernummer werden mit AES-256-GCM verschlüsselt gespeichert. Mit * markierte Felder sind für eine kostenlose Pilot- oder kostenpflichtige Serviceanfrage erforderlich. Die Identitätsnummer wird nicht in normalen Panel-Antworten ausgegeben.",
-  "pa.nationalIdPurchaseHint":
-  "pa.identityDocumentHint": "Geben Sie einen Reisepass oder Steuer-ID für Rechnungsadressen außerhalb Türkiye.",
-  "err.planCurrencyUnavailable": "Die USD-Preise wurden für diesen Plan noch nicht konfiguriert.",
-  "err.paymentProviderError":
-    "Der Zahlungsanbieter ist momentan nicht erreichbar. Bitte versuchen Sie es in Kürze noch einmal.",
-  "auth.checkingSession": "Sitzung wird geprüft…",
-
-  "auth.optional": "fakultativ",
-  "auth.phone": "Telefon",
-  "auth.phoneHint": "Fügen Sie es hinzu und wir senden den Code per SMS.",
-  "auth.phoneError": "Die Telefonnummer muss mindestens 10 Stellen betragen.",
-  "auth.nationalId": "Nationale Kennziffer",
   "auth.nationalIdError": "Geben Sie eine gültige nationale ID ein.",
   "auth.identityDocument": "Reisepass / Steuer-Identifikationsnummer",
   "auth.identityDocumentError": "Das Identitätsdokument muss 4-30 Buchstaben oder Ziffern enthalten.",
@@ -3047,6 +3049,15 @@ export const manageFr: ManageDict = {
   "ad.unlockLead":
     "Même signé, cette zone demande un code. La serrure reste ouverte pendant 30 minutes.",
   "ad.unlock": "Déverrouillage",
+  "unl.action": "Déverrouiller l’administration",
+  "unl.title": "Déverrouiller l’administration",
+  "unl.lead": "Cette action nécessite que l’administration soit déverrouillée. Saisissez le code et reprenez là où vous étiez. Le déverrouillage dure 30 minutes.",
+  "unl.leadPassword": "Cette action nécessite que l’administration soit déverrouillée. Saisissez votre mot de passe et reprenez là où vous étiez. Le déverrouillage dure 30 minutes.",
+  "unl.codeLabel": "Code de vérification",
+  "unl.codeHint": "Saisissez le code à 6 chiffres de votre application d’authentification ou un code de récupération.",
+  "unl.checking": "Vérification de votre compte…",
+  "unl.openAdmin": "Ouvrir l’administration",
+  "unl.done": "Déverrouillé, veuillez réessayer.",
   "ad.lock": "Verrouillage",
   "rs.title": "Choisissez un nouveau mot de passe",
   "rs.lead":
@@ -3945,6 +3956,15 @@ export const manageZh: ManageDict = {
   "ad.unlockTitle": "管理区域锁",
   "ad.unlockLead": "即使已登录，此区域仍需验证码。解锁后保持 30 分钟。",
   "ad.unlock": "解锁",
+  "unl.action": "解锁管理",
+  "unl.title": "解锁管理",
+  "unl.lead": "此操作需要先解锁管理区域。输入验证码后即可继续刚才的操作。解锁状态保持 30 分钟。",
+  "unl.leadPassword": "此操作需要先解锁管理区域。输入密码后即可继续刚才的操作。解锁状态保持 30 分钟。",
+  "unl.codeLabel": "验证码",
+  "unl.codeHint": "请输入验证器应用中的 6 位验证码，或使用恢复码。",
+  "unl.checking": "正在检查您的账户…",
+  "unl.openAdmin": "打开管理面板",
+  "unl.done": "已解锁，请重试。",
   "ad.lock": "锁定",
   "rs.title": "设置新密码",
   "rs.lead": "该链接仅可使用一次。设置新密码后，所有设备上的登录状态都会退出。",

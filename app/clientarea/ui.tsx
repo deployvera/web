@@ -233,6 +233,7 @@ export function AsyncSection<T>({
   children,
   empty,
 }: {
+  state: { data: T | undefined; loading: boolean; error: { key: TranslationKey; vars?: Record<string, string | number> } | null; reload?: () => Promise<void> };
   children: (data: T) => ReactNode;
   /** Veri boş sayıldığında gösterilecek içerik; verilmezse `children` çağrılır. */
   empty?: { when: (data: T) => boolean; render: ReactNode };
@@ -244,6 +245,7 @@ export function AsyncSection<T>({
   if (state.error) {
     return (
       <Card className="p-10 text-center">
+        <p className="text-sm text-danger"><ApiErrorText error={state.error} onUnlocked={state.reload ? () => void state.reload?.() : undefined} /></p>
       </Card>
     );
   }

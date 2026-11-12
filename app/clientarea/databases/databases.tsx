@@ -20,6 +20,7 @@ import type { Route } from "./+types/databases";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
+import { AdminUnlockHint } from "../admin-unlock-context";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Card, MetricCard, PageHeader, SectionSkeleton } from "../ui";
 
@@ -153,6 +154,7 @@ export default function Databases() {
         </Card>
       )}
 
+      {(state.error || error) && <p className="rounded-xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">{t((error || state.error)!.key, (error || state.error)!.vars)}<AdminUnlockHint errorKey={(error || state.error)!.key} /></p>}
 
       <section className="space-y-4" data-tour="databases-list">
         {state.loading && !state.data && <SectionSkeleton rows={4} />}

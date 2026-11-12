@@ -58,6 +58,7 @@ const NAV_SECTIONS: Array<{
 
   const { t, pick } = usePreferences();
   const { user, logout } = useAuth();
+  const adminUnlock = useAdminUnlock();
 
   // API ad ve soyadı ayrı tutuyor; ikisi de boşsa e-postanın baş harfi kalsın.
   const displayName =
@@ -90,8 +91,25 @@ const NAV_SECTIONS: Array<{
       </nav>
 
         </div>
-          </span>
-          >
+        {user?.role === "admin" && (() => {
+          // Kilit kapalıyken pencere açılır (yönetim paneline gitmeden); açıkken
+          // doğrudan yönetim paneline bağlantı ve kalan süre görünür. Internal
+          // kipinde kilit yoktur, bağlantı her zaman çalışır.
+          if (!internalMode && unlockRemaining === 0 && adminUnlock?.canUnlock && !adminUnlock.unlocked) {
+            return (
+              <button
+                type="button"
+                data-admin-box="locked"
+                onClick={() => { void adminUnlock.requestUnlock().then((ok) => { if (ok) onNavigate?.(); }); }}
+              >
+              </button>
+            );
+          }
+          return (
+            <Link to="/tiramisu" data-admin-box="open" onClick={onNavigate} className={adminBoxClass}>
+            </Link>
+          );
+        })()}
       </div>
     </div>
   );
@@ -187,6 +205,8 @@ function ClientAreaChrome() {
 export default function ClientAreaLayout() {
   return (
     <RequireSession>
+      <AdminUnlockProvider>
+      </AdminUnlockProvider>
     </RequireSession>
   );
 }

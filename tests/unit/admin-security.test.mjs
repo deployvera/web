@@ -104,3 +104,42 @@ test('expired unlock is dropped locally without a broadcast', async () => {
   await flush();
   assert.equal(a.headerUnlock()?.token, 'token-fresh');
 });
+
+test('subscribers hear a local unlock, a peer unlock and a lock, but not a no-op', async () => {
+  const make = hub();
+  const a = tab(make);
+  const b = tab(make);
+  const events = [];
+  const stop = b.subscribe((event) => events.push(event));
+  a.setUnlock('token-a', 1800);
+  await flush();
+  assert.deepEqual(events, ['unlocked']);
+  b.rejectUnlock(undefined); // nothing sent, nothing changes
+  b.rejectUnlock('stale');
+  assert.deepEqual(events, ['unlocked']);
+  a.clear();
+  await flush();
+  assert.deepEqual(events, ['unlocked', 'locked']);
+  b.setUnlock('token-b', 1800);
+  assert.deepEqual(events, ['unlocked', 'locked', 'unlocked']);
+  stop();
+  b.clear();
+  assert.deepEqual(events, ['unlocked', 'locked', 'unlocked']);
+});
+
+test('a rejected unlock attempt never touches the unlock held by this or a sibling tab', async () => {
+  const make = hub();
+  const a = tab(make);
+  const b = tab(make);
+  a.setUnlock('token-a', 1800);
+  await flush();
+  const seen = [];
+  a.subscribe((event) => seen.push(event));
+  // A failed /admin/unlock call goes out without X-Admin-Unlock, so the client
+  // reports `undefined` as the sent token.
+  a.rejectUnlock(undefined);
+  await flush();
+  assert.deepEqual(seen, []);
+  assert.equal(a.hasUnlock(), true);
+  assert.equal(b.hasUnlock(), true);
+});

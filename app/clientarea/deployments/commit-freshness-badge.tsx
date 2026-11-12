@@ -5,6 +5,7 @@ import { useApi, usePolling } from "../../api/use-api";
 import { cachedRead } from "../../api/read-cache";
 import { usePreferences } from "../../i18n/context";
 import { GitSourceNotice } from "./git-source-notice";
+import { AdminUnlockAction, useAdminUnlock, useOnAdminUnlocked } from "../admin-unlock-context";
 
 import { REFRESH_EVENT, refreshCommitFreshness } from "./commit-freshness-refresh";
 
@@ -45,6 +46,10 @@ export function CommitFreshnessBadge({
   );
   usePolling(() => void state.refresh(), 180_000, enabled);
   const locked = state.error?.code === "ADMIN_UNLOCK_REQUIRED";
+  // Kilit bu pencereden ya da başka bir sekmeden açılınca okuma kendiliğinden
+  // yeniden denenir (salt okunur istek; zorla tazeler).
+  const unlockCtx = useAdminUnlock();
+  useOnAdminUnlocked(() => { forceRead.current = true; setRefreshVersion((value) => value + 1); }, locked);
   const recorded = deployment.latest_build?.status === "finished" && /^[a-f\d]{7,40}$/i.test(deployment.latest_build.commit ?? "") ? deployment.latest_build.commit : null;
   const deployed = state.data?.deployed ?? recorded;
   const result = state.error
@@ -126,6 +131,9 @@ export function CommitFreshnessBadge({
         className={active ? "motion-safe:animate-spin shrink-0" : "shrink-0"}
       />
       <span className="min-w-0">
+        {locked && unlockCtx?.canUnlock
+          ? <AdminUnlockAction className="block max-w-full text-left underline underline-offset-4">{label}</AdminUnlockAction>
+          : <span className="block truncate">{label}</span>}
         <GitSourceNotice
           deploymentId={deployment.id}
           sourceError={state.data?.sourceError}

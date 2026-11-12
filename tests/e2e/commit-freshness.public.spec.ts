@@ -120,6 +120,7 @@ test("client area distinguishes current, older, active and unverified commits", 
   await expect(card("unsupported").getByRole("link")).toHaveCount(0);
 
   const locked=page.locator('[data-commit-freshness="locked"]');await locked.scrollIntoViewIfNeeded();
+  await expect(locked.getByRole('button',{name:/yönetim kilidini aç/})).toBeVisible();await expect(locked.getByRole('link')).toHaveCount(0);await expect(locked).toContainText('1234567');
   await expect(page.locator('a a')).toHaveCount(0);
   const current = page.locator('[data-commit-freshness="current"]');
   for (let index=0;index<3;index++) {

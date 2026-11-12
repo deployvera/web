@@ -29,6 +29,9 @@ type AdminSecurityMessage =
       reauth: AdminGrant | null;
     };
 
+/** Kilidin durumu değişti: bu sekmede ya da bir kardeş sekmeden geldi. */
+export type AdminSecurityEvent = "unlocked" | "locked";
+
 export type ChannelLike = {
   onmessage: ((event: { data: unknown }) => void) | null;
   postMessage: (message: unknown) => void;
@@ -67,6 +70,17 @@ export function createAdminSecurity({
     return { grant: null, updatedAt: 0 };
   }
 
+  const listeners = new Set<(event: AdminSecurityEvent) => void>();
+  const emit = (event: AdminSecurityEvent) => {
+    for (const listener of [...listeners]) {
+      try {
+        listener(event);
+      } catch {
+        // Bir dinleyicinin hatası kilit durumunu bozmamalı.
+      }
+    }
+  };
+
   const stored = readStored();
   let unlock: AdminGrant | null = stored.grant;
   let reauth: AdminGrant | null = null;
@@ -104,9 +118,12 @@ export function createAdminSecurity({
       if (message.type !== "STATE") return;
 
       if (Number.isFinite(message.unlockUpdatedAt) && message.unlockUpdatedAt > unlockUpdatedAt) {
+        const previousToken = unlock?.token;
         unlockUpdatedAt = message.unlockUpdatedAt;
         unlock = validGrant(message.unlock);
         persistUnlock();
+        if (unlock && unlock.token !== previousToken) emit("unlocked");
+        else if (!unlock && previousToken) emit("locked");
       }
       if (Number.isFinite(message.reauthUpdatedAt) && message.reauthUpdatedAt > reauthUpdatedAt) {
         reauthUpdatedAt = message.reauthUpdatedAt;
@@ -141,6 +158,7 @@ export function createAdminSecurity({
     unlockUpdatedAt = bump(unlockUpdatedAt);
     persistUnlock();
     broadcast();
+    emit(token ? "unlocked" : "locked");
   };
 
   /**
@@ -157,7 +175,6 @@ export function createAdminSecurity({
     broadcast();
   };
 
-  const consumeReauth = (usedToken: string | undefined) => {
   };
 
   const hasValidReauth = (intent?: ReauthIntent) => {
@@ -165,6 +182,7 @@ export function createAdminSecurity({
 
   /** Bilinçli temizleme: çıkış, oturum kaybı, "şimdi kilitle". Tüm sekmelere yayılır. */
   const clear = () => {
+    const hadUnlock = unlock !== null;
     unlock = null;
     reauth = null;
     const clearedAt = Math.max(now(), unlockUpdatedAt + 1, reauthUpdatedAt + 1);
@@ -172,9 +190,19 @@ export function createAdminSecurity({
     reauthUpdatedAt = clearedAt;
     persistUnlock();
     broadcast();
+    if (hadUnlock) emit("locked");
+  };
+
+  /** Kilit durumu değişince haber verir (UI'nin yeniden denemesi için). Aboneliği döndürür. */
+  const subscribe = (listener: (event: AdminSecurityEvent) => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   };
 
   return {
+    subscribe,
     syncFromPeers,
     headerUnlock,
     hasUnlock: () => headerUnlock() !== null,

@@ -53,6 +53,7 @@ const copy = {
   const surface = dashboard
       </div>
       {selectedTab==="active"&&waiting.length>0&&<p className="px-4 pt-3 text-[11px] text-panel-muted">{admin?c.global:c.scope}</p>}
+        {state.error && <div role="alert" className="px-4 py-3 text-xs text-danger"><ApiErrorText error={state.error} onUnlocked={()=>void state.reload()}/></div>}
         <ul>{rows.map((deployment,index)=>{
           const working=attemptActive(deployment),cancelled=attemptCancelled(deployment),failed=attemptFailed(deployment);
           const position=waiting.findIndex(item=>item.id===deployment.id)+1;

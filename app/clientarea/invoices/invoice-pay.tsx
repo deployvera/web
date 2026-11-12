@@ -5,6 +5,7 @@ import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
+import { AdminUnlockHint } from "../admin-unlock-context";
 import { Card, AsyncSection } from "../ui";
 import { money } from "./format";
 import { trackJourney } from "../../marketing/analytics";
@@ -177,6 +178,7 @@ type PayFormProps = {
 
             {error && (
               <div className="space-y-2">
+                <p className="text-sm text-danger">{t(error.key, error.vars)}<AdminUnlockHint errorKey={error.key} /></p>
                 {error.key === "err.paymentProfileIncomplete" && (
                   <Link
                     to="/clientarea/profile"

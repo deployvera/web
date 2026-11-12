@@ -4,6 +4,7 @@ import type { Route } from "./+types/git-connections";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, databaseReauthIntent, type GitHubStatus, type GitLabStatus } from "../../api/client";
 import { apiMessage } from "../../api/errors";
+import { AdminUnlockHint } from "../admin-unlock-context";
 import { useApi } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { AsyncSection, Card, PageHeader } from "../ui";
@@ -23,6 +24,7 @@ function OAuthConnectionCard({
   status,
   busy,
   error,
+  errorKey,
   onConnect,
   onDisconnect,
 }: {
@@ -30,6 +32,7 @@ function OAuthConnectionCard({
   status: GitHubStatus | GitLabStatus;
   busy: boolean;
   error: string | null;
+  errorKey?: string | null;
   onConnect: () => void;
   onDisconnect: () => void;
 }) {
@@ -82,6 +85,7 @@ function OAuthConnectionCard({
             {pick({ tr: "GitHub depo erişimini yönet", en: "Manage GitHub repository access", zh: "管理 GitHub 仓库访问权限", de: "GitHub-Repositoryzugriff verwalten", fr: "Gérer l’accès aux dépôts GitHub" })}
           </a>
         )}
+        {error && <p role="alert" className="text-xs text-danger">{error}<AdminUnlockHint errorKey={errorKey ?? undefined} /></p>}
         <div className="flex flex-wrap gap-2">
           {!status.connected ? (
             <button type="button" disabled={!status.configured || busy} onClick={onConnect} className={`nv-btn ${provider === "github" ? "nv-btn-primary" : "nv-btn-ghost"} inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50`}>
@@ -111,8 +115,10 @@ export default function GitConnections() {
   const [giteaOAuthBusy, setGiteaOAuthBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState<OAuthProvider | null>(null);
   const [disconnectProvider, setDisconnectProvider] = useState<OAuthProvider | null>(null);
+  const [providerError, setProviderError] = useState<{ provider: OAuthProvider; message: string; key: string } | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<string | null>(null);
 
   // Sağlayıcıya yönlendirdikten sonra tarayıcının "geri" düğmesi sayfayı
   // bfcache'ten AYNI React durumuyla geri getirir; "Bağlanıyor…" düğmesi
@@ -132,6 +138,7 @@ export default function GitConnections() {
     if (!token.trim() || busy) return;
     setBusy(true);
     setError(null);
+    setErrorKey(null);
     setSaved(false);
     try {
       await api.giteaConnectWithToken(token.trim());
@@ -141,6 +148,7 @@ export default function GitConnections() {
     } catch (caught) {
       const message = apiMessage(caught);
       setError(t(message.key, message.vars));
+      setErrorKey(message.key);
     } finally {
       setBusy(false);
     }
@@ -154,6 +162,7 @@ export default function GitConnections() {
       window.location.assign(url);
     } catch (caught) {
       const message = apiMessage(caught);
+      setProviderError({ provider, message: t(message.key, message.vars), key: message.key });
       setOauthBusy(null);
     }
   };
@@ -165,12 +174,14 @@ export default function GitConnections() {
     if (legacy && !(gitea.legacyOAuthAvailable && (await confirmAction(t("dp.giteaLegacyOAuthConfirm"))))) return;
     setGiteaOAuthBusy(true);
     setError(null);
+    setErrorKey(null);
     try {
       const { url } = await api.giteaConnect(legacy);
       window.location.assign(url);
     } catch (caught) {
       const message = apiMessage(caught);
       setError(t(message.key, message.vars));
+      setErrorKey(message.key);
       setGiteaOAuthBusy(false);
     }
   };
@@ -195,10 +206,12 @@ export default function GitConnections() {
 
       <div className="space-y-4">
         <AsyncSection state={githubState}>
+          {(github) => <OAuthConnectionCard provider="github" status={github} busy={oauthBusy === "github"} error={providerError?.provider === "github" ? providerError.message : null} errorKey={providerError?.provider === "github" ? providerError.key : null} onConnect={() => void connectOAuth("github")} onDisconnect={async () => {
             if ((await confirmAction(t("dp.githubDisconnectConfirm")))) setDisconnectProvider("github");
           }} />}
         </AsyncSection>
         <AsyncSection state={gitlabState}>
+          {(gitlab) => <OAuthConnectionCard provider="gitlab" status={gitlab} busy={oauthBusy === "gitlab"} error={providerError?.provider === "gitlab" ? providerError.message : null} errorKey={providerError?.provider === "gitlab" ? providerError.key : null} onConnect={() => void connectOAuth("gitlab")} onDisconnect={async () => {
             if ((await confirmAction(t("dp.gitlabDisconnectConfirm")))) setDisconnectProvider("gitlab");
           }} />}
         </AsyncSection>
@@ -283,6 +296,7 @@ export default function GitConnections() {
                 <p className="text-xs leading-relaxed text-panel-muted">
                   {pick({ tr: "Gitea → Ayarlar → Uygulamalar bölümünden oluşturun. Depo listeleme ve klonlama için hesap/depo okuma izni yeterlidir; webhook için ayrıca depo yazma ve yönetici yetkisi gerekir.", en: "Create it in Gitea → Settings → Applications. Account/repository read access is enough to list and clone repositories; webhooks also need repository write and admin access.", zh: "在 Gitea → 设置 → 应用中创建。列出和克隆仓库需要帐户/仓库读取权限；Webhook 还需要仓库写入和管理员权限。", de: "Erstellen Sie ihn unter Gitea → Einstellungen → Anwendungen. Lesezugriff genügt zum Auflisten und Klonen; Webhooks benötigen zusätzlich Schreib- und Adminrechte.", fr: "Créez-le dans Gitea → Paramètres → Applications. La lecture suffit pour lister et cloner ; les webhooks nécessitent aussi l’écriture et les droits administrateur." })}
                 </p>
+                {error && <p role="alert" className="text-xs text-danger">{error}<AdminUnlockHint errorKey={errorKey ?? undefined} /></p>}
                 {saved && <p role="status" className="text-xs text-success">{pick({ tr: "Gitea hesabı bağlandı. Artık yeni dağıtım oluşturmadan depolarınızı kullanabilirsiniz.", en: "Gitea account connected. You can now use its repositories without creating a deployment.", zh: "Gitea 帐户已连接。现在无需创建部署即可使用其仓库。", de: "Gitea-Konto verbunden. Sie können die Repositorys jetzt ohne Bereitstellung verwenden.", fr: "Compte Gitea connecté. Vous pouvez utiliser ses dépôts sans créer de déploiement." })}</p>}
                 <button
                   type="submit"
