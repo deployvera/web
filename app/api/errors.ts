@@ -36,6 +36,14 @@ export function githubCallbackMessage(code: string | null): ApiMessage {
   }
 }
 
+/** API bekleme süresi gönderdiyse "yaklaşık N dakika sonra", göndermediyse eski genel mesaj. */
+export function githubRateLimitMessage(retryAfterSeconds?: number): ApiMessage {
+  if (typeof retryAfterSeconds !== "number" || !Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) {
+    return { key: "err.githubRateLimited" };
+  }
+  return { key: "err.githubRateLimitedRetry", vars: { minutes: Math.max(1, Math.ceil(retryAfterSeconds / 60)) } };
+}
+
 function errorCode(error: HostingApiError): string | undefined {
   if (error.code) return error.code;
   return GATEWAY_UNAVAILABLE_STATUSES.includes(error.httpStatus) ? SERVICE_UNAVAILABLE_CODE : undefined;
@@ -254,6 +262,7 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "GITHUB_INSTALLATION_UNSUPPORTED":
       return { key: "err.githubInstallationUnsupported" };
     case "GITHUB_RATE_LIMITED":
+      return githubRateLimitMessage(error.retryAfterSeconds);
     case "GITHUB_UNAVAILABLE":
       return { key: "err.githubUnavailable" };
     case "GITHUB_OAUTH_FAILED":

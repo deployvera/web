@@ -685,6 +685,8 @@ export const manageTr = {
     "GitHub'a şu an ulaşılamıyor. Birkaç dakika sonra tekrar deneyin.",
   "err.githubRateLimited":
     "GitHub şu an istek sınırına ulaştı. Birkaç dakika sonra tekrar deneyin.",
+  "err.githubRateLimitedRetry":
+    "GitHub şu an istek sınırına ulaştı. Yaklaşık {minutes} dakika sonra tekrar deneyin.",
   "err.githubOauthFailed":
     "GitHub bağlantısı tamamlanamadı. Lütfen tekrar deneyin.",
   "err.gitlabNotConfigured": "GitLab bağlantısı henüz sunucuda yapılandırılmadı.",
@@ -1624,6 +1626,8 @@ export const manageEn: ManageDict = {
     "GitHub is currently unreachable. Please try again in a few minutes.",
   "err.githubRateLimited":
     "GitHub has reached its request limit. Please try again in a few minutes.",
+  "err.githubRateLimitedRetry":
+    "GitHub has reached its request limit. Please try again in about {minutes} min.",
   "err.githubOauthFailed":
     "The GitHub connection could not be completed. Please try again.",
   "err.gitlabNotConfigured": "GitLab integration has not been configured on the server yet.",
@@ -2552,6 +2556,8 @@ export const manageDe: ManageDict = {
     "GitHub ist derzeit nicht erreichbar. Bitte versuchen Sie es in einigen Minuten erneut.",
   "err.githubRateLimited":
     "GitHub hat das Anfragelimit erreicht. Bitte versuchen Sie es in einigen Minuten erneut.",
+  "err.githubRateLimitedRetry":
+    "GitHub hat das Anfragelimit erreicht. Bitte versuchen Sie es in etwa {minutes} Min. erneut.",
   "err.githubOauthFailed":
     "Die GitHub-Verbindung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
   "err.gitlabNotConfigured": "Die GitLab-Integration wurde auf dem Server noch nicht konfiguriert.",
@@ -2728,9 +2734,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-  "auth.nationalIdError": "Geben Sie eine gültige nationale ID ein.",
-  "auth.identityDocument": "Reisepass / Steuer-Identifikationsnummer",
-  "auth.identityDocumentError": "Das Identitätsdokument muss 4-30 Buchstaben oder Ziffern enthalten.",
 };
 export const manageFr: ManageDict = {
   "pa.invalid": "Adaptez le nom et le mot de passe aux conditions indiquées.",
@@ -3399,6 +3402,8 @@ export const manageFr: ManageDict = {
     "GitHub est actuellement inaccessible. Veuillez réessayer dans quelques minutes.",
   "err.githubRateLimited":
     "GitHub a atteint sa limite de requêtes. Veuillez réessayer dans quelques minutes.",
+  "err.githubRateLimitedRetry":
+    "GitHub a atteint sa limite de requêtes. Veuillez réessayer dans environ {minutes} min.",
   "err.githubOauthFailed":
     "La connexion GitHub n'a pas pu être terminée. Veuillez réessayer.",
   "err.gitlabNotConfigured": "L'intégration GitLab n'a pas encore été configurée sur le serveur.",
@@ -4273,6 +4278,7 @@ export const manageZh: ManageDict = {
   "err.githubInstallationUnsupported": "此 GitHub 帐户尚未启用私有仓库部署。",
   "err.githubUnavailable": "暂时无法访问 GitHub，请几分钟后重试。",
   "err.githubRateLimited": "GitHub 当前已达到请求上限，请几分钟后重试。",
+  "err.githubRateLimitedRetry": "GitHub 当前已达到请求上限，请约 {minutes} 分钟后重试。",
   "err.githubOauthFailed": "暂时无法完成 GitHub 连接，请重试。",
   "err.gitlabNotConfigured": "服务器尚未配置 GitLab 集成。",
   "err.gitlabReconnect": "GitLab 连接已过期，请重新连接。",

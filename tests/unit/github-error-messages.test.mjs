@@ -9,6 +9,8 @@ const load = (path, patch = (text) => text) => {
   return import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 };
 const errors = await load("../../app/api/errors.ts", (text) => text
+  .replace('import { HostingApiError } from "./client";', 'export class HostingApiError extends Error { constructor(code, httpStatus, retryAfterSeconds) { super(); this.code = code; this.httpStatus = httpStatus; this.retryAfterSeconds = retryAfterSeconds; } }'));
+const { apiMessage, githubCallbackMessage, githubRateLimitMessage, HostingApiError } = errors;
 const manage = await load("../../app/i18n/translations-manage.ts");
 
 test("each GitHub failure class has its own message", () => {
@@ -43,4 +45,25 @@ test("GitHub messages exist in all five languages and an outage is not called an
   assert.equal(manage.manageTr["err.githubRateLimited"], "GitHub şu an istek sınırına ulaştı. Birkaç dakika sonra tekrar deneyin.");
   assert.equal(manage.manageTr["err.githubUnavailable"], "GitHub'a şu an ulaşılamıyor. Birkaç dakika sonra tekrar deneyin.");
   assert.equal(manage.manageTr["err.githubOauthFailed"], "GitHub bağlantısı tamamlanamadı. Lütfen tekrar deneyin.");
+});
+
+test("a rate-limit response with retryAfterSeconds shows the wait time; without it the old message stays", () => {
+  const withRetry = (seconds) => apiMessage(new HostingApiError("GITHUB_RATE_LIMITED", 429, seconds));
+  assert.deepEqual({ ...withRetry(720) }, { key: "err.githubRateLimitedRetry", vars: { minutes: 12 }, code: "GITHUB_RATE_LIMITED" });
+  assert.equal(withRetry(30).vars.minutes, 1, "under a minute rounds up to 1");
+  assert.equal(withRetry(3700).vars.minutes, 62);
+  for (const bad of [undefined, 0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(withRetry(bad).key, "err.githubRateLimited", String(bad));
+    assert.equal(withRetry(bad).vars, undefined);
+  }
+  assert.equal(githubRateLimitMessage().key, "err.githubRateLimited");
+  assert.equal(apiMessage(new HostingApiError("GITHUB_UNAVAILABLE", 502, 600)).key, "err.githubUnavailable");
+});
+
+test("the retry message exists in all five languages with the {minutes} placeholder", () => {
+  const dictionaries = { tr: manage.manageTr, en: manage.manageEn, de: manage.manageDe, fr: manage.manageFr, zh: manage.manageZh };
+  for (const [lang, dictionary] of Object.entries(dictionaries)) {
+    assert.match(dictionary["err.githubRateLimitedRetry"], /\{minutes\}/, lang);
+  }
+  assert.equal(manage.manageTr["err.githubRateLimitedRetry"].replace("{minutes}", "12"), "GitHub şu an istek sınırına ulaştı. Yaklaşık 12 dakika sonra tekrar deneyin.");
 });
