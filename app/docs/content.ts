@@ -1,6 +1,7 @@
 export type DocLanguage = "tr" | "en";
 export type DocSection = {id:string;title:string;body:string[];items?:string[];code?:string};
 export type DocPage = {slug:string;title:string;summary:string;sections:DocSection[]};
+export const VERIFIED_AT = "2026-11-12";
 export const documentation: Record<DocLanguage, DocPage[]> = {
   "tr": [
     {

@@ -4,6 +4,8 @@
 
 ## Technical documentation
 
+- [Technical documentation](https://deployvera.com/docs/en/overview): Hosting scope, managed databases, idle behaviour, persistence and backup limits.
+- [Moving a Docker Compose project](https://deployvera.com/docs/en/compose-migration): How to split a Compose file into separate applications and managed databases.
 
 ## Primary pages
 
