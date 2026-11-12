@@ -4,6 +4,7 @@ import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { STATIC_BUILD_PACKS, withStaticMode } from "./build-settings-static";
 import { SourceLocationFields } from "./source-location-fields";
 import { publishDirectoryProblem } from "./publish-directory";
 
@@ -28,6 +29,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
     phpVersion: ["auto", "8.2", "8.3", "8.4"].includes(state.data.phpVersion) ? state.data.phpVersion : "keep",
     pythonVersion: ["auto", "3.10", "3.11", "3.12", "3.13"].includes(state.data.pythonVersion) ? state.data.pythonVersion : "keep",
   }); }, [state.data]);
+  const staticSupported = settings ? (STATIC_BUILD_PACKS as readonly string[]).includes(settings.buildPack) : false;
   const blocked = disabled || busy || ["BUILDING", "STARTING"].includes(deployment.status);
   const save = async (redeploy: boolean) => {
     if (!settings) return;
@@ -59,13 +61,16 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
     </div>}
           <option value="auto">{t("bs.auto")}</option><option value="20">Node.js 20</option><option value="22">Node.js 22</option>{settings.nodeVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
+        <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.php")}<select aria-label={t("bs.php")} className={inputClass} disabled={blocked || settings.buildPack !== "nixpacks" || settings.isStatic} value={settings.phpVersion} onChange={e => setSettings({...settings,phpVersion:e.target.value})}>
           <option value="auto">{t("bs.auto")}</option>{["8.2","8.3","8.4"].map(value => <option key={value} value={value}>PHP {value}</option>)}{settings.phpVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
           <option value="auto">{t("bs.auto")}</option>{["3.10","3.11","3.12","3.13"].map(value => <option key={value} value={value}>Python {value}</option>)}{settings.pythonVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
       </div>
       <p className="text-xs leading-relaxed text-panel-muted">{t("bs.versionHint")}</p>
+      <label className="flex items-center gap-3 text-sm text-fg"><input type="checkbox" checked={settings.isStatic} disabled={blocked || !staticSupported} onChange={e => setSettings(withStaticMode(settings, e.target.checked))} />{t("dp.staticFrontend")}</label>
       <p className="text-xs leading-relaxed text-panel-muted">{t("dp.staticFrontendHint")}</p>
+      {!staticSupported && <p role="note" className="text-xs leading-relaxed text-warning">{pick({tr:"Statik site modu yalnız otomatik derlemede (Nixpacks) kullanılabilir. Bu uygulama şu an başka bir yöntemle derleniyor; statik dosyaları Dockerfile’ınızın kendisi sunmalıdır.",en:"Static site mode is only available with automatic builds (Nixpacks). This application is built another way, so your Dockerfile must serve the static files itself.",de:"Der statische Modus ist nur beim automatischen Build (Nixpacks) verfügbar. Diese Anwendung wird anders gebaut; Ihr Dockerfile muss die statischen Dateien selbst ausliefern.",fr:"Le mode site statique n’est disponible qu’avec la compilation automatique (Nixpacks). Cette application est compilée autrement ; votre Dockerfile doit servir lui-même les fichiers statiques.",zh:"静态站点模式仅适用于自动构建（Nixpacks）。此应用使用其他方式构建，需由您的 Dockerfile 自行提供静态文件。"})}</p>}
       {settings.isStatic && <p className="text-xs leading-relaxed text-warning">{t("dp.staticFrontendWarning")}</p>}
       {settings.isStatic && <label className="grid gap-1.5 text-xs text-panel-muted">{t("dp.publishDirectory")}<input aria-label={t("dp.publishDirectory")} required className={`${inputClass} font-mono`} disabled={blocked} value={settings.publishDirectory ?? "/dist"} onChange={e => setSettings({...settings,publishDirectory:e.target.value})} />{(() => { const problem = publishDirectoryProblem(settings.publishDirectory ?? ""); return problem ? <span role="alert" className="text-danger">{t(problem === "root" ? "dp.publishDirectoryRoot" : "err.publishDirectoryInvalid")}</span> : <span>{t("dp.publishDirectoryHint")}</span>; })()}</label>}
       <details className="rounded-xl border border-panel-border p-3"><summary className="cursor-pointer text-sm text-accent">{t("bs.commands")}</summary><p className="mt-3 text-xs leading-relaxed text-panel-muted">{t("bs.commandHint")}</p><div className="mt-3 space-y-3">{([['installCommand','bs.install'],['buildCommand','bs.build'],['startCommand','bs.start']] as const).map(([key,label]) => <label key={key} className="grid gap-1.5 text-xs text-panel-muted">{t(label)}<input aria-label={t(label)} className={`${inputClass} font-mono`} disabled={blocked} maxLength={2000} value={settings[key]} onChange={e => setSettings({...settings,[key]:e.target.value})} /></label>)}</div></details>
