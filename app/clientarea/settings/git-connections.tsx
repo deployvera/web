@@ -1,4 +1,5 @@
 import { confirmAction } from "../../components/confirmation-dialog";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Route } from "./+types/git-connections";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, databaseReauthIntent, type GitHubStatus, type GitLabStatus } from "../../api/client";
@@ -112,6 +113,19 @@ export default function GitConnections() {
   const [disconnectProvider, setDisconnectProvider] = useState<OAuthProvider | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Sağlayıcıya yönlendirdikten sonra tarayıcının "geri" düğmesi sayfayı
+  // bfcache'ten AYNI React durumuyla geri getirir; "Bağlanıyor…" düğmesi
+  // sonsuza dek devre dışı kalırdı.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setOauthBusy(null);
+      setGiteaOAuthBusy(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const connect = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -24,6 +24,7 @@ import type { LegalAcceptanceInput } from "../legal/consent";
  */
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
+import { adminSecurity, type ReauthIntent } from "./admin-security";
 import { publishDeploymentUpdates } from "./deployment-updates";
 import {
   adoptSession,
@@ -203,28 +204,18 @@ type RequestOptions = {
   idempotencyRetry?: number;
 };
 
+export type { ReauthIntent };
 
-
-
-
-
-
-
-
-
-
-};
-
-};
-
-};
-
-
-};
-
-};
-
-};
+export const syncAdminSecurityFromPeers = (waitMs = 180) => adminSecurity.syncFromPeers(waitMs);
+export const setAdminUnlock = (token: string | null, expiresInSeconds = 0) => adminSecurity.setUnlock(token, expiresInSeconds);
+export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemaining();
+/**
+ * Reauth kilitten ayrı ve çok daha kısa ömürlüdür. Kalıcı depoya yazılmaz;
+ * yalnız bellekte ve o anda açık aynı-origin sekmelerde yaşar.
+ */
+export const setAdminReauth = (token: string | null, expiresInSeconds = 0, intent?: ReauthIntent) =>
+  adminSecurity.setReauth(token, expiresInSeconds, intent);
+export const clearAdminSecurity = () => adminSecurity.clear();
 
 async function rawRequest<T>(
   path: string,
@@ -237,6 +228,7 @@ async function rawRequest<T>(
     auth = false,
   } = options;
   const token = auth ? getAccessToken() : null;
+  const unlock = options.unlock ? adminSecurity.headerUnlock() : null;
   const requestIntent = { method: method.toUpperCase(), path: path.split("?", 1)[0] };
   let response: Response;
 
@@ -261,6 +253,7 @@ async function rawRequest<T>(
       body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch (error) {
+    if (reauth?.intent) adminSecurity.consumeReauth(reauth.token);
     // Ağ/CORS hatası: API kapalı ya da erişilemiyor.
     throw new HostingApiError({
       httpStatus: 0,
@@ -271,6 +264,7 @@ async function rawRequest<T>(
 
   // Hedefe bağlı jeton sunucu tarafında ilk denemede tüketilir; yanıt başarılı
   // olmasa bile istemci tekrar kullanmaya çalışmamalı.
+  if (reauth?.intent) adminSecurity.consumeReauth(reauth.token);
 
   let payload: Record<string, unknown> = {};
   try {
@@ -280,9 +274,14 @@ async function rawRequest<T>(
   }
 
   if (!response.ok) {
+    // Yalnızca GÖNDERDİĞİMİZ jeton reddedildiyse temizle. Jeton hiç
+    // gönderilmediyse (bu sekmede kilit yok) kardeş sekmelerin kilidine
+    // dokunmak, "her yerde kilitlendi" hatasının kaynağıydı.
+    if (payload.code === "ADMIN_UNLOCK_REQUIRED") adminSecurity.rejectUnlock(unlock?.token);
     // Sunucu onayı reddettiyse (süresi dolmuş/geçersiz) bellekteki jetonu
     // da düşürüyoruz — aksi halde bir sonraki tıklama ölü jetonla aynı
     // hatayı sessizce tekrarlar, kullanıcı hep "başarısız" görür.
+    if (payload.code === "REAUTH_REQUIRED") adminSecurity.consumeReauth(reauth?.token);
 
     throw new HostingApiError({
       httpStatus: response.status,
@@ -325,9 +324,40 @@ export function onSessionLost(handler: SessionLostHandler | null) {
  */
 let refreshInFlight: Promise<boolean> | null = null;
 
+const REFRESH_LOCK_NAME = "deployvera-refresh-token";
+/** Başka bir sekme kilidi takılı tutarsa sonsuza dek beklemeyelim. */
+const REFRESH_LOCK_TIMEOUT_MS = 15_000;
+
+/**
+ * Refresh token çerezi tüm sekmelerde ortaktır ve her tazelemede döner.
+ * Tek-uçuş yalnızca bu sekmeyi korur; iki sekmenin aynı anda tazelemesi
+ * sunucuda "yeniden kullanım" şüphesine (ya da yarış penceresine) düşer.
+ * Web Locks ile tazelemeleri tarayıcı genelinde sıraya koyuyoruz: ikinci
+ * sekme, birincinin yeni çerezini görerek istek atar. API yoksa ya da kilit
+ * alınamazsa (zaman aşımı) eski davranışa dönülür — sunucu tarafında kısa
+ * bir yarış payı zaten var.
+ */
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks?.request) return task();
+  try {
+    return await locks.request(
+      REFRESH_LOCK_NAME,
+      { signal: AbortSignal.timeout(REFRESH_LOCK_TIMEOUT_MS) },
+      task,
+    );
+  } catch (error) {
+    // Yalnızca kilit ALMA zaman aşımında yedek yola geç; görevin kendi hatası yukarı çıkar.
+    if (error instanceof DOMException && (error.name === "AbortError" || error.name === "TimeoutError")) return task();
+    throw error;
+  }
+}
+
 async function performRefresh(): Promise<boolean> {
   try {
+    const response = await withRefreshLock(() => rawRequest<SessionResponse>("/refresh-token", {
       method: "POST",
+    }));
     adoptSession(
       response.user,
       response.token,
@@ -412,6 +442,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 async function requestBlob(path: string, options: { unlock?: boolean; retry?: boolean } = {}): Promise<Blob> {
   if (!getAccessToken()) await ensureAccessToken();
+  const unlock = options.unlock ? adminSecurity.headerUnlock() : null;
   const response = await fetch(`${BASE_URL}${path}`, {
     credentials: "include",
     headers: {
@@ -1313,8 +1344,41 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
+export type AdminCustomerWorkspace = {
+  user: AdminUserDetail;
+  services: AdminService[];
+  deployments: AdminDeployment[];
+  invoices: AdminInvoice[];
+  payments: AdminPayment[];
+  payment_attempts: AdminPaymentAttempt[];
+  logins: AdminLoginEvent[];
+  tickets: AdminCustomerTicket[];
 };
 
+export type PlanUpdateInput = {
+  monthlyPrice: number;
+  yearlyPrice: number;
+  monthlyPriceEur?: number | null;
+  yearlyPriceEur?: number | null;
+  monthlyPriceUsd: number;
+  yearlyPriceUsd: number;
+  active: boolean;
+  cpuLimit?: number | null;
+  memoryMb?: number | null;
+  diskGb?: number | null;
+  appQuota?: number | null;
+};
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  surname: string | null;
+  role: string;
+  status: string;
+  email_verified: boolean;
+  phone_verified: boolean;
+  created_at: string;
   service_count: string;
   github_login: string | null;
 };

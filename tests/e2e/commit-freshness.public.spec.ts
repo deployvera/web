@@ -122,7 +122,11 @@ test("client area distinguishes current, older, active and unverified commits", 
     await current.scrollIntoViewIfNeeded();
   }
   expect(requests.get('/api/deployments/current/commit-status')).toBe(1);
+  // The installed fake clock also runs in real time, so leave ~10s of slack
+  // before the 180s poll instead of 1s (the old margin made this flaky under load).
+  await page.clock.fastForward(165_000);
   expect(requests.get('/api/deployments/current/commit-status')).toBe(1);
+  await page.clock.fastForward(16_000);
   await expect.poll(()=>requests.get('/api/deployments/current/commit-status')).toBe(2);
   await page.getByRole('button',{name:'Yenile',exact:true}).first().click();
   await expect.poll(()=>forced.includes('/api/deployments/current/commit-status')).toBe(true);
