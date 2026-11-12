@@ -3,11 +3,15 @@ import {currencyForLanguage,type BillingCurrency} from "../data/currency";
 import {FREE_PLAN_ID, freePlanCopy} from "../data/free-plan";
 import { useState } from "react";
 import { Check, Container, Cpu, Gauge, HardDrive, Network, Server } from "lucide-react";
+import { Link, useLoaderData, useParams } from "react-router";
 import type { Route } from "./+types/product-catalog";
 import PageShell from "../components/page-shell";
 import Reveal from "../components/reveal";
 import { api, type ApiPlan } from "../api/client";
 import { useApi } from "../api/use-api";
+import { initialCatalog, type SsrPlanData } from "./plan-catalog";
+import { softwareApplicationJsonLd } from "./plan-offers";
+import { loadPlanCatalogForRequest } from "./plans.server";
 import { usePreferences } from "../i18n/context";
 import { formatPlanCpu, formatPlanMemory, type Language } from "../i18n/config";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "../data/products";
@@ -95,9 +99,12 @@ function validProduct(value: string | undefined): value is ProductSlug {
   return Boolean(value && value in CATEGORY_BY_SLUG);
 }
 
+export async function loader({ params, request }: Route.LoaderArgs): Promise<SsrPlanData> {
   if (!validProduct(params.product)) {
     throw new Response("Sayfa bulunamadı", { status: 404 });
   }
+  // Kartlar ve Offer verisi ilk HTML'de de görünsün; istemci aynı isteği yine yapıp tazeler.
+  return loadPlanCatalogForRequest(request, { category: CATEGORY_BY_SLUG[params.product], includeUnavailable: true });
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -142,9 +149,11 @@ export default function ProductCatalog() {
   const categoryId = productValid ? CATEGORY_BY_SLUG[product] : "container";
   const category = PRODUCT_CATEGORIES.find((item) => item.id === categoryId) as ProductCategory;
   const Icon = ICON_BY_CATEGORY[categoryId as keyof typeof ICON_BY_CATEGORY];
+  const ssrPlans = useLoaderData() as SsrPlanData | null | undefined;
   const state = useApi(
     () => api.plans({ category: categoryId, includeUnavailable: true, currency }),
     [categoryId, lang, currency],
+    { initialData: initialCatalog(ssrPlans, currency), keepDataOnError: true },
   );
   const offer = state.data?.founderOffer;
   const terms = offerCopy(lang);
@@ -159,8 +168,12 @@ export default function ProductCatalog() {
   return (
     <PageShell>
       {categoryId === "container" && activePlans.length > 0 && (
+        <StructuredData value={softwareApplicationJsonLd({
           name: "DeployVera PaaS",
           url: "https://deployvera.com/docker",
+          plans: activePlans,
+          lang,
+        })} />
       )}
       <section className="relative overflow-hidden border-b border-line bg-bg-2">
         <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-accent/15 blur-[110px]" />

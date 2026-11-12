@@ -1,9 +1,13 @@
 import { Check, Container, GitBranch, ListChecks, ScrollText, TriangleAlert } from "lucide-react";
+import { Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/docker-hosting";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
 import { api } from "../api/client";
 import { useApi } from "../api/use-api";
+import type { PlanCatalog } from "../catalog/plan-catalog";
+import { softwareApplicationJsonLd } from "../catalog/plan-offers";
+import { loadPlanCatalog } from "../catalog/plans.server";
 import { formatPrice } from "../data/plans";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
@@ -23,11 +27,21 @@ export function meta(_: Route.MetaArgs) {
   ];
 }
 
+// Sayfanın TL fiyatları: sunucu (loader) ve istemci aynı sorguyu kullanır.
+const PLAN_QUERY = { category: "container" } as const;
+
+export async function loader(_: Route.LoaderArgs) {
+  return { catalog: await loadPlanCatalog(PLAN_QUERY) };
+}
+
 export default function DockerHostingLanding() {
+  const ssr = useLoaderData() as { catalog: PlanCatalog | null } | undefined;
+  const catalog = useApi(() => api.plans(PLAN_QUERY), [], { initialData: ssr?.catalog, keepDataOnError: true });
   const plans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
 
   return (
     <PageShell>
+      <StructuredData value={softwareApplicationJsonLd({ name: "DeployVera PaaS", url: `https://deployvera.com${path}`, description, plans, lang: "tr" })} />
 
       <section className="border-b border-line bg-bg-2">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.05fr_.95fr] lg:items-center">

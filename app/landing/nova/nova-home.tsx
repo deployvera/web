@@ -1,3 +1,4 @@
+import { Link, useLoaderData } from "react-router";
 import CurrencySelect from "../../components/currency-select";
 import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
 import { freePlanCopy } from "../../data/free-plan";
@@ -7,6 +8,7 @@ import { usePreferences } from "../../i18n/context";
 import { useSessionHint } from "../../api/auth";
 import { api } from "../../api/client";
 import { useApi } from "../../api/use-api";
+import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
 
 
@@ -18,6 +20,12 @@ export default function NovaHome() {
   const session = useSessionHint();
   const root = useRef<HTMLElement>(null);
   const [currency, setCurrency] = useState<BillingCurrency>(currencyForLanguage(lang));
+  // Sunucuda yüklenen katalog kartları ilk HTML'de çizer; istemci yine tazeler.
+  const ssrPlans = useLoaderData() as SsrPlanData | null | undefined;
+  const plans = useApi(() => api.plans({ category: "container", currency }), [currency], {
+    initialData: initialCatalog(ssrPlans, currency),
+    keepDataOnError: true,
+  });
   const terms = offerCopy(lang);
   const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
 

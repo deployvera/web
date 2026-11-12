@@ -16,6 +16,7 @@ import {
 import type { Route } from "./+types/root";
 import appStyles from "./app.css?inline";
 import { dictionaryFor } from "./i18n/dictionary.server";
+import { languageForRequest } from "./i18n/request-language.server";
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,
@@ -86,6 +87,8 @@ export function loader({ request }: Route.LoaderArgs) {
     throw redirect(`/login?next=${encodeURIComponent(next)}`);
   }
 
+  // Dil önekli pazarlama adresleri sabit dilde render edilir; karar sayfa loader'larıyla ortak.
+  const lang = languageForRequest(request);
   return {
     lang,
     dictionary: dictionaryFor(lang),

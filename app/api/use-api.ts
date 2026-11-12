@@ -25,10 +25,26 @@ type State<T> = {
 export function useApi<T>(
   fetcher: () => Promise<T>,
   deps: React.DependencyList = [],
+  options: {
+    showUnauthorizedError?: boolean;
+    /**
+     * Sunucuda (loader) önceden yüklenmiş veri. İlk render'da kartlar bununla
+     * çizilir (SSR HTML + sıçramasız hydration); yükleme yine de çalışır ve
+     * güncel veriyle değiştirir. Yalnızca ilk render'da okunur.
+     */
+    initialData?: T | null;
+    /** true ise yenileme hata verince eldeki (örn. sunucudan gelen) veri ekrandan silinmez. */
+    keepDataOnError?: boolean;
+  } = {},
 ): State<T> & { reload: () => Promise<void>; refresh: () => Promise<void>; setData: (value: T) => void } {
   const showUnauthorizedError = options.showUnauthorizedError ?? false;
+  const keepDataOnError = options.keepDataOnError ?? false;
+  const [state, setState] = useState<State<T>>(() => ({
+    data: options.initialData ?? undefined,
+    loading: options.initialData == null,
     error: null,
     lastLoadedAt: null,
+  }));
 
   const alive = useRef(true);
   const requestVersion = useRef(0);
@@ -54,8 +70,16 @@ export function useApi<T>(
       const sessionLost =
         caught instanceof HostingApiError && (caught.httpStatus === 401 || caught.code === "NO_SESSION");
       if (alive.current && version === requestVersion.current) {
+          ? { ...current, loading: false, error: null }
+          : {
+            data: undefined,
+            loading: false,
+            error: sessionLost && !showUnauthorizedError ? null : apiMessage(caught),
+            lastLoadedAt: null,
+          });
       }
     }
+  }, [run, showUnauthorizedError, keepDataOnError]);
 
   useEffect(() => {
   }, [load]);

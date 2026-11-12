@@ -1,0 +1,30 @@
+import {
+  isLanguage,
+  languageFromAcceptLanguage,
+  LANGUAGE_COOKIE,
+  readCookie,
+  type Language,
+} from "./config";
+
+/**
+ * Dil önekli pazarlama adresleri ve `/vercel-alternative` sabit bir dilde
+ * render edilir; düz "/" ziyaretçinin çerez/Accept-Language değerine göre
+ * seçer. `root.tsx` loader'ı ve sayfa loader'ları aynı kararı verir ki
+ * sunucuda yüklenen veri (ör. para birimi) sayfanın diliyle uyuşsun.
+ */
+export function routeLanguageForPath(pathname: string): Language | null {
+  if (pathname === "/docs/en" || pathname.startsWith("/docs/en/")) return "en";
+  if (pathname === "/docs/tr" || pathname.startsWith("/docs/tr/")) return "tr";
+  if (pathname === "/tr" || pathname.startsWith("/tr/")) return "tr";
+  if (pathname === "/zh" || pathname.startsWith("/zh/")) return "zh";
+  if (pathname === "/de" || pathname.startsWith("/de/")) return "de";
+  if (pathname === "/fr" || pathname.startsWith("/fr/")) return "fr";
+  return null;
+}
+
+export function languageForRequest(request: Request): Language {
+  const routeLanguage = routeLanguageForPath(new URL(request.url).pathname);
+  if (routeLanguage) return routeLanguage;
+  const rawLang = readCookie(request.headers.get("Cookie"), LANGUAGE_COOKIE);
+  return isLanguage(rawLang) ? rawLang : languageFromAcceptLanguage(request.headers.get("Accept-Language"));
+}
