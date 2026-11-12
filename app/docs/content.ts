@@ -1,7 +1,9 @@
 export type DocLanguage = "tr" | "en";
 export type DocSection = {id:string;title:string;body:string[];items?:string[];code?:string};
 export type DocPage = {slug:string;title:string;summary:string;sections:DocSection[]};
+/** Single "last reviewed" date: docs, comparison pages, JSON-LD dateModified, sitemap lastmod. Bump only after re-checking the content. */
 export const VERIFIED_AT = "2026-11-12";
+export const MARKETING_REVIEWED_AT = VERIFIED_AT;
 export const documentation: Record<DocLanguage, DocPage[]> = {
   "tr": [
     {

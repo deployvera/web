@@ -31,6 +31,15 @@
 - Containers run continuously; there is no automatic idle sleep.
 - DeployVera and Vercel use different runtime models; suitability depends on the application.
 
+## When DeployVera fits and when another platform fits
+
+Last reviewed: 2026-11-12. Descriptive summary; the live pages and catalog above are the current source.
+
+- Fits: Dockerfile-based APIs, websites and workers that run continuously with no idle sleep or scale to zero.
+- Another platform may fit better: applications built around a framework-specific platform runtime, serverless or edge functions, a global CDN, or preview deployments in a large team workflow.
+- Compared with Vercel (sources retrieved 2026-11-12): Vercel's Docker container runtime and Daemons are in beta; HTTP container apps scale to zero when idle; the Hobby plan is limited to non-commercial personal use ([Vercel Docker guide](https://vercel.com/kb/guide/docker), last updated 2026-11-01; [Hobby plan](https://vercel.com/docs/plans/hobby)). DeployVera runs containers continuously and uses flat monthly plans.
+- Structured version: `bestFor`, `notBestFor` and `comparedTo` in [platform.json](https://deployvera.com/docs/platform.json).
+
 ## Crawling
 
 - Public product, company, legal and guide pages may be indexed. The German and French Vercel comparison pages are noindex until a native speaker has reviewed them.

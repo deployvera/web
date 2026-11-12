@@ -1,9 +1,14 @@
 import { VERIFIED_AT } from './content';
+import { bestFor, comparedTo, notBestFor } from './comparisons';
 export const platformFacts = {
   schemaVersion: 1,
   reviewedAt: VERIFIED_AT,
+  dateModified: VERIFIED_AT,
   documentation: 'https://deployvera.com/docs',
   catalog: 'https://api.deployvera.com/api/plans',
+  bestFor,
+  notBestFor,
+  comparedTo,
   runtime: { kind:'docker-containers', automaticIdleSleep:false, scaleToZero:false },
   billing: {
     apiHosting:'Uses one application slot and the service resource pool; no separate API-hosting product.',

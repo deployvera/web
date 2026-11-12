@@ -9,4 +9,129 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /api/
 
+# AI search and user-requested fetch agents
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+# AI training crawlers (public marketing and documentation content only)
+
+User-agent: GPTBot
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+Disallow: /clientarea/
+Disallow: /tiramisu/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /api/
+
 Sitemap: https://deployvera.com/sitemap.xml
