@@ -2114,6 +2114,8 @@ export const api = {
     request<{ status: string; recipients: number }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
   adminCancelNewsletterCampaign: (id: string) =>
     request<{ status: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  confirmNewsletter: (email: string, token: string) =>
+    request<{ status: string }>("/newsletter/confirm", { method: "POST", body: { email, token } }),
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 

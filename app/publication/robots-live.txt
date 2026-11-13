@@ -7,6 +7,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 # AI search and user-requested fetch agents
@@ -20,6 +21,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: ChatGPT-User
@@ -31,6 +33,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: Claude-User
@@ -42,6 +45,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: Claude-SearchBot
@@ -53,6 +57,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: PerplexityBot
@@ -64,6 +69,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: Perplexity-User
@@ -75,6 +81,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 # AI training crawlers (public marketing and documentation content only)
@@ -88,6 +95,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: ClaudeBot
@@ -99,6 +107,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: Google-Extended
@@ -110,6 +119,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: Applebot-Extended
@@ -121,6 +131,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 User-agent: CCBot
@@ -132,6 +143,7 @@ Disallow: /register
 Disallow: /verify-otp
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /newsletter/confirm
 Disallow: /api/
 
 Sitemap: https://deployvera.com/sitemap.xml

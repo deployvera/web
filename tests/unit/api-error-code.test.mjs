@@ -30,3 +30,7 @@ test("account reauthentication uses the shared support-code renderer", () => {
   assert.match(dialog, /<ApiErrorText error=\{error\}/);
   assert.doesNotMatch(dialog, /t\(error\.key, error\.vars\)/);
 });
+
+test("unreachable email domain maps to its own message", () => {
+  assert.deepEqual(apiMessage(new HostingApiError("EMAIL_DOMAIN_UNREACHABLE")), { key: "err.emailDomainUnreachable", code: "EMAIL_DOMAIN_UNREACHABLE" });
+});

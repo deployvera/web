@@ -7,11 +7,14 @@ import type { Language } from "../i18n/config";
 import type { TranslationKey } from "../i18n/translations";
 import FooterWordmark from "./footer-wordmark";
 import "./site-footer.css";
+import { api, HostingApiError } from "../api/client";
 
 const NEWSLETTER_COPY = {
   tr: {
     button: "Abone ol",
     pending: "Kaydediliyor…",
+    success: "Onay e-postası gönderdik; bağlantıya tıklayınca abonelik başlar.",
+    unreachable: "Bu e-posta adresine posta gönderilemiyor.",
     invalid: "Geçerli bir e-posta adresi girin.",
     failed: "Şu anda kaydedemedik. Lütfen tekrar deneyin.",
     privacy: "Abone olarak Gizlilik Politikası'nı kabul edersiniz.",
@@ -19,6 +22,8 @@ const NEWSLETTER_COPY = {
   en: {
     button: "Subscribe",
     pending: "Saving…",
+    success: "We sent a confirmation email; your subscription starts when you click the link.",
+    unreachable: "We can't deliver email to this address.",
     invalid: "Enter a valid email address.",
     failed: "We could not subscribe you right now. Please try again.",
     privacy: "By subscribing, you agree to the Privacy Policy.",
@@ -26,6 +31,8 @@ const NEWSLETTER_COPY = {
   de: {
     button: "Abonnieren",
     pending: "Wird gespeichert…",
+    success: "Wir haben eine Bestätigungs-E-Mail gesendet; das Abo beginnt, sobald Sie auf den Link klicken.",
+    unreachable: "An diese E-Mail-Adresse können keine Nachrichten zugestellt werden.",
     invalid: "Geben Sie eine gültige E-Mail-Adresse ein.",
     failed:
       "Wir konnten Sie jetzt nicht abonnieren. Bitte versuchen Sie es noch einmal.",
@@ -34,6 +41,8 @@ const NEWSLETTER_COPY = {
   fr: {
     button: "S’abonner",
     pending: "Enregistrement…",
+    success: "Nous avons envoyé un e-mail de confirmation ; l’abonnement commence dès que vous cliquez sur le lien.",
+    unreachable: "Impossible d’envoyer des e-mails à cette adresse.",
     invalid: "Saisissez une adresse e-mail valide.",
     failed: "Nous ne pouvons pas vous abonner maintenant. Veuillez réessayer.",
     privacy:
@@ -42,6 +51,8 @@ const NEWSLETTER_COPY = {
   zh: {
     button: "订阅",
     pending: "保存中…",
+    success: "我们已发送确认邮件，点击邮件中的链接后订阅才会生效。",
+    unreachable: "无法向此邮箱地址发送邮件。",
     invalid: "请输入有效的电子邮箱。",
     failed: "暂时无法订阅，请重试。",
   },
@@ -181,6 +192,7 @@ export default function SiteFooter({
     try {
       setNewsletterState("success");
       form.reset();
+    } catch (error) {
     }
   };
 
@@ -278,6 +290,8 @@ export default function SiteFooter({
                 ? newsletter.success
                 : newsletterState === "invalid"
                   ? newsletter.invalid
+                  : newsletterState === "unreachable"
+                    ? newsletter.unreachable
             </p>
             <p id="newsletter-privacy" className="site-footer-privacy">
               <Link viewTransition to="/legal/privacy-policy">{newsletter.privacy}</Link>

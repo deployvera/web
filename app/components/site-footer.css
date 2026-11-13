@@ -136,6 +136,7 @@
 .site-footer-status { margin-top: 10px; min-height: 0; font-size: 13px; color: var(--color-fg-subtle); }
 .site-footer-status[data-state="success"] { color: var(--color-fg); }
 .site-footer-status[data-state="invalid"],
+.site-footer-status[data-state="unreachable"],
 .site-footer-status[data-state="failed"] { color: var(--color-danger); }
 .site-footer-privacy { margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: var(--color-fg-subtle); }
 .site-footer-privacy a { text-decoration: underline; text-underline-offset: 3px; }

@@ -683,6 +683,7 @@ export const manageTr = {
     "Bu GitHub hesabının özel depo dağıtımı henüz sunucuda etkinleştirilmedi.",
   "err.githubUnavailable":
     "GitHub'a şu an ulaşılamıyor. Birkaç dakika sonra tekrar deneyin.",
+  "err.emailDomainUnreachable": "Bu e-posta adresine posta gönderilemiyor. Adresi kontrol edip tekrar deneyin.",
   "err.githubRateLimited":
     "GitHub şu an istek sınırına ulaştı. Birkaç dakika sonra tekrar deneyin.",
   "err.githubRateLimitedRetry":
@@ -1624,6 +1625,7 @@ export const manageEn: ManageDict = {
     "Private repository deployment has not been enabled for this GitHub account yet.",
   "err.githubUnavailable":
     "GitHub is currently unreachable. Please try again in a few minutes.",
+  "err.emailDomainUnreachable": "We can't deliver email to this address. Please check it and try again.",
   "err.githubRateLimited":
     "GitHub has reached its request limit. Please try again in a few minutes.",
   "err.githubRateLimitedRetry":
@@ -2554,6 +2556,7 @@ export const manageDe: ManageDict = {
     "Private Repository-Deployment wurde für dieses GitHub-Konto noch nicht aktiviert.",
   "err.githubUnavailable":
     "GitHub ist derzeit nicht erreichbar. Bitte versuchen Sie es in einigen Minuten erneut.",
+  "err.emailDomainUnreachable": "An diese E-Mail-Adresse können keine Nachrichten zugestellt werden. Bitte prüfen Sie die Adresse und versuchen Sie es erneut.",
   "err.githubRateLimited":
     "GitHub hat das Anfragelimit erreicht. Bitte versuchen Sie es in einigen Minuten erneut.",
   "err.githubRateLimitedRetry":
@@ -2734,9 +2737,6 @@ export const manageDe: ManageDict = {
   "dm.comingSoonLead":
     "Demnächst verfügbar.",
 
-};
-export const manageFr: ManageDict = {
-  "pa.invalid": "Adaptez le nom et le mot de passe aux conditions indiquées.",
   "pa.unavailable": "La protection n’a pas pu être appliquée. Le déploiement n’a pas démarré ; vérifiez les paramètres et réessayez.",
   "pa.busy": "Le projet est en cours de build ou en attente. Réessayez une fois terminé.",
 
@@ -3400,6 +3400,7 @@ export const manageFr: ManageDict = {
     "Le déploiement du dépôt privé n'a pas encore été activé pour ce compte GitHub.",
   "err.githubUnavailable":
     "GitHub est actuellement inaccessible. Veuillez réessayer dans quelques minutes.",
+  "err.emailDomainUnreachable": "Impossible d’envoyer des e-mails à cette adresse. Vérifiez-la et réessayez.",
   "err.githubRateLimited":
     "GitHub a atteint sa limite de requêtes. Veuillez réessayer dans quelques minutes.",
   "err.githubRateLimitedRetry":
@@ -4277,6 +4278,7 @@ export const manageZh: ManageDict = {
   "err.githubRepoForbidden": "无法通过 GitHub App 访问此仓库。",
   "err.githubInstallationUnsupported": "此 GitHub 帐户尚未启用私有仓库部署。",
   "err.githubUnavailable": "暂时无法访问 GitHub，请几分钟后重试。",
+  "err.emailDomainUnreachable": "无法向此邮箱地址发送邮件，请检查后重试。",
   "err.githubRateLimited": "GitHub 当前已达到请求上限，请几分钟后重试。",
   "err.githubRateLimitedRetry": "GitHub 当前已达到请求上限，请约 {minutes} 分钟后重试。",
   "err.githubOauthFailed": "暂时无法完成 GitHub 连接，请重试。",
