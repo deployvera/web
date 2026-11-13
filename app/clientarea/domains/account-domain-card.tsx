@@ -7,6 +7,8 @@ import { ApiErrorText } from "../../api/error-text";
 import { confirmAction } from "../../components/confirmation-dialog";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { accountZone, canDeleteAccountDomain, canToggleDefault, needsRecords } from "./account-domains";
+import { BaseLabelEditor, DefaultToggle, WildcardStatus } from "./account-domain-parts";
 import { DnsRecordsHelp, DnsRecordsTable } from "./dns-records";
 import { ENTER_ITEM, ENTER_MESSAGE, ENTER_SWAP, staggerStyle, useChanged } from "./motion";
 
@@ -26,6 +28,7 @@ export function AccountDomainCard({
   onRemoved: (domain: AccountDomain) => void;
 }) {
   const { t } = usePreferences();
+  const [busy, setBusy] = useState<"verify" | "toggle" | "base" | "delete" | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -63,6 +66,22 @@ export function AccountDomainCard({
       onChange(updated);
     } catch (caught) {
       setError(apiMessage(caught));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const saveBase = async (baseLabel: string | null) => {
+    setBusy("base");
+    setError(null);
+    setNotice(null);
+    try {
+      const { domain: updated } = await api.setAccountDomainBaseLabel(domain.id, baseLabel);
+      onChange(updated);
+      setNotice({ tone: "wait", text: t("acd.base.saved", { wildcard: updated.wildcardName ?? `*.${accountZone(updated.domain, updated.baseLabel)}` }) });
+    } catch (caught) {
+      setError(apiMessage(caught));
+      throw caught;
     } finally {
       setBusy(null);
     }
@@ -159,8 +178,11 @@ export function AccountDomainCard({
           checked={domain.autoAssign}
           disabled={!canToggleDefault(domain) || busy !== null}
           onChange={(next) => void toggle(next)}
+          domain={accountZone(domain.domain, domain.baseLabel)}
           hint={canToggleDefault(domain) ? undefined : t("acd.defaultNeedsVerify")}
         />
+
+        <BaseLabelEditor domain={domain.domain} baseLabel={domain.baseLabel ?? null} busy={busy !== null} onSave={saveBase} />
 
         <section aria-label={t("acd.projects")} className="space-y-2">
           <h4 className="text-sm font-medium text-fg">{t("acd.projects")}</h4>

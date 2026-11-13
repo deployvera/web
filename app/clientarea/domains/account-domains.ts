@@ -35,8 +35,32 @@ export function slugifyLabel(name: string): string {
   return slug || "app";
 }
 
+/** Taban alt alan adı için önerilen varsayılan. */
+export const DEFAULT_BASE_LABEL = "apps";
+const RESERVED_BASE_LABELS = ["www", "_deployvera"];
+
+/** Taban alt alan adı: boş (doğrudan alan adı) ya da API ile aynı kuralı sağlayan tek etiket. */
+export function isValidBaseLabel(input: string): boolean {
+  const label = normalizeLabel(input);
+  return LABEL_PATTERN.test(label) && !RESERVED_BASE_LABELS.includes(label);
+}
+
+/** Projelerin yayınlandığı bölge: `apps.ajans.com` (taban varsa) ya da `ajans.com`. Joker kaydın sahibi de budur. */
+export function accountZone(domain: string, baseLabel?: string | null): string {
+  const base = baseLabel ? normalizeLabel(baseLabel) : "";
+  return base ? `${base}.${domain}` : domain;
+}
+
+/** Seçim kutusu / ek için: bir hesap alan adı satırının tam eki (`apps.ajans.com`). */
+export function publishSuffix(entry: { domain: string; baseLabel?: string | null }): string {
+  return accountZone(entry.domain, entry.baseLabel);
+}
+
+/** `label.[taban.]domain` önizlemesi; etiket ya da alan adı boşsa `null`. */
+export function subdomainHost(label: string, domain: string | undefined | null, baseLabel?: string | null): string | null {
   const clean = normalizeLabel(label);
   if (!clean || !domain) return null;
+  return `${clean}.${accountZone(domain, baseLabel)}`;
 }
 
 /** Yeni dağıtım gövdesi için `accountSubdomain`: dokunulmadıysa alan hiç gönderilmez. */

@@ -47,6 +47,7 @@ export function StepReview({ form, selected }: { form: DeploymentForm; selected?
             {form.accountSubdomain.optOut || !isValidLabel(form.accountSubdomain.label) ? (
               t("dw.rvOff")
             ) : (
+              <span className="font-mono">{subdomainHost(form.accountSubdomain.label, form.accountSubdomain.domain.domain, form.accountSubdomain.domain.baseLabel)}</span>
             )}
           </Row>
         )}

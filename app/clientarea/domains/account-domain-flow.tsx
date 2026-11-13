@@ -6,6 +6,8 @@ import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { BasePlacementField, DefaultToggle, WildcardStatus } from "./account-domain-parts";
+import { DEFAULT_BASE_LABEL, accountZone, isValidBaseLabel, needsRecords, normalizeLabel } from "./account-domains";
 import { DnsSetup, type FinishResult } from "./dns-setup";
 import { isFinishNotReady } from "./dns-setup-helpers";
 import { ENTER_MESSAGE } from "./motion";
@@ -35,6 +37,8 @@ export function AccountDomainFlow({
 }) {
   const { t } = usePreferences();
   const [input, setInput] = useState("");
+  const [placement, setPlacement] = useState<"direct" | "sub">("direct");
+  const [baseInput, setBaseInput] = useState(DEFAULT_BASE_LABEL);
   const [account, setAccount] = useState<AccountDomain | null>(null);
   const [busy, setBusy] = useState<"create" | "verify" | "toggle" | null>(null);
   const [resuming, setResuming] = useState(Boolean(resumeId));
@@ -76,6 +80,9 @@ export function AccountDomainFlow({
     headingRef.current?.focus();
   }, [accountId, step, headingRef]);
 
+  const typedDomain = input.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+  const baseValid = placement === "direct" || isValidBaseLabel(baseInput);
+
   const heading = (text: string) => (
     <h2 ref={headingRef} tabIndex={-1} className="text-lg font-medium text-fg outline-none">
       {text}
@@ -84,9 +91,11 @@ export function AccountDomainFlow({
 
   const create = async () => {
     const value = input.trim();
+    if (!value || !baseValid) return;
     setBusy("create");
     setError(null);
     try {
+      const { domain } = await api.createAccountDomain(value, placement === "sub" ? normalizeLabel(baseInput) : null);
       setAccount(domain);
       onCreated(domain.id);
       setStep(domain.status === "VERIFIED" ? 4 : 3);
@@ -178,10 +187,20 @@ export function AccountDomainFlow({
               className={`${inputClass} mt-2`}
             />
             <p id="acd-domain-hint" className="mt-2 text-xs text-panel-muted">
+              {input.trim() ? t("acd.wiz.example", { domain: accountZone(typedDomain || "ajans.com", placement === "sub" && baseValid ? normalizeLabel(baseInput) : null) }) : t("dm.wiz.hostnameHint")}
             </p>
           </div>
+          <BasePlacementField
+            domain={typedDomain}
+            placement={placement}
+            onPlacement={setPlacement}
+            baseLabel={baseInput}
+            onBaseLabel={setBaseInput}
+            disabled={busy !== null}
+          />
           {error && <p role="alert" className="text-sm text-danger"><ApiErrorText error={error} /></p>}
           <div className="flex justify-end">
+            <button type="submit" disabled={busy !== null || !input.trim() || !baseValid} className="nv-btn nv-btn-primary disabled:opacity-50">
               {busy === "create" ? t("dm.wiz.preparing") : t("dm.wiz.prepare")}
             </button>
           </div>
@@ -250,6 +269,7 @@ export function AccountDomainFlow({
       )}
       <div aria-live="polite" className="empty:hidden">{notice && <p key={notice} className={`text-sm text-panel-muted ${ENTER_MESSAGE}`}>{notice}</p>}</div>
 
+      <DefaultToggle checked={account.autoAssign} disabled={busy !== null} onChange={(next) => void toggle(next)} domain={accountZone(account.domain, account.baseLabel)} />
       {error && <p role="alert" className="text-sm text-danger"><ApiErrorText error={error} /></p>}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

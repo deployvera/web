@@ -25,6 +25,7 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
     localStorage.setItem("deployvera_measurement_consent", "rejected");
   });
   const seen: Seen = { verify: [], patch: [], assign: [], create: [], deploy: [], deleted: [] };
+  const baseOverride = options.base ? { baseLabel: "apps", wildcardName: "*.apps.ajans.com", records: [{ ...wildcard, name: "*.apps.ajans.com" }] } : {};
   if (options.second) domains.push({ ...verifiedDomain(), id: "acc-4", domain: "studio.com", autoAssign: options.secondDefault ?? false, projects: [], records: [] });
   let deployment: Record<string, unknown> = {
     id: "dep-1", name: "Shop API", service_id: "svc-1", repo_url: "https://github.com/example/shop", branch: "main", port: 3000, status: "LIVE",
@@ -42,12 +43,16 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
     if (path.endsWith("/refresh-token")) return json({ user, token: "fixture-token", expiresInSeconds: 3600 });
     if (path.endsWith("/me")) return json({ user });
     if (path === "/domains/connections") {
+      return json({ connections: [], candidates: deployment.custom_domain ? [{ ...candidates[0], customDomain: deployment.custom_domain }, candidates[1]] : candidates, accountDomains: domains.filter((d) => d.status === "VERIFIED").map((d) => ({ id: d.id, domain: d.domain, autoAssign: d.autoAssign, baseLabel: d.baseLabel ?? null })) });
     }
     if (path === "/domains/registrar") return json({ available: false, currency: "TRY", taxRate: 0.2, tlds: [] });
     if (path === "/domains/registrations") return json({ registrations: [] });
     if (path === "/account-domains" && method === "GET") return json({ edgeTarget: "edge.apps.deployvera.com", domains });
     if (path === "/account-domains" && method === "POST") {
+      const body = request.postDataJSON() as { domain: string; baseLabel?: string };
       seen.create.push(body);
+      const zone = body.baseLabel ? `${body.baseLabel}.${body.domain}` : body.domain;
+      const created = { ...pendingDomain(), id: "acc-3", domain: body.domain, baseLabel: body.baseLabel ?? null, wildcardName: `*.${zone}`, records: [{ type: "TXT", name: `_deployvera.${body.domain}`, value: "deployvera-verify=zzz", purpose: "OWNERSHIP" }, { ...wildcard, name: `*.${zone}` }] };
       domains = [...domains, created];
       return json({ domain: created }, 201);
     }
@@ -60,7 +65,17 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
     }
     const patch = path.match(/^\/account-domains\/([^/]+)$/);
     if (patch && method === "PATCH") {
+      const body = request.postDataJSON() as { autoAssign?: boolean; baseLabel?: string | null };
       seen.patch.push(body);
+      if ("baseLabel" in body) {
+        domains = domains.map((d) => {
+          if (d.id !== patch[1]) return d;
+          const zone = body.baseLabel ? `${body.baseLabel}.${d.domain}` : d.domain;
+          return { ...d, baseLabel: body.baseLabel ?? null, wildcardName: `*.${zone}`, wildcardReady: false, records: [{ ...wildcard, name: `*.${zone}` }] };
+        });
+      } else {
+        domains = domains.map((d) => ({ ...d, autoAssign: d.id === patch[1] ? body.autoAssign : body.autoAssign ? false : d.autoAssign }));
+      }
       return json({ domain: domains.find((d) => d.id === patch[1]) });
     }
     if (patch && method === "DELETE") {
@@ -72,6 +87,7 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
     if (assign && method === "POST") {
       const body = request.postDataJSON() as { deploymentId: string; label?: string };
       seen.assign.push({ id: assign[1], body });
+      const hostname = `${body.label ?? "shop-api"}.${options.base ? "apps." : ""}ajans.com`;
       deployment = { ...deployment, custom_domain: hostname, custom_domain_www: false };
       return json({ deployment, hostname });
     }
@@ -313,6 +329,65 @@ test("connect wizard project mode shows only the project list; step indicator ad
   await page.getByRole("button", { name: "DNS kayıtlarını hazırla" }).click();
   await expect(page.getByText("Sahiplik ajans.com hesap alan adınızdan devralındı; TXT kaydı gerekmez.")).toBeVisible();
   await expect(page.getByText("null")).toHaveCount(0);
+});
 
+test("connect wizard: choosing a base subdomain previews the address and sends baseLabel", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!);
+  await page.goto("/clientarea/domains/connect?mode=all");
+  await page.getByLabel("Alan adı", { exact: true }).fill("kurum.com");
+  const placement = page.getByTestId("base-placement");
+  await expect(placement.getByRole("radio", { name: /Doğrudan alan adının altında/ })).toBeChecked();
+  await expect(placement).toContainText("musteri1.kurum.com");
+  await placement.getByRole("radio", { name: /Bir alt alan adının altında/ }).click();
+  const base = placement.getByLabel("Taban alt alan adı");
+  await base.fill("www");
+  await expect(placement.getByText("\"www\" olamaz")).toBeVisible();
+  await expect(page.getByRole("button", { name: "DNS kayıtlarını hazırla" })).toBeDisabled();
+  await base.fill("Apps");
+  await expect(placement.getByText("Projeleriniz musteri1.apps.kurum.com gibi")).toBeVisible();
+  await expect(placement).toContainText("*.apps.kurum.com");
   await page.getByRole("button", { name: "DNS kayıtlarını hazırla" }).click();
+  expect(seen.create).toEqual([{ domain: "kurum.com", baseLabel: "apps" }]);
+  const table = page.getByRole("table", { name: "DNS kayıtları" });
+  await expect(table).toContainText("_deployvera.kurum.com");
+  await expect(table).toContainText("*.apps.kurum.com");
+});
+
+test("account domain card shows the base pattern and edits it with a note that projects stay", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { base: true });
+  await page.goto("/clientarea/domains");
+  const card = page.getByTestId("account-domain").filter({ hasText: "ajans.com" }).first();
+  await expect(card.getByTestId("base-label-pattern")).toHaveText("proje-adi.apps.ajans.com");
+  await expect(card.getByRole("table", { name: "DNS kayıtları" })).toContainText("*.apps.ajans.com");
+  await card.getByRole("button", { name: "Düzenle" }).click();
+  const form = card.getByTestId("base-label-form");
+  await expect(form.getByLabel("Taban alt alan adı")).toHaveValue("apps");
+  await expect(form).toContainText("Mevcut projeler şu anki adreslerinde kalır");
+  await form.getByLabel("Taban alt alan adı").fill("sites");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect.poll(() => seen.patch).toEqual([{ baseLabel: "sites" }]);
+  await expect(card.getByTestId("base-label-pattern")).toHaveText("proje-adi.sites.ajans.com");
+  await expect(card.getByRole("table", { name: "DNS kayıtları" })).toContainText("*.sites.ajans.com");
+  await card.getByRole("button", { name: "Düzenle" }).click();
+  await card.getByRole("radio", { name: /Doğrudan alan adının altında/ }).click();
+  await card.getByRole("button", { name: "Kaydet" }).click();
+  await expect.poll(() => seen.patch.at(-1)).toEqual({ baseLabel: null });
+  await expect(card.getByTestId("base-label-pattern")).toHaveText("proje-adi.ajans.com");
+});
+
+test("quick-assign and new-project rows show the full base suffix", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { base: true, autoAssign: true });
+  await page.goto("/clientarea/domains");
+  const row = page.getByTestId("account-quick-row");
+  await expect(row.getByTestId("subdomain-preview")).toHaveText("shop-api.apps.ajans.com");
+  await expect(row).toContainText(".apps.ajans.com");
+  await row.getByRole("button", { name: "Bağla" }).click();
+  await expect.poll(() => seen.assign).toEqual([{ id: "acc-1", body: { deploymentId: "dep-1", label: "shop-api" } }]);
+
+  await toSettings(page);
+  const newRow = page.getByTestId("account-subdomain-row");
+  await expect(newRow.getByTestId("new-subdomain-preview")).toHaveText("my-shop.apps.ajans.com");
+  await expect(newRow).toContainText(".apps.ajans.com");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect(page.getByTestId("review-summary")).toContainText("my-shop.apps.ajans.com");
 });

@@ -245,6 +245,10 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "acd.err.hasProjects" };
     case "ACCOUNT_SUBDOMAIN_INVALID":
       return { key: "acd.err.subdomainInvalid" };
+    case "ACCOUNT_BASE_LABEL_INVALID":
+      return { key: "acd.err.baseLabelInvalid" };
+    case "ACCOUNT_BASE_LABEL_RESERVED":
+      return { key: "acd.err.baseLabelReserved" };
     case "DOMAIN_REGISTRAR_UNAVAILABLE":
       return { key: "dm.err.registrarUnavailable" };
     case "DOMAIN_NOT_AVAILABLE":

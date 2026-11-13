@@ -310,6 +310,7 @@ export type DomainCandidate = {
 };
 
 /** Yalnızca doğrulanmış hesap alan adları gelir. */
+export type DomainConnectionAccountDomain = { id: string; domain: string; autoAssign: boolean; /** Taban alt alan adı; eski API'de yoktur. */ baseLabel?: string | null };
 
 export type DomainConnectionsResponse = {
   connections: DomainConnection[];
@@ -323,6 +324,10 @@ export type AccountDomain = {
   id: string;
   domain: string;
   status: "PENDING" | "VERIFIED";
+  /** Projeler `<etiket>.<baseLabel>.<domain>` yayınlanır; null/yok = doğrudan `<etiket>.<domain>`. */
+  baseLabel?: string | null;
+  /** Joker kaydın adı (`*.<baseLabel>.<domain>`); eski API'de yoktur. */
+  wildcardName?: string;
   autoAssign: boolean;
   wildcardReady: boolean | null;
   wildcardCheckedAt: string | null;
@@ -2322,8 +2327,10 @@ export const api = {
       (result): AccountDomainsResponse => ({ edgeTarget: result.edgeTarget ?? "", domains: result.domains ?? [] }),
     ),
 
+  createAccountDomain: (domain: string, baseLabel?: string | null) =>
     request<{ domain: AccountDomain }>("/account-domains", {
       method: "POST",
+      body: baseLabel ? { domain, baseLabel } : { domain },
       auth: true,
       unlock: true,
     }),
@@ -2339,6 +2346,15 @@ export const api = {
     request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: { autoAssign },
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Taban alt alan adını değiştirir (null = doğrudan alan adı); mevcut projeler taşınmaz. */
+  setAccountDomainBaseLabel: (id: string, baseLabel: string | null) =>
+    request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { baseLabel },
       auth: true,
       unlock: true,
     }),
@@ -2484,7 +2500,6 @@ export const api = {
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 
-  adminOverview: () =>
       auth: true,
       unlock: true,
     }),

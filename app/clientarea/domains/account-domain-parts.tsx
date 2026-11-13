@@ -5,6 +5,7 @@ import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
 import { formatDate } from "../../i18n/datetime";
 import { usePreferences } from "../../i18n/context";
+import { accountZone, isValidBaseLabel, isValidLabel, normalizeLabel, publishSuffix, subdomainHost } from "./account-domains";
 import { ENTER_MESSAGE, ENTER_SWAP, useChanged } from "./motion";
 
 /** `joker kayıt hazır / bekleniyor` rozeti; son kontrol zamanı varsa yanında. */
@@ -118,8 +119,10 @@ export function JoinedLabelField({
   invalid?: boolean;
   describedBy?: string;
   placeholder?: string;
+  /** Tek alan adı varsa ek olarak gösterilir (taban varsa `apps.ajans.com`). */
   domain?: string;
   /** Birden çok alan adı varsa seçim kutusu olur. */
+  options?: Array<{ id: string; domain: string; baseLabel?: string | null }>;
   selectedId?: string;
   onDomainChange?: (id: string) => void;
   domainLabel?: string;
@@ -157,6 +160,7 @@ export function JoinedLabelField({
           className="min-h-11! min-w-0 max-w-[60%] truncate rounded-none! border-0! border-l! border-panel-border! bg-elev! px-2.5 py-2 font-mono text-sm text-panel-muted shadow-none! outline-none focus:shadow-none! focus-visible:shadow-none!"
         >
           {options!.map((item) => (
+            <option key={item.id} value={item.id}>.{publishSuffix(item)}</option>
           ))}
         </select>
       ) : (
@@ -202,6 +206,7 @@ export function SubdomainPublisher({
 
   const valid = isValidLabel(label);
   const touched = label.length > 0;
+  const preview = valid ? subdomainHost(label, selected?.domain, selected?.baseLabel) : null;
 
   const submit = async () => {
     if (!selected || !valid || busy) return;
@@ -236,6 +241,7 @@ export function SubdomainPublisher({
             invalid={touched && !valid}
             describedBy={`${id}-preview`}
             placeholder="musteri1"
+            domain={selected ? publishSuffix(selected) : undefined}
             options={domains}
             selectedId={selected?.id}
             onDomainChange={setDomainId}
@@ -263,6 +269,153 @@ export function SubdomainPublisher({
         ) : null}
       </p>
       {error && <p role="alert" className={`text-xs text-danger ${ENTER_MESSAGE}`}><ApiErrorText error={error} /></p>}
+    </form>
+  );
+}
+
+
+/**
+ * "Projeler nerede yayınlansın?": doğrudan alan adının altında ya da bir taban alt alan adının
+ * altında. Girdi yalnızca ön denetimdir; son söz API'dedir. Canlı önizleme nihai adresi gösterir.
+ */
+export function BasePlacementField({
+  domain,
+  placement,
+  onPlacement,
+  baseLabel,
+  onBaseLabel,
+  disabled,
+}: {
+  /** Kullanıcının yazdığı (ya da seçtiği) kök alan adı; önizleme için. */
+  domain: string;
+  placement: "direct" | "sub";
+  onPlacement: (next: "direct" | "sub") => void;
+  baseLabel: string;
+  onBaseLabel: (next: string) => void;
+  disabled?: boolean;
+}) {
+  const { t } = usePreferences();
+  const id = useId();
+  const root = domain || "ajans.com";
+  const sub = placement === "sub";
+  const invalid = sub && baseLabel.length > 0 && !isValidBaseLabel(baseLabel);
+  const zone = accountZone(root, sub && isValidBaseLabel(baseLabel) ? baseLabel : null);
+  const radio = "mt-0.5 size-4 shrink-0 accent-[var(--color-accent)]";
+  return (
+    <fieldset className="space-y-3" disabled={disabled} data-testid="base-placement">
+      <legend className="text-sm font-medium text-fg">{t("acd.base.title")}</legend>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-fg">
+        <input type="radio" name={`${id}-p`} checked={!sub} onChange={() => onPlacement("direct")} className={radio} />
+        <span className="min-w-0 break-words">{t("acd.base.direct", { example: `musteri1.${root}` })}</span>
+      </label>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-fg">
+        <input type="radio" name={`${id}-p`} checked={sub} onChange={() => onPlacement("sub")} className={radio} />
+        <span className="min-w-0 break-words">{t("acd.base.sub", { example: `musteri1.apps.${root}` })}</span>
+      </label>
+      {sub && (
+        <div className="space-y-2 pl-7">
+          <label htmlFor={`${id}-b`} className="block text-xs font-medium text-fg">{t("acd.base.label")}</label>
+          <div
+            className={`flex min-h-11 min-w-0 items-stretch overflow-hidden rounded-xl border bg-panel-bg focus-within:border-accent ${invalid ? "border-danger/60" : "border-panel-border"}`}
+          >
+            <input
+              id={`${id}-b`}
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={63}
+              value={baseLabel}
+              onChange={(event) => onBaseLabel(event.currentTarget.value)}
+              placeholder="apps"
+              aria-invalid={invalid}
+              aria-describedby={`${id}-h`}
+              className="min-h-0! min-w-0 flex-1 rounded-none! border-0! bg-transparent! px-3.5 py-2 font-mono text-sm text-fg shadow-none! outline-none placeholder:text-fg-subtle focus:shadow-none! focus-visible:shadow-none!"
+            />
+            <span aria-hidden="true" className="flex min-w-0 max-w-[60%] items-center border-l border-panel-border bg-elev px-3 font-mono text-sm text-panel-muted">
+              <span className="min-w-0 truncate">.{root}</span>
+            </span>
+          </div>
+          <p id={`${id}-h`} className={`text-xs leading-relaxed ${invalid ? "text-danger" : "text-panel-muted"}`}>
+            {invalid ? t("acd.base.invalid") : t("acd.base.hint", { wildcard: `*.${zone}` })}
+          </p>
+        </div>
+      )}
+      <p aria-live="polite" className="break-all pl-7 text-xs text-panel-muted">
+        {t("acd.base.preview", { example: `musteri1.${zone}` })}
+      </p>
+    </fieldset>
+  );
+}
+
+/**
+ * Kart içi düzenleme: mevcut kalıbı gösterir, taban alt alan adını değiştirmeye izin verir ve
+ * mevcut projelerin yerinde kaldığını açıkça söyler.
+ */
+export function BaseLabelEditor({
+  domain,
+  baseLabel,
+  busy,
+  onSave,
+}: {
+  domain: string;
+  baseLabel: string | null;
+  busy: boolean;
+  onSave: (next: string | null) => Promise<void>;
+}) {
+  const { t } = usePreferences();
+  const id = useId();
+  const [editing, setEditing] = useState(false);
+  const [placement, setPlacement] = useState<"direct" | "sub">(baseLabel ? "sub" : "direct");
+  const [value, setValue] = useState(baseLabel ?? "apps");
+  const next = placement === "sub" ? normalizeLabel(value) : "";
+  const valid = placement === "direct" || isValidBaseLabel(value);
+  const changed = next !== (baseLabel ?? "");
+  const zone = accountZone(domain, baseLabel);
+  if (!editing) {
+    return (
+      <div data-testid="base-label-view" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-panel-border bg-elev/40 p-3.5">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-fg">{t("acd.base.pattern")}</p>
+          <p className="mt-1 break-all font-mono text-xs text-panel-muted" data-testid="base-label-pattern">{`proje-adi.${zone}`}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setPlacement(baseLabel ? "sub" : "direct");
+            setValue(baseLabel ?? "apps");
+            setEditing(true);
+          }}
+          disabled={busy}
+          className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-50"
+        >
+          {t("acd.base.edit")}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form
+      data-testid="base-label-form"
+      aria-labelledby={`${id}-t`}
+      className="space-y-3 rounded-xl border border-panel-border bg-elev/40 p-3.5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!valid || !changed || busy) return;
+        void onSave(next || null).then(() => setEditing(false), () => undefined);
+      }}
+    >
+      <span id={`${id}-t`} className="sr-only">{t("acd.base.pattern")}</span>
+      <BasePlacementField domain={domain} placement={placement} onPlacement={setPlacement} baseLabel={value} onBaseLabel={setValue} disabled={busy} />
+      <p className="text-xs leading-relaxed text-warning">{t("acd.base.note", { wildcard: `*.${accountZone(domain, next || null)}` })}</p>
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={() => setEditing(false)} disabled={busy} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-50">{t("acd.base.cancel")}</button>
+        <button type="submit" disabled={busy || !valid || !changed} className="nv-btn nv-btn-primary panel-btn-sm disabled:opacity-50">
+          {busy ? t("acd.base.saving") : t("acd.base.save")}
+        </button>
+      </div>
     </form>
   );
 }

@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   accountSubdomainPayload,
+  accountZone,
+  isValidBaseLabel,
+  publishSuffix,
   canDeleteAccountDomain,
   canToggleDefault,
   inheritedAccountDomain,
@@ -91,4 +94,23 @@ test("registrationTarget: account and project are mutually exclusive", () => {
   assert.deepEqual(registrationTarget({ ...base, target: "project" }), { deploymentId: "dep-1", includeWww: true });
   assert.deepEqual(registrationTarget({ ...base, target: "project", deploymentId: "" }), {});
   assert.deepEqual(registrationTarget({ ...base, target: "none" }), {});
+});
+
+test("base label rule matches the API (single label, no www / _deployvera)", () => {
+  for (const ok of ["apps", "a", "my-apps", " Apps ", "x".repeat(63)]) assert.equal(isValidBaseLabel(ok), true, ok);
+  for (const bad of ["", "-a", "a-", "a.b", "www", "WWW", "_deployvera", "müşteri", "a b", "x".repeat(64)]) assert.equal(isValidBaseLabel(bad), false, bad);
+});
+
+test("accountZone / publishSuffix / subdomainHost follow the base label", () => {
+  assert.equal(accountZone("ajans.com", "apps"), "apps.ajans.com");
+  assert.equal(accountZone("ajans.com", " Apps "), "apps.ajans.com");
+  assert.equal(accountZone("ajans.com", null), "ajans.com");
+  assert.equal(accountZone("ajans.com", undefined), "ajans.com");
+  assert.equal(accountZone("ajans.com", ""), "ajans.com");
+  assert.equal(publishSuffix({ domain: "ajans.com", baseLabel: "apps" }), "apps.ajans.com");
+  assert.equal(publishSuffix({ domain: "ajans.com" }), "ajans.com");
+  assert.equal(subdomainHost("Musteri1", "ajans.com", "apps"), "musteri1.apps.ajans.com");
+  assert.equal(subdomainHost("musteri1", "ajans.com", null), "musteri1.ajans.com");
+  assert.equal(subdomainHost("", "ajans.com", "apps"), null);
+  assert.equal(subdomainHost("a", undefined, "apps"), null);
 });
