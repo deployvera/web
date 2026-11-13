@@ -86,6 +86,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-ios: cubic-bezier(0.4, 0, 1, 1);
   --dur-press: 120ms;
   --dur-fast: 160ms;
   --dur-base: 220ms;
@@ -419,6 +421,19 @@ details.motion-details > summary svg { transition: rotate var(--dur-fast) var(--
 .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 180ms var(--ease-out), visibility 0s; }
 .fold[data-open="false"] { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 180ms var(--ease-out), visibility 0s linear 180ms; }
 .fold > .fold-inner { overflow: hidden; min-height: 0; }
+
+/* Anchored popover (deployment queue): open 240ms ease-out-ios, close 160ms ease-in-ios; rows stagger in 30ms apart (first 6). */
+.pop-panel { transform-origin: top center; opacity: 0; transform: translateY(-6px) scale(0.96); transition: opacity 160ms var(--ease-in-ios), transform 160ms var(--ease-in-ios); }
+@media (min-width: 40rem) { .pop-panel { transform-origin: top right; } }
+.pop-panel[data-state="open"] { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out-ios), transform 240ms var(--ease-out-ios); }
+.pop-chevron { transition: rotate 200ms var(--ease-out-ios); }
+@keyframes pop-row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pop-panel[data-state="open"] .pop-row { animation: pop-row-in 240ms var(--ease-out-ios) both; animation-delay: calc(var(--i, 0) * 30ms + 60ms); }
+@media (prefers-reduced-motion: reduce) {
+  .pop-panel, .pop-panel[data-state="open"] { transform: none; transition: opacity 100ms linear; }
+  .pop-chevron { transition: none; }
+  .pop-panel[data-state="open"] .pop-row { animation: none; }
+}
 
 /* Loading skeleton: 1.4s linear opacity pulse (replaces Tailwind's animate-pulse). */
 @keyframes skeleton-pulse { 50% { opacity: .55; } }

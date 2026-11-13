@@ -262,12 +262,14 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
       </div>
 
       {editingKey && <p className="mt-5 text-xs text-panel-muted">{c.editing}: <code>{editingKey}</code></p>}
+      <form onSubmit={add} className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-center">
         <input
           value={key}
           readOnly={editingKey!==null}
           aria-label={t("dp.envKey")}
           onChange={(event) => {setKey(event.target.value);setBuildTime(inferredBuildTime(event.target.value.trim()));}}
           placeholder={t("dp.envKey")}
+          className={`${inputClass} font-mono min-w-0`}
           autoComplete="off"
         />
         <input
@@ -275,8 +277,10 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
           value={value}
           aria-label={t("dp.envValue")}
           onChange={(event) => setValue(event.target.value)}
+          className={`${inputClass} font-mono min-w-0`}
           autoComplete="off"
         />
+        <div className="flex gap-2">
         <button
           type="submit"
           className="nv-btn nv-btn-ghost panel-btn-sm shrink-0 disabled:opacity-50"
@@ -284,6 +288,7 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
           {editingKey?c.save:t("dp.envAdd")}
         </button>
         {editingKey && <button type="button" disabled={saving} className="shrink-0 rounded-xl border border-panel-border px-4 py-2 text-sm" onClick={()=>{setEditingKey(null);setKey("");setValue("");setBuildTime(false)}}>{c.cancel}</button>}
+        </div>
       </form>
       {/(?:DATABASE|REDIS)_URL$/.test(key) && <p className="mt-2 text-xs leading-relaxed text-panel-muted">{c.databaseHint}</p>}
 

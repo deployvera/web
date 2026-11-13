@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { usePreferences } from "../../i18n/context";
 
 const inputClass = "w-full rounded-xl border border-panel-border bg-panel-bg px-3 py-2.5 text-sm text-fg font-mono disabled:opacity-50";
@@ -7,16 +8,21 @@ const inputClass = "w-full rounded-xl border border-panel-border bg-panel-bg px-
  * ayırmak için depo içi derleme dizini ve Dockerfile yolu. İkisi de depoya
  * göre göreli yoldur; API geçersiz yolları (.., boşluk, özel karakter) reddeder.
  */
+export function SourceLocationFields({ baseDirectory, onBaseDirectory, dockerfileLocation, onDockerfileLocation, showDockerfile, disabled, leading }: {
   baseDirectory: string;
   onBaseDirectory: (value: string) => void;
   dockerfileLocation: string;
   onDockerfileLocation: (value: string) => void;
   showDockerfile: boolean;
   disabled?: boolean;
+  /** Extra field rendered first in the same row (e.g. service port in the settings card). */
+  leading?: ReactNode;
 }) {
   const { pick } = usePreferences();
   const baseLabel = pick({ tr: "Derleme dizini", en: "Build directory", de: "Build-Verzeichnis", fr: "Répertoire de build", zh: "构建目录" });
   const dockerfileLabel = pick({ tr: "Dockerfile yolu", en: "Dockerfile path", de: "Dockerfile-Pfad", fr: "Chemin du Dockerfile", zh: "Dockerfile 路径" });
+  return <div className={`grid gap-4 sm:grid-cols-2 ${leading && showDockerfile ? "lg:grid-cols-3" : ""}`}>
+    {leading}
     <label className="grid gap-1.5 text-xs text-panel-muted">{baseLabel}
       <input aria-label={baseLabel} className={inputClass} disabled={disabled} value={baseDirectory} maxLength={200} autoComplete="off" spellCheck={false}
         placeholder="apps/api" onChange={(event) => onBaseDirectory(event.target.value)} />

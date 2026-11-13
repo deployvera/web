@@ -36,6 +36,10 @@ const copy = {
   const titleId = useId();
   const statusId = useId();
   const rail = placement === "rail";
+  // "compact" is an overlay popover: the trigger keeps its normal height and the panel never changes layout height.
+  const popover = placement === "compact";
+  const rootRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const dashboard = placement === "dashboard";
   const [open, setOpen] = useState<boolean|null>(null);
   const [tab,setTab]=useState<"active"|"recent"|null>(null);
@@ -49,10 +53,36 @@ const copy = {
   const base=admin?"/tiramisu":"/clientarea";
   usePolling(() => void state.refresh(), active.length ? 8_000 : 30_000);
   useEffect(() => {setOpen(null);setTab(null);}, [location.pathname]);
+  // Keep the popover mounted through its exit transition so it never pops out.
+  const [present, setPresent] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!popover) return;
+    if (expanded) {
+      setPresent(true);
+      let inner = 0;
+      const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(() => setShown(true)); });
+      return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner); };
+    }
+    setShown(false);
+    const timer = window.setTimeout(() => setPresent(false), 170);
+    return () => window.clearTimeout(timer);
+  }, [popover, expanded]);
+  useEffect(() => {
+    if (!popover || !expanded) return;
+    const onPointer = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); triggerRef.current?.focus(); } };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onPointer); document.removeEventListener("keydown", onKey); };
+  }, [popover, expanded]);
   const lead=state.error?c.unavailable:state.loading&&!state.data?c.loading:active.length?`${running.length} ${c.working.toLocaleLowerCase()} · ${waiting.length} ${c.waiting.toLocaleLowerCase()}`:sorted.length?c.idle:c.empty;
   const surface = dashboard
+    : popover ? "relative w-full rounded-2xl border border-panel-border bg-panel-card shadow-sm sm:w-80"
+  const list = <>
       </div>
       {selectedTab==="active"&&waiting.length>0&&<p className="px-4 pt-3 text-[11px] text-panel-muted">{admin?c.global:c.scope}</p>}
+      <div className={`${popover ? "" : "max-h-64 overflow-y-auto"} ${rail ? "2xl:max-h-[max(10rem,calc(100svh-28rem))]" : ""}`}>
         {state.error && <div role="alert" className="px-4 py-3 text-xs text-danger"><ApiErrorText error={state.error} onUnlocked={()=>void state.reload()}/></div>}
         <ul>{rows.map((deployment,index)=>{
           const working=attemptActive(deployment),cancelled=attemptCancelled(deployment),failed=attemptFailed(deployment);
@@ -61,6 +91,7 @@ const copy = {
           const previousGroup=index>0?(rows[index-1].status==='QUEUED'?c.waiting:c.working):null;
           const commit=deployment.latest_build?.commit;
           const observedTime=working?deployment.latest_build?.createdAt:queueTime(deployment);
+          return <li key={deployment.id} style={popover&&index<6?{"--i":index} as React.CSSProperties:undefined} className={`border-b border-panel-border last:border-b-0 ${popover&&index<6?"pop-row":""}`}>
             {group&&group!==previousGroup&&<p className="px-4 pt-3 text-[11px] font-medium uppercase tracking-wider text-panel-muted">{group}</p>}
             <Link to={`${base}/deployments/${deployment.id}`} className="block px-4 py-3 hover:bg-panel-hover/60">
               <span className="flex items-start justify-between gap-2"><span className="min-w-0 truncate text-sm font-medium text-fg">{deployment.name}</span>
@@ -78,5 +109,35 @@ const copy = {
         })}</ul>
         {!rows.length&&!state.error&&<p className="px-4 py-5 text-xs leading-relaxed text-panel-muted">{state.loading&&!state.data?c.loading:selectedTab==='active'?c.idle:c.empty}</p>}
       </div>
+  </>;
+  const allLink = <>{!state.loading&&!state.error&&!sorted.length&&!admin?<Link to="/clientarea/deployments/new" className="inline-flex items-center gap-2 text-xs text-accent">{c.create}<ArrowRight size={13}/></Link>:<Link to={`${base}/deployments`} className="inline-flex items-center gap-2 text-xs text-panel-muted hover:text-accent">{selected.length>8?`+${selected.length-8} · `:''}{c.all}<ArrowRight size={13}/></Link>}</>;
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen(!expanded)}
+        aria-expanded={expanded}
+        aria-controls={bodyId}
+        aria-labelledby={dashboard ? titleId : undefined}
+        aria-describedby={dashboard ? statusId : undefined}
+        className={`flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl text-left text-sm font-semibold text-fg outline-none ${popover ? "transition-transform duration-[120ms] active:scale-[0.98]" : ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${rail && expanded ? "" : "min-h-11 py-1"}`}
+      >
+        {dashboard && <ListOrdered size={18} className="shrink-0 text-accent" aria-hidden="true" />}
+        <span className={dashboard ? "min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3" : undefined}>
+          <span id={titleId}>{c.title}</span>
+          {(!rail || !expanded) && <span id={statusId} role="status" className={`flex items-center gap-1.5 text-xs font-normal text-panel-muted ${dashboard ? "" : "mt-0.5"}`}>{!dashboard && !expanded && active.length > 0 && <span aria-hidden="true" data-queue-active-dot className="size-1.5 shrink-0 rounded-full bg-accent motion-safe:animate-pulse" />}{lead}</span>}
+        </span>
+        <ChevronDown size={16} className={`shrink-0 text-panel-muted ${popover ? "pop-chevron" : "transition-transform"} ${expanded?'rotate-180':''}`}/>
+      </button>
+      {(dashboard || expanded || popover) && <button type="button" disabled={state.loading} onClick={()=>void state.reload()} aria-label={c.refresh} className={`shrink-0 rounded-full border border-panel-border text-panel-muted hover:bg-panel-hover hover:text-fg disabled:opacity-50 ${dashboard ? "grid size-11 place-items-center" : "p-2"}`}><RefreshCw size={14} className={state.loading?'motion-safe:animate-spin':undefined}/></button>}
+    {rail && expanded && <div className="flex items-center gap-2 px-3 py-3">
+    </div>}
+    {popover
+        {list}
+        <div className="border-t border-panel-border px-4 py-3">{allLink}</div>
+      </div>
+      : <>
+        <div id={bodyId} className="fold" data-open={expanded} inert={!expanded}><div className="fold-inner">{list}</div></div>
+        <div hidden={!expanded} className="border-t border-panel-border px-4 py-3">{allLink}</div>
+      </>}
   </aside>;
 }
