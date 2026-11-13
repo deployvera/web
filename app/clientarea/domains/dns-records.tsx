@@ -174,6 +174,7 @@ export function DnsRecordsHelp({
         <p className="font-medium text-fg">{t("dm.dns.explainTitle")}</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4 marker:text-fg-subtle">
           {hasTxt && <li>{t("dm.dns.explainTxt")}</li>}
+          {hasTxt && <li data-testid="dns-txt-no-quotes">{t("dm.dns.txtNoQuotes")}</li>}
           <li>{t(hasWildcard ? "dm.dns.explainWildcard" : "dm.dns.explainRouting")}</li>
         </ul>
       </div>

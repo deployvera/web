@@ -112,3 +112,14 @@ test("resolveDashboardUrl fills {domain} and only allows https", () => {
   assert.equal(safeRedirectUrl("javascript:1"), null);
   assert.equal(safeRedirectUrl(42), null);
 });
+
+test("TXT no-quotes note exists in all five languages and asks for unquoted values", async () => {
+  const { readFileSync } = await import("node:fs");
+  const ts = (await import("typescript")).default;
+  const source = readFileSync(new URL("../../app/i18n/translations-manage.ts", import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const manage = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+  const all = { tr: manage.manageTr, en: manage.manageEn, de: manage.manageDe, fr: manage.manageFr, zh: manage.manageZh };
+  for (const [lang, dict] of Object.entries(all)) assert.ok(dict["dm.dns.txtNoQuotes"]?.length > 20, lang);
+  assert.match(all.tr["dm.dns.txtNoQuotes"], /tırnak işareti olmadan/);
+});

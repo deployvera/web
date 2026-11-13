@@ -514,6 +514,9 @@ function AutoSetup({
 
 // --- Elle kılavuz ---------------------------------------------------------
 
+// Route 53 ve Cloud DNS TXT değerini tırnaklı ister; kendi ipuçları bunu söyler.
+const QUOTED_TXT_GUIDES = new Set(["route53", "google"]);
+
 function ManualGuide({ provider, domain }: { provider: DnsProviderInfo["provider"]; domain: string }) {
   const { t } = usePreferences();
   const guide = guideFor(provider);
@@ -544,6 +547,12 @@ function ManualGuide({ provider, domain }: { provider: DnsProviderInfo["provider
               <span className="min-w-0">{t(`dns.tip.${tip}` as "dns.tip.relative")}</span>
             </li>
           ))}
+          {!QUOTED_TXT_GUIDES.has(guide.id) && (
+            <li className="flex gap-2" data-testid="dns-txt-no-quotes">
+              <span aria-hidden="true" className="text-fg-subtle">•</span>
+              <span className="min-w-0">{t("dm.dns.txtNoQuotes")}</span>
+            </li>
+          )}
         </ul>
       )}
     </div>

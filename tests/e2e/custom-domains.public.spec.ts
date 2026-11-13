@@ -132,6 +132,7 @@ test("connect wizard prepares records, toggles www and sends includeWww on PATCH
   await expect(table).toContainText("203.0.113.10");
   await expect(table).toContainText("www.example.com");
   await expect(page.getByText("Kök alan adları CNAME kabul etmediği için A kaydı kullanılır.")).toBeVisible();
+  await expect(page.getByTestId("dns-txt-no-quotes").first()).toContainText("tırnak işareti olmadan");
   await page.getByText("DNS paneli ipuçları").click();
   await expect(page.getByText("Cloudflare kullanıyorsanız")).toBeVisible();
   await expect(page.getByText("30 dakika geçerlidir")).toBeVisible();
