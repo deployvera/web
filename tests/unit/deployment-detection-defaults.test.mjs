@@ -167,6 +167,8 @@ test("method helpers map to build settings and back", () => {
   assert.equal(methodOf("nixpacks", false), "auto");
   assert.equal(methodOf("nixpacks", true), "static");
   assert.equal(methodOf("dockerfile", true), "dockerfile");
+  assert.deepEqual(methodSettings("compose"), { buildPack: "dockercompose", isStatic: false });
+  assert.equal(methodOf("dockercompose", false), "compose");
 });
 
 test("detectionDefaults does not mutate its input", () => {

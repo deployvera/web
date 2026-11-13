@@ -23,6 +23,8 @@ export type FormValues = {
   startCommand: string;
   baseDirectory: string;
   dockerfileLocation: string;
+  composeFile: string;
+  composeService: string;
   autoDeploy: boolean;
   previewEnabled: boolean;
   previewUsername: string;
@@ -55,6 +57,8 @@ export function initialValues(overrides: Partial<FormValues> = {}): FormValues {
     startCommand: "",
     baseDirectory: "",
     dockerfileLocation: "",
+    composeFile: "",
+    composeService: "",
     autoDeploy: false,
     previewEnabled: false,
     previewUsername: "preview",
@@ -81,13 +85,18 @@ export function buildDeploymentPayload(values: FormValues, envVars: Array<{ key:
     nodeVersion, phpVersion, pythonVersion, installCommand, buildCommand, startCommand,
     baseDirectory, dockerfileLocation, autoDeploy, previewEnabled, previewUsername, previewPassword,
   } = values;
+  const compose = buildPack === "dockercompose";
   return {
     envVars,
+    ...(previewEnabled && exposure === "PUBLIC" && !compose ? { previewAuth: { enabled: true as const, username: previewUsername, password: previewPassword } } : {}),
     repoUrl: repoUrl.trim(),
     source,
     ...(source === "gitea" ? { autoDeploy } : {}),
     name: name.trim() || undefined,
     phpVersion: nixpacks && !isStatic ? phpVersion : undefined,
+    exposure: compose ? "PUBLIC" : exposure,
+    baseDirectory: compose ? undefined : baseDirectory.trim() || undefined,
+    ...(compose ? { composeFile: values.composeFile.trim() || undefined, composeService: values.composeService.trim() || undefined } : {}),
     dockerfileLocation: buildPack === "dockerfile" ? dockerfileLocation.trim() || undefined : undefined,
   };
 }

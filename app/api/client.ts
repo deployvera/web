@@ -1,4 +1,5 @@
 import type { BillingCurrency } from "../data/currency";
+import { parseComposeIssues, type ComposeIssueDto } from "../clientarea/deployments/new/compose-issues";
 import type { LegalAcceptanceInput } from "../legal/consent";
 /**
  * Hosting API istemcisi.
@@ -105,6 +106,7 @@ export type ApiError = {
   retryAfterSeconds?: number;
   /** PASSWORD_TOO_SHORT'ta sunucunun dayattığı asgari uzunluk. */
   minLength?: number;
+  issues?: ComposeIssueDto[];
   /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
   conflicts?: DnsConflict[];
 };
@@ -116,6 +118,8 @@ export class HostingApiError extends Error {
   retryAfterSeconds?: number;
   minLength?: number;
   conflicts?: DnsConflict[];
+  /** COMPOSE_INVALID: sunucunun reddettiği Compose kuralları (kod + servis + parametre). */
+  issues?: ComposeIssueDto[];
 
   constructor({
     httpStatus,
@@ -125,6 +129,7 @@ export class HostingApiError extends Error {
     retryAfterSeconds,
     minLength,
     conflicts,
+    issues,
   }: ApiError) {
     super(message);
     this.name = "HostingApiError";
@@ -134,6 +139,7 @@ export class HostingApiError extends Error {
     this.retryAfterSeconds = retryAfterSeconds;
     this.minLength = minLength;
     this.conflicts = conflicts;
+    this.issues = issues;
   }
 }
 
@@ -494,6 +500,7 @@ async function rawRequest<T>(
       retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
       minLength: numberOrUndefined(payload.minLength),
       conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
+      issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
     });
   }
 
@@ -1188,6 +1195,9 @@ export type NewDeploymentInput = {
   publishDirectory?: string;
   baseDirectory?: string;
   dockerfileLocation?: string;
+  /** Yalnız buildPack "dockercompose": depo kökündeki dosya adı ve alan adına bağlanacak servis. */
+  composeFile?: string;
+  composeService?: string;
   /** Hesap alan adı alt alanı: yok = varsayılan etiket, `{label}` = özel, `null` = alt alan adı istemiyorum. `domain` = kullanıcının doğrulanmış hesap alan adlarından biri (yoksa varsayılan). */
   accountSubdomain?: { label?: string; domain?: string } | null;
 };
@@ -2157,6 +2167,8 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  /** Panel yalnız bayrak açıkken Compose seçeneğini gösterir; hata durumunda kapalı sayılır. */
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
     requestIdempotent<{ deployment: ApiDeployment; buildStarted?: boolean; buildStartError?: string }>(

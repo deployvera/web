@@ -6,6 +6,7 @@
  * unexpected falls back to the long-standing defaults (automatic build).
  */
 
+export type ProjectMethod = "auto" | "dockerfile" | "static" | "compose";
 export type NodeVersion = "auto" | "20" | "22";
 export type PythonVersion = "auto" | "3.10" | "3.11" | "3.12" | "3.13";
 export type PhpVersion = "auto" | "8.2" | "8.3" | "8.4";
@@ -20,6 +21,7 @@ export const DEFAULT_PUBLISH_DIRECTORY = "/dist";
 export const DEFAULT_PORT = "3000";
 
 export type MethodSettings = {
+  buildPack: "nixpacks" | "dockerfile" | "dockercompose";
   isStatic: boolean;
 };
 
@@ -29,6 +31,7 @@ export type DetectionDefaults = {
   headline: DetectionHeadline;
   foundLines: FoundLineKey[];
   composeIgnored: boolean;
+  buildPack: MethodSettings["buildPack"];
   isStatic: boolean;
   publishDirectory: string;
   /** `null` keeps whatever port the form already has. */
@@ -93,11 +96,13 @@ function publishDirectoryFrom(value: unknown): string | null {
 
 export function methodSettings(method: ProjectMethod): MethodSettings {
   if (method === "dockerfile") return { buildPack: "dockerfile", isStatic: false };
+  if (method === "compose") return { buildPack: "dockercompose", isStatic: false };
   return { buildPack: "nixpacks", isStatic: method === "static" };
 }
 
 export function methodOf(buildPack: string, isStatic: boolean): ProjectMethod {
   if (buildPack === "dockerfile") return "dockerfile";
+  if (buildPack === "dockercompose") return "compose";
   return isStatic ? "static" : "auto";
 }
 

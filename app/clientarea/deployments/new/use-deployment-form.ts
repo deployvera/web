@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import type { ComposeIssueDto } from "./compose-issues";
 import { useApi } from "../../../api/use-api";
 import { apiMessage, githubCallbackMessage, type ApiMessage } from "../../../api/errors";
 import { parseDotenv } from "../../../api/dotenv";
@@ -56,6 +57,9 @@ export function useDeploymentForm() {
   const [inspecting, setInspecting] = useState(false);
   const [inspection, setInspection] = useState<RepositoryStartupInspection | null>(null);
   const [defaults, setDefaults] = useState<DetectionDefaults | null>(null);
+  // Compose seçeneği yalnız sunucu bayrağı açıkken görünür; istek başarısızsa kapalı kalır.
+  const [composeEnabled, setComposeEnabled] = useState(false);
+  const [composeIssues, setComposeIssues] = useState<ComposeIssueDto[]>([]);
   const inspectedFor = useRef<string | null>(null);
   const nameTouched = useRef(false);
   const mounted = useRef(true);
@@ -63,6 +67,11 @@ export function useDeploymentForm() {
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    return () => { active = false; };
   }, []);
 
   const clearRepository = useCallback(() => update({ repoUrl: "", branch: "" }), [update]);
@@ -172,6 +181,7 @@ export function useDeploymentForm() {
 
   const deploy = async (available: ApiService[]) => {
     setFormError(null);
+    setComposeIssues([]);
     if (!validateRepository()) { setStep(1); return; }
     if (!validateSettings()) { setStep(2); return; }
     const target = values.serviceId || available.find(isDeployable)?.id;
@@ -187,6 +197,7 @@ export function useDeploymentForm() {
     } catch (caught) {
       trackJourney("deployment_creation", "failed");
       setFormError(apiMessage(caught));
+      if (caught instanceof HostingApiError && caught.issues?.length) { setComposeIssues(caught.issues); setStep(2); }
       setPending(false);
     }
   };

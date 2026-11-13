@@ -280,6 +280,18 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Docker Compose şu an desteklenmiyor",
           "body": [
             "Panelde Docker Compose dosyası olduğu gibi çalıştırılmaz. Kullanıcının yazdığı Compose dosyası ayrıcalıklı konteyner, ana makine ağı ya da sunucu klasörü bağlama gibi ayarlar isteyebildiği için çok kiracılı sunucuda güvenli kabul edilmez.",
+            "Çoğu Compose projesi aynı hizmet içinde ayrı uygulamalara ve yönetilen veritabanlarına bölünerek çalıştırılabilir. Aynı hizmetteki uygulamalar ve veritabanları özel ağ üzerinden birbirine erişir.",
+            "Bu bölüm varsayılan durumu anlatır. Kısıtlı Compose desteği açıldığında yeni dağıtım sihirbazında \"Docker Compose (kısıtlı)\" yöntemi görünür; bu yöntemi görmüyorsanız Compose desteği henüz açık değildir."
+          ]
+        },
+        {
+          "id": "restricted-compose",
+          "title": "Kısıtlı Compose desteği (açıldığında)",
+          "body": [
+            "Destek açıkken Compose dosyanız her dağıtımdan önce sunucuda denetlenir ve yalnız izin verilen seçenekler kabul edilir. Dosya depo kökünde olmalı (docker-compose.yaml/yml veya compose.yaml/yml) ve GitHub, bağlı GitLab ya da bağlı Gitea deposundan gelmelidir. En fazla 10 servis, 100 KB dosya boyutu ve 50 YAML takma adı kabul edilir. Alan adı, port (expose) açan tek servise bağlanır.",
+            "Kabul edilenler: image veya depo içi build, environment, expose, depends_on, healthcheck, restart, bildirilmiş adlandırılmış volume'lar, tmpfs, CPU/bellek sınırları ve bildirilmiş bridge ağları.",
+            "Reddedilenler: privileged, cap_add, devices, network_mode, host pid/ipc/uts/userns/cgroup, ports (bunun yerine expose), extra_hosts, sysctls, container_name, links, ana makine yolu bağlama (mutlak, göreli ./ veya .. içeren yollar ve docker.sock dahil), harici ağ ve volume, depo dışına çıkan build bağlamı, extends/configs/secrets/include, traefik/caddy/coolify etiketleri ve tanınmayan her seçenek. Reddedilen her kural panelde kendi açıklamasıyla gösterilir.",
+            "Önizleme şifre koruması, özel (PRIVATE) erişim, statik site modu, derleme dizini ve kaynak aktarımı Compose dağıtımlarında kullanılamaz."
           ]
         },
         {
@@ -637,6 +649,18 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Docker Compose is not supported yet",
           "body": [
             "The panel does not run a Docker Compose file as written. A customer-written Compose file can ask for privileged containers, host networking or host folder mounts, which is not safe on a multi-tenant server.",
+            "Most Compose projects can be split into separate applications and managed databases inside one service. Applications and databases of the same service reach each other over a private network.",
+            "This section describes the default state. When restricted Compose support is switched on, the new-deployment wizard shows a \"Docker Compose (restricted)\" method; if you do not see it, Compose support is not enabled yet."
+          ]
+        },
+        {
+          "id": "restricted-compose",
+          "title": "Restricted Compose support (when enabled)",
+          "body": [
+            "When enabled, your Compose file is checked on the server before every deployment and only allowed options are accepted. The file must be in the repository root (docker-compose.yaml/yml or compose.yaml/yml) and come from GitHub, a connected GitLab or a connected Gitea repository. Up to 10 services, 100 KB and 50 YAML aliases are accepted. The domain is attached to the single service that exposes a port (expose).",
+            "Accepted: image or in-repository build, environment, expose, depends_on, healthcheck, restart, declared named volumes, tmpfs, CPU/memory limits and declared bridge networks.",
+            "Rejected: privileged, cap_add, devices, network_mode, host pid/ipc/uts/userns/cgroup, ports (use expose instead), extra_hosts, sysctls, container_name, links, host path mounts (absolute, relative ./ or .. paths and docker.sock included), external networks and volumes, a build context that leaves the repository, extends/configs/secrets/include, traefik/caddy/coolify labels and every unrecognised option. Each rejected rule is shown in the panel with its own explanation.",
+            "Preview password protection, PRIVATE access, static site mode, build directory and source migration are not available for Compose deployments."
           ]
         },
         {

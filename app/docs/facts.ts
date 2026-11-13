@@ -23,6 +23,7 @@ export const platformFacts = {
     resources:'Shares the parent service CPU, RAM and disk pool.',
   },
   managedDatabases: { engines:['postgresql','mysql','mongodb','redis'], separateQuotaFromApplications:true, redisPersistenceGuaranteed:false },
+  // Default state. Restricted Compose (server flag COMPOSE_DEPLOYMENTS_ENABLED, default off) is described in /docs/en/compose-migration; flip this fact only when the flag is switched on in production.
   dockerCompose: { selfServiceSupported:false, reason:'User-supplied Compose files can request privileged containers, host networking or host mounts; not safe on a multi-tenant server.', alternative:'Split services into separate applications and managed databases in one service; see /docs/en/compose-migration.' },
   persistence: {
     containerWritableLayer:'ephemeral',

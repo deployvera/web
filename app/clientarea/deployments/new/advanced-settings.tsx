@@ -126,6 +126,7 @@ function AccessFields({ form }: { form: DeploymentForm }) {
           </span>
         </label>
       )}
+      {values.exposure === "PUBLIC" && values.buildPack !== "dockercompose" && (
         <section aria-label={previewCopy.initial} className="space-y-4 rounded-xl border border-panel-border p-4 sm:p-5">
           <label className="flex cursor-pointer items-start gap-3 text-sm text-fg">
             {previewCopy.initial}
@@ -150,6 +151,7 @@ export function AdvancedSettings({ form }: { form: DeploymentForm }) {
   const { t, pick } = usePreferences();
   const { values, update, advancedOpen, setAdvancedOpen } = form;
   const nixpacks = values.buildPack === "nixpacks";
+  const compose = values.buildPack === "dockercompose";
   return (
     <details data-testid="advanced-settings" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)} className="rounded-xl border border-panel-border">
       <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
@@ -181,7 +183,9 @@ export function AdvancedSettings({ form }: { form: DeploymentForm }) {
             </Field>
           </Group>
         )}
+        {!compose && <Group title={t("dw.advLocation")}>
           <SourceLocationFields baseDirectory={values.baseDirectory} onBaseDirectory={(baseDirectory) => update({ baseDirectory })} dockerfileLocation={values.dockerfileLocation} onDockerfileLocation={(dockerfileLocation) => update({ dockerfileLocation })} showDockerfile={values.buildPack === "dockerfile"} />
+        </Group>}
         <AccessFields form={form} />
       </div>
     </details>

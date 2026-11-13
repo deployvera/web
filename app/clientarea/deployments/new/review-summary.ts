@@ -4,6 +4,7 @@ import type { FormValues } from "./form-values";
 
 export type SummaryRow = { label: TranslationKey; value: string; valueKey?: TranslationKey };
 
+const METHOD_KEY = { auto: "dw.methodAuto", dockerfile: "dw.methodDockerfile", static: "dw.methodStatic", compose: "dw.methodCompose" } as const;
 
 export const methodKey = (values: Pick<FormValues, "buildPack" | "isStatic">): TranslationKey =>
   METHOD_KEY[methodOf(values.buildPack, values.isStatic)];

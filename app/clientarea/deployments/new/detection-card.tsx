@@ -11,6 +11,7 @@ const METHOD_LABEL: Record<ProjectMethod, TranslationKey> = {
   auto: "dw.methodAuto",
   dockerfile: "dw.methodDockerfile",
   static: "dw.methodStatic",
+  compose: "dw.methodCompose",
 };
 const METHOD_HINT: Partial<Record<ProjectMethod, TranslationKey>> = {
   auto: "dp.buildPackAutoHint",
@@ -26,10 +27,14 @@ const CHIP_KEY: Record<FoundLineKey, TranslationKey> = {
   staticIndex: "dw.chip.staticIndex",
 };
 
+function ComposeNotice({ method, enabled }: { method: ProjectMethod; enabled: boolean }) {
   const { t, lang } = usePreferences();
+  if (enabled && method === "compose") return null;
+  const instead = method === "compose" ? "dw.composeOnTitle" : method === "dockerfile" ? "dw.composeUseDockerfile" : method === "static" ? "dw.composeUseStatic" : "dw.composeUseAuto";
   return (
     <div role="note" data-testid="compose-notice" className="rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm leading-relaxed text-panel-muted">
       <p className="flex items-center gap-2 font-medium text-fg"><Info size={16} aria-hidden="true" />{t("dw.composeTitle")}</p>
+      <p className="mt-2">{enabled ? t("dw.composeOnBody") : `${t("dw.composeBody")} ${t(instead)}`}</p>
         <a href={`/docs/${lang === "tr" ? "tr" : "en"}/compose-migration`} target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">{t("dw.composeDocs")}</a>
         <a href="/tools/compose-check" target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">{t("dw.composeCheck")}</a>
     </div>
@@ -38,9 +43,11 @@ const CHIP_KEY: Record<FoundLineKey, TranslationKey> = {
 
 function MethodChoices({ form }: { form: DeploymentForm }) {
   const { t, pick } = usePreferences();
+  const methods = form.composeEnabled ? [...METHODS, "compose" as const] : METHODS;
   return (
     <fieldset id="method-choices" className="space-y-2 rounded-xl border border-panel-border p-3">
       <legend className="px-1 text-xs font-medium text-panel-muted">{t("dp.buildPack")}</legend>
+      {methods.map((option) => (
         <label key={option} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm ${form.method === option ? "border-accent bg-accent/10" : "border-panel-border"}`}>
           <input
             type="radio"
@@ -59,6 +66,9 @@ function MethodChoices({ form }: { form: DeploymentForm }) {
         </label>
       ))}
       {form.method === "auto" && <p role="status" className="text-xs text-warning">{t("dp.staticFrontendWarning")}</p>}
+      {!form.composeEnabled && (
+        <p className="text-xs text-panel-muted">{pick({ tr: "Docker Compose çoklu servis dağıtımı henüz desteklenmiyor. Compose dosyası Nixpacks veya Dockerfile seçildiğinde çalıştırılmaz; bu yöntemler için gerekli ortam değişkenlerini ayrıca girin.", en: "Docker Compose multi-service deployments are not supported yet. Compose files are not executed by Nixpacks or Dockerfile; provide the environment variables required by those methods separately.", de: "Docker Compose wird noch nicht unterstützt. Nixpacks und Dockerfile führen Compose-Dateien nicht aus; erforderliche Variablen separat angeben.", fr: "Docker Compose n’est pas encore pris en charge. Nixpacks et Dockerfile n’exécutent pas les fichiers Compose ; renseignez les variables séparément.", zh: "暂不支持 Docker Compose 多服务部署。Nixpacks 和 Dockerfile 不执行 Compose 文件；请单独设置所需环境变量。" })}</p>
+      )}
     </fieldset>
   );
 }
@@ -110,6 +120,7 @@ export function DetectionCard({ form }: { form: DeploymentForm }) {
         )}
       </div>
       {choosing && <MethodChoices form={form} />}
+      {defaults.composeIgnored && <ComposeNotice method={method} enabled={form.composeEnabled} />}
     </section>
   );
 }
