@@ -8,6 +8,7 @@ import { useSearchParams } from "react-router";
 import {
   CircleAlert,
   Database,
+  Info,
   ExternalLink,
   Play,
   Plus,
@@ -174,6 +175,7 @@ export default function Databases() {
               <details className="mt-4 text-xs text-panel-muted"><summary className="cursor-pointer py-2">{pick({tr:"Yalnız sunucu adresi (gelişmiş)",en:"Server address only (advanced)",de:"Nur Serveradresse (erweitert)",fr:"Adresse du serveur uniquement (avancé)",zh:"仅服务器地址（高级）"})}</summary><InternalEndpoint key={database.internal_endpoint?.address} endpoint={database.internal_endpoint} connectionVariable={database.engine === "REDIS" ? "REDIS_URL" : "DATABASE_URL"} /></details>
               <ManagedDatabaseLogs id={database.id} />
               {database.engine === "MONGODB" && <CompassAccess id={database.id} disabled={!running || !serviceActive} />}
+              {database.engine === "MONGODB" && <details className="mt-3 text-xs text-panel-muted"><summary className="inline-flex cursor-pointer items-center gap-1.5"><Info size={13} className="text-accent" />{pick({tr:"Mongo Express ve Compass hakkında",en:"About Mongo Express and Compass",de:"Über Mongo Express und Compass",fr:"À propos de Mongo Express et Compass",zh:"关于 Mongo Express 与 Compass"})}</summary><p className="mt-2">{t("db.mongoManageNote")}</p></details>}
             </Card>;
           })}
         </div>
