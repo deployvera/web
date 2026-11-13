@@ -14,6 +14,8 @@ import { LogOutput } from "./log-output";
 import { BuildFailureNotice } from "./build-failure";
 import { GitSourceNotice } from "./git-source-notice";
 import { sourceErrorNotice } from "./commit-source-notice";
+import { buildProgress } from "./build-phases";
+import { BuildProgressSteps } from "./build-progress";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
 const RUNNING = new Set(["in_progress", "queued", "running"]);
@@ -209,6 +211,9 @@ function BuildRow({
       )}
 
       {build.startupWarning && <p role="status" className="mt-2 text-xs leading-relaxed text-warning">{t(build.startupWarning === "missing_start" ? "dp.startCommandMissing" : "dp.startCommandDevelopment")}</p>}
+
+        <BuildProgressSteps progress={buildProgress({ status: build.status, log, diagnosisCode: (diagnosis ?? build.failureDiagnosis)?.code })} />
+      )}
 
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
