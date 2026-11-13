@@ -2106,6 +2106,8 @@ export const api = {
     request<{ total: number; rows: { language: string; source: string; count: number }[] }>(`/admin/newsletter/audience?kind=${kind}`, { auth: true, unlock: true }),
   adminNewsletterCampaigns: () =>
     request<{ campaigns: NewsletterCampaign[] }>("/admin/newsletter/campaigns", { auth: true, unlock: true }),
+  adminTranslateNewsletter: (input: { sourceLang: string; subject: string; body: string; targets?: string[] }) =>
+    request<{ translations: Record<string, { subject: string; body: string }> }>("/admin/newsletter/translate", { method: "POST", body: input, auth: true, unlock: true }),
   adminCreateNewsletterCampaign: (input: { kind: NewsletterKind; subjects: Record<string, string>; bodies: Record<string, string> }) =>
     request<{ campaign: { id: string } }>("/admin/newsletter/campaigns", { method: "POST", body: input, auth: true, unlock: true }),
   adminTestNewsletterCampaign: (id: string, language: string) =>
