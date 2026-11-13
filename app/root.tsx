@@ -162,6 +162,8 @@ export function headers(_: Route.HeadersArgs) {
   };
 }
 
+installStaleAssetReload();
+
 export function Layout({ children }: { children: React.ReactNode }) {
   // Hata sınırında loader verisi olmayabilir; varsayılana düşeriz.
   const data = useRouteLoaderData<typeof loader>("root");
