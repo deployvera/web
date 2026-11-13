@@ -7,6 +7,8 @@ import { planPrice } from "../data/offer-copy";
 import { formatPlanCpu, formatPlanMemory, type Language } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import { BUSINESS_WAITLIST_PATH } from "../data/setup-packages";
+import SetupHint from "../components/setup-hint";
+import { billingCurrency, currencyForLanguage } from "../data/currency";
 import { SLIDER_COPY } from "./copy";
 import { buildSteps, fillRatio, overflowIndex, smallestFittingPlan } from "./resource-logic";
 import "./playful.css";
@@ -94,6 +96,7 @@ export default function ResourceSlider({ plans, period, hrefFor, onRecommend }: 
                 {isFree ? copy.free : <>{formatPrice(price, lang, match.currency)}<span className="ml-1 text-sm text-fg-muted">{copy.perMonth}</span></>}
               </p>
               <Link to={hrefFor(match)} className="nv-btn nv-btn-primary mt-4 inline-block text-center">{copy.choose}</Link>
+              {!isFree && <SetupHint currency={billingCurrency(match.currency, currencyForLanguage(lang as Language))} href="#setup-packages" className="mt-3" />}
             </>
           ) : (
             <>

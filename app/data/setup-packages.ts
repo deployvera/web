@@ -23,3 +23,10 @@ export const setupPackagePrice = (pkg: SetupPackage, currency: BillingCurrency):
 
 export const setupRequestPath = (id: SetupPackageId): string => `/contact?topic=setup&package=${id}`;
 export const BUSINESS_WAITLIST_PATH = "/contact?topic=business";
+
+/** Where the full setup package list lives; the /docker page renders it with this anchor. */
+export const SETUP_PACKAGES_HREF = "/docker#setup-packages";
+
+/** Smallest setup price in the given currency, for one-line hints under plan cards. */
+export const quickSetupPrice = (currency: BillingCurrency): number =>
+  Math.min(...SETUP_PACKAGES.map((pkg) => setupPackagePrice(pkg, currency)));

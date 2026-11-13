@@ -62,6 +62,7 @@ import { BUSINESS_WAITLIST_PATH, SETUP_PACKAGES, setupPackagePrice, setupRequest
 export default function SetupPackages({ currency }: { currency: BillingCurrency }) {
   const { pick, lang } = usePreferences();
   return (
+    <section id="setup-packages" aria-labelledby="setup-packages-heading" data-testid="setup-packages" className="mx-auto mt-16 max-w-6xl scroll-mt-24">
         {SETUP_PACKAGES.map((pkg) => (
           <article key={pkg.id} data-setup-package={pkg.id} className="flex flex-col rounded-[20px] border border-line bg-surface p-7">
             <h3 className="text-lg font-semibold text-fg">{pick(packageCopy[pkg.id].name)}</h3>
