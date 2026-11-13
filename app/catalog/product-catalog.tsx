@@ -2,6 +2,7 @@ import CurrencySelect from "../components/currency-select";
 import {currencyForLanguage,type BillingCurrency} from "../data/currency";
 import {FREE_PLAN_ID, freePlanCopy} from "../data/free-plan";
 import { useState } from "react";
+import ResourceSlider from "../playful/resource-slider";
 import { Check, Container, Cpu, Gauge, HardDrive, Network, Server } from "lucide-react";
 import { Link, useLoaderData, useParams } from "react-router";
 import type { Route } from "./+types/product-catalog";
@@ -145,6 +146,7 @@ export default function ProductCatalog() {
   const { pick, lang } = usePreferences();
   const sessionUser = useSessionHint();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  const [recommendedId, setRecommendedId] = useState<string | null>(null);
   const [currency,setCurrency]=useState<BillingCurrency>(currencyForLanguage(lang));
   const productValid = validProduct(product);
   const categoryId = productValid ? CATEGORY_BY_SLUG[product] : "container";
@@ -190,6 +192,11 @@ export default function ProductCatalog() {
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
         <div className="flex flex-wrap items-center justify-center gap-4"><CurrencySelect value={currency} onChange={setCurrency}/><div className="inline-flex rounded-xl border border-line p-1">{(["monthly", "yearly"] as const).map((value) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)} className={`rounded-lg px-5 py-2 text-sm font-semibold ${period === value ? "bg-fg text-bg" : "text-fg-muted"}`}>{pick(copy[value])}</button>)}</div></div>
 
+        {categoryId === "container" && activePlans.length > 0 && (
+          <ResourceSlider plans={activePlans} period={period} onRecommend={setRecommendedId}
+            hrefFor={(plan) => { const query = `category=${categoryId}&plan=${plan.id}&period=${period}&currency=${currency}`; return sessionUser ? `/clientarea/order?${query}` : `/register?${query}`; }} />
+        )}
+
         {state.loading && !state.data ? <p className="py-20 text-center text-fg-muted">{pick(copy.loading)}</p> : state.error ? <p className="py-20 text-center text-danger">{pick(copy.loadError)}</p> : (
           <div className="mx-auto mt-12 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-4">
             {(state.data?.plans ?? []).map((plan, index) => {
@@ -199,6 +206,7 @@ export default function ProductCatalog() {
               const free=plan.id===FREE_PLAN_ID;
               const query = `category=${categoryId}&plan=${plan.id}&period=${period}&currency=${currency}`;
               const href = sessionUser ? `/clientarea/order?${query}` : `/register?${query}`;
+              return <Reveal key={plan.id} delay={index * 70} className="h-full"><article data-plan-id={plan.id} className={`relative flex h-full flex-col rounded-[20px] border p-7 ${plan.id === recommendedId ? "pl-recommended " : ""}${popular ? "border-accent/50 bg-surface" : "border-line bg-surface"}`}>
                 {popular && <span className="absolute -top-3 left-7 rounded-md bg-brand px-3 py-1 text-[11px] font-semibold text-brand-ink">{pick(copy.popular)}</span>}
                 {!plan.active && <span className="absolute right-6 top-6 rounded-md border border-line bg-surface px-3 py-1 text-xs text-fg-muted">{pick(copy.soon)}</span>}
                 <h2 className="pr-20 text-xl font-semibold text-fg">{pick(plan.name)}</h2>
