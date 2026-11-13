@@ -149,6 +149,13 @@ export const META: Record<string, MetaText> = {
  fr: { title: "Déploiement — DeployVera" },
     zh: { title: "部署 — DeployVera" },
   },
+  domainConnect: {
+    tr: { title: "Alan Adı Bağla — DeployVera" },
+    en: { title: "Connect a Domain — DeployVera" },
+    de: { title: "Domain verbinden — DeployVera" },
+    fr: { title: "Connecter un domaine — DeployVera" },
+    zh: { title: "连接域名 — DeployVera" },
+  },
   domainRegister: {
     tr: { title: "Alan Adı Kaydet — DeployVera" },
     en: { title: "Register a Domain — DeployVera" },
@@ -275,7 +282,6 @@ export function ogTags({
  * bırakılırsa hepsi sunucunun varsayılan diline (tr) düşerdi. Kural basit:
  * Dile sabitlenmiş yollar her zaman kendi kart dilini kullanır.
  */
-  const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
   if (entry.description) {
   }
   const cardLang: Language = path === "/tr" || path?.startsWith("/tr/")

@@ -226,6 +226,18 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.customDomainInUse" };
     case "CUSTOM_DOMAIN_UNSUPPORTED":
       return { key: "err.customDomainUnsupported" };
+    case "DOMAIN_REGISTRAR_UNAVAILABLE":
+      return { key: "dm.err.registrarUnavailable" };
+    case "DOMAIN_NOT_AVAILABLE":
+      return { key: "dm.err.notAvailable" };
+    case "DOMAIN_NOT_SOLD":
+      return { key: "dm.err.notSold" };
+    case "DOMAIN_REGISTRATION_EXISTS":
+      return { key: "dm.err.registrationExists" };
+    case "REGISTRANT_PROFILE_INCOMPLETE":
+      return { key: "dm.err.profileIncomplete" };
+    case "DOMAIN_INVALID":
+      return { key: "dm.err.invalid" };
     case "CONNECTION_NOT_FOUND":
     case "DATABASE_NOT_FOUND":
       return { key: "err.databaseConnectionNotFound" };

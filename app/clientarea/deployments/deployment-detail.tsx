@@ -12,7 +12,6 @@ export function meta({ matches }: Route.MetaArgs) {
   return metaFor("deployments", langFromMatches(matches));
 }
 
-  useEffect(() => {
 }
 
 export default function DeploymentDetail() {

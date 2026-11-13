@@ -98,6 +98,7 @@ export const panelTr = {
   // Alan adları
   "pa.domainsTitle": "Alan Adları",
   "pa.domainsLead":
+    "Projelerinize bağladığınız ve DeployVera üzerinden kaydettirdiğiniz alan adları.",
   "pa.registerDomain": "Alan adı kaydet",
   "pa.domainsCaption": "Kayıtlı alan adları",
   "pa.colDomain": "Alan adı",
@@ -444,6 +445,7 @@ export const panelEn: PanelDict = {
     "Provisioning is in progress. We'll email your access details once it's ready — usually within a few minutes.",
 
   "pa.domainsTitle": "Domains",
+  "pa.domainsLead": "Domains connected to your projects and domains registered through DeployVera.",
   "pa.registerDomain": "Register a domain",
   "pa.domainsCaption": "Registered domains",
   "pa.colDomain": "Domain",
@@ -779,6 +781,7 @@ export const panelDe: PanelDict = {
     "Die Bereitstellung ist im Gange. Wir schicken Ihre Zugangsdaten per E-Mail, sobald sie fertig sind – in der Regel innerhalb weniger Minuten.",
 
   "pa.domainsTitle": "Domänen",
+  "pa.domainsLead": "Mit Ihren Projekten verbundene Domains und über DeployVera registrierte Domains.",
   "pa.registerDomain": "Eine Domain registrieren",
   "pa.domainsCaption": "Registrierte Domains",
   "pa.colDomain": "Domain",
@@ -1114,6 +1117,7 @@ export const panelFr: PanelDict = {
     "La fourniture est en cours. Nous vous enverrons par e-mail vos détails d'accès une fois qu'ils seront prêts — généralement en quelques minutes.",
 
   "pa.domainsTitle": "Domaines",
+  "pa.domainsLead": "Domaines connectés à vos projets et domaines enregistrés via DeployVera.",
   "pa.registerDomain": "Enregistrez un domaine",
   "pa.domainsCaption": "Domaines enregistrés",
   "pa.colDomain": "Domaine",
@@ -1448,6 +1452,7 @@ export const panelZh: PanelDict = {
   "pa.provisioning": "正在开通中。准备就绪后我们会将访问信息发送到您的邮箱——通常只需几分钟。",
 
   "pa.domainsTitle": "域名",
+  "pa.domainsLead": "已绑定到您项目的域名，以及通过 DeployVera 注册的域名。",
   "pa.registerDomain": "注册域名",
   "pa.domainsCaption": "已注册域名",
   "pa.colDomain": "域名",

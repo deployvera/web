@@ -204,6 +204,111 @@ type RequestOptions = {
   idempotencyRetry?: number;
 };
 
+export type DnsRecord = {
+  type: "TXT" | "CNAME" | "A" | "AAAA";
+  name: string;
+  value: string;
+  purpose: "OWNERSHIP" | "ROUTING";
+};
+
+export type DomainVerification = {
+  alreadyVerified: boolean;
+  domain: string;
+  includeWww: boolean;
+  hostnames: string[];
+  dnsTarget: string;
+  records: DnsRecord[];
+};
+
+export type DomainConnection = {
+  deploymentId: string;
+  deploymentName: string;
+  serviceId: string;
+  hostname: string;
+  includeWww: boolean;
+  hostnames: string[];
+  dnsTarget: string;
+  deploymentStatus: string;
+  registrationId: string | null;
+};
+
+export type DomainCandidate = {
+  deploymentId: string;
+  deploymentName: string;
+  serviceId: string;
+  dnsTarget: string | null;
+  eligible: boolean;
+  customDomain: string | null;
+};
+
+
+export type DomainCheckResult = {
+  hostname: string;
+  checks: { hostname: string; pointsToTarget: boolean }[];
+  checkedAt: string;
+};
+
+export type DomainRegistrarInfo = {
+  available: boolean;
+  currency?: string;
+  taxRate?: number;
+  tlds?: { tld: string; registerPrice: number | string; renewPrice: number | string }[];
+};
+
+export type DomainSearchPrice = { currency: string; register: number | string; renew: number | string; taxRate: number | string };
+export type DomainSearchResult = {
+  domain: string;
+  tld: string;
+  available: boolean;
+  price: DomainSearchPrice | null;
+  reason: null | "TAKEN" | "NOT_SOLD" | "PREMIUM" | "UNSUPPORTED";
+};
+export type DomainSearchResponse = { query: string; results: DomainSearchResult[] };
+
+export type DomainRegistrationStatus = "PENDING_PAYMENT" | "REGISTERING" | "ACTIVE" | "FAILED" | "CANCELLED" | "EXPIRED";
+export type DomainRegistration = {
+  id: string;
+  domain: string;
+  status: DomainRegistrationStatus;
+  years: number;
+  currency: string;
+  total: number | string;
+  invoiceId: string | null;
+  expiresAt: string | null;
+  deploymentId: string | null;
+  failureCode: string | null;
+  createdAt: string;
+};
+
+export type DomainRegistrationInput = {
+  domain: string;
+  years: number;
+  currency: BillingCurrency;
+  deploymentId?: string | null;
+  includeWww?: boolean;
+  legalAcceptance: LegalAcceptanceInput;
+};
+
+export type AdminDomainPrice = {
+  tld: string;
+  currency: string;
+  registerPrice: number | string;
+  renewPrice: number | string;
+  active: boolean;
+  /** Yalnızca yöneticiye döner; sağlayıcı maliyeti. */
+  registrarCost?: number | string | null;
+  registrarCostCurrency?: string | null;
+  updatedAt?: string | null;
+};
+
+export type AdminDomainRegistration = DomainRegistration & {
+  userId?: string;
+  userEmail?: string;
+  attempts?: number;
+  registrar?: string | null;
+  registrarRef?: string | null;
+};
+
 export type { ReauthIntent };
 
 export const syncAdminSecurityFromPeers = (waitMs = 180) => adminSecurity.syncFromPeers(waitMs);
@@ -842,6 +947,8 @@ export type ApiDeployment = {
   port: number;
   domain: string | null;
   custom_domain: string | null;
+  /** Özel alan adıyla birlikte www adresi de yayında mı (API: custom_domain_www). */
+  custom_domain_www?: boolean;
   status: DeploymentStatus;
   auto_deploy: boolean;
   last_deployed_at: string | null;
@@ -1460,6 +1567,8 @@ export const adminActionIntent = {
   ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
   billingCron: () => intent("POST", "/admin/cron/run"),
   mobileDevicePairing: () => intent("POST", "/admin/mobile-devices/pairing"),
+  domainPrice: (tld: string) => intent("PUT", `/admin/domain-prices/${encodeURIComponent(tld)}`),
+  domainRetry: (id: string) => intent("POST", `/admin/domain-registrations/${encodeURIComponent(id)}/retry`),
 };
 
 export const databaseReauthIntent = {
@@ -2026,14 +2135,93 @@ export const api = {
       unlock: true,
     }),
 
+  setCustomDomain: (id: string, domain: string, includeWww?: boolean) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/domain`, {
       method: "PATCH",
+      body: includeWww === undefined ? { domain } : { domain, includeWww },
       auth: true,
       unlock: true,
     }),
 
+  prepareCustomDomain: (id: string, domain: string, includeWww?: boolean) =>
+    request<{ status?: string; verification: DomainVerification }>(`/deployments/${id}/domain/verification`, {
+      body: includeWww === undefined ? { domain } : { domain, includeWww },
       auth: true,
       unlock: true,
+    }),
+
+  // --- Alan adları (docs/CUSTOM_DOMAINS_DESIGN.md) ---
+
+  domainConnections: () =>
+    request<DomainConnectionsResponse>("/domains/connections", { auth: true, unlock: true }),
+
+  checkDomainConnection: (deploymentId: string) =>
+    request<DomainCheckResult>(`/domains/connections/${encodeURIComponent(deploymentId)}/check`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  domainRegistrar: () =>
+    request<DomainRegistrarInfo>("/domains/registrar", { auth: true, unlock: true }),
+
+  searchDomains: (query: string, currency: BillingCurrency) =>
+    request<DomainSearchResponse>(
+      `/domains/search?q=${encodeURIComponent(query)}&currency=${encodeURIComponent(currency)}`,
+      { auth: true, unlock: true },
+    ),
+
+  domainRegistrations: () =>
+    request<{ registrations: DomainRegistration[] }>("/domains/registrations", { auth: true, unlock: true }),
+
+  /** Alan adı siparişi: tutarı sunucu belirler; aynı girdi aynı Idempotency-Key ile tekrar edilir. */
+  createDomainRegistration: (input: DomainRegistrationInput) =>
+    requestIdempotent<{ registration: DomainRegistration; invoiceId: string }>(
+      "domain-registration",
+      input,
+      "/domains/registrations",
+      { body: input, auth: true, unlock: true },
+    ),
+
+  adminDomainPrices: async () => {
+    // Sözleşme yalnızca PUT gövdesini tanımlar; satırlar hem camelCase hem snake_case gelebilir.
+    // API registrar maliyetini ayrı `costs` dizisinde ({ tld, register: { currency, amount } }) döndürür.
+    const response = await request<{
+      prices?: Record<string, unknown>[];
+      costs?: { tld: string; register?: { currency: string; amount: number } | null }[] | null;
+    }>("/admin/domain-prices", { auth: true, unlock: true });
+    const costByTld = new Map((response.costs ?? []).map((cost) => [cost.tld, cost.register ?? null]));
+    const prices: AdminDomainPrice[] = (response.prices ?? []).map((row) => ({
+      tld: String(row.tld ?? ""),
+      currency: String(row.currency ?? "TRY"),
+      registerPrice: (row.registerPrice ?? row.register_price ?? 0) as number | string,
+      renewPrice: (row.renewPrice ?? row.renew_price ?? 0) as number | string,
+      active: row.active === true,
+      registrarCost: costByTld.get(String(row.tld ?? ""))?.amount ?? null,
+      registrarCostCurrency: costByTld.get(String(row.tld ?? ""))?.currency ?? null,
+      updatedAt: (row.updatedAt ?? row.updated_at ?? null) as string | null,
+    }));
+    return { prices };
+  },
+
+  setAdminDomainPrice: (tld: string, input: { currency: BillingCurrency; registerPrice: number; renewPrice: number; active: boolean }) =>
+    request<{ price?: AdminDomainPrice }>(`/admin/domain-prices/${encodeURIComponent(tld)}`, {
+      method: "PUT",
+      body: input,
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminDomainRegistrations: () =>
+    request<{ registrations: AdminDomainRegistration[] }>("/admin/domain-registrations", { auth: true, unlock: true }),
+
+  retryAdminDomainRegistration: (id: string) =>
+    request<{ registration?: AdminDomainRegistration }>(`/admin/domain-registrations/${encodeURIComponent(id)}/retry`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
     }),
 
   removeCustomDomain: (id: string) =>
@@ -2121,6 +2309,7 @@ export const api = {
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 
+  adminOverview: () =>
       auth: true,
       unlock: true,
     }),

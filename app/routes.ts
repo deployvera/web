@@ -64,6 +64,7 @@
     route("deployments/:id", "clientarea/deployments/deployment-detail.tsx"),
 
     route("domains", "clientarea/domains/domains.tsx"),
+    route("domains/connect", "clientarea/domains/domain-connect.tsx"),
     route("domains/register", "clientarea/domains/domain-register.tsx"),
 
     route("invoices", "clientarea/invoices/invoices.tsx"),
