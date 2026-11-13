@@ -16,4 +16,6 @@
 .pl-recommended { outline: 2px solid var(--color-accent, #c6f35c); outline-offset: 3px; transition: outline-color .3s; }
 
 @media (prefers-reduced-motion: reduce) {
+  .pl-box-fill, .pl-recommended { transition: none; }
+  .pl-box[data-overflow="true"], .pl-box-spill circle { animation: none; }
 }
