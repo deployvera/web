@@ -571,6 +571,7 @@ export function DnsSetup({
   paused,
   expiresInSeconds,
   alreadyVerified,
+  baseLabel,
 }: {
   /** Sağlayıcı sorgusu için girilen alan adı. */
   domain: string;
@@ -584,6 +585,8 @@ export function DnsSetup({
   paused?: boolean;
   expiresInSeconds?: number | null;
   alreadyVerified?: boolean;
+  /** Hesap alan adının taban alt alan adı; doluysa Domain Connect sunulmaz. */
+  baseLabel?: string | null;
 }) {
   const { t } = usePreferences();
   const [info, setInfo] = useState<DnsProviderInfo | null>(null);
@@ -608,6 +611,7 @@ export function DnsSetup({
   }, [domain]);
 
   const watch = useDnsWatch({ target, finish, onDone, paused });
+  const methods = pickMethods(info?.methods, { domainConnect: !baseLabel });
   const activeTab: SetupTab = tab ?? methods.initial;
   const summary = watchSummary(records, watch.check, watch.phase === "done");
 

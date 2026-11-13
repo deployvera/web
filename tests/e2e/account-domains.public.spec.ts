@@ -19,6 +19,7 @@ const verifiedDomain = () => ({
 
 type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: Array<{ id: string; body: Record<string, unknown> }>; create: Array<Record<string, unknown>>; deploy: Array<Record<string, unknown>>; deleted: string[] };
 
+async function mock(page: Page, baseURL: string, options: { autoAssign?: boolean; verifyStays?: boolean; second?: boolean; secondDefault?: boolean; base?: boolean; pendingBase?: boolean } = {}) {
   await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL }]);
   await page.addInitScript(() => {
     localStorage.setItem("deployvera:panel-tour:v3", "done");
@@ -26,6 +27,7 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
   });
   const seen: Seen = { verify: [], patch: [], assign: [], create: [], deploy: [], deleted: [] };
   const baseOverride = options.base ? { baseLabel: "apps", wildcardName: "*.apps.ajans.com", records: [{ ...wildcard, name: "*.apps.ajans.com" }] } : {};
+  let domains: Array<Record<string, any>> = [{ ...verifiedDomain(), ...baseOverride, autoAssign: options.autoAssign ?? false }, (options.pendingBase ? { ...pendingDomain(), baseLabel: "apps", wildcardName: "*.apps.yeni.org", records: [{ type: "TXT", name: "_deployvera.yeni.org", value: "deployvera-verify=abc123", purpose: "OWNERSHIP" }, { ...wildcard, name: "*.apps.yeni.org" }] } : pendingDomain())];
   if (options.second) domains.push({ ...verifiedDomain(), id: "acc-4", domain: "studio.com", autoAssign: options.secondDefault ?? false, projects: [], records: [] });
   let deployment: Record<string, unknown> = {
     id: "dep-1", name: "Shop API", service_id: "svc-1", repo_url: "https://github.com/example/shop", branch: "main", port: 3000, status: "LIVE",
@@ -44,6 +46,9 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
     if (path.endsWith("/me")) return json({ user });
     if (path === "/domains/connections") {
       return json({ connections: [], candidates: deployment.custom_domain ? [{ ...candidates[0], customDomain: deployment.custom_domain }, candidates[1]] : candidates, accountDomains: domains.filter((d) => d.status === "VERIFIED").map((d) => ({ id: d.id, domain: d.domain, autoAssign: d.autoAssign, baseLabel: d.baseLabel ?? null })) });
+    }
+    if (path === "/dns/provider") {
+      return json({ domain: "yeni.org", zone: "yeni.org", nameservers: ["ns1.example.net"], provider: { id: "godaddy", name: "GoDaddy", dashboardUrl: null }, methods: ["DOMAIN_CONNECT", "MANUAL"] });
     }
     if (path === "/domains/registrar") return json({ available: false, currency: "TRY", taxRate: 0.2, tlds: [] });
     if (path === "/domains/registrations") return json({ registrations: [] });
@@ -219,6 +224,25 @@ test("connect wizard resumes a half-finished account domain from the URL", async
   await page.goto("/clientarea/domains/connect?mode=all&domain=acc-2");
   await expect(page.getByRole("heading", { name: "DNS kayıtlarını ekleyin" })).toBeVisible();
   await expect(page.getByRole("table", { name: "DNS kayıtları" })).toContainText("_deployvera.yeni.org");
+});
+
+test("setup step offers Domain Connect without a base label and hides it with one", async ({ page, baseURL }) => {
+  await mock(page, baseURL!);
+  await page.goto("/clientarea/domains/connect?mode=all&domain=acc-2");
+  await expect(page.getByRole("tablist", { name: "DNS kurulum yöntemi" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /GoDaddy ile onayla/ })).toBeVisible();
+
+});
+
+test("setup step hides Domain Connect for a base-label account domain with no dead end", async ({ page, baseURL }) => {
+  await mock(page, baseURL!, { pendingBase: true });
+  await page.goto("/clientarea/domains/connect?mode=all&domain=acc-2");
+  await expect(page.getByRole("heading", { name: "DNS kayıtlarını ekleyin" })).toBeVisible();
+  await expect(page.getByTestId("dns-provider-name")).toHaveText("GoDaddy");
+  await expect(page.getByRole("tablist", { name: "DNS kurulum yöntemi" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /ile onayla/ })).toHaveCount(0);
+  await expect(page.getByTestId("dns-manual-guide")).toBeVisible();
+  await expect(page.getByRole("table", { name: "DNS kayıtları" })).toContainText("*.apps.yeni.org");
 });
 
   await expect(page.getByTestId("publish-on-domain")).toHaveCount(0);

@@ -220,6 +220,7 @@ export function AccountDomainFlow({
           domain={account.domain}
           target={{ kind: "ACCOUNT_DOMAIN", accountDomainId: account.id }}
           records={account.records}
+          baseLabel={account.baseLabel}
           finish={finishWatch("ownership")}
           onDone={() => setStep(4)}
           paused={busy !== null}
@@ -257,6 +258,7 @@ export function AccountDomainFlow({
             domain={account.domain}
             target={{ kind: "ACCOUNT_DOMAIN", accountDomainId: account.id }}
             records={account.records}
+          baseLabel={account.baseLabel}
             finish={finishWatch("routing")}
             onDone={() => undefined}
             paused={busy !== null}

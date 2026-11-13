@@ -19,7 +19,16 @@ export function isAutoMethod(method: string): method is AutoMethod {
  * API `methods` listesini ("en iyi önce", MANUAL hep sonda) sekmelere çevirir.
  * Bilinmeyen değerler yok sayılır. Otomatik yöntemlerden ilki seçilir; hiçbiri
  * yoksa (ya da liste boşsa) yalnızca elle yol gösterilir ve sekme çubuğu çıkmaz.
+ * `domainConnect: false` ise Domain Connect elenir (taban alt alan adlı hesap alan
+ * adlarında şablon kökte TXT ile `*.taban` joker kaydını tek çağrıda yazamaz; API
+ * DNS_AUTOSETUP_UNSUPPORTED döner) ve sıradaki yönteme düşülür.
  */
+export function pickMethods(
+  methods: readonly string[] | null | undefined,
+  options: { domainConnect?: boolean } = {},
+): { auto: AutoMethod | null; manual: true; tabs: boolean; initial: SetupTab } {
+  const allowDomainConnect = options.domainConnect ?? true;
+  const auto = (methods ?? []).find((method): method is AutoMethod => isAutoMethod(method) && (allowDomainConnect || method !== "DOMAIN_CONNECT")) ?? null;
   return { auto, manual: true, tabs: auto !== null, initial: auto ? "auto" : "manual" };
 }
 

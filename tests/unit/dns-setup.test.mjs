@@ -26,6 +26,16 @@ test("pickMethods preselects the best automatic method and hides tabs for manual
   }
 });
 
+test("pickMethods skips Domain Connect for base-label domains and falls back to the next method", () => {
+  const off = { domainConnect: false };
+  assert.equal(pickMethods(["DOMAIN_CONNECT", "MANUAL"], off).auto, null);
+  assert.deepEqual(pickMethods(["DOMAIN_CONNECT", "MANUAL"], off), { auto: null, manual: true, tabs: false, initial: "manual" });
+  assert.equal(pickMethods(["DOMAIN_CONNECT", "CLOUDFLARE_TOKEN", "MANUAL"], off).auto, "CLOUDFLARE_TOKEN");
+  assert.equal(pickMethods(["REGISTRAR_OWNED", "DOMAIN_CONNECT", "MANUAL"], off).auto, "REGISTRAR_OWNED");
+  assert.equal(pickMethods(["DOMAIN_CONNECT", "MANUAL"], { domainConnect: true }).auto, "DOMAIN_CONNECT");
+  assert.equal(pickMethods(["DOMAIN_CONNECT", "MANUAL"], {}).auto, "DOMAIN_CONNECT");
+});
+
 test("nextPollDelay: 10s for 2 minutes, 30s until 10 minutes, then stop", () => {
   assert.equal(nextPollDelay(0), 10_000);
   assert.equal(nextPollDelay(119_999), 10_000);
