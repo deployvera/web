@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Check, CheckCircle2, Copy } from "lucide-react";
 import type { DnsRecord, DomainVerification } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 
@@ -22,6 +23,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 
   useEffect(() => {
     if (state === "idle") return;
+    const timer = window.setTimeout(() => setState("idle"), 1500);
     return () => window.clearTimeout(timer);
   }, [state]);
 
@@ -41,6 +43,20 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         title={t("dm.dns.copy")}
         className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-panel-border text-fg-muted transition-colors hover:bg-panel-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-9"
       >
+        <span className="relative block size-[15px]" aria-hidden="true">
+          <Copy
+            size={15}
+            className={`absolute inset-0 transition-[opacity,scale] duration-[160ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:scale-100 motion-reduce:duration-75 ${
+              state === "copied" ? "scale-50 opacity-0" : "scale-100 opacity-100"
+            }`}
+          />
+          <Check
+            size={15}
+            className={`absolute inset-0 text-accent transition-[opacity,scale] duration-[160ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:scale-100 motion-reduce:duration-75 ${
+              state === "copied" ? "scale-100 opacity-100" : "scale-50 opacity-0"
+            }`}
+          />
+        </span>
       </button>
       <span role="status" className="sr-only">
         {state === "copied" ? t("dm.dns.copied") : state === "failed" ? t("dm.dns.copyFailed") : ""}
@@ -55,6 +71,19 @@ function ValueCell({ value, label }: { value: string; label: string }) {
       <code className="min-w-0 flex-1 select-all break-all pt-2.5 font-mono text-[13px] leading-relaxed text-fg sm:pt-1.5">{value}</code>
       <CopyButton value={value} label={label} />
     </div>
+  );
+}
+
+/** API sahipliği hesap alan adından devraldığında: TXT kaydı gerekmediğini söyleyen kısa başarı notu. */
+export function OwnershipInheritedNote({ domain }: { domain: string | null }) {
+  const { t } = usePreferences();
+  return (
+    <p className="flex items-start gap-2 rounded-xl border border-success/25 bg-success/10 px-3.5 py-2.5 text-xs leading-relaxed text-fg">
+      <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+      <span className="min-w-0 break-words">
+        {domain ? t("acd.ownershipInherited", { domain }) : t("acd.ownershipInheritedGeneric")}
+      </span>
+    </p>
   );
 }
 
@@ -86,6 +115,9 @@ const GRID = "sm:grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-4";
               {record.note === "APEX_A_RECORD" && (
                 <p className="mt-1 text-[11px] leading-relaxed text-fg-subtle">{t("dm.dns.apexNote")}</p>
               )}
+              {record.note === "WILDCARD" && (
+                <p className="mt-1 text-[11px] leading-relaxed text-fg-subtle">{t("dm.dns.wildcardNote")}</p>
+              )}
             </div>
           </div>
         ))}
@@ -101,10 +133,12 @@ export function DnsRecordsHelp({
   alreadyVerified,
 }: {
   records: DnsRecord[];
+  expiresInSeconds?: number | null;
   alreadyVerified?: boolean;
 }) {
   const { t } = usePreferences();
   const hasTxt = records.some((record) => record.type === "TXT");
+  const hasWildcard = records.some((record) => record.note === "WILDCARD");
   const minutes = expiresInSeconds ? Math.max(1, Math.ceil(expiresInSeconds / 60)) : null;
   return (
     <div className="space-y-3 text-xs leading-relaxed text-panel-muted">
@@ -112,6 +146,7 @@ export function DnsRecordsHelp({
         <p className="font-medium text-fg">{t("dm.dns.explainTitle")}</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4 marker:text-fg-subtle">
           {hasTxt && <li>{t("dm.dns.explainTxt")}</li>}
+          <li>{t(hasWildcard ? "dm.dns.explainWildcard" : "dm.dns.explainRouting")}</li>
         </ul>
       </div>
       {alreadyVerified && <p>{t("dm.dns.alreadyVerified")}</p>}

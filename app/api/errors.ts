@@ -226,6 +226,24 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.customDomainInUse" };
     case "CUSTOM_DOMAIN_UNSUPPORTED":
       return { key: "err.customDomainUnsupported" };
+    case "ACCOUNT_DOMAIN_INVALID":
+      return { key: "acd.err.invalid" };
+    case "ACCOUNT_DOMAIN_NOT_FOUND":
+      return { key: "acd.err.notFound" };
+    case "ACCOUNT_DOMAIN_LIMIT":
+      return { key: "acd.err.limit" };
+    case "ACCOUNT_DOMAIN_IN_USE":
+      return { key: "acd.err.inUse" };
+    case "ACCOUNT_DOMAIN_EXISTS":
+      return { key: "acd.err.exists" };
+    case "ACCOUNT_DOMAIN_NOT_VERIFIED":
+      return { key: "acd.err.notVerified" };
+    case "ACCOUNT_DOMAIN_OWNERSHIP_NOT_READY":
+      return { key: "acd.err.ownershipNotReady" };
+    case "ACCOUNT_DOMAIN_HAS_PROJECTS":
+      return { key: "acd.err.hasProjects" };
+    case "ACCOUNT_SUBDOMAIN_INVALID":
+      return { key: "acd.err.subdomainInvalid" };
     case "DOMAIN_REGISTRAR_UNAVAILABLE":
       return { key: "dm.err.registrarUnavailable" };
     case "DOMAIN_NOT_AVAILABLE":

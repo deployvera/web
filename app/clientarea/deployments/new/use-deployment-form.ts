@@ -11,6 +11,7 @@ import { detectionDefaults, methodOf, methodSettings, type DetectionDefaults, ty
 import { emptyEnvNames } from "./env-names";
 import { inspectRepository, useRepositoryBranches } from "./use-repository-lookup";
 import { useSourceConnections } from "./use-source-connections";
+import { useAccountSubdomain } from "./use-account-subdomain";
 
 export type WizardStep = 1 | 2 | 3;
 export const FIRST_STEP: WizardStep = 1;
@@ -42,6 +43,8 @@ export function useDeploymentForm() {
 
   );
   const update = useCallback((patch: Partial<FormValues>) => setValues((previous) => ({ ...previous, ...patch })), []);
+
+  const accountSubdomain = useAccountSubdomain(values.name, values.exposure === "PRIVATE" || targetService?.is_trial === true);
 
   const [step, setStep] = useState<WizardStep>(FIRST_STEP);
   const [formError, setFormError] = useState<ApiMessage | null>(() => errorFromQuery(searchParams));
@@ -120,6 +123,10 @@ export function useDeploymentForm() {
       return false;
     }
     setPreviewInvalid(false);
+    if (accountSubdomain.invalid) {
+      setFormError({ key: "acd.err.subdomainInvalid", code: "ACCOUNT_SUBDOMAIN_INVALID" });
+      return false;
+    }
     if (parseDotenv(values.initialEnv).invalid.length) {
       setFormError({ key: "err.envKeyInvalid", code: "ENV_PARSE_INVALID" });
       setAdvancedOpen(true);

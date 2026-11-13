@@ -1,0 +1,272 @@
+import { test, expect, type Page } from "@playwright/test";
+
+test.use({ bypassCSP: true, reducedMotion: "reduce" });
+
+const user = { id: "fixture-user", email: "owner@example.invalid", name: "Fixture", surname: "User", role: "user", status: "ACTIVE", email_verified: true };
+const wildcard = { type: "CNAME", name: "*.ajans.com", value: "edge.apps.deployvera.com", purpose: "ROUTING", note: "WILDCARD" };
+
+const pendingDomain = () => ({
+  id: "acc-2", domain: "yeni.org", status: "PENDING", autoAssign: false, wildcardReady: null, wildcardCheckedAt: null, verifiedAt: null,
+  registrationId: null, createdAt: "2026-11-12T10:00:00Z",
+  records: [{ type: "TXT", name: "_deployvera.yeni.org", value: "deployvera-verify=abc123", purpose: "OWNERSHIP" }, { ...wildcard, name: "*.yeni.org" }],
+  projects: [],
+});
+const verifiedDomain = () => ({
+  id: "acc-1", domain: "ajans.com", status: "VERIFIED", autoAssign: false, wildcardReady: false, wildcardCheckedAt: "2026-11-13T09:00:00Z", verifiedAt: "2026-11-10T09:00:00Z",
+  registrationId: null, createdAt: "2026-11-10T08:00:00Z", records: [wildcard],
+  projects: [{ deploymentId: "dep-9", deploymentName: "Musteri Sitesi", hostname: "musteri.ajans.com" }],
+});
+
+type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: Array<{ id: string; body: Record<string, unknown> }>; create: Array<Record<string, unknown>>; deploy: Array<Record<string, unknown>>; deleted: string[] };
+
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL }]);
+  await page.addInitScript(() => {
+    localStorage.setItem("deployvera:panel-tour:v3", "done");
+    localStorage.setItem("deployvera_measurement_consent", "rejected");
+  });
+  const seen: Seen = { verify: [], patch: [], assign: [], create: [], deploy: [], deleted: [] };
+  let deployment: Record<string, unknown> = {
+    id: "dep-1", name: "Shop API", service_id: "svc-1", repo_url: "https://github.com/example/shop", branch: "main", port: 3000, status: "LIVE",
+    exposure: "PUBLIC", domain: "https://shop.apps.deployvera.com", custom_domain: null, service_status: "ACTIVE", service_is_trial: false, created_at: "2026-11-03",
+  };
+  const candidates = [
+    { deploymentId: "dep-1", deploymentName: "Shop API", serviceId: "svc-1", dnsTarget: "abc.deployvera.app", eligible: true, reason: null, customDomain: null, suggestedLabel: "shop-api" },
+    { deploymentId: "dep-9", deploymentName: "Musteri Sitesi", serviceId: "svc-1", dnsTarget: "def.deployvera.app", eligible: true, reason: null, customDomain: "musteri.ajans.com", suggestedLabel: "musteri-sitesi" },
+  ];
+  await page.route((u) => u.pathname.startsWith("/api/"), async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^\/api/, "");
+    const method = request.method();
+    const json = (body: unknown, status = 200) => route.fulfill({ status, json: body });
+    if (path.endsWith("/refresh-token")) return json({ user, token: "fixture-token", expiresInSeconds: 3600 });
+    if (path.endsWith("/me")) return json({ user });
+    if (path === "/domains/connections") {
+    }
+    if (path === "/domains/registrar") return json({ available: false, currency: "TRY", taxRate: 0.2, tlds: [] });
+    if (path === "/domains/registrations") return json({ registrations: [] });
+    if (path === "/account-domains" && method === "GET") return json({ edgeTarget: "edge.apps.deployvera.com", domains });
+    if (path === "/account-domains" && method === "POST") {
+      seen.create.push(body);
+      domains = [...domains, created];
+      return json({ domain: created }, 201);
+    }
+    const verify = path.match(/^\/account-domains\/([^/]+)\/verify$/);
+    if (verify && method === "POST") {
+      seen.verify.push(verify[1]);
+      if (options.verifyStays && verify[1] === "acc-2") return json({ code: "ACCOUNT_DOMAIN_OWNERSHIP_NOT_READY", status: "TXT not visible" }, 409);
+      domains = domains.map((d) => (d.id === verify[1] ? { ...d, status: "VERIFIED", wildcardReady: true, wildcardCheckedAt: "2026-11-13T10:00:00Z", records: [] } : d));
+      return json({ domain: domains.find((d) => d.id === verify[1]) });
+    }
+    const patch = path.match(/^\/account-domains\/([^/]+)$/);
+    if (patch && method === "PATCH") {
+      seen.patch.push(body);
+      return json({ domain: domains.find((d) => d.id === patch[1]) });
+    }
+    if (patch && method === "DELETE") {
+      seen.deleted.push(patch[1]);
+      domains = domains.filter((d) => d.id !== patch[1]);
+      return route.fulfill({ status: 204 });
+    }
+    const assign = path.match(/^\/account-domains\/([^/]+)\/assign$/);
+    if (assign && method === "POST") {
+      const body = request.postDataJSON() as { deploymentId: string; label?: string };
+      seen.assign.push({ id: assign[1], body });
+      deployment = { ...deployment, custom_domain: hostname, custom_domain_www: false };
+      return json({ deployment, hostname });
+    }
+    if (/^\/deployments\/[^/]+\/domain\/verification$/.test(path)) {
+      const body = request.postDataJSON() as { domain: string };
+      return json({ verification: { alreadyVerified: false, domain: body.domain, includeWww: false, hostnames: [body.domain], recordName: null, recordType: null, recordValue: null, expiresInSeconds: 0, ownershipInherited: true, dnsTarget: "abc.deployvera.app", records: [{ type: "CNAME", name: body.domain, value: "abc.deployvera.app", purpose: "ROUTING" }] } });
+    }
+    if (path === "/services") return json({ services: [{ id: "svc-1", plan_id: "container-basic", plan_kind: "CONTAINER", status: "ACTIVE", plan_name: "Starter", max_deployments: 3, app_quota: 3, deployment_count: 0, is_trial: false }] });
+    if (path === "/services/svc-1/deployments" && method === "POST") {
+      seen.deploy.push(request.postDataJSON());
+      return json({ deployment: { id: "created-app" } }, 201);
+    }
+    if (path.endsWith("/deployments/inspect-repository")) return json({ inspection: { manifestFound: false, packageName: null, startScript: null, suggestedStartCommand: null, warning: null, detection: null } });
+    if (path.endsWith("/deployments/repository-branches")) return json({ branches: ["main"] });
+    if (path.endsWith("/gitea/status")) return json({ gitea: { connectorAllowed: false } });
+    if (path === "/deployments/dep-1" || path === "/deployments/dep-1/sync") return json({ deployment });
+    return json({ deployments: [deployment], services: [], github: { configured: false, connected: false }, gitlab: { configured: false, connected: false }, items: [], builds: [], envs: [], events: [], commits: [], databases: [], options: [], connections: [], invoices: [], tickets: [], settings: {}, quota: { used: 0, limit: 3 } });
+  });
+  return seen;
+}
+
+test("domains page lists pending and verified account domains, verifies and toggles the default", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { verifyStays: false });
+  await page.goto("/clientarea/domains");
+
+  const cards = page.getByTestId("account-domain");
+  await expect(cards).toHaveCount(2);
+  const verified = cards.filter({ hasText: "ajans.com" }).first();
+  const pending = cards.filter({ hasText: "yeni.org" });
+
+  await expect(verified).toContainText("Doğrulandı");
+  await expect(verified).toContainText("Joker kayıt bekleniyor");
+  await expect(verified.getByRole("link", { name: "Musteri Sitesi" })).toHaveAttribute("href", "/clientarea/deployments/dep-9");
+  await expect(verified).toContainText("musteri.ajans.com");
+  await expect(verified.getByRole("button", { name: "Sil" })).toBeDisabled();
+  await expect(verified.getByRole("button", { name: "Sil" })).toHaveAccessibleDescription(/1 proje yayında/);
+  await expect(pending.getByText("Bu kayıtları DNS sağlayıcınızda oluşturun.")).toBeVisible();
+  await expect(verified.getByText("Joker kayıt henüz görünmüyor.")).toBeVisible();
+  await expect(verified.getByRole("table", { name: "DNS kayıtları" })).toContainText("*.ajans.com");
+  await expect(verified.getByRole("switch")).toBeEnabled();
+
+  await expect(pending).toContainText("Doğrulama bekliyor");
+  await expect(pending.getByRole("switch")).toBeDisabled();
+  await expect(pending.getByRole("table", { name: "DNS kayıtları" })).toContainText("_deployvera.yeni.org");
+  await expect(pending.getByRole("button", { name: "Sil" })).toBeEnabled();
+
+  await pending.getByRole("button", { name: "Doğrula", exact: true }).click();
+  await expect.poll(() => seen.verify).toEqual(["acc-2"]);
+  await expect(pending).toContainText("yeni.org hazır");
+  await expect(pending.getByRole("switch")).toBeEnabled();
+
+  await pending.getByRole("switch").click();
+  await expect.poll(() => seen.patch).toEqual([{ autoAssign: true }]);
+  await expect(pending.getByRole("switch")).toBeChecked();
+  await expect(verified.getByRole("switch")).not.toBeChecked();
+});
+
+test("a pending verification shows the API error and keeps the records", async ({ page, baseURL }) => {
+  await mock(page, baseURL!, { verifyStays: true });
+  await page.goto("/clientarea/domains");
+  const pending = page.getByTestId("account-domain").filter({ hasText: "yeni.org" });
+  await pending.getByRole("button", { name: "Doğrula", exact: true }).click();
+  await expect(pending.getByRole("alert")).toContainText("TXT doğrulama kaydı henüz görünmüyor");
+  await expect(pending).toContainText("Doğrulama bekliyor");
+});
+
+test("deleting an account domain asks for confirmation", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!);
+  await page.goto("/clientarea/domains");
+  const pending = page.getByTestId("account-domain").filter({ hasText: "yeni.org" });
+  await pending.getByRole("button", { name: "Sil" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Onayla" }).click();
+  await expect.poll(() => seen.deleted).toEqual(["acc-2"]);
+  await expect(page.getByTestId("account-domain")).toHaveCount(1);
+});
+
+test("quick-assign on the domains page binds an editable label", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!);
+  await page.goto("/clientarea/domains");
+  const row = page.getByTestId("account-quick-row");
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("Shop API");
+  await expect(row.getByTestId("subdomain-preview")).toHaveText("shop-api.ajans.com");
+  await row.getByLabel("Alt alan adı").fill("Musteri-1");
+  await expect(row.getByTestId("subdomain-preview")).toHaveText("musteri-1.ajans.com");
+  await row.getByLabel("Alt alan adı").fill("-bad");
+  await expect(row.getByText("yalnızca küçük harf, rakam ve tire")).toBeVisible();
+  await expect(row.getByRole("button", { name: "Bağla" })).toBeDisabled();
+  await row.getByLabel("Alt alan adı").fill("musteri-1");
+  await row.getByRole("button", { name: "Bağla" }).click();
+  await expect.poll(() => seen.assign).toEqual([{ id: "acc-1", body: { deploymentId: "dep-1", label: "musteri-1" } }]);
+  await expect(page.getByRole("status").filter({ hasText: "musteri-1.ajans.com" })).toBeVisible();
+});
+
+test("connect wizard account path: choose, add domain, verify, set default", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!);
+  await page.goto("/clientarea/domains/connect");
+  await page.getByRole("radio", { name: /Tüm projelerim için kullan/ }).click();
+  await expect(page.getByRole("radio", { name: /Tüm projelerim için kullan/ })).toBeChecked();
+  await expect(page).toHaveURL(/mode=all/);
+  await expect(page.getByText("Nasıl bağlamak istersiniz?")).toBeVisible();
+  await expect(page.locator("[aria-current=step]")).toContainText("Alan adı");
+  await expect(page.getByRole("heading", { name: "Hangi projeye bağlanacak?" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ana alan adınızı yazın" })).toBeVisible();
+  await page.getByLabel("Alan adı", { exact: true }).fill("kurum.com");
+  await page.getByRole("button", { name: "DNS kayıtlarını hazırla" }).click();
+  expect(seen.create).toEqual([{ domain: "kurum.com" }]);
+  await expect(page).toHaveURL(/domain=acc-3/);
+
+  await expect(page.getByRole("heading", { name: "DNS kayıtlarını ekleyin" })).toBeFocused();
+  const table = page.getByRole("table", { name: "DNS kayıtları" });
+  await expect(table).toContainText("_deployvera.kurum.com");
+  await expect(table).toContainText("*.kurum.com");
+  await expect(page.getByText("* kaydı her alt alan adını")).toBeVisible();
+  await page.getByRole("button", { name: "Doğrula", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Alan adı doğrulandı" })).toBeVisible();
+  await expect(page.getByText("Joker kayıt hazır")).toBeVisible();
+  const toggle = page.getByRole("switch", { name: "Yeni projeler için varsayılan" });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  expect(seen.patch).toEqual([{ autoAssign: true }]);
+  await page.getByRole("link", { name: "Alan adlarına dön" }).first().click();
+  await expect(page).toHaveURL(/\/clientarea\/domains$/);
+});
+
+test("connect wizard resumes a half-finished account domain from the URL", async ({ page, baseURL }) => {
+  await mock(page, baseURL!);
+  await page.goto("/clientarea/domains/connect?mode=all&domain=acc-2");
+  await expect(page.getByRole("heading", { name: "DNS kayıtlarını ekleyin" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "DNS kayıtları" })).toContainText("_deployvera.yeni.org");
+});
+
+  await expect(page.getByTestId("publish-on-domain")).toHaveCount(0);
+});
+
+async function toSettings(page: Page) {
+  await page.goto("/clientarea/deployments/new");
+  await page.locator("input[type=url]").fill("https://github.com/example/my-shop");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect(page.getByTestId("step-heading")).toHaveText("Ayarlar");
+}
+
+test("new deployment: default account domain shows the address; untouched sends no accountSubdomain", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { autoAssign: true });
+  await toSettings(page);
+  const row = page.getByTestId("account-subdomain-row");
+  await expect(row.getByTestId("new-subdomain-preview")).toHaveText("my-shop.ajans.com");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect(page.getByTestId("review-summary")).toContainText("my-shop.ajans.com");
+  await page.getByRole("button", { name: "Dağıtımı oluştur" }).click();
+  await expect.poll(() => seen.deploy.length).toBe(1);
+  expect("accountSubdomain" in seen.deploy[0]).toBe(false);
+});
+
+test("new deployment: edited label is sent, opt-out sends null", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { autoAssign: true });
+  await toSettings(page);
+  await page.getByTestId("account-subdomain-row").getByLabel("Alt alan adı").fill("musteri1");
+  await expect(page.getByTestId("new-subdomain-preview")).toHaveText("musteri1.ajans.com");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByRole("button", { name: "Dağıtımı oluştur" }).click();
+  await expect.poll(() => seen.deploy.length).toBe(1);
+  expect(seen.deploy[0].accountSubdomain).toEqual({ label: "musteri1" });
+
+  await page.goto("/clientarea/deployments/new");
+  await page.locator("input[type=url]").fill("https://github.com/example/my-shop");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByRole("checkbox", { name: "Bu adreste yayınla" }).uncheck();
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByRole("button", { name: "Dağıtımı oluştur" }).click();
+  await expect.poll(() => seen.deploy.length).toBe(2);
+  expect(seen.deploy[1].accountSubdomain).toBeNull();
+});
+
+  await toSettings(page);
+});
+
+test("connect wizard project mode shows only the project list; step indicator adapts to mode", async ({ page, baseURL }) => {
+  await mock(page, baseURL!);
+  await page.goto("/clientarea/domains/connect");
+  await expect(page.getByText("Nasıl bağlamak istersiniz?")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hangi projeye bağlanacak?" })).toBeVisible();
+  await expect(page.locator("[aria-current=step]")).toContainText("Proje");
+  await page.getByRole("radio", { name: /Tüm projelerim için kullan/ }).click();
+  await page.getByRole("radio", { name: /Tek bir projeye bağla/ }).click();
+  await expect(page).not.toHaveURL(/mode=all/);
+  await expect(page.getByRole("heading", { name: "Hangi projeye bağlanacak?" })).toBeVisible();
+});
+
+  await mock(page, baseURL!);
+  await page.goto("/clientarea/domains/connect?deployment=dep-1");
+  await page.getByLabel("Alan adı", { exact: true }).fill("shop.ajans.com");
+  await page.getByRole("button", { name: "DNS kayıtlarını hazırla" }).click();
+  await expect(page.getByText("Sahiplik ajans.com hesap alan adınızdan devralındı; TXT kaydı gerekmez.")).toBeVisible();
+  await expect(page.getByText("null")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "DNS kayıtlarını hazırla" }).click();
+});

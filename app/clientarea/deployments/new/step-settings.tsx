@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { ApiErrorText } from "../../../api/error-text";
 import { usePreferences } from "../../../i18n/context";
+import { AccountSubdomainRow } from "./account-subdomain-row";
 import { AdvancedSettings } from "./advanced-settings";
 import { DetectionCard } from "./detection-card";
 import { addableEnvNames } from "./env-names";
@@ -43,6 +44,8 @@ export function StepSettings({ form }: { form: DeploymentForm }) {
             <option value="PRIVATE">{t("network.private")}</option>
           </select>
         </Field>
+
+      <AccountSubdomainRow choice={form.accountSubdomain} />
 
       {envFound > 0 && (
         <p role="note" data-testid="env-names-hint" className="rounded-lg border border-panel-border bg-panel-subtle px-3 py-2 text-xs leading-5 text-panel-muted">{t("dw.envFound", { count: envFound })}</p>

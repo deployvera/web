@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { ArrowLeft, Check, CheckCircle2, FolderGit2, Layers, Link2 } from "lucide-react";
 import type { Route } from "./+types/domain-connect";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
@@ -8,6 +9,9 @@ import { confirmAction } from "../../components/confirmation-dialog";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { usePreferences } from "../../i18n/context";
 import { AsyncSection, Card, EmptyState, PageHeader } from "../ui";
+import { AccountDomainFlow } from "./account-domain-flow";
+import { inheritedAccountDomain } from "./account-domains";
+import { StepTransition } from "./motion";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("domainConnect", langFromMatches(matches));
@@ -16,18 +20,67 @@ export function meta({ matches }: Route.MetaArgs) {
 type Step = 1 | 2 | 3 | 4;
 type Busy = "prepare" | "www" | "verify" | null;
 
+const STEP_KEYS_PROJECT = ["dm.wiz.step1", "dm.wiz.step2", "dm.wiz.step3"] as const;
 const inputClass =
   "w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 font-mono text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent";
 
+const ACCOUNT_STEP_KEYS = ["dm.wiz.step2", "dm.wiz.step3", "acd.wiz.stepDone"] as const;
+
+function ModeChoice({ mode, onChange }: { mode: "project" | "all"; onChange: (mode: "project" | "all") => void }) {
   const { t } = usePreferences();
+  const options = [
+    { value: "project" as const, icon: Link2, title: t("acd.wiz.modeProject"), lead: t("acd.wiz.modeProjectLead") },
+    { value: "all" as const, icon: Layers, title: t("acd.wiz.modeAll"), lead: t("acd.wiz.modeAllLead") },
+  ];
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-base font-medium text-fg">{t("acd.wiz.modeQuestion")}</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map(({ value, icon: Icon, title, lead }) => (
+          <label
+            key={value}
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-200 hover:bg-panel-hover has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+              mode === value ? "border-accent" : "border-panel-border"
+            }`}
+          >
+            <input
+              type="radio"
+              name="dm-mode"
+              value={value}
+              checked={mode === value}
+              onChange={() => onChange(value)}
+              className="mt-1 size-4 shrink-0 accent-[var(--color-accent)]"
+            />
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 text-sm font-medium text-fg">
+                <Icon size={15} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+                <span className="min-w-0 break-words">{title}</span>
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-panel-muted">{lead}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Stepper({ step, mode }: { step: Step; mode: "project" | "all" }) {
+  const { t } = usePreferences();
+  // Hesap yolunda adımlar 2–4'tür (1 = yöntem seçimi sayfanın üstünde); gösterge 1–3'e kaydırılır.
+  const shown = mode === "all" ? Math.max(step, 2) - 1 : step;
+  const STEP_KEYS = mode === "all" ? ACCOUNT_STEP_KEYS : STEP_KEYS_PROJECT;
   return (
     <nav aria-label={t("dm.wiz.stepsLabel")}>
       <ol className="flex flex-wrap gap-x-6 gap-y-2">
         {STEP_KEYS.map((key, index) => {
           const number = index + 1;
+          const done = shown > number;
+          const current = shown === number;
           return (
             <li key={key} aria-current={current ? "step" : undefined} className="flex items-center gap-2.5 text-sm">
               <span
+                className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-[background-color,border-color,color] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-100 ${
                   current
                     ? "border-transparent bg-brand text-brand-ink"
                     : done
@@ -37,6 +90,7 @@ const inputClass =
               >
                 {done ? <Check size={14} aria-hidden="true" /> : number}
               </span>
+              <span className={`transition-colors duration-200 ${current ? "font-medium text-fg" : "text-panel-muted"}`}>{t(key)}</span>
             </li>
           );
         })}
@@ -93,6 +147,9 @@ function CandidateOption({
 
 export default function DomainConnect() {
   const { t } = usePreferences();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mode: "project" | "all" = searchParams.get("mode") === "all" ? "all" : "project";
+  const resumeId = mode === "all" ? searchParams.get("domain") : null;
   const state = useApi(() => api.domainConnections(), []);
   const [step, setStep] = useState<Step>(1);
   const [deploymentId, setDeploymentId] = useState<string>("");
@@ -164,19 +221,58 @@ export default function DomainConnect() {
     setStep(2);
   };
 
+  const changeMode = (next: "project" | "all") => {
+    setError(null);
+    setStep(1);
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next === "all") params.set("mode", "all");
+        else {
+          params.delete("mode");
+          params.delete("domain");
+        }
+        return params;
+      },
+      { replace: true },
+    );
+  };
+
   const apex = verification ? isApexVerification(verification) : false;
+  // Yöntem sorusu yalnızca yol henüz başlamamışken sorulur; yarım kalan kurulum (`?domain=`) doğrudan sürer.
+  const showModeChoice = !resumeId && step <= (mode === "all" ? 2 : 1);
   const stepHeading = (text: string) => (
     <h2 ref={headingRef} tabIndex={-1} className="text-lg font-medium text-fg outline-none">
       {text}
     </h2>
   );
 
+  const renderStep = () => {
+          if (mode === "all") {
+            return (
+              <AccountDomainFlow
+                step={Math.max(step, 2) as Step}
+                setStep={setStep}
+                headingRef={headingRef}
+                resumeId={resumeId}
+                onCreated={(id) =>
+                  setSearchParams((current) => { const params = new URLSearchParams(current); params.set("domain", id); return params; }, { replace: true })
+                }
+              />
+            );
+          }
 
           if (candidates.length === 0) {
             return (
               <EmptyState
                 title={t("dm.wiz.noCandidatesTitle")}
                 description={t("dm.wiz.noCandidatesLead")}
+                action={
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Link to="/clientarea/deployments/new" className="nv-btn nv-btn-primary">{t("dm.wiz.createProject")}</Link>
+                    <Link to="/clientarea/domains/connect?mode=all" className="nv-btn nv-btn-ghost">{t("acd.wiz.modeAll")}</Link>
+                  </div>
+                }
               />
             );
           }
@@ -293,6 +389,9 @@ export default function DomainConnect() {
                   </label>
                 )}
 
+                {verification.ownershipInherited && (
+                  <OwnershipInheritedNote domain={inheritedAccountDomain(verification.domain, state.data?.accountDomains ?? [])} />
+                )}
                   records={verification.records}
                   expiresInSeconds={verification.expiresInSeconds}
                   alreadyVerified={verification.alreadyVerified}
@@ -333,6 +432,37 @@ export default function DomainConnect() {
           }
 
           return null;
+  };
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <Link
+          to="/clientarea/domains"
+          className="inline-flex items-center gap-1.5 text-sm text-panel-muted transition-colors hover:text-fg"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          {t("dm.wiz.backToDomains")}
+        </Link>
+        <div className="mt-4">
+          <PageHeader title={t("dm.wiz.title")} description={t(mode === "all" ? "acd.wiz.lead" : "dm.wiz.lead")} />
+        </div>
+      </div>
+
+      {showModeChoice && <ModeChoice mode={mode} onChange={changeMode} />}
+
+      {(mode === "all" || step < 4) && (
+        <StepTransition id={mode} order={mode === "all" ? 1 : 0}>
+          <Stepper step={step} mode={mode} />
+        </StepTransition>
+      )}
+
+      <AsyncSection state={state}>
+        {() => (
+          <StepTransition id={`${mode}:${step}`} order={(mode === "all" ? 10 : 0) + step}>
+            {renderStep()}
+          </StepTransition>
+        )}
       </AsyncSection>
     </div>
   );

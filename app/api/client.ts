@@ -209,6 +209,7 @@ export type DnsRecord = {
   name: string;
   value: string;
   purpose: "OWNERSHIP" | "ROUTING";
+  note?: "APEX_A_RECORD" | "WILDCARD";
 };
 
 export type DomainVerification = {
@@ -216,6 +217,12 @@ export type DomainVerification = {
   domain: string;
   includeWww: boolean;
   hostnames: string[];
+  /** Hesap alan adından devralınan sahiplikte `true`; TXT alanları `null` gelir. */
+  ownershipInherited?: boolean;
+  recordName?: string | null;
+  recordType?: "TXT" | null;
+  recordValue?: string | null;
+  expiresInSeconds?: number | null;
   dnsTarget: string;
   records: DnsRecord[];
 };
@@ -239,8 +246,35 @@ export type DomainCandidate = {
   dnsTarget: string | null;
   eligible: boolean;
   customDomain: string | null;
+  /** Varsayılan alt alan adı etiketi (hesap alan adları); eski API'de yoktur. */
+  suggestedLabel?: string;
 };
 
+/** Yalnızca doğrulanmış hesap alan adları gelir. */
+
+export type DomainConnectionsResponse = {
+  connections: DomainConnection[];
+  candidates: DomainCandidate[];
+  accountDomains?: DomainConnectionAccountDomain[];
+};
+
+export type AccountDomainProject = { deploymentId: string; deploymentName: string; hostname: string };
+
+export type AccountDomain = {
+  id: string;
+  domain: string;
+  status: "PENDING" | "VERIFIED";
+  autoAssign: boolean;
+  wildcardReady: boolean | null;
+  wildcardCheckedAt: string | null;
+  verifiedAt: string | null;
+  registrationId: string | null;
+  createdAt: string;
+  records: DnsRecord[];
+  projects: AccountDomainProject[];
+};
+
+export type AccountDomainsResponse = { edgeTarget: string; domains: AccountDomain[] };
 
 export type DomainCheckResult = {
   hostname: string;
@@ -2182,6 +2216,49 @@ export const api = {
       "/domains/registrations",
       { body: input, auth: true, unlock: true },
     ),
+
+  // --- Hesap alan adları (CUSTOM_DOMAINS_DESIGN.md, Bölüm C) ---
+
+  accountDomains: () =>
+    request<Partial<AccountDomainsResponse>>("/account-domains", { auth: true, unlock: true }).then(
+      (result): AccountDomainsResponse => ({ edgeTarget: result.edgeTarget ?? "", domains: result.domains ?? [] }),
+    ),
+
+    request<{ domain: AccountDomain }>("/account-domains", {
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  verifyAccountDomain: (id: string) =>
+    request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}/verify`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  setAccountDomainAutoAssign: (id: string, autoAssign: boolean) =>
+    request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { autoAssign },
+      auth: true,
+      unlock: true,
+    }),
+
+  removeAccountDomain: (id: string) =>
+    request<unknown>(`/account-domains/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      auth: true,
+      unlock: true,
+    }),
+
+  assignAccountSubdomain: (id: string, deploymentId: string, label?: string) =>
+    request<{ deployment: ApiDeployment; hostname: string }>(`/account-domains/${encodeURIComponent(id)}/assign`, {
+      method: "POST",
+      body: label ? { deploymentId, label } : { deploymentId },
+      auth: true,
+      unlock: true,
+    }),
 
   adminDomainPrices: async () => {
     // Sözleşme yalnızca PUT gövdesini tanımlar; satırlar hem camelCase hem snake_case gelebilir.

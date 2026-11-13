@@ -3,6 +3,7 @@ import type { ApiService } from "../../../api/client";
 import { ApiErrorText } from "../../../api/error-text";
 import { usePreferences } from "../../../i18n/context";
 import type { TranslationKey } from "../../../i18n/translations";
+import { isValidLabel, subdomainHost } from "../../domains/account-domains";
 import { advancedRows, methodKey } from "./review-summary";
 import type { DeploymentForm, WizardStep } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
@@ -41,6 +42,14 @@ export function StepReview({ form, selected }: { form: DeploymentForm; selected?
         <Row label={label("dw.rvMethod")} editStep={2} onEdit={goToStep}>{t(methodKey(values))}</Row>
         {!isStatic && <Row label={label("dw.rvPort")}>{Number(values.port) || 3000}</Row>}
         <Row label={label("dw.rvExposure")}>{t(values.exposure === "PUBLIC" ? "network.public" : "network.private")}</Row>
+        {form.accountSubdomain.domain && (
+          <Row label={label("acd.new.reviewLabel")} editStep={2} onEdit={goToStep}>
+            {form.accountSubdomain.optOut || !isValidLabel(form.accountSubdomain.label) ? (
+              t("dw.rvOff")
+            ) : (
+            )}
+          </Row>
+        )}
         {values.source === "gitea" && <Row label={label("dw.rvAutoDeploy")}>{values.autoDeploy ? t("dw.rvOn") : t("dw.rvOff")}</Row>}
         <Row label={label("dw.rvPreview")}>{previewOn ? t("dw.rvPreviewOn", { user: values.previewUsername }) : t("dw.rvOff")}</Row>
         <Row label={label("dw.rvEnv")} editStep={2} onEdit={goToStep}>{envCount > 0 ? t("dw.rvEnvCount", { count: envCount }) : t("dw.rvEnvNone")}</Row>
