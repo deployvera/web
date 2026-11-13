@@ -9,6 +9,7 @@ import { previewCredentialIssue } from "../preview-credentials";
 import { publishDirectoryProblem } from "../publish-directory";
 import { detectionDefaults, methodOf, methodSettings, type DetectionDefaults, type ProjectMethod } from "./detection-defaults";
 import { emptyEnvNames } from "./env-names";
+import { deploymentDetailPath } from "./first-build";
 import { inspectRepository, useRepositoryBranches } from "./use-repository-lookup";
 import { useSourceConnections } from "./use-source-connections";
 import { useAccountSubdomain } from "./use-account-subdomain";
@@ -178,8 +179,11 @@ export function useDeploymentForm() {
     setPending(true);
     trackJourney("deployment_creation", "attempted");
     try {
+      const { deployment, buildStarted } = await api.createDeployment(target, { ...buildDeploymentPayload(values, parseDotenv(values.initialEnv).vars), ...accountSubdomain.payload });
       trackJourney("deployment_creation", "completed");
       trackJourney("build_start", "attempted");
+      // The API starts the first build itself; the detail page only retries when it could not.
+      navigate(deploymentDetailPath(deployment.id, buildStarted));
     } catch (caught) {
       trackJourney("deployment_creation", "failed");
       setFormError(apiMessage(caught));

@@ -2094,6 +2094,7 @@ export const api = {
     }),
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+    requestIdempotent<{ deployment: ApiDeployment; buildStarted?: boolean; buildStartError?: string }>(
       `deployment-create:${serviceId}`,
       { serviceId, body: input },
       `/services/${serviceId}/deployments`,
