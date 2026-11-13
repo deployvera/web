@@ -256,6 +256,14 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "dm.err.profileIncomplete" };
     case "DOMAIN_INVALID":
       return { key: "dm.err.invalid" };
+    case "DNS_PROVIDER_LOOKUP_FAILED": return { key: "err.dnsLookupFailed" };
+    case "DNS_AUTOSETUP_UNSUPPORTED": return { key: "err.dnsAutosetupUnsupported" };
+    case "CLOUDFLARE_TOKEN_INVALID": return { key: "err.cloudflareTokenInvalid" };
+    case "CLOUDFLARE_ZONE_NOT_FOUND": return { key: "err.cloudflareZoneNotFound" };
+    case "CLOUDFLARE_PERMISSION_DENIED": return { key: "err.cloudflarePermissionDenied" };
+    case "DNS_RECORD_CONFLICT": return { key: "err.dnsRecordConflict" };
+    case "DNS_CHECK_NO_CHALLENGE": return { key: "err.dnsCheckNoChallenge" };
+    case "DNS_PROVIDER_ERROR": return { key: "err.dnsProviderError" };
     case "CONNECTION_NOT_FOUND":
     case "DATABASE_NOT_FOUND":
       return { key: "err.databaseConnectionNotFound" };

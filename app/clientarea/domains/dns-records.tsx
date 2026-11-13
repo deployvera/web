@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, CheckCircle2, Copy } from "lucide-react";
 import type { DnsRecord, DomainVerification } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
+import type { RecordSeen } from "./dns-setup-helpers";
 
 /**
  * Sihirbaz ve dağıtım ayrıntısı aynı kayıt listesini gösterir. Kayıtların
@@ -89,6 +90,29 @@ export function OwnershipInheritedNote({ domain }: { domain: string | null }) {
 
 const GRID = "sm:grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-4";
 
+/** Canlı izleme durumu: bekleyen kayıt nabız atar, görülen kayıt iOS eğrisiyle yeşil onaya döner. */
+function SeenDot({ status }: { status: RecordSeen }) {
+  const { t } = usePreferences();
+  return (
+    <span key={status} data-status={status} className="inline-flex size-4 shrink-0 items-center justify-center">
+      {status === "seen" ? (
+        <CheckCircle2
+          size={16}
+          className="text-success transition-[opacity,scale] duration-[220ms] ease-[cubic-bezier(0.32,0.72,0,1)] starting:scale-50 starting:opacity-0 motion-reduce:duration-100 motion-reduce:starting:scale-100"
+          aria-hidden="true"
+        />
+      ) : (
+        <span className="relative flex size-2.5" aria-hidden="true">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-warning/60 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-warning" />
+        </span>
+      )}
+      <span className="sr-only">{t(status === "seen" ? "dns.watch.seen" : "dns.watch.waiting")}</span>
+    </span>
+  );
+}
+
+export function DnsRecordsTable({ records, statuses }: { records: DnsRecord[]; statuses?: RecordSeen[] }) {
   const { t } = usePreferences();
   return (
     <div role="table" aria-label={t("dm.dns.records")} className="overflow-hidden rounded-xl border border-panel-border">
@@ -101,6 +125,10 @@ const GRID = "sm:grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-4";
         {records.map((record, index) => (
           <div key={`${record.type}-${record.name}-${index}`} role="row" className={`grid gap-3 px-4 py-3.5 ${GRID}`}>
             <div role="cell" className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:block">
+              <span className="inline-flex items-center gap-2">
+                {statuses?.[index] && <SeenDot status={statuses[index]} />}
+                <span className="nv-chip">{record.type}</span>
+              </span>
               <span className="block text-[11px] leading-snug text-fg-subtle sm:mt-1.5">
                 {t(`dm.dns.purpose${record.purpose}` as "dm.dns.purposeROUTING")}
               </span>

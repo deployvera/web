@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { api, HostingApiError, type AccountDomain } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { DnsSetup, type FinishResult } from "./dns-setup";
+import { isFinishNotReady } from "./dns-setup-helpers";
 import { ENTER_MESSAGE } from "./motion";
 
 type Step = 1 | 2 | 3 | 4;
@@ -111,6 +114,21 @@ export function AccountDomainFlow({
     }
   };
 
+  /** Canlı izleme DNS'i görünce çağrılır: mevcut doğrulama ucu; `settled` hangi durumun "tamam" sayılacağıdır. */
+  const finishWatch = (settled: "ownership" | "routing") => async (): Promise<FinishResult> => {
+    if (!account) throw new HostingApiError({ httpStatus: 0, code: "NETWORK", message: "No domain" });
+    try {
+      const { domain } = await api.verifyAccountDomain(account.id);
+      setAccount(domain);
+      const ready = domain.status === "VERIFIED" && (settled === "ownership" || domain.wildcardReady === true);
+      if (ready && settled === "routing") setNotice(t("acd.checkReady", { domain: domain.domain }));
+      return ready ? "done" : "waiting";
+    } catch (caught) {
+      if (caught instanceof HostingApiError && isFinishNotReady(caught.code)) return "waiting";
+      throw caught;
+    }
+  };
+
   const toggle = async (next: boolean) => {
     if (!account) return;
     setBusy("toggle");
@@ -179,6 +197,14 @@ export function AccountDomainFlow({
           {heading(t("dm.wiz.step3Title"))}
           <p className="mt-1 break-words text-sm text-panel-muted">{t("acd.wiz.step3Lead", { domain: account.domain })}</p>
         </div>
+        <DnsSetup
+          domain={account.domain}
+          target={{ kind: "ACCOUNT_DOMAIN", accountDomainId: account.id }}
+          records={account.records}
+          finish={finishWatch("ownership")}
+          onDone={() => setStep(4)}
+          paused={busy !== null}
+        />
         {error && <p role="alert" className="text-sm text-danger"><ApiErrorText error={error} /></p>}
         <p className="text-xs leading-relaxed text-panel-muted">{t("dm.wiz.verifyHint")}</p>
         <div className="flex flex-wrap justify-between gap-2">
@@ -208,6 +234,14 @@ export function AccountDomainFlow({
       {needsRecords(account) && (
         <section aria-label={t("acd.recordsTitle")} className="space-y-3">
           <p className="text-sm text-warning">{t("acd.wiz.wildcardPending")}</p>
+          <DnsSetup
+            domain={account.domain}
+            target={{ kind: "ACCOUNT_DOMAIN", accountDomainId: account.id }}
+            records={account.records}
+            finish={finishWatch("routing")}
+            onDone={() => undefined}
+            paused={busy !== null}
+          />
           <button type="button" onClick={() => void verify()} disabled={busy !== null} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-60">
             {busy === "verify" ? <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <RefreshCw size={14} aria-hidden="true" />}
             {busy === "verify" ? t("acd.verifying") : t("acd.checkAgain")}

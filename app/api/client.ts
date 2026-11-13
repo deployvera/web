@@ -105,6 +105,8 @@ export type ApiError = {
   retryAfterSeconds?: number;
   /** PASSWORD_TOO_SHORT'ta sunucunun dayattığı asgari uzunluk. */
   minLength?: number;
+  /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
+  conflicts?: DnsConflict[];
 };
 
 export class HostingApiError extends Error {
@@ -113,6 +115,7 @@ export class HostingApiError extends Error {
   attemptsLeft?: number;
   retryAfterSeconds?: number;
   minLength?: number;
+  conflicts?: DnsConflict[];
 
   constructor({
     httpStatus,
@@ -121,6 +124,7 @@ export class HostingApiError extends Error {
     attemptsLeft,
     retryAfterSeconds,
     minLength,
+    conflicts,
   }: ApiError) {
     super(message);
     this.name = "HostingApiError";
@@ -129,7 +133,22 @@ export class HostingApiError extends Error {
     this.attemptsLeft = attemptsLeft;
     this.retryAfterSeconds = retryAfterSeconds;
     this.minLength = minLength;
+    this.conflicts = conflicts;
   }
+}
+
+/** Gövdedeki `conflicts` dizisinden yalnızca şekli tutan girdileri alır. */
+function parseDnsConflicts(value: unknown): DnsConflict[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const list: DnsConflict[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const { type, name, existing, wanted } = item as Record<string, unknown>;
+    const wantedValue = wanted && typeof wanted === "object" ? (wanted as Record<string, unknown>).value : undefined;
+    if (typeof type !== "string" || typeof name !== "string" || typeof wantedValue !== "string") continue;
+    list.push({ type, name, existing: typeof existing === "string" ? existing : "", wanted: wanted as DnsRecord });
+  }
+  return list;
 }
 
 const numberOrUndefined = (value: unknown) =>
@@ -211,6 +230,40 @@ export type DnsRecord = {
   purpose: "OWNERSHIP" | "ROUTING";
   note?: "APEX_A_RECORD" | "WILDCARD";
 };
+
+/** `GET /dns/provider` ve `POST /dns/auto-setup` (CUSTOM_DOMAINS_DESIGN.md, Bölüm D). */
+export type DnsMethod = "REGISTRAR_OWNED" | "CLOUDFLARE_TOKEN" | "DOMAIN_CONNECT" | "MANUAL";
+
+export type DnsProviderInfo = {
+  domain: string;
+  zone: string;
+  nameservers: string[];
+  provider: { id: string; name: string; dashboardUrl: string | null } | null;
+  methods: DnsMethod[];
+};
+
+export type DnsAutoSetupTarget =
+  | { kind: "DEPLOYMENT"; deploymentId: string; domain: string; includeWww?: boolean }
+  | { kind: "ACCOUNT_DOMAIN"; accountDomainId: string };
+
+export type DnsAutoSetupBody = {
+  target: DnsAutoSetupTarget;
+  method: "CLOUDFLARE_TOKEN" | "REGISTRAR_OWNED";
+  /** Yalnızca bu istek için; saklanmaz, günlüğe yazılmaz. */
+  cloudflareToken?: string;
+  replaceConflicts?: boolean;
+};
+
+/** `POST /dns/check`: salt okunur canlı izleme; her kayıt için `seen`. */
+export type DnsCheckResult = {
+  records: Array<DnsRecord & { seen: boolean }>;
+  ready: boolean;
+  checkedAt?: string;
+};
+
+export type DnsConflict = { type: string; name: string; existing: string; wanted: DnsRecord };
+
+export type DnsAutoSetupResult = { applied: DnsRecord[]; skipped: DnsRecord[] };
 
 export type DomainVerification = {
   alreadyVerified: boolean;
@@ -431,6 +484,7 @@ async function rawRequest<T>(
       attemptsLeft: numberOrUndefined(payload.attemptsLeft),
       retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
       minLength: numberOrUndefined(payload.minLength),
+      conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
     });
   }
 
@@ -2217,6 +2271,26 @@ export const api = {
       "/domains/registrations",
       { body: input, auth: true, unlock: true },
     ),
+
+  // --- DNS sağlayıcı tespiti ve otomatik kurulum (CUSTOM_DOMAINS_DESIGN.md, Bölüm D) ---
+
+  dnsProvider: (domain: string) =>
+    request<DnsProviderInfo>(`/dns/provider?domain=${encodeURIComponent(domain)}`, { auth: true, unlock: true }),
+
+  dnsAutoSetup: (body: DnsAutoSetupBody) =>
+    request<DnsAutoSetupResult>("/dns/auto-setup", { method: "POST", body, auth: true, unlock: true }),
+
+  dnsCheck: (target: DnsAutoSetupTarget) =>
+    request<Partial<DnsCheckResult>>("/dns/check", { method: "POST", body: { target }, auth: true, unlock: true }).then(
+      (result): DnsCheckResult => ({
+        records: Array.isArray(result.records) ? result.records : [],
+        ready: result.ready === true,
+        checkedAt: typeof result.checkedAt === "string" ? result.checkedAt : undefined,
+      }),
+    ),
+
+  domainConnectStart: (target: DnsAutoSetupTarget) =>
+    request<{ url: string }>("/dns/domain-connect/start", { method: "POST", body: { target }, auth: true, unlock: true }),
 
   // --- Hesap alan adları (CUSTOM_DOMAINS_DESIGN.md, Bölüm C) ---
 

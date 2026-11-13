@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, Check, CheckCircle2, FolderGit2, Layers, Link2 } from "lucide-react";
 import type { Route } from "./+types/domain-connect";
+import { api, HostingApiError, type DomainCandidate, type DomainVerification } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
@@ -11,6 +12,9 @@ import { usePreferences } from "../../i18n/context";
 import { AsyncSection, Card, EmptyState, PageHeader } from "../ui";
 import { AccountDomainFlow } from "./account-domain-flow";
 import { inheritedAccountDomain } from "./account-domains";
+import { OwnershipInheritedNote, isApexVerification } from "./dns-records";
+import { DnsSetup, type FinishResult } from "./dns-setup";
+import { isFinishNotReady } from "./dns-setup-helpers";
 import { StepTransition } from "./motion";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -209,6 +213,18 @@ export default function DomainConnect() {
     }
   };
 
+  /** Canlı izleme DNS'i görünce çağrılır: "Doğrula ve bağla" ile aynı PATCH; yayılım eksikse "waiting". */
+  const finishWatch = async (): Promise<FinishResult> => {
+    if (!selected || !verification) throw new HostingApiError({ httpStatus: 0, code: "NETWORK", message: "No selection" });
+    try {
+      await api.setCustomDomain(selected.deploymentId, verification.domain, verification.includeWww);
+      return "done";
+    } catch (caught) {
+      if (caught instanceof HostingApiError && isFinishNotReady(caught.code)) return "waiting";
+      throw caught;
+    }
+  };
+
   const continueFromProject = async () => {
     if (!selected) return;
     if (
@@ -392,7 +408,14 @@ export default function DomainConnect() {
                 {verification.ownershipInherited && (
                   <OwnershipInheritedNote domain={inheritedAccountDomain(verification.domain, state.data?.accountDomains ?? [])} />
                 )}
+                <DnsSetup
+                  domain={verification.domain}
+                  target={{ kind: "DEPLOYMENT", deploymentId: selected?.deploymentId ?? "", domain: verification.domain, includeWww: verification.includeWww }}
                   records={verification.records}
+                  finish={finishWatch}
+                  onDone={() => setStep(4)}
+                  onPrepareAgain={() => { setError(null); setStep(2); }}
+                  paused={busy !== null}
                   expiresInSeconds={verification.expiresInSeconds}
                   alreadyVerified={verification.alreadyVerified}
                 />
