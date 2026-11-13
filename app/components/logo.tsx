@@ -50,6 +50,7 @@ export default function Logo({
     <Link viewTransition
       to="/"
       className={`flex items-center gap-2 text-fg ${className}`}
+      data-egg-logo=""
       aria-label={`${BRAND_NAME} — ${t("nav.home")}`}
     >
       <LogoMark size={size} />
