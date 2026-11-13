@@ -49,6 +49,7 @@
 .nova-plan-controls label { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1 var(--nv-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--nv-mute); }
 .nova-plan-controls select option { background: var(--nv-panel-solid); color: var(--nv-ink); }
 .nova-billing button[aria-pressed="true"] { background: var(--nv-ink); color: var(--nv-bg); }
+@media (max-width: 680px) { .nova-founder span { display: block; margin: 4px 0 0; } }
 .nova-regular-price { font-size: 14px; color: var(--nv-mute); text-decoration: line-through; }
 .nova-plans li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
 .nova-plans li svg { flex: none; color: var(--color-accent); }
