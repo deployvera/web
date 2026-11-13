@@ -8,6 +8,8 @@ import {
   isValidLabel,
   needsRecords,
   normalizeLabel,
+  pickAccountDomain,
+  registrationTarget,
   slugifyLabel,
   subdomainHost,
 } from "../../app/clientarea/domains/account-domains.ts";
@@ -63,4 +65,30 @@ test("inheritedAccountDomain picks the longest matching account domain", () => {
   assert.equal(inheritedAccountDomain("Musteri.Ajans.com", domains), "ajans.com");
   assert.equal(inheritedAccountDomain("notajans.com", domains), null);
   assert.equal(inheritedAccountDomain("x.org", []), null);
+});
+
+test("accountSubdomainPayload carries an explicit domain, with or without a label", () => {
+  assert.deepEqual(accountSubdomainPayload({ optOut: false, editedLabel: null, domain: "Studio.com" }), { accountSubdomain: { domain: "studio.com" } });
+  assert.deepEqual(accountSubdomainPayload({ optOut: false, editedLabel: " Site ", domain: "studio.com" }), { accountSubdomain: { label: "site", domain: "studio.com" } });
+  assert.deepEqual(accountSubdomainPayload({ optOut: false, editedLabel: null, domain: null }), {});
+  assert.equal(accountSubdomainPayload({ optOut: true, editedLabel: "x", domain: "studio.com" }).accountSubdomain, null);
+});
+
+test("pickAccountDomain: explicit choice, else default, else first verified", () => {
+  const list = [{ id: "a", autoAssign: false }, { id: "b", autoAssign: true }, { id: "c", autoAssign: false }];
+  assert.equal(pickAccountDomain(list, null)?.id, "b");
+  assert.equal(pickAccountDomain(list, "c")?.id, "c");
+  assert.equal(pickAccountDomain(list, "gone")?.id, "b");
+  assert.equal(pickAccountDomain(list.map((x) => ({ ...x, autoAssign: false })), null)?.id, "a");
+  assert.equal(pickAccountDomain([], null), undefined);
+});
+
+
+test("registrationTarget: account and project are mutually exclusive", () => {
+  const base = { deploymentId: "dep-1", includeWww: true, makeDefault: true };
+  assert.deepEqual(registrationTarget({ ...base, target: "account" }), { asAccountDomain: true, makeDefault: true });
+  assert.deepEqual(registrationTarget({ ...base, target: "account", makeDefault: false }), { asAccountDomain: true });
+  assert.deepEqual(registrationTarget({ ...base, target: "project" }), { deploymentId: "dep-1", includeWww: true });
+  assert.deepEqual(registrationTarget({ ...base, target: "project", deploymentId: "" }), {});
+  assert.deepEqual(registrationTarget({ ...base, target: "none" }), {});
 });

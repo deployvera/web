@@ -4,11 +4,14 @@ import { usePreferences } from "../../../i18n/context";
 import { JoinedLabelField } from "../../domains/account-domain-parts";
 import type { AccountSubdomainChoice } from "./use-account-subdomain";
 
+/** "Bu proje alan adınızda yayınlansın" satırı; herhangi bir doğrulanmış hesap alan adı varken görünür. */
 export function AccountSubdomainRow({ choice }: { choice: AccountSubdomainChoice }) {
   const { t } = usePreferences();
   const id = useId();
   if (!choice.domain) return null;
   const valid = isValidLabel(choice.label);
+  const multiple = choice.domains.length > 1;
+  const lead = multiple ? "acd.new.leadChoose" : choice.hasDefault ? "acd.new.lead" : "acd.new.leadOptIn";
   return (
     <section aria-labelledby={`${id}-t`} data-testid="account-subdomain-row" className="space-y-3 rounded-xl border border-accent/30 bg-accent/5 p-4">
       <div className="flex items-start gap-3">
@@ -35,6 +38,10 @@ export function AccountSubdomainRow({ choice }: { choice: AccountSubdomainChoice
             onChange={choice.setLabel}
             invalid={choice.label.length > 0 && !valid}
             describedBy={`${id}-p`}
+            options={choice.domains}
+            selectedId={choice.domain.id}
+            onDomainChange={choice.setDomainId}
+            domainLabel={t("acd.quick.domain")}
           />
           <p id={`${id}-p`} aria-live="polite" className="flex min-h-5 flex-wrap items-center gap-1.5 break-all text-xs text-panel-muted">
             {choice.label.length > 0 && !valid ? (

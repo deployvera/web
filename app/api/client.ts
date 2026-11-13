@@ -363,6 +363,11 @@ export type DomainRegistration = {
   invoiceId: string | null;
   expiresAt: string | null;
   deploymentId: string | null;
+  /** "Hesap alan adım olsun" siparişi (projeyle birlikte olamaz). */
+  asAccountDomain?: boolean;
+  makeDefault?: boolean;
+  /** Kurulum tamamlanınca oluşan hesap alan adı satırı. */
+  accountDomainId?: string | null;
   failureCode: string | null;
   createdAt: string;
 };
@@ -373,6 +378,10 @@ export type DomainRegistrationInput = {
   currency: BillingCurrency;
   deploymentId?: string | null;
   includeWww?: boolean;
+  /** deploymentId ile birlikte gönderilmez (API 400 döner). */
+  asAccountDomain?: boolean;
+  /** Yalnız asAccountDomain ile; kullanıcının varsayılanı yoksa varsayılan yapılır. */
+  makeDefault?: boolean;
   legalAcceptance: LegalAcceptanceInput;
 };
 
@@ -1179,6 +1188,8 @@ export type NewDeploymentInput = {
   publishDirectory?: string;
   baseDirectory?: string;
   dockerfileLocation?: string;
+  /** Hesap alan adı alt alanı: yok = varsayılan etiket, `{label}` = özel, `null` = alt alan adı istemiyorum. `domain` = kullanıcının doğrulanmış hesap alan adlarından biri (yoksa varsayılan). */
+  accountSubdomain?: { label?: string; domain?: string } | null;
 };
 
 export type RepositoryStartupInspection = {

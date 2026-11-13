@@ -44,8 +44,19 @@ export function accountSubdomainPayload(choice: {
   optOut: boolean;
   /** Kullanıcı etiketi elle değiştirdiyse yazdığı değer, aksi halde `null`. */
   editedLabel: string | null;
+  /** Yalnız varsayılandan farklı bir alan adı seçildiyse (ya da varsayılan yoksa) o alan adı; aksi halde verilmez. */
+  domain?: string | null;
+}): { accountSubdomain?: { label?: string; domain?: string } | null } {
   if (choice.optOut) return { accountSubdomain: null };
   const label = choice.editedLabel === null ? "" : normalizeLabel(choice.editedLabel);
+  const domain = choice.domain ? choice.domain.trim().toLowerCase() : "";
+  if (!label && !domain) return {};
+  return { accountSubdomain: { ...(label ? { label } : {}), ...(domain ? { domain } : {}) } };
+}
+
+/** Seçili alan adı: açık seçim (hâlâ doğrulanmışsa), yoksa varsayılan, yoksa ilk doğrulanmış. */
+export function pickAccountDomain<T extends { id: string; autoAssign: boolean }>(verified: T[], selectedId: string | null): T | undefined {
+  return verified.find((item) => item.id === selectedId) ?? verified.find((item) => item.autoAssign) ?? verified[0];
 }
 
 /** Silme yalnızca bağlı proje yokken yapılabilir. */
@@ -75,4 +86,13 @@ export function inheritedAccountDomain(hostname: string, domains: ReadonlyArray<
     if ((host === name || host.endsWith(`.${name}`)) && (!best || name.length > best.length)) best = name;
   }
   return best;
+}
+
+export type RegisterTarget = "none" | "project" | "account";
+
+/** Sipariş gövdesinin hedef parçası: proje ve hesap alan adı birbirini dışlar. */
+export function registrationTarget(choice: { target: RegisterTarget; deploymentId: string; includeWww: boolean; makeDefault: boolean }) {
+  if (choice.target === "account") return { asAccountDomain: true, ...(choice.makeDefault ? { makeDefault: true } : {}) };
+  if (choice.target === "project" && choice.deploymentId) return { deploymentId: choice.deploymentId, includeWww: choice.includeWww };
+  return {};
 }

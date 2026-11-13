@@ -43,6 +43,7 @@ const verification = (includeWww: boolean) => ({
 
 type Seen = { patch?: Record<string, unknown>; prepare: Record<string, unknown>[]; create?: Record<string, unknown>; createKey?: string | null; search: string[] };
 
+async function mockClientarea(page: Page, baseURL: string, options: { registrar?: boolean; extraRegistrations?: Array<Record<string, unknown>> } = {}) {
   const user = { id: "fixture-user", email: "owner@example.invalid", name: "Fixture", surname: "User", role: "user", status: "ACTIVE", email_verified: true };
   await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL }]);
   await page.addInitScript(() => {
@@ -59,6 +60,7 @@ type Seen = { patch?: Record<string, unknown>; prepare: Record<string, unknown>[
     if (path.endsWith("/me")) return json({ user });
     if (path === "/domains/connections" && method === "GET") return json({ connections, candidates });
     if (path === "/domains/registrar") return json(options.registrar === false ? { available: false, currency: "TRY", taxRate: 0.2, tlds: [] } : { available: true, currency: "TRY", taxRate: 0.2, tlds: [{ tld: "com", registerPrice: "600.00", renewPrice: "650.00" }] });
+    if (path === "/domains/registrations" && method === "GET") return json({ registrations: [...registrations, ...(options.extraRegistrations ?? [])] });
     if (path === "/domains/registrations" && method === "POST") {
       seen.create = request.postDataJSON();
       seen.createKey = await request.headerValue("idempotency-key");
@@ -173,6 +175,8 @@ test("register searches, creates the order and goes to the invoice", async ({ pa
 
   await page.getByRole("radio", { name: /ornek\.com/ }).check();
   await page.getByLabel("Kayıt süresi").selectOption("2");
+  await expect(page.getByLabel("Bir projede yayınla (isteğe bağlı)")).toHaveCount(0);
+  await page.getByRole("radio", { name: /Bir projeye bağla/ }).check();
   await page.getByLabel("Bir projede yayınla (isteğe bağlı)").selectOption("dep-1");
   await expect(page.getByText("Seçtiğiniz süre için toplam tutar faturada gösterilir")).toBeVisible();
 
@@ -184,6 +188,63 @@ test("register searches, creates the order and goes to the invoice", async ({ pa
   await expect(page).toHaveURL(/\/clientarea\/invoices\/inv-new\/pay$/);
   expect(seen.create).toMatchObject({ domain: "ornek.com", years: 2, currency: "TRY", deploymentId: "dep-1", includeWww: true, legalAcceptance: { accepted: true } });
   expect(seen.createKey).toBeTruthy();
+});
+
+test("register: three-way target, account option sends asAccountDomain (+makeDefault) and never deploymentId", async ({ page, baseURL }) => {
+  const seen = await mockClientarea(page, baseURL!);
+  await page.goto("/clientarea/domains/register");
+  await page.getByLabel("Alan adı veya anahtar kelime").fill("ornek");
+  await page.getByRole("button", { name: "Sorgula" }).click();
+  await page.getByRole("radio", { name: /ornek\.com/ }).check();
+
+  const group = page.getByTestId("register-target");
+  await expect(group.getByRole("radio")).toHaveCount(3);
+  await expect(group.getByRole("radio", { name: /Yalnızca satın al/ })).toBeChecked();
+  await expect(group).toContainText("Önerilen");
+  await expect(page.getByRole("checkbox", { name: /Yeni projeler için varsayılan yap/ })).toHaveCount(0);
+
+  // Proje seçeneği seçili ama proje yok: gönderilemez.
+  await page.getByRole("radio", { name: /Bir projeye bağla/ }).check();
+  await page.getByRole("checkbox", { name: /Okudum ve kabul ediyorum/ }).check();
+  await expect(page.getByRole("button", { name: "Fatura oluştur" })).toBeDisabled();
+
+  await page.getByRole("radio", { name: /Hesap alan adım olarak kullan/ }).check();
+  await expect(page.getByLabel("Bir projede yayınla (isteğe bağlı)")).toHaveCount(0);
+  await page.getByRole("checkbox", { name: /Yeni projeler için varsayılan yap/ }).check();
+  await page.getByRole("button", { name: "Fatura oluştur" }).click();
+  await expect(page).toHaveURL(/\/clientarea\/invoices\/inv-new\/pay$/);
+  expect(seen.create).toMatchObject({ domain: "ornek.com", asAccountDomain: true, makeDefault: true });
+  expect("deploymentId" in seen.create!).toBe(false);
+  expect("includeWww" in seen.create!).toBe(false);
+});
+
+test("register: only-buy sends neither deploymentId nor asAccountDomain", async ({ page, baseURL }) => {
+  const seen = await mockClientarea(page, baseURL!);
+  await page.goto("/clientarea/domains/register");
+  await page.getByLabel("Alan adı veya anahtar kelime").fill("ornek");
+  await page.getByRole("button", { name: "Sorgula" }).click();
+  await page.getByRole("radio", { name: /ornek\.com/ }).check();
+  await page.getByRole("checkbox", { name: /Okudum ve kabul ediyorum/ }).check();
+  await page.getByRole("button", { name: "Fatura oluştur" }).click();
+  await expect(page).toHaveURL(/\/clientarea\/invoices\/inv-new\/pay$/);
+  expect("deploymentId" in seen.create!).toBe(false);
+  expect("asAccountDomain" in seen.create!).toBe(false);
+});
+
+test("Domains: account-domain registration links to its card once set up, shows setting-up before", async ({ page, baseURL }) => {
+  await mockClientarea(page, baseURL!, {
+    extraRegistrations: [
+      { id: "reg-4", domain: "ajans.com", status: "ACTIVE", years: 1, currency: "TRY", total: "600.00", invoiceId: "inv-4", expiresAt: "2027-11-10T10:00:00Z", deploymentId: null, asAccountDomain: true, makeDefault: true, accountDomainId: "acc-9", failureCode: null, createdAt: "2026-11-12T10:00:00Z" },
+      { id: "reg-5", domain: "studio.com", status: "ACTIVE", years: 1, currency: "TRY", total: "600.00", invoiceId: "inv-5", expiresAt: "2027-11-10T10:00:00Z", deploymentId: null, asAccountDomain: true, makeDefault: false, accountDomainId: null, failureCode: null, createdAt: "2026-11-12T11:00:00Z" },
+    ],
+  });
+  await page.goto("/clientarea/domains");
+  const ready = page.getByTestId("domain-registration").filter({ hasText: "ajans.com" });
+  await expect(ready.getByTestId("registration-account-state")).toContainText("Hesap alan adı olarak hazır");
+  await expect(ready.getByRole("link", { name: "Alan adı kartını aç" })).toHaveAttribute("href", "/clientarea/domains#account-domain-acc-9");
+  await expect(ready.getByRole("link", { name: "Projeye bağla" })).toHaveCount(0);
+  const pending = page.getByTestId("domain-registration").filter({ hasText: "studio.com" });
+  await expect(pending.getByTestId("registration-account-state")).toContainText("kuruluyor");
 });
 
 test("admin domains shows TLD prices, registrar cost and a retry for failed registrations", async ({ page, baseURL }) => {

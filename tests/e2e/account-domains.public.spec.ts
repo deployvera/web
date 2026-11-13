@@ -25,6 +25,7 @@ type Seen = { verify: string[]; patch: Array<Record<string, unknown>>; assign: A
     localStorage.setItem("deployvera_measurement_consent", "rejected");
   });
   const seen: Seen = { verify: [], patch: [], assign: [], create: [], deploy: [], deleted: [] };
+  if (options.second) domains.push({ ...verifiedDomain(), id: "acc-4", domain: "studio.com", autoAssign: options.secondDefault ?? false, projects: [], records: [] });
   let deployment: Record<string, unknown> = {
     id: "dep-1", name: "Shop API", service_id: "svc-1", repo_url: "https://github.com/example/shop", branch: "main", port: 3000, status: "LIVE",
     exposure: "PUBLIC", domain: "https://shop.apps.deployvera.com", custom_domain: null, service_status: "ACTIVE", service_is_trial: false, created_at: "2026-11-03",
@@ -246,7 +247,52 @@ test("new deployment: edited label is sent, opt-out sends null", async ({ page, 
   expect(seen.deploy[1].accountSubdomain).toBeNull();
 });
 
+test("new deployment: verified domain without a default shows an unchecked opt-in row and sends nothing untouched", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { autoAssign: false });
   await toSettings(page);
+  const row = page.getByTestId("account-subdomain-row");
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByRole("button", { name: "Dağıtımı oluştur" }).click();
+  await expect.poll(() => seen.deploy.length).toBe(1);
+  expect("accountSubdomain" in seen.deploy[0]).toBe(false);
+});
+
+test("new deployment: opting in without a default sends the explicit domain", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { autoAssign: false });
+  await toSettings(page);
+  await page.getByTestId("account-subdomain-row").getByRole("checkbox").check();
+  await expect(page.getByTestId("new-subdomain-preview")).toHaveText("my-shop.ajans.com");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByRole("button", { name: "Dağıtımı oluştur" }).click();
+  await expect.poll(() => seen.deploy.length).toBe(1);
+  expect(seen.deploy[0].accountSubdomain).toEqual({ domain: "ajans.com" });
+});
+
+test("new deployment: several verified domains show a select with the default preselected; the choice is previewed and sent", async ({ page, baseURL }) => {
+  const seen = await mock(page, baseURL!, { autoAssign: true, second: true });
+  await toSettings(page);
+  const row = page.getByTestId("account-subdomain-row");
+  const select = row.getByRole("combobox", { name: "Alan adı" });
+  await expect(select).toHaveValue("acc-1");
+  await expect(select.locator("option")).toHaveText([".ajans.com", ".studio.com"]);
+  expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(page.getByTestId("new-subdomain-preview")).toHaveText("my-shop.ajans.com");
+
+  await select.selectOption("acc-4");
+  await expect(page.getByTestId("new-subdomain-preview")).toHaveText("my-shop.studio.com");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect(page.getByTestId("review-summary")).toContainText("my-shop.studio.com");
+  await page.getByRole("button", { name: "Dağıtımı oluştur" }).click();
+  await expect.poll(() => seen.deploy.length).toBe(1);
+  expect(seen.deploy[0].accountSubdomain).toEqual({ domain: "studio.com" });
+});
+
+test("new deployment: a single verified domain keeps the static suffix (no select)", async ({ page, baseURL }) => {
+  await mock(page, baseURL!, { autoAssign: true });
+  await toSettings(page);
+  await expect(page.getByTestId("account-subdomain-row").getByRole("combobox")).toHaveCount(0);
 });
 
 test("connect wizard project mode shows only the project list; step indicator adapts to mode", async ({ page, baseURL }) => {

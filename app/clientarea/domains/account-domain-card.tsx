@@ -84,6 +84,7 @@ export function AccountDomainCard({
 
   return (
     <Card className={`space-y-5 p-4 sm:p-5 ${ENTER_ITEM}`} style={staggerStyle(index)}>
+      <div id={`account-domain-${domain.id}`} data-testid="account-domain" className="scroll-mt-24 space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">

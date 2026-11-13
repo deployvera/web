@@ -147,6 +147,24 @@ function RegistrationRow({ registration, projectName }: { registration: DomainRe
           {registration.status === "PENDING_PAYMENT" && <p className="text-xs text-panel-muted">{t("dm.pendingLead")}</p>}
           {registration.status === "REGISTERING" && <p className="text-xs text-panel-muted">{t("dm.registeringLead")}</p>}
           {registration.status === "FAILED" && <p className="text-xs text-danger">{t("dm.failedLead")}</p>}
+          {registration.asAccountDomain && registration.status !== "ACTIVE" && registration.status !== "FAILED" && (
+            <p className="text-xs text-panel-muted">{t("dm.accountPlanned")}</p>
+          )}
+          {registration.status === "ACTIVE" && registration.asAccountDomain && (
+            <p className="text-sm text-panel-muted" data-testid="registration-account-state">
+              {registration.accountDomainId ? (
+                <>
+                  {t("dm.accountReady")}{" "}
+                  <Link to={`/clientarea/domains#account-domain-${registration.accountDomainId}`} className="font-medium text-accent hover:underline">
+                    {t("dm.accountOpenCard")}
+                  </Link>
+                </>
+              ) : (
+                t("dm.accountSettingUp")
+              )}
+            </p>
+          )}
+          {registration.status === "ACTIVE" && !registration.asAccountDomain && (
             <p className="text-sm text-panel-muted">
               {registration.deploymentId ? (
                 <>
@@ -171,6 +189,7 @@ function RegistrationRow({ registration, projectName }: { registration: DomainRe
               {t("dm.contactSupport")}
             </Link>
           )}
+          {registration.status === "ACTIVE" && !registration.deploymentId && !registration.asAccountDomain && (
             <Link to="/clientarea/domains/connect" className="nv-btn nv-btn-ghost panel-btn-sm">
               {t("dm.connectAction")}
             </Link>

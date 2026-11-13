@@ -12,6 +12,7 @@ import { formatPrice } from "../../data/plans";
 import LegalConsent, { legalAcceptance } from "../../legal/consent";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { usePreferences } from "../../i18n/context";
+import { registrationTarget, type RegisterTarget } from "./account-domains";
 import { AsyncSection, Card, EmptyState, PageHeader } from "../ui";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -20,6 +21,9 @@ export function meta({ matches }: Route.MetaArgs) {
 
 const inputClass =
   "w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent";
+
+const TARGET_LABEL = { none: "dm.reg.targetNone", project: "dm.reg.targetProject", account: "dm.reg.targetAccount" } as const;
+const TARGET_HINT = { none: "dm.reg.targetNoneHint", project: "dm.reg.targetProjectHint", account: "dm.reg.targetAccountHint" } as const;
 
 const UNAVAILABLE_REASON = {
   TAKEN: "dm.taken",
@@ -47,12 +51,15 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
 
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
   const [years, setYears] = useState(1);
+  const [target, setTarget] = useState<RegisterTarget>("none");
   const [deploymentId, setDeploymentId] = useState("");
+  const [makeDefault, setMakeDefault] = useState(false);
   const [includeWww, setIncludeWww] = useState(true);
   const [accepted, setAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<ApiMessage | null>(null);
 
+  const targetReady = target !== "project" || Boolean(deploymentId);
   const selected = results?.find((item) => item.domain === selectedDomain && item.available && item.price) ?? null;
 
   const search = async (term: string, searchCurrency: BillingCurrency) => {
@@ -79,6 +86,7 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
   };
 
   const submit = async () => {
+    if (!selected || !selected.price || !accepted || !targetReady) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -86,6 +94,7 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
         domain: selected.domain,
         years,
         currency: billingCurrency(selected.price.currency, currency),
+        ...registrationTarget({ target, deploymentId, includeWww, makeDefault }),
         legalAcceptance: legalAcceptance(accepted),
       });
       navigate(`/clientarea/invoices/${invoiceId}/pay`);
@@ -219,7 +228,53 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
               </div>
             </div>
 
+            <fieldset className="space-y-2" data-testid="register-target">
+              <legend className="text-sm font-medium text-fg">{t("dm.reg.targetLabel")}</legend>
+              {(["none", "project", "account"] as const).map((option) => (
+                <label
+                  key={option}
+                  className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition-colors ${
+                    target === option ? "border-accent bg-accent/5" : "border-panel-border"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="dm-target"
+                    value={option}
+                    checked={target === option}
+                    onChange={() => setTarget(option)}
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--color-accent)]"
+                  />
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 font-medium text-fg">
+                      {t(TARGET_LABEL[option])}
+                      {option === "account" && (
+                        <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">{t("dm.reg.recommended")}</span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-panel-muted">{t(TARGET_HINT[option])}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            {target === "project" && (
               <div className="space-y-3">
+                <div>
+                  <label htmlFor="dm-publish" className="text-sm font-medium text-fg">{t("dm.reg.publishLabel")}</label>
+                  <select
+                    id="dm-publish"
+                    value={deploymentId}
+                    onChange={(event) => setDeploymentId(event.currentTarget.value)}
+                    disabled={candidates.loading}
+                    className={`${inputClass} mt-2`}
+                  >
+                    <option value="">{t("dm.reg.projectPick")}</option>
+                    {(candidates.data ?? []).map((item) => (
+                      <option key={item.deploymentId} value={item.deploymentId}>{item.deploymentName}</option>
+                    ))}
+                  </select>
+                </div>
                 <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-fg">
                   <input
                     type="checkbox"
@@ -230,6 +285,21 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
                   <span>{t("dm.reg.wwwLabel")}</span>
                 </label>
                 <p className="text-xs leading-relaxed text-panel-muted">{t("dm.reg.publishHint")}</p>
+              </div>
+            )}
+
+            {target === "account" && (
+              <div className="space-y-2">
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-fg">
+                  <input
+                    type="checkbox"
+                    checked={makeDefault}
+                    onChange={(event) => setMakeDefault(event.currentTarget.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--color-accent)]"
+                  />
+                  <span>{t("dm.reg.makeDefault")}</span>
+                </label>
+                <p className="text-xs leading-relaxed text-panel-muted">{t("dm.reg.accountHint")}</p>
               </div>
             )}
 
@@ -256,6 +326,7 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
             )}
 
             <div className="space-y-2">
+              <button type="submit" disabled={submitting || !accepted || !targetReady} className="nv-btn nv-btn-primary w-full disabled:opacity-50 sm:w-auto">
                 {submitting ? t("dm.reg.submitting") : t("dm.reg.submit")}
               </button>
               <p className="text-xs text-panel-muted">{t("dm.reg.submitHint")}</p>

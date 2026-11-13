@@ -154,6 +154,7 @@ export function JoinedLabelField({
           value={selectedId ?? ""}
           disabled={disabled}
           onChange={(event) => onDomainChange?.(event.currentTarget.value)}
+          className="min-h-11! min-w-0 max-w-[60%] truncate rounded-none! border-0! border-l! border-panel-border! bg-elev! px-2.5 py-2 font-mono text-sm text-panel-muted shadow-none! outline-none focus:shadow-none! focus-visible:shadow-none!"
         >
           {options!.map((item) => (
           ))}
