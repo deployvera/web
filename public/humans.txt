@@ -1,0 +1,14 @@
+/* TEAM */
+Founder: a one-person team
+Site: https://deployvera.com
+Location: Türkiye
+Contact: support@deployvera.com
+
+/* THANKS */
+Everyone who read the docs, opened a ticket, or deployed on a Friday anyway.
+
+/* TECHNOLOGY */
+React Router, React, Tailwind CSS, Express, PostgreSQL, Docker, Coolify
+
+/* NOTE */
+There is no "works on my machine" here. We ship the machine.
