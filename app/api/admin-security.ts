@@ -27,6 +27,8 @@ type AdminSecurityMessage =
       reauthUpdatedAt: number;
       unlock: AdminGrant | null;
       reauth: AdminGrant | null;
+      /** Eski sekmeler bu alanı göndermez. */
+      actionReauth?: AdminGrant | null;
     };
 
 /** Kilidin durumu değişti: bu sekmede ya da bir kardeş sekmeden geldi. */
@@ -83,7 +85,11 @@ export function createAdminSecurity({
 
   const stored = readStored();
   let unlock: AdminGrant | null = stored.grant;
+  // Görüntüleme onayı (kapsamsız, 5 dk) ile tek kullanımlık işlem kanıtı ayrı
+  // tutulur: işlem kanıtı görüntüleme onayını ezerse işlem sonrası sayfa
+  // yenilenirken şifre ikinci kez sorulur.
   let reauth: AdminGrant | null = null;
+  let actionReauth: AdminGrant | null = null;
   let unlockUpdatedAt = stored.updatedAt;
   let reauthUpdatedAt = 0;
 
@@ -100,6 +106,7 @@ export function createAdminSecurity({
       reauthUpdatedAt,
       unlock: validGrant(unlock),
       reauth: validGrant(reauth),
+      actionReauth: validGrant(actionReauth),
     } satisfies AdminSecurityMessage);
   }
 
@@ -127,6 +134,12 @@ export function createAdminSecurity({
       }
       if (Number.isFinite(message.reauthUpdatedAt) && message.reauthUpdatedAt > reauthUpdatedAt) {
         reauthUpdatedAt = message.reauthUpdatedAt;
+        const incoming = validGrant(message.reauth);
+        // Görüntüleme yuvasına yalnız kapsamsız onay girer. Eski sekmeler tek
+        // yuva kullanır ve işlem kanıtını `reauth` alanında yollar.
+        reauth = incoming && !incoming.intent ? incoming : null;
+        if (message.actionReauth !== undefined) actionReauth = validGrant(message.actionReauth);
+        else if (incoming?.intent) actionReauth = incoming;
       }
     };
     // Yeni açılan sekme, açık kardeşlerden mevcut kanıtları hemen ister.
@@ -171,13 +184,42 @@ export function createAdminSecurity({
     setUnlock(null);
   };
 
+  const changedReauth = () => {
     reauthUpdatedAt = bump(reauthUpdatedAt);
     broadcast();
   };
 
+  /** Kapsamlı (intent) kanıt işlem yuvasına, kapsamsız onay görüntüleme yuvasına yazılır. */
+  const setReauth = (token: string | null, expiresInSeconds = 0, intent?: ReauthIntent) => {
+    const grant = token ? { token, expiresAt: now() + expiresInSeconds * 1000, ...(intent ? { intent } : {}) } : null;
+    if (intent) actionReauth = grant;
+    else reauth = grant;
+    changedReauth();
   };
 
+  /** Kanıt harcandı/reddedildi; yalnız hâlâ o kanıtı tutan yuvayı temizle. */
+  const consumeReauth = (usedToken: string | undefined) => {
+    if (!usedToken) return;
+    if (actionReauth?.token === usedToken) actionReauth = null;
+    else if (reauth?.token === usedToken) reauth = null;
+    else return;
+    changedReauth();
+  };
+
+  const matches = (grant: AdminGrant | null, intent: ReauthIntent) =>
+    grant?.intent?.method === intent.method && grant.intent.path === intent.path;
+
   const hasValidReauth = (intent?: ReauthIntent) => {
+    if (!intent) return validGrant(reauth) !== null && !reauth?.intent;
+    return validGrant(actionReauth) !== null && matches(actionReauth, intent);
+  };
+
+  /** İsteğe gidecek kanıt: hedefe bağlı işlem kanıtı varsa o, yoksa görüntüleme onayı. */
+  const reauthFor = (request: ReauthIntent): AdminGrant | null => {
+    const action = validGrant(actionReauth);
+    if (action && matches(action, request)) return action;
+    const view = validGrant(reauth);
+    return view && !view.intent ? view : null;
   };
 
   /** Bilinçli temizleme: çıkış, oturum kaybı, "şimdi kilitle". Tüm sekmelere yayılır. */
@@ -185,6 +227,7 @@ export function createAdminSecurity({
     const hadUnlock = unlock !== null;
     unlock = null;
     reauth = null;
+    actionReauth = null;
     const clearedAt = Math.max(now(), unlockUpdatedAt + 1, reauthUpdatedAt + 1);
     unlockUpdatedAt = clearedAt;
     reauthUpdatedAt = clearedAt;
@@ -212,6 +255,7 @@ export function createAdminSecurity({
     setReauth,
     consumeReauth,
     hasValidReauth,
+    reauthFor,
     clear,
   };
 }

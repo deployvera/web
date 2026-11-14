@@ -443,6 +443,7 @@ async function rawRequest<T>(
   const token = auth ? getAccessToken() : null;
   const unlock = options.unlock ? adminSecurity.headerUnlock() : null;
   const requestIntent = { method: method.toUpperCase(), path: path.split("?", 1)[0] };
+  const reauth = options.reauth ? adminSecurity.reauthFor(requestIntent) : null;
   let response: Response;
 
   try {
@@ -2787,6 +2788,7 @@ export const api = {
 
   /** Hassas işlemler öncesi tazelenmiş kanıt: şifre + TOTP birlikte. */
   adminReauth: (password: string, code: string | undefined, intent?: ReauthIntent) =>
+    request<{ token: string; expiresInSeconds: number; view?: { token: string; expiresInSeconds: number } }>("/admin/reauth", {
       body: { password, ...(!internalMode && code ? { code } : {}), ...(intent ?? {}) },
       auth: true,
       unlock: true,

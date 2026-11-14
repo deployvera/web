@@ -143,3 +143,56 @@ test('a rejected unlock attempt never touches the unlock held by this or a sibli
   assert.equal(a.hasUnlock(), true);
   assert.equal(b.hasUnlock(), true);
 });
+
+test('an action proof does not wipe the view grant, so the page reload after an action asks nothing', () => {
+  const a = createAdminSecurity({ channel: null, storage: memoryStorage() });
+  const action = { method: 'POST', path: '/admin/services/s1/status' };
+  a.setReauth('view-1', 300);
+  a.setReauth('action-1', 300, action);
+  assert.equal(a.hasValidReauth(), true, 'view grant survives the action proof');
+  assert.equal(a.hasValidReauth(action), true);
+  assert.equal(a.reauthFor(action)?.token, 'action-1', 'the matching action gets its scoped proof');
+  assert.equal(a.reauthFor({ method: 'GET', path: '/admin/users/u1/workspace' })?.token, 'view-1', 'reads get the view grant');
+  a.consumeReauth('action-1');
+  assert.equal(a.hasValidReauth(action), false, 'the action proof is single use');
+  assert.equal(a.hasValidReauth(), true, 'consuming the action proof keeps the view grant');
+  assert.equal(a.hasValidReauth({ method: 'POST', path: '/admin/services/s2/status' }), false, 'a view grant never counts as an action proof');
+});
+
+test('a rejected view grant is cleared without touching a pending action proof', () => {
+  const a = createAdminSecurity({ channel: null, storage: memoryStorage() });
+  const action = { method: 'POST', path: '/admin/users/u1/status' };
+  a.setReauth('view-1', 300);
+  a.setReauth('action-1', 300, action);
+  a.consumeReauth('view-1');
+  assert.equal(a.hasValidReauth(), false);
+  assert.equal(a.hasValidReauth(action), true);
+});
+
+test('sibling tabs receive both the view grant and the action proof', async () => {
+  const make = hub();
+  const a = tab(make);
+  const b = tab(make);
+  const action = { method: 'POST', path: '/admin/plans/p1' };
+  a.setReauth('view-1', 300);
+  a.setReauth('action-1', 300, action);
+  await flush();
+  assert.equal(b.hasValidReauth(), true);
+  assert.equal(b.hasValidReauth(action), true);
+  b.clear();
+  await flush();
+  assert.equal(a.hasValidReauth(), false);
+  assert.equal(a.hasValidReauth(action), false);
+});
+
+test('an action proof broadcast by an older single-slot tab never becomes a view grant', async () => {
+  const make = hub();
+  const a = tab(make);
+  const action = { method: 'POST', path: '/admin/invoices/i1/refund' };
+  const old = make();
+  old.postMessage({ type: 'STATE', unlockUpdatedAt: 0, reauthUpdatedAt: Date.now() + 1000, unlock: null, reauth: { token: 'old-action', expiresAt: Date.now() + 300_000, intent: action } });
+  await flush();
+  assert.equal(a.hasValidReauth(), false);
+  assert.equal(a.reauthFor({ method: 'GET', path: '/admin/users/u1/workspace' }), null);
+  assert.equal(a.reauthFor(action)?.token, 'old-action');
+});
