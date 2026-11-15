@@ -1,5 +1,6 @@
 import BuildResourceUsage from './build-resource-usage';
 import { ApiErrorText } from "../../api/error-text";
+import { isQuietBackgroundError } from "../../api/quiet-errors";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronRight, GitCommit, History, Square, X } from "lucide-react";
 import { api, type ApiBuild, type ApiRepositoryCommit } from "../../api/client";
@@ -313,6 +314,8 @@ export function BuildsSection({
       <p className="mt-1 text-xs text-panel-muted">
       </p>
 
+      {onDeployCommit && ((freshness.error && !isQuietBackgroundError(freshness.error)) || sourceErrorNotice(freshness.data?.sourceError).kind !== "none") && <div role="status" className="mt-4 text-sm text-panel-muted">
+        {freshness.error && !isQuietBackgroundError(freshness.error) && <ApiErrorText error={freshness.error} onUnlocked={() => void freshness.refresh()}/>}
         {freshness.data?.deployed && <p className="mt-1 font-mono text-xs">Live: {freshness.data.deployed.slice(0,7)}</p>}
         <GitSourceNotice
           deploymentId={deploymentId}
@@ -397,6 +400,7 @@ export function BuildsSection({
           {commitsState.loading && (
             <p className="mt-2 text-[11px] text-panel-muted">{t("common.loading")}</p>
           )}
+          {commitsState.error && !isQuietBackgroundError(commitsState.error) && (
             <p className="mt-2 text-[11px] text-danger">{t("dp.commitLoadError")}</p>
           )}
         </div>

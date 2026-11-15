@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, GitCommitHorizontal, LoaderCircle } from "lucide-react";
 import { api, type ApiDeployment } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
+import { isQuietBackgroundError } from "../../api/quiet-errors";
 import { cachedRead } from "../../api/read-cache";
 import { usePreferences } from "../../i18n/context";
 import { GitSourceNotice } from "./git-source-notice";
@@ -68,6 +69,7 @@ export function CommitFreshnessBadge({
         zh: "部署进行中",
       })
     : locked ? pick({tr:"Commit bilgisi için yönetim kilidini aç",en:"Unlock administration to check commits",de:"Für Commits Verwaltung entsperren",fr:"Déverrouillez l’administration pour les commits",zh:"解锁管理以检查提交"})
+    : state.error && !isQuietBackgroundError(state.error) ? t(state.error.key, state.error.vars)
     : checking
       ? pick({
           tr: "Commit kontrol ediliyor",
