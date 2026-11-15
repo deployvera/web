@@ -3,6 +3,7 @@ import type { Route } from "./+types/deployment-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { useApi, usePolling } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
+import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { usePreferences } from "../../i18n/context";
 import { EnvSection } from "./env";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
@@ -21,17 +22,29 @@ export default function DeploymentDetail() {
 
   const state = useApi(() => api.deployment(id).then((r) => r.deployment), [id]);
   const servicesState = useApi(() => api.services().then((result) => result.services), []);
+  const poolPreparationRunning = (servicesState.data ?? []).some(
+    (service) => service.resource_pool_state === "ATTACHING" || service.disk_pool_state === "ATTACHING",
+  );
+  usePolling(() => void servicesState.refresh(), 15000, poolPreparationRunning);
   const [busy, setBusy] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [moveDialogOpen, setMoveDialogOpen] = useState(false);
   const [deleteReauthOpen, setDeleteReauthOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [logReauthOpen, setLogReauthOpen] = useState(false);
   const [logAccessToken, setLogAccessToken] = useState<string | null>(null);
+  const [pendingLogBuildId, setPendingLogBuildId] = useState<string | null>(null);
   const logAccessTimerRef = useRef<number | null>(null);
 
+  useEffect(() => { setMoveProgress(null); setMoveDialogOpen(false); }, [id]);
 
+  const deployment = state.data;
+  useEffect(() => onDeploymentUpdates((updates) => {
+    const fresh = updates.find((item) => item.id === id);
+    if (fresh && state.data) state.setData({ ...state.data, ...fresh });
+  }), [id, state.data, state.setData]);
   useEffect(() => {
     // A short-lived grant is bound to exactly one deployment. Never carry it
     // across client-side navigation to another project's detail page.
@@ -80,11 +93,17 @@ export default function DeploymentDetail() {
     // Alt bölümleri yeniden bağlamadan yenile: açık loglar ve form girdileri korunur.
     setRefreshVersion((version) => version + 1);
     await sync();
+    refreshCommitFreshness();
   };
 
   // Otomatik yoklama kullanıcı arayüzünü hata durumuna geçirmesin; elle
   // yenilemede ise hata RefreshButton'a ulaşsın ki düğme her zaman açılsın.
   const syncQuietly = useCallback(() => {
+    void sync().catch((error) => {
+      const message = apiMessage(error);
+      if (message.key === "err.adminUnlockRequired") setError(message);
+      else console.warn("[deployment] senkronizasyon başarısız", message.code);
+    });
   }, [sync]);
 
   // Sayfa açılışında bir kez: kayıttaki durum eskimişse hemen düzelsin.
@@ -101,6 +120,7 @@ export default function DeploymentDetail() {
    * bir dağıtım başlarsa ekran sessizce yanlış kalmasın.
    */
   const transitional = deployment ? isTransitional(deployment.status) : false;
+  usePolling(syncQuietly, transitional || deployment?.resource_move_source_service_id ? 6000 : 30000);
 
   const run = async (task: () => Promise<{ deployment: ApiDeployment }>, message?: string) => {
     setBusy(true);
@@ -136,6 +156,7 @@ export default function DeploymentDetail() {
 
       <AsyncSection state={state}>
         {(item: ApiDeployment) => {
+          const paymentBlocked = item.service_payment_overdue === true || (item.service_status !== "ACTIVE" && !adminSuspensionOverride);
 
 
             />
@@ -155,10 +176,18 @@ export default function DeploymentDetail() {
       )}
       {deleteConfirmOpen && deployment && (
       )}
+      {(deployment?.resource_move_source_service_id || moveProgress?.requesting) && !moveDialogOpen && (
+        </button>
+      )}
+      {moveDialogOpen && deployment && <MoveProgressDialog deployment={deployment} progress={moveProgress} onClose={() => setMoveDialogOpen(false)} />}
       {logReauthOpen && (
         <DatabaseReauthDialog
           purpose="secrets"
           intent={databaseReauthIntent.deploymentLogs(id)}
+          onClose={() => {
+            setLogReauthOpen(false);
+            setPendingLogBuildId(null);
+          }}
           onAuthorized={async (token) => {
             setLogAccessToken(token);
             if (logAccessTimerRef.current !== null) window.clearTimeout(logAccessTimerRef.current);

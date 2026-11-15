@@ -1,7 +1,24 @@
+import {useSessionHint} from "../api/auth";
+import {purgeOptionalMeasurementStorage,readMeasurementChoice} from "./consent";
+import {measurementAllowed, MEASUREMENT_CONSENT_EVENT} from "./consent";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
+import {
+  api,
+  type ProductJourneyState,
+  type ProductJourneyStep,
+} from "../api/client";
+import { readSessionHint } from "../api/session";
+import {
+  allowsThirdPartyMeasurement,
+} from "./measurement-policy";
 
 export const ATTRIBUTION_KEY = "deployvera_attribution";
+const JOURNEY_SESSION_KEY = "deployvera_journey_session_v1";
+const LAST_VISIT_KEY = "deployvera_journey_last_visit";
+const SESSION_IDLE_MS = 30 * 60 * 1000;
 
+type JourneyDetail = { step: ProductJourneyStep; state: ProductJourneyState };
 
 declare global {
   interface Window {
@@ -17,20 +34,106 @@ export function readAttribution(): Attribution {
 }
 
 export function trackMarketingEvent(name: string, params: Record<string, unknown> = {}) {
+  if (!measurementAllowed() || !allowsThirdPartyMeasurement(window.location.pathname)) return;
   window.gtag?.("event", name, params);
 }
 
+/** Kritik ürün düğmeleri serbest tıklama verisi yerine bu izinli aşamaları yollar. */
+export function trackJourney(step: ProductJourneyStep, state: ProductJourneyState) {
+  if (typeof window === "undefined" || !measurementAllowed()) return;
+  window.dispatchEvent(new CustomEvent<JourneyDetail>("deployvera:journey", {
+    detail: { step, state },
+  }));
+}
 
+function routeStep(pathname: string): ProductJourneyStep | null {
+  if (["/", "/tr", "/en", "/zh"].includes(pathname)) return "landing";
+  if (pathname === "/register") return "registration";
+  if (pathname === "/verify-otp") return "email_verification";
+  if (pathname === "/login") return "sign_in";
+  if (pathname === "/clientarea") return "dashboard";
+  if (pathname === "/clientarea/profile") return "profile";
+  if (pathname === "/clientarea/order") return "order";
+  if (pathname.startsWith("/clientarea/invoices/") && pathname.endsWith("/pay")) return "payment";
+  if (pathname.startsWith("/clientarea/invoices")) return "invoice";
+  if (pathname === "/clientarea/deployments/new") return "deployment_setup";
+  if (pathname.startsWith("/clientarea/services")) return "service_creation";
+  if (/^\/(?:shared|container|vps|vds|domain|tr\/docker-hosting|en\/docker-hosting|deployvera-paas|predictable-pricing-paas)$/.test(pathname)) return "pricing";
+  return null;
+}
 
+function journeySessionId() {
+  const now = Date.now();
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(JOURNEY_SESSION_KEY) || "null") as {
+      id?: string; lastActivity?: number;
+    } | null;
+    const id = stored?.id && stored.lastActivity && now - stored.lastActivity < SESSION_IDLE_MS
+      ? stored.id
+      : crypto.randomUUID();
+    sessionStorage.setItem(JOURNEY_SESSION_KEY, JSON.stringify({ id, lastActivity: now }));
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+async function sendJourney(step: ProductJourneyStep, state: ProductJourneyState, durationMs?: number) {
+  if(!measurementAllowed())return;
+  const sessionId = journeySessionId();
+  try {
+    await api.recordJourneyEvent({
+      consent: true,
+      id: crypto.randomUUID(),
+      sessionId,
+      step,
+      state,
+      ...(durationMs === undefined ? {} : { durationMs: Math.min(3_600_000, Math.max(0, Math.round(durationMs))) }),
+    }, Boolean(readSessionHint()));
+  } catch {
+    // Ölçüm arızası kullanıcı akışını ve hata ekranlarını asla etkilemez.
+  }
 }
 
 export default function MarketingMeasurement() {
+  const session=useSessionHint();
   const location = useLocation();
+  const [allowed,setAllowed]=useState(false);
+  useEffect(()=>{const sync=()=>{const enabled=measurementAllowed();if(!enabled)purgeOptionalMeasurementStorage();setAllowed(enabled);};sync();window.addEventListener(MEASUREMENT_CONSENT_EVENT,sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener(MEASUREMENT_CONSENT_EVENT,sync);window.removeEventListener("storage",sync);};},[]);
+  useEffect(()=>{
+   sync();window.addEventListener(MEASUREMENT_CONSENT_EVENT,sync);return()=>window.removeEventListener(MEASUREMENT_CONSENT_EVENT,sync);
+  const active = useRef<{ step: ProductJourneyStep; enteredAt: number } | null>(null);
 
   useEffect(() => {
     }
 
   useEffect(() => {
+    if(!allowed){active.current=null;return;}
+    const step = routeStep(location.pathname);
+    const now = performance.now();
+    if (active.current) {
+      void sendJourney(active.current.step, "left", now - active.current.enteredAt);
+    }
+    active.current = step ? { step, enteredAt: now } : null;
+    if (step) void sendJourney(step, "entered");
+  }, [location.pathname,allowed]);
 
+  useEffect(() => {
+    if(!allowed)return;
+    const onJourney = (event: Event) => {
+      const { step, state } = (event as CustomEvent<JourneyDetail>).detail;
+      void sendJourney(step, state);
+    };
+    window.addEventListener("deployvera:journey", onJourney);
 
+    const previous = Number(localStorage.getItem(LAST_VISIT_KEY) || 0);
+    if (previous && Date.now() - previous > 24 * 60 * 60 * 1000) {
+      void sendJourney("return_visit", "completed");
+    }
+    localStorage.setItem(LAST_VISIT_KEY, String(Date.now()));
+
+    return () => window.removeEventListener("deployvera:journey", onJourney);
+  }, [allowed]);
+
+  return null;
 }

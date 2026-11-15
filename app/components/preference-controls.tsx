@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Check, Globe, Monitor, Moon, Sun } from "lucide-react";
 import { useLocation, useNavigate, useRevalidator } from "react-router";
@@ -25,6 +26,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label={t("prefs.theme")}
+      className={`relative inline-grid grid-cols-3 rounded-xl border border-line bg-elev p-0.5 ${className}`}
     >
       {/*
         Seçili olanın arkasındaki vurgu kayar — ikonlar dik durur, dönmez.
@@ -33,6 +35,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       */}
       <span
         aria-hidden="true"
+        className="pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc((100%-0.25rem)/3)] rounded-[10px] bg-elev-2 transition-transform duration-(--dur-base) ease-in-out"
         style={{ transform: `translateX(${activeIndex * 100}%)` }}
       />
 
@@ -48,6 +51,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             aria-label={labels[option]}
             title={labels[option]}
             onClick={() => setTheme(option)}
+            className={`relative z-10 flex items-center justify-center rounded-[10px] p-1.5 transition-colors ${
               active ? "text-fg" : "text-fg-subtle hover:text-fg"
             }`}
           >
@@ -69,6 +73,14 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ top: 0, left: 0, maxHeight: 0 });
+  const [upwards, setUpwards] = useState(false);
+  // keep the menu mounted for the 120ms close transition (same path as opening)
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    if (open) { setMounted(true); return; }
+    const timer = window.setTimeout(() => setMounted(false), 140);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -79,6 +91,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
       const above = anchor.top - 16;
       const height = menuRef.current.scrollHeight;
       const upwards = below < height && above > below;
+      setUpwards(upwards);
       const maxHeight = Math.max(0, upwards ? above : below);
       setPosition({
         top: upwards ? anchor.top - 8 - Math.min(height, maxHeight) : anchor.bottom + 8,
@@ -120,15 +133,21 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("prefs.language")}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-elev px-3 py-2 text-xs font-medium text-fg-muted transition-colors hover:text-fg"
       >
         <Globe size={14} />
         {LANGUAGE_LABELS[lang].short}
       </button>
 
+      {(open || mounted) && createPortal(
         <ul
           ref={menuRef}
+          style={{ ...position, "--pop-origin": upwards ? "bottom right" : "top right" } as CSSProperties}
+          data-state={open ? "open" : "closed"}
+          inert={!open}
           role="listbox"
           aria-label={t("prefs.language")}
+          className="panel-menu-surface pop-menu fixed z-[100] w-36 overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-xl"
         >
           {LANGUAGES.map((option) => (
             <li key={option}>
@@ -143,6 +162,14 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                   if (["/", "/tr", "/en", "/zh"].includes(pathname)) {
                     void navigate({ tr: "/tr", en: "/en", zh: "/zh", de: "/", fr: "/" }[option]);
                   }
+                  if (["/tr/vercel-alternatifi", "/vercel-alternative", "/de/vercel-alternative", "/fr/vercel-alternative", "/zh/vercel-alternative"].includes(pathname)) {
+                    void navigate({
+                      tr: "/tr/vercel-alternatifi",
+                      en: "/vercel-alternative",
+                      de: "/de/vercel-alternative",
+                      fr: "/fr/vercel-alternative",
+                      zh: "/zh/vercel-alternative",
+                    }[option]);
                   }
                 }}
                 className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-elev ${
@@ -150,6 +177,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                 }`}
               >
                 {LANGUAGE_LABELS[option].name}
+                {option === lang && <Check size={14} className="text-accent" />}
               </button>
             </li>
           ))}

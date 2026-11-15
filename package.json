@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "brand:icons": "node scripts/export-brand-icons.mjs",
+    "brand:images": "node scripts/export-brand-images.mjs",
+    "build": "react-router build",
     "dev": "react-router dev",
     "test:e2e": "playwright test",
     "test:e2e:public": "playwright test --project=public",
@@ -11,12 +14,22 @@
   "dependencies": {
     "@react-router/node": "^8",
     "@react-router/serve": "^8",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8",
+    "three": "^0.187.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@react-router/dev": "^8",
     "@types/node": "^22",
     "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "typescript": "^5.9.3",
   }
 }

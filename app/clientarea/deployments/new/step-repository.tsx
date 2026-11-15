@@ -1,0 +1,103 @@
+import { ArrowRight, GitBranch } from "lucide-react";
+import type { ApiService } from "../../../api/client";
+import { ApiErrorText } from "../../../api/error-text";
+import { usePreferences } from "../../../i18n/context";
+import { Field, inputClass } from "./form-field";
+import { SourcePanel } from "./source-panels";
+import type { DeploymentForm } from "./use-deployment-form";
+import { WizardNav } from "./wizard-nav";
+import { InspectionProgress } from "./inspection-progress";
+
+const tabClass = (active: boolean) =>
+  `flex items-center gap-2 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${active ? "border-accent bg-accent/10 text-fg" : "border-panel-border text-panel-muted hover:bg-panel-hover"}`;
+
+function serviceLabel(service: ApiService, pick: ReturnType<typeof usePreferences>["pick"]) {
+  const label = service.label?.trim();
+  const serviceNumber = `DV-${service.id.slice(0, 8).toUpperCase()}`;
+  const resources = [
+    service.cpu_limit ? `${Number(service.cpu_limit)} vCPU` : null,
+    service.memory_mb ? `${service.memory_mb} MB RAM` : null,
+    service.disk_gb ? `${service.disk_gb} GB disk` : null,
+  ].filter(Boolean).join(" · ");
+}
+
+function BranchField({ form }: { form: DeploymentForm }) {
+  const { t } = usePreferences();
+  const { values, update } = form;
+  const { branches, loading, manual, setManualBranch } = form.branchLookup;
+  return (
+    <Field label={t("dp.branch")} hint={t("dp.branchHint")}>
+      {branches.length > 0 && !manual ? (
+        <select
+          value={values.branch}
+          onChange={(event) => {
+            if (event.target.value === "__manual__") { setManualBranch(true); update({ branch: "" }); }
+            else update({ branch: event.target.value });
+          }}
+          className={`${inputClass} font-mono`}
+        >
+          {branches.map((candidate) => <option key={candidate} value={candidate}>{candidate}</option>)}
+          <option value="__manual__">{t("dp.branchManual")}</option>
+        </select>
+      ) : (
+        <input
+          value={values.branch}
+          onChange={(event) => { setManualBranch(true); update({ branch: event.target.value }); }}
+          placeholder="main"
+          className={`${inputClass} font-mono`}
+          autoComplete="off"
+        />
+      )}
+      {loading ? <p className="mt-1.5 text-xs text-fg-subtle">{t("dp.branchLoading")}</p> : manual && branches.length > 0 ? (
+        <button type="button" onClick={() => setManualBranch(false)} className="mt-1.5 text-xs text-accent hover:underline">{t("dp.branchUseList")}</button>
+      ) : null}
+    </Field>
+  );
+}
+
+export function StepRepository({ form, usable, selectedId }: { form: DeploymentForm; usable: ApiService[]; selectedId: string }) {
+  const { t, pick } = usePreferences();
+  const { values, update, chooseSource, formError, inspecting } = form;
+
+  return (
+    <div className="space-y-6">
+      {usable.length > 1 && (
+        <Field label={t("dp.service")} hint={t("dp.serviceHint")}>
+          <select value={selectedId} onChange={(event) => update({ serviceId: event.target.value })} className={inputClass}>
+            {usable.map((service) => <option key={service.id} value={service.id}>{serviceLabel(service, pick)}</option>)}
+          </select>
+        </Field>
+      )}
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {tabs.map((tab) => (
+            <button key={tab.source} type="button" aria-pressed={values.source === tab.source} onClick={() => chooseSource(tab.source)} className={tabClass(values.source === tab.source)}>
+              {tab.icon && <GitBranch size={17} />} {tab.label}
+            </button>
+          ))}
+        </div>
+      </Field>
+
+      <SourcePanel form={form} />
+
+      {formError && <p role="alert" className="text-sm text-danger"><ApiErrorText error={formError} /></p>}
+
+      {inspecting && <InspectionProgress />}
+
+      <WizardNav
+        hintId="repository-needed"
+        primary={
+          <button
+            type="submit"
+            disabled={!ready || inspecting}
+            aria-describedby={ready ? undefined : "repository-needed"}
+            className="nv-btn nv-btn-primary inline-flex items-center gap-2 disabled:opacity-60"
+          >
+            {inspecting ? t("dw.inspecting") : t("dw.continue")}
+            {!inspecting && <ArrowRight size={15} aria-hidden="true" />}
+          </button>
+        }
+      />
+    </div>
+  );
+}

@@ -1,5 +1,4 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { useEffect, useState } from "react";
 import {
   Ban,
   CheckCircle2,
@@ -13,6 +12,13 @@ import {
 import { formatNumber } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
+import { ApiErrorText } from "../api/error-text";
+
+const STATUS_TONE: Record<string, "green" | "amber" | "red" | "blue" | "neutral"> = {
+  active: "green", paid: "green", succeeded: "green", running: "green", live: "green",
+  pending: "amber", pending_verification: "amber", queued: "amber", expiring: "amber", answered: "amber",
+  unpaid: "red", failed: "red", banned: "red", suspended: "red", overdue: "red",
+};
 
 export function StatusBadge({ status }: { status: string }) {
   const { t } = usePreferences();
@@ -20,6 +26,8 @@ export function StatusBadge({ status }: { status: string }) {
   // Normalizasyon yapılmadığında kullanıcıya `st.PAID` gibi ham anahtarlar
   // görünüyordu ve tüm rozetler nötr renge düşüyordu.
   const normalized = status.trim().toLowerCase().replaceAll("-", "_");
+  const tone = STATUS_TONE[normalized] ?? "neutral";
+  const Icon = normalized === "active" || normalized === "paid" || normalized === "succeeded" || normalized === "running" || normalized === "live"
     ? CheckCircle2
     : normalized === "failed" || normalized === "unpaid" || normalized === "banned"
       ? XCircle
@@ -32,8 +40,11 @@ export function StatusBadge({ status }: { status: string }) {
             : CircleDot;
   return (
     <span
+      data-tone={tone}
+      className="status-pill"
     >
       <Icon size={12} aria-hidden="true" />
+      {normalized === "overdue" ? t("ad.overdue") : t(`st.${normalized}` as TranslationKey)}
     </span>
   );
 }
@@ -54,8 +65,7 @@ export function Card({
 
 export type MetricTone = "blue" | "emerald" | "amber" | "red" | "violet" | "cyan";
 
-};
-
+/** Gerçek API sayaçları için ortak özet kartı. Renk yalnızca anlam taşır: hata kırmızı, uyarı amber, gerisi vurgu. */
 export function MetricCard({
   label,
   value,
@@ -68,8 +78,17 @@ export function MetricCard({
   detail?: string;
   icon: LucideIcon;
   tone: MetricTone;
+  layout?: "stacked" | "horizontal";
 }) {
   return (
+      <div className="flex items-start justify-between gap-4">
+        <p className="panel-metric__value truncate">{value}</p>
+        <span className="panel-metric__icon" aria-hidden="true">
+          <Icon size={18} strokeWidth={1.75} />
+        </span>
+      </div>
+      <p className="panel-metric__label mt-3">{label}</p>
+      {detail && <p className="mt-1 text-xs leading-relaxed text-fg-subtle">{detail}</p>}
     </Card>
   );
 }
@@ -83,7 +102,82 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
+        </div>
       </div>
+  );
+}
+
+/**
+ * Veri beklenirken gerçek arayüzün yaklaşık ölçülerini koruyan dekoratif blok.
+ * `motion-safe` hareket azaltma tercihini olan kullanıcılar için animasyonu kapatır.
+ */
+export function SkeletonBlock({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`block rounded-lg bg-elev-2 motion-safe:animate-pulse ${className}`}
+    />
+  );
+}
+
+/** Liste ve detay sayfalarının ilk API isteği için ortak yüklenme iskeleti. */
+export function SectionSkeleton({
+  rows = 4,
+  className = "",
+}: {
+  rows?: number;
+  className?: string;
+}) {
+  const { t } = usePreferences();
+
+  return (
+    <Card
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className={`overflow-hidden ${className}`}
+    >
+      <span className="sr-only">{t("common.loading")}</span>
+      <div className="flex items-center justify-between gap-5 border-b border-panel-border p-5">
+        <div className="min-w-0 flex-1 space-y-2">
+          <SkeletonBlock className="h-4 w-36 max-w-full" />
+          <SkeletonBlock className="h-3 w-64 max-w-[85%]" />
+        </div>
+        <SkeletonBlock className="h-9 w-24 shrink-0 rounded-full" />
+      </div>
+      <div className="divide-y divide-panel-border px-5">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="flex items-center gap-4 py-4">
+            <SkeletonBlock className="size-9 shrink-0 rounded-xl" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <SkeletonBlock className={`h-3.5 ${index % 2 === 0 ? "w-2/5" : "w-1/3"}`} />
+              <SkeletonBlock className={`h-3 ${index % 2 === 0 ? "w-3/5" : "w-1/2"}`} />
+            </div>
+            <SkeletonBlock className="h-6 w-16 shrink-0 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/** Sayaçlar ve içerik listesi bulunan panel girişleri için daha geniş iskelet. */
+export function DashboardSkeleton() {
+  const { t } = usePreferences();
+
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" className="space-y-8">
+      <span className="sr-only">{t("common.loading")}</span>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Card key={index} className="p-5">
+            <SkeletonBlock className="size-10 rounded-xl" />
+            <SkeletonBlock className="mt-5 h-8 w-16" />
+            <SkeletonBlock className="mt-3 h-3.5 w-28 max-w-full" />
+          </Card>
+        ))}
+      </div>
+      <SectionSkeleton rows={3} />
     </div>
   );
 }
@@ -103,6 +197,7 @@ export function UsageBar({
   const { lang } = usePreferences();
   const percent = total > 0 ? Math.min(100, (used / total) * 100) : 0;
   const tone =
+    percent > 90 ? "bg-danger" : percent > 70 ? "bg-warning" : "bg-accent";
 
   return (
     <div>
@@ -138,16 +233,19 @@ export function AsyncSection<T>({
   children,
   empty,
 }: {
+  state: { data: T | undefined; loading: boolean; error: { key: TranslationKey; vars?: Record<string, string | number> } | null; reload?: () => Promise<void> };
   children: (data: T) => ReactNode;
   /** Veri boş sayıldığında gösterilecek içerik; verilmezse `children` çağrılır. */
   empty?: { when: (data: T) => boolean; render: ReactNode };
 }) {
   if (state.loading && state.data === undefined) {
+    return <SectionSkeleton />;
   }
 
   if (state.error) {
     return (
       <Card className="p-10 text-center">
+        <p className="text-sm text-danger"><ApiErrorText error={state.error} onUnlocked={state.reload ? () => void state.reload?.() : undefined} /></p>
       </Card>
     );
   }
@@ -180,13 +278,17 @@ export function EmptyState({
  * Otomatik yoklama yalnızca bir şey hareket halindeyken sık çalışıyor;
  * kullanıcının "şimdi bak" diyebilmesi için bu düğme her listede var.
  *
+ * Dönen simge en az yarım saniye görünür kalır. Ayrı bir "son güncelleme"
+ * etiketi gösterilmez; sayfa başlıklarını gereksiz bilgiyle kalabalıklaştırmaz.
  */
 export function RefreshButton({
   onRefresh,
+  lastLoadedAt: _lastLoadedAt,
 }: {
   onRefresh: () => Promise<unknown> | void;
   lastLoadedAt?: number | null;
 }) {
+  const { t } = usePreferences();
   const [pending, setPending] = useState(false);
 
   const handleClick = async () => {
@@ -208,11 +310,13 @@ export function RefreshButton({
   };
 
   return (
+    <span className="inline-flex items-center">
       <button
         type="button"
         onClick={() => void handleClick()}
         disabled={pending}
         aria-live="polite"
+        className="nv-btn nv-btn-ghost disabled:opacity-60"
       >
         {t("dp.refresh")}
       </button>

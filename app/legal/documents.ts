@@ -20,6 +20,7 @@ export const COMPANY = {
 
 import type { Localized } from "../i18n/config";
 
+/** Beş dilde başlık ve özet. */
 const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
 
 export type LegalSection = {
@@ -36,6 +37,8 @@ export type LegalDocument = {
   summary: Localized;
   updated: string;
   /**
+   * Türkçe asıl metin ve kabul kayıtlarının kaynağı. Tam gövde çevirileri
+   * translations/ içinde tutulur; böylece ortak footer çevirileri yüklemez.
    */
   sections: LegalSection[];
 };
@@ -414,6 +417,11 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "2. Kullanılan Çerez Türleri",
         list: [
+  "deployvera_refresh: API alanında HttpOnly oturum yenileme çerezi. Beni hatırla kapalıyken tarayıcı oturumu ve sunucuda 12 saat; açıkken en fazla 30 gün.",
+  "deployvera_user: giriş görünümünü sağlayan, yetki vermeyen oturum ipucu. Tarayıcı oturumu veya Beni hatırla ile 30 gün.",
+  "deployvera_lang ve deployvera_theme: seçtiğiniz dil ve tema, 1 yıl. Birinci taraf tercih çerezleridir.",
+  "deployvera_measurement_consent: isteğe bağlı ölçüm kararı, localStorage içinde siz değiştirene veya silene kadar.",
+],
       },
       {
         heading: "3. İstatistik ve Reklam Çerezleri",
@@ -423,6 +431,8 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "4. Tercihlerin Yönetimi",
         body: [
+          "Yalnızca zorunlu veya Reddet, isteğe bağlı ölçümü kapatır ve panel erişiminizi engellemez. Tercihinizi footer’daki Çerez tercihleri üzerinden değiştirebilir veya geri alabilirsiniz. Zorunlu oturum çerezlerini tarayıcınızdan ayrıca engellerseniz giriş çalışmayabilir. Beni hatırla seçeneği giriş formunda ayrı yönetilir.",
+          "Ölçüm tercihi localStorage içindeki deployvera_measurement_consent kaydında siz silene veya değiştirene kadar saklanır. İzin verilirse ürün ölçümü oturum kimliği sessionStorage içinde 30 dakikalık hareketsizlik süresiyle tutulur. 180 günden eski ürün ölçümü olayları periyodik olarak temizlenir. Oturum çerezleri ve dil/tema tercihleri bu isteğe bağlı ölçümden ayrıdır.",
         ],
       },
     ],

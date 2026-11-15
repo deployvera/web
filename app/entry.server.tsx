@@ -27,6 +27,8 @@ function documentCsp(nonce: string, existingPolicy: string | null) {
     // eski tarayıcılar güvenli 'self' geri dönüşünü kullanır.
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
+    "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
+    ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }
 
@@ -50,8 +52,15 @@ export default function handleRequest(
     ));
     for (const href of styles) responseHeaders.append("Link", `<${href}>; rel=preload; as=style; fetchpriority=high`);
 
+    // Anonymous, read-only marketing documents: the browser may keep a copy but
+    // must revalidate it on every use (no-cache). A time-based max-age let a
+    // cached page outlive a deploy and request /assets files the new container
+    // no longer has (404, broken page). Vary keeps language/theme cookies
+    // separate; never share via CDN. Auth, account, billing and form pages keep
+    // their own private, no-cache / no-store headers.
     const hasSessionHint = /(?:^|;\s*)deployvera_user=/.test(request.headers.get("Cookie") ?? "");
     if (request.method === "GET" && responseStatusCode === 200 && marketingPage && !hasSessionHint && !request.headers.has("Authorization")) {
+      responseHeaders.set("Cache-Control", "private, no-cache");
     }
   }
 

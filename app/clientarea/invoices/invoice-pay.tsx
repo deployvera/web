@@ -5,8 +5,10 @@ import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { formatPrice } from "../../data/plans";
 import { usePreferences } from "../../i18n/context";
+import { AdminUnlockHint } from "../admin-unlock-context";
 import { Card, AsyncSection } from "../ui";
 import { money } from "./format";
+import { trackJourney } from "../../marketing/analytics";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("invoices", langFromMatches(matches));
@@ -73,6 +75,7 @@ type PayFormProps = {
     event.preventDefault();
     setPending(true);
     setError(null);
+    trackJourney("payment", "attempted");
     try {
       const result = await api.payInvoice(invoice.id, free || agreementsAccepted);
       if (result.paymentPageUrl) {
@@ -84,7 +87,9 @@ type PayFormProps = {
         return;
       }
       setPaid(true);
+      trackJourney("payment", "completed");
     } catch (caught) {
+      trackJourney("payment", "failed");
       setError(apiMessage(caught));
       setPending(false);
     }
@@ -93,6 +98,8 @@ type PayFormProps = {
   if (paid) {
     return (
       <div className="mx-auto max-w-lg space-y-6 py-10 text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-success/25 bg-success/12">
+          <CheckCircle2 size={30} className="text-success" />
         </span>
         <div>
           <h1 className="text-2xl tracking-[-0.035em] text-fg sm:text-3xl">
@@ -121,11 +128,13 @@ type PayFormProps = {
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
           <Link
             to="/clientarea/invoices"
+            className="nv-btn nv-btn-primary "
           >
             {t("iv.backToInvoices")}
           </Link>
           <Link
             to={`/clientarea/invoices/${invoice.id}`}
+            className="nv-btn nv-btn-ghost "
           >
             {t("iv.viewInvoice")}
           </Link>
@@ -141,6 +150,8 @@ type PayFormProps = {
       </div>
 
       {(returnStatus === "failed" || returnStatus === "error") && (
+        <div className="flex items-start gap-3 rounded-2xl border border-warning/25 bg-warning/[0.07] p-5">
+          <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warning" />
           <p className="text-sm leading-relaxed text-fg">
             {t(returnStatus === "failed" ? "iv.paymentFailed" : "iv.paymentError")}
           </p>
@@ -148,6 +159,8 @@ type PayFormProps = {
       )}
 
       {returnStatus === "review" && (
+        <div className="flex items-start gap-3 rounded-2xl border border-blue/25 bg-blue/[0.07] p-5">
+          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-blue" />
           <p className="text-sm leading-relaxed text-fg">{t("iv.paymentReview")}</p>
         </div>
       )}
@@ -158,15 +171,18 @@ type PayFormProps = {
               <p className="text-sm leading-relaxed text-panel-muted">{t("iv.freeNotice")}</p>
             ) : (
               <div className="flex items-start gap-3 rounded-2xl border border-panel-border bg-panel-hover/40 p-4">
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" />
                 <p className="text-sm leading-relaxed text-fg">{t("iv.redirectNotice")}</p>
               </div>
             )}
 
             {error && (
               <div className="space-y-2">
+                <p className="text-sm text-danger">{t(error.key, error.vars)}<AdminUnlockHint errorKey={error.key} /></p>
                 {error.key === "err.paymentProfileIncomplete" && (
                   <Link
                     to="/clientarea/profile"
+                    className="inline-block text-sm font-medium text-accent hover:text-fg"
                   >
                     {t("iv.completeProfile")}
                   </Link>
@@ -183,6 +199,7 @@ type PayFormProps = {
                   className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                 />
                 <span>
+                  {t("iv.agreementBefore")} <Link className="text-accent underline" to="/legal/pre-information-form" target="_blank" rel="noopener noreferrer">{t("iv.preInformation")}</Link>, <Link className="text-accent underline" to="/legal/distance-sales-agreement" target="_blank" rel="noopener noreferrer">{t("iv.distanceSales")}</Link>, <Link className="text-accent underline" to="/legal/refund-policy" target="_blank" rel="noopener noreferrer">{t("iv.refundPolicy")}</Link> {t("iv.agreementAfter")}
                 </span>
               </label>
             )}

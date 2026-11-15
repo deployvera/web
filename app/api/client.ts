@@ -1,3 +1,6 @@
+import type { BillingCurrency } from "../data/currency";
+import { parseComposeIssues, type ComposeIssueDto } from "../clientarea/deployments/new/compose-issues";
+import type { LegalAcceptanceInput } from "../legal/consent";
 /**
  * Hosting API istemcisi.
  *
@@ -22,12 +25,16 @@
  */
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
+import { adminSecurity, type ReauthIntent } from "./admin-security";
+import { applyAccountReauthGrant, type AccountReauthGrant } from "./account-reauth-grant";
+import { publishDeploymentUpdates } from "./deployment-updates";
 import {
   adoptSession,
   forgetSession,
   getAccessToken,
   millisUntilRefresh,
 } from "./session";
+import { internalMode } from "../lib/internal-mode";
 
 /**
  * API adresi.
@@ -67,12 +74,17 @@ export type ApiUser = {
 
 /** Yalnızca `/me` yanıtında dönen, şifresi çözülmüş kişisel alanlar. */
 export type ApiProfile = ApiUser & {
+  discount_percent?: number;
   address: string | null;
+  has_address: boolean;
   city: string | null;
   country: string | null;
   zip: string | null;
   birthdate: string | null;
+  has_birthdate: boolean;
   gender: string | null;
+  has_gender: boolean;
+  has_phone: boolean;
   /** TC kimlik numarası — veritabanında şifreli tutulur. */
   social_security_number: string | null;
   /** Kimlik belgesi mevcut mu; numaranın kendisi normal yanıtta dönmez. */
@@ -95,6 +107,9 @@ export type ApiError = {
   retryAfterSeconds?: number;
   /** PASSWORD_TOO_SHORT'ta sunucunun dayattığı asgari uzunluk. */
   minLength?: number;
+  issues?: ComposeIssueDto[];
+  /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
+  conflicts?: DnsConflict[];
 };
 
 export class HostingApiError extends Error {
@@ -103,6 +118,9 @@ export class HostingApiError extends Error {
   attemptsLeft?: number;
   retryAfterSeconds?: number;
   minLength?: number;
+  conflicts?: DnsConflict[];
+  /** COMPOSE_INVALID: sunucunun reddettiği Compose kuralları (kod + servis + parametre). */
+  issues?: ComposeIssueDto[];
 
   constructor({
     httpStatus,
@@ -111,6 +129,8 @@ export class HostingApiError extends Error {
     attemptsLeft,
     retryAfterSeconds,
     minLength,
+    conflicts,
+    issues,
   }: ApiError) {
     super(message);
     this.name = "HostingApiError";
@@ -119,14 +139,78 @@ export class HostingApiError extends Error {
     this.attemptsLeft = attemptsLeft;
     this.retryAfterSeconds = retryAfterSeconds;
     this.minLength = minLength;
+    this.conflicts = conflicts;
+    this.issues = issues;
   }
+}
+
+/** Gövdedeki `conflicts` dizisinden yalnızca şekli tutan girdileri alır. */
+function parseDnsConflicts(value: unknown): DnsConflict[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const list: DnsConflict[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const { type, name, existing, wanted } = item as Record<string, unknown>;
+    const wantedValue = wanted && typeof wanted === "object" ? (wanted as Record<string, unknown>).value : undefined;
+    if (typeof type !== "string" || typeof name !== "string" || typeof wantedValue !== "string") continue;
+    list.push({ type, name, existing: typeof existing === "string" ? existing : "", wanted: wanted as DnsRecord });
+  }
+  return list;
 }
 
 const numberOrUndefined = (value: unknown) =>
   typeof value === "number" ? value : undefined;
 
+function idempotencyFingerprint(value: unknown) {
+  const text = JSON.stringify(value);
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function newIdempotencyKey() {
+  return globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+async function requestIdempotent<T>(
+  scope: string,
+  input: unknown,
+  path: string,
+  options: RequestOptions,
+): Promise<T> {
+  const storageKey = `deployvera:idempotency:${scope}:${idempotencyFingerprint(input)}`;
+  let key: string = newIdempotencyKey();
+  try {
+    key = sessionStorage.getItem(storageKey) || key;
+    sessionStorage.setItem(storageKey, key);
+  } catch {
+    // Browser storage may be disabled; the request still carries a per-attempt key.
+  }
+
+  try {
+    const result = await request<T>(path, { ...options, idempotencyKey: key });
+    try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+    return result;
+  } catch (error) {
+    const keepKey = error instanceof HostingApiError && (
+      error.code === "IDEMPOTENCY_IN_PROGRESS" || error.httpStatus === 0 ||
+      ([502, 503, 504].includes(error.httpStatus) && !error.code)
+    );
+    if (!keepKey) {
+      try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+    }
+    throw error;
+  }
+}
+
 type RequestOptions = {
   body?: unknown;
+  rawBody?: BodyInit;
+  headers?: Record<string, string>;
   method?: string;
   /** Erişim jetonu iliştirilsin ve 401'de tazeleme denensin mi. */
   auth?: boolean;
@@ -138,30 +222,214 @@ type RequestOptions = {
   reauth?: boolean;
   /** Veritabanı sırrı/oturumu için tek kullanımlık hesap onayı. */
   accountReauthToken?: string;
+  /** Telemetry gibi veri listelerini değiştirmeyen yazma istekleri önbelleği bozmasın. */
+  invalidateReadCache?: boolean;
+  /** Server-side deduplication token for retry-safe POST requests. */
+  idempotencyKey?: string;
+  /** Internal bounded retry counter. */
+  idempotencyRetry?: number;
 };
 
-
-
-
-
-
-
-
-
-
-
+export type DnsRecord = {
+  type: "TXT" | "CNAME" | "A" | "AAAA";
+  name: string;
+  value: string;
+  purpose: "OWNERSHIP" | "ROUTING";
+  note?: "APEX_A_RECORD" | "WILDCARD";
 };
 
+/** `GET /dns/provider` ve `POST /dns/auto-setup` (CUSTOM_DOMAINS_DESIGN.md, Bölüm D). */
+export type DnsMethod = "REGISTRAR_OWNED" | "CLOUDFLARE_TOKEN" | "DOMAIN_CONNECT" | "MANUAL";
+
+export type DnsProviderInfo = {
+  domain: string;
+  zone: string;
+  nameservers: string[];
+  provider: { id: string; name: string; dashboardUrl: string | null } | null;
+  methods: DnsMethod[];
 };
 
+export type DnsAutoSetupTarget =
+  | { kind: "DEPLOYMENT"; deploymentId: string; domain: string; includeWww?: boolean }
+  | { kind: "ACCOUNT_DOMAIN"; accountDomainId: string };
+
+export type DnsAutoSetupBody = {
+  target: DnsAutoSetupTarget;
+  method: "CLOUDFLARE_TOKEN" | "REGISTRAR_OWNED";
+  /** Yalnızca bu istek için; saklanmaz, günlüğe yazılmaz. */
+  cloudflareToken?: string;
+  replaceConflicts?: boolean;
 };
 
-
+/** `POST /dns/check`: salt okunur canlı izleme; her kayıt için `seen`. */
+export type DnsCheckResult = {
+  records: Array<DnsRecord & { seen: boolean }>;
+  ready: boolean;
+  checkedAt?: string;
 };
 
+export type DnsConflict = { type: string; name: string; existing: string; wanted: DnsRecord };
+
+export type DnsAutoSetupResult = { applied: DnsRecord[]; skipped: DnsRecord[] };
+
+export type DomainVerification = {
+  alreadyVerified: boolean;
+  domain: string;
+  includeWww: boolean;
+  hostnames: string[];
+  /** Hesap alan adından devralınan sahiplikte `true`; TXT alanları `null` gelir. */
+  ownershipInherited?: boolean;
+  recordName?: string | null;
+  recordType?: "TXT" | null;
+  recordValue?: string | null;
+  expiresInSeconds?: number | null;
+  dnsTarget: string;
+  records: DnsRecord[];
 };
 
+export type DomainConnection = {
+  deploymentId: string;
+  deploymentName: string;
+  serviceId: string;
+  hostname: string;
+  includeWww: boolean;
+  hostnames: string[];
+  dnsTarget: string;
+  deploymentStatus: string;
+  registrationId: string | null;
 };
+
+export type DomainCandidate = {
+  deploymentId: string;
+  deploymentName: string;
+  serviceId: string;
+  dnsTarget: string | null;
+  eligible: boolean;
+  customDomain: string | null;
+  /** Varsayılan alt alan adı etiketi (hesap alan adları); eski API'de yoktur. */
+  suggestedLabel?: string;
+};
+
+/** Yalnızca doğrulanmış hesap alan adları gelir. */
+export type DomainConnectionAccountDomain = { id: string; domain: string; autoAssign: boolean; /** Taban alt alan adı; eski API'de yoktur. */ baseLabel?: string | null };
+
+export type DomainConnectionsResponse = {
+  connections: DomainConnection[];
+  candidates: DomainCandidate[];
+  accountDomains?: DomainConnectionAccountDomain[];
+};
+
+export type AccountDomainProject = { deploymentId: string; deploymentName: string; hostname: string };
+
+export type AccountDomain = {
+  id: string;
+  domain: string;
+  status: "PENDING" | "VERIFIED";
+  /** Projeler `<etiket>.<baseLabel>.<domain>` yayınlanır; null/yok = doğrudan `<etiket>.<domain>`. */
+  baseLabel?: string | null;
+  /** Joker kaydın adı (`*.<baseLabel>.<domain>`); eski API'de yoktur. */
+  wildcardName?: string;
+  autoAssign: boolean;
+  wildcardReady: boolean | null;
+  wildcardCheckedAt: string | null;
+  verifiedAt: string | null;
+  registrationId: string | null;
+  createdAt: string;
+  records: DnsRecord[];
+  projects: AccountDomainProject[];
+};
+
+export type AccountDomainsResponse = { edgeTarget: string; domains: AccountDomain[] };
+
+export type DomainCheckResult = {
+  hostname: string;
+  checks: { hostname: string; pointsToTarget: boolean }[];
+  checkedAt: string;
+};
+
+export type DomainRegistrarInfo = {
+  available: boolean;
+  currency?: string;
+  taxRate?: number;
+  tlds?: { tld: string; registerPrice: number | string; renewPrice: number | string }[];
+};
+
+export type DomainSearchPrice = { currency: string; register: number | string; renew: number | string; taxRate: number | string };
+export type DomainSearchResult = {
+  domain: string;
+  tld: string;
+  available: boolean;
+  price: DomainSearchPrice | null;
+  reason: null | "TAKEN" | "NOT_SOLD" | "PREMIUM" | "UNSUPPORTED";
+};
+export type DomainSearchResponse = { query: string; results: DomainSearchResult[] };
+
+export type DomainRegistrationStatus = "PENDING_PAYMENT" | "REGISTERING" | "ACTIVE" | "FAILED" | "CANCELLED" | "EXPIRED";
+export type DomainRegistration = {
+  id: string;
+  domain: string;
+  status: DomainRegistrationStatus;
+  years: number;
+  currency: string;
+  total: number | string;
+  invoiceId: string | null;
+  expiresAt: string | null;
+  deploymentId: string | null;
+  /** "Hesap alan adım olsun" siparişi (projeyle birlikte olamaz). */
+  asAccountDomain?: boolean;
+  makeDefault?: boolean;
+  /** Kurulum tamamlanınca oluşan hesap alan adı satırı. */
+  accountDomainId?: string | null;
+  failureCode: string | null;
+  createdAt: string;
+};
+
+export type DomainRegistrationInput = {
+  domain: string;
+  years: number;
+  currency: BillingCurrency;
+  deploymentId?: string | null;
+  includeWww?: boolean;
+  /** deploymentId ile birlikte gönderilmez (API 400 döner). */
+  asAccountDomain?: boolean;
+  /** Yalnız asAccountDomain ile; kullanıcının varsayılanı yoksa varsayılan yapılır. */
+  makeDefault?: boolean;
+  legalAcceptance: LegalAcceptanceInput;
+};
+
+export type AdminDomainPrice = {
+  tld: string;
+  currency: string;
+  registerPrice: number | string;
+  renewPrice: number | string;
+  active: boolean;
+  /** Yalnızca yöneticiye döner; sağlayıcı maliyeti. */
+  registrarCost?: number | string | null;
+  registrarCostCurrency?: string | null;
+  updatedAt?: string | null;
+};
+
+export type AdminDomainRegistration = DomainRegistration & {
+  userId?: string;
+  userEmail?: string;
+  attempts?: number;
+  registrar?: string | null;
+  registrarRef?: string | null;
+};
+
+export type { ReauthIntent };
+
+export const syncAdminSecurityFromPeers = (waitMs = 180) => adminSecurity.syncFromPeers(waitMs);
+export const setAdminUnlock = (token: string | null, expiresInSeconds = 0) => adminSecurity.setUnlock(token, expiresInSeconds);
+export const subscribeAdminSecurity = (listener: Parameters<typeof adminSecurity.subscribe>[0]) => adminSecurity.subscribe(listener);
+export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemaining();
+/**
+ * Reauth kilitten ayrı ve çok daha kısa ömürlüdür. Kalıcı depoya yazılmaz;
+ * yalnız bellekte ve o anda açık aynı-origin sekmelerde yaşar.
+ */
+export const setAdminReauth = (token: string | null, expiresInSeconds = 0, intent?: ReauthIntent) =>
+  adminSecurity.setReauth(token, expiresInSeconds, intent);
+export const clearAdminSecurity = () => adminSecurity.clear();
 
 async function rawRequest<T>(
   path: string,
@@ -169,10 +437,14 @@ async function rawRequest<T>(
 ): Promise<T> {
   const {
     body,
+    rawBody,
+    method = body === undefined && rawBody === undefined ? "GET" : "POST",
     auth = false,
   } = options;
   const token = auth ? getAccessToken() : null;
+  const unlock = options.unlock ? adminSecurity.headerUnlock() : null;
   const requestIntent = { method: method.toUpperCase(), path: path.split("?", 1)[0] };
+  const reauth = options.reauth ? adminSecurity.reauthFor(requestIntent) : null;
   let response: Response;
 
   try {
@@ -182,6 +454,7 @@ async function rawRequest<T>(
       credentials: "include",
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...options.headers,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
         ...(reauth
@@ -190,9 +463,12 @@ async function rawRequest<T>(
         ...(options.accountReauthToken
           ? { "X-Account-Reauth": options.accountReauthToken }
           : {}),
+        ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}),
       },
+      body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch (error) {
+    if (reauth?.intent) adminSecurity.consumeReauth(reauth.token);
     // Ağ/CORS hatası: API kapalı ya da erişilemiyor.
     throw new HostingApiError({
       httpStatus: 0,
@@ -203,6 +479,7 @@ async function rawRequest<T>(
 
   // Hedefe bağlı jeton sunucu tarafında ilk denemede tüketilir; yanıt başarılı
   // olmasa bile istemci tekrar kullanmaya çalışmamalı.
+  if (reauth?.intent) adminSecurity.consumeReauth(reauth.token);
 
   let payload: Record<string, unknown> = {};
   try {
@@ -212,9 +489,14 @@ async function rawRequest<T>(
   }
 
   if (!response.ok) {
+    // Yalnızca GÖNDERDİĞİMİZ jeton reddedildiyse temizle. Jeton hiç
+    // gönderilmediyse (bu sekmede kilit yok) kardeş sekmelerin kilidine
+    // dokunmak, "her yerde kilitlendi" hatasının kaynağıydı.
+    if (payload.code === "ADMIN_UNLOCK_REQUIRED") adminSecurity.rejectUnlock(unlock?.token);
     // Sunucu onayı reddettiyse (süresi dolmuş/geçersiz) bellekteki jetonu
     // da düşürüyoruz — aksi halde bir sonraki tıklama ölü jetonla aynı
     // hatayı sessizce tekrarlar, kullanıcı hep "başarısız" görür.
+    if (payload.code === "REAUTH_REQUIRED") adminSecurity.consumeReauth(reauth?.token);
 
     throw new HostingApiError({
       httpStatus: response.status,
@@ -224,9 +506,12 @@ async function rawRequest<T>(
       attemptsLeft: numberOrUndefined(payload.attemptsLeft),
       retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
       minLength: numberOrUndefined(payload.minLength),
+      conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
+      issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
     });
   }
 
+  if (/^\/(?:admin\/)?(?:deployments|services\/[^/]+\/deployments)(?:\/|\?|$)/.test(path)) publishDeploymentUpdates(payload, path);
   return payload as T;
 }
 
@@ -256,9 +541,40 @@ export function onSessionLost(handler: SessionLostHandler | null) {
  */
 let refreshInFlight: Promise<boolean> | null = null;
 
+const REFRESH_LOCK_NAME = "deployvera-refresh-token";
+/** Başka bir sekme kilidi takılı tutarsa sonsuza dek beklemeyelim. */
+const REFRESH_LOCK_TIMEOUT_MS = 15_000;
+
+/**
+ * Refresh token çerezi tüm sekmelerde ortaktır ve her tazelemede döner.
+ * Tek-uçuş yalnızca bu sekmeyi korur; iki sekmenin aynı anda tazelemesi
+ * sunucuda "yeniden kullanım" şüphesine (ya da yarış penceresine) düşer.
+ * Web Locks ile tazelemeleri tarayıcı genelinde sıraya koyuyoruz: ikinci
+ * sekme, birincinin yeni çerezini görerek istek atar. API yoksa ya da kilit
+ * alınamazsa (zaman aşımı) eski davranışa dönülür — sunucu tarafında kısa
+ * bir yarış payı zaten var.
+ */
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks?.request) return task();
+  try {
+    return await locks.request(
+      REFRESH_LOCK_NAME,
+      { signal: AbortSignal.timeout(REFRESH_LOCK_TIMEOUT_MS) },
+      task,
+    );
+  } catch (error) {
+    // Yalnızca kilit ALMA zaman aşımında yedek yola geç; görevin kendi hatası yukarı çıkar.
+    if (error instanceof DOMException && (error.name === "AbortError" || error.name === "TimeoutError")) return task();
+    throw error;
+  }
+}
+
 async function performRefresh(): Promise<boolean> {
   try {
+    const response = await withRefreshLock(() => rawRequest<SessionResponse>("/refresh-token", {
       method: "POST",
+    }));
     adoptSession(
       response.user,
       response.token,
@@ -301,6 +617,15 @@ async function requestUncached<T>(
   try {
     return await rawRequest<T>(path, options);
   } catch (error) {
+    const retryCount = options.idempotencyRetry ?? 0;
+    const retryable = error instanceof HostingApiError && (
+      error.httpStatus === 0 || ([502, 503, 504].includes(error.httpStatus) && !error.code)
+    );
+    if (options.idempotencyKey && retryable && retryCount < 2) {
+      await new Promise((resolve) => setTimeout(resolve, retryCount === 0 ? 300 : 900));
+      return requestUncached<T>(path, { ...options, idempotencyRetry: retryCount + 1 });
+    }
+
     const unauthorized =
       error instanceof HostingApiError &&
       error.httpStatus === 401 &&
@@ -318,6 +643,8 @@ async function requestUncached<T>(
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = (options.method ?? (options.body === undefined && options.rawBody === undefined ? "GET" : "POST")).toUpperCase();
+  if (method !== "GET" && options.invalidateReadCache !== false) {
     clearReadCache();
     try { return await requestUncached<T>(path, options); }
     finally { clearReadCache(); }
@@ -328,6 +655,31 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const token = options.auth ? getAccessToken() : null;
   if (options.auth && !token) return requestUncached<T>(path, options);
   return cachedRead(`${token ?? "public"}:${path}`, ttl, () => requestUncached<T>(path, options));
+}
+
+async function requestBlob(path: string, options: { unlock?: boolean; retry?: boolean } = {}): Promise<Blob> {
+  if (!getAccessToken()) await ensureAccessToken();
+  const unlock = options.unlock ? adminSecurity.headerUnlock() : null;
+  const response = await fetch(`${BASE_URL}${path}`, {
+    credentials: "include",
+    headers: {
+      ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
+    },
+  });
+  if (response.status === 401 && !options.retry && await ensureAccessToken(true)) {
+    return requestBlob(path, { ...options, retry: true });
+  }
+  if (!response.ok) {
+    let payload: Record<string, unknown> = {};
+    try { payload = await response.json(); } catch { /* empty/non-JSON error */ }
+    throw new HostingApiError({
+      httpStatus: response.status,
+      code: typeof payload.code === "string" ? payload.code : undefined,
+      message: typeof payload.status === "string" ? payload.status : `HTTP ${response.status}`,
+    });
+  }
+  return response.blob();
 }
 
 /**
@@ -365,6 +717,7 @@ export function startAutoRefresh(): () => void {
 // ------------------------------------------------------------ uç noktalar ---
 
 export type RegisterInput = {
+  legalAcceptance?: LegalAcceptanceInput;
   email: string;
   password: string;
   name?: string;
@@ -451,6 +804,8 @@ export type PasswordPolicy = {
   enabled: boolean;
   maxAgeDays: number;
   hardMaxAgeDays: number;
+  selectedDays?: number;
+  permanent?: boolean;
   /** Rol bazlı asgari şifre uzunluğu; yönetici hesabında daha yüksek. */
   minLength: number;
 };
@@ -509,6 +864,7 @@ export type ServiceStatus =
   | "TERMINATED";
 
 export type ApiService = {
+  shared_access?: boolean;
   id: string;
   plan_id: string;
   label: string | null;
@@ -528,6 +884,9 @@ export type ApiService = {
   plan_category: string;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
+  /** Resource-pool transitions can temporarily block safe service moves. */
+  resource_pool_state?: "DISABLED" | "READY" | "ATTACHING" | "ACTIVE" | "ERROR";
+  disk_pool_state?: "DISABLED" | "ATTACHING" | "ACTIVE" | "ERROR";
   /** true ise henüz ödenmemiş 14 günlük deneme; ödeme alınınca kalıcı olarak false'a düşer. */
   is_trial: boolean;
 };
@@ -549,10 +908,14 @@ export type ApiDatabaseConnection = {
 };
 
 /** DeployVera tarafından aynı proje ağına kurulan yönetilen veritabanı. */
+export type InternalEndpoint = { host: string; port: number; address: string; scope: "SERVICE" };
+
 export type ApiManagedDatabase = {
+  internal_endpoint?: InternalEndpoint | null;
   id: string;
   service_id: string;
   name: string;
+  engine: "POSTGRESQL" | "MONGODB" | "MYSQL" | "REDIS";
   database_name: string;
   status: "PROVISIONING" | "RUNNING" | "STOPPED" | "FAILED";
   created_at: string;
@@ -584,6 +947,7 @@ export type ApiPayment = {
 };
 
 export type ApiInvoice = {
+  billing_kind?: "INITIAL" | "RENEWAL";
   id: string;
   number: string;
   status: ApiInvoiceStatus;
@@ -630,6 +994,18 @@ export type ApiTicketMessage = {
   author_name: string;
   body: string;
   created_at: string;
+  attachments?: ApiTicketAttachment[];
+};
+
+export type ApiTicketAttachment = {
+  id: string;
+  ticket_id: string;
+  message_id: string;
+  filename: string;
+  mime_type: "image/jpeg" | "image/png" | "image/webp" | "application/pdf" | "text/plain" | "text/csv";
+  size_bytes: number;
+  sha256: string;
+  created_at: string;
 };
 
 export type ApiTicket = {
@@ -665,16 +1041,25 @@ export type DeploymentStatus =
   "QUEUED" | "BUILDING" | "STARTING" | "LIVE" | "FAILED" | "STOPPED";
 
 export type ApiDeployment = {
+  resource_move_source_service_id?: string | null;
+  resource_move_job_uuid?: string | null;
+  resource_move_rolling_back?: boolean;
+  exposure?: "PUBLIC" | "PRIVATE";
+  internal_endpoint?: InternalEndpoint | null;
   id: string;
   service_id: string;
   name: string;
   repo_url: string | null;
+  /** API'nin doğruladığı, commit listesinden yeniden dağıtılabilen kaynak. */
+  commit_deploy_supported?: boolean;
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
   branch: string;
   build_pack: string | null;
   port: number;
   domain: string | null;
   custom_domain: string | null;
+  /** Özel alan adıyla birlikte www adresi de yayında mı (API: custom_domain_www). */
+  custom_domain_www?: boolean;
   status: DeploymentStatus;
   auto_deploy: boolean;
   last_deployed_at: string | null;
@@ -688,12 +1073,25 @@ export type ApiDeployment = {
    */
   service_status: "PENDING" | "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CANCELLED" | "TERMINATED";
   service_is_trial: boolean;
+  service_payment_overdue?: boolean;
   /** Yalnız adminin kendi, ödeme cron'unca askıya alınmış ücretli hizmeti. */
   user_is_admin?: boolean;
 };
 
+export type AdminSourceMigration = {
+  id: string;
+  deployment_id: string;
+  candidate_app_uuid: string;
+  source_repo_url: string;
+  source_branch: string;
+  temporary_domain?: string | null;
+  status: "BUILDING" | "READY" | "CUTTING_OVER" | "COMPLETED" | "FAILED" | "CANCELLED";
+  last_error?: string | null;
+};
+
 /** Coolify'daki bir derleme kaydı. */
 export type ApiBuild = {
+  startupWarning?: "missing_start" | "development_start" | null;
   id: string;
   status: string;
   commit: string | null;
@@ -716,6 +1114,22 @@ export type ApiRollbackOption = {
 };
 
 /** Bağlı Git sağlayıcısından gelen doğrulanmış repository commit'i. */
+/**
+ * `sourceError`, karşılaştırmanın neden yapılamadığını söyler. null: kaynak için
+ * karşılaştırma sunulmuyor (hata değil).
+ */
+export type ApiCommitSourceError =
+  | "GIT_RECONNECT_REQUIRED"
+  | "GIT_ACCESS_FORBIDDEN"
+  | "GIT_RATE_LIMITED"
+  | "GIT_CONNECTION_UNAVAILABLE";
+export type ApiCommitStatus = {
+  state: "current" | "behind" | "ahead" | "different" | "unknown";
+  latest: string | null;
+  deployed: string | null;
+  sourceError?: ApiCommitSourceError | null;
+};
+
 export type ApiRepositoryCommit = {
   sha: string;
   shortSha: string;
@@ -726,20 +1140,111 @@ export type ApiRepositoryCommit = {
 };
 
 export type ApiEnvVar = {
+  is_buildtime?: boolean;
   uuid: string;
   key: string;
 };
 
+export type SecurityNoticeState = "INVESTIGATING" | "CONTAINED" | "RESOLVED";
+export type SecurityAdvisory = { cve: string; component: string; fixedVersion: string };
+export type DeploymentSecurityNotice = {
+  deploymentId: string;
+  deploymentName: string;
+  state: SecurityNoticeState;
+  detectedAt: string;
+  updatedAt: string;
+  advisory?: SecurityAdvisory | null;
+};
+
+export type ResourceUsagePoint = { at: string | null; cpuPercent: number | null; memoryMb: number | null };
+export type CustomerResourceReport = {
+ range:string;intervalMinutes:number;latestAt:string|null;stale:boolean;cpuCount:number|null;
+ services:Array<{id:string;label:string|null;cpuLimit:number|null;memoryLimitMb:number|null;status:string}>;
+ resources:Array<{id:string;serviceId:string;name:string;kind:string;status:string;current:ResourceUsagePoint;timeline:ResourceUsagePoint[];averageCpuPercent:number|null;averageMemoryMb:number|null;peakCpuPercent:number|null;peakMemoryMb:number|null}>;
+};
+export type ResourceUsageReport = {
+  range: string; intervalMinutes: number; latestAt: string | null; stale: boolean; systemName: string; cpuCount: number | null;
+  host: ResourceUsagePoint & { totalMemoryMb: number | null; swapUsedMb: number | null; load: Array<number | null> };
+  hostTimeline: ResourceUsagePoint[];
+  customers: Array<{ id: string; email: string; resourceCount: number; currentCpuPercent: number | null; currentMemoryMb: number | null; averageCpuPercent: number | null; averageMemoryMb: number | null; peakMemoryMb: number | null; timeline: ResourceUsagePoint[] }>;
+  resources: Array<{resource_id: string; resource_kind: string; user_id: string; user_email: string; service_id: string; service_label: string | null; name: string; status: string; memory_limit_mb: number | null; cpu_limit: string | null; is_trial: boolean; is_complimentary: boolean; current: ResourceUsagePoint; averageCpuPercent: number | null; averageMemoryMb: number | null; peakCpuPercent: number | null; peakMemoryMb: number | null; samples: number; timeline: ResourceUsagePoint[]}>;
+  unmapped: Array<{ name: string; label?: string; cpuPercent: number; memoryMb: number }>;
+};
+
+export type DeploymentBuildSettings = {
+  buildPack: string; port: number; isStatic: boolean; publishDirectory?: string; composeFile?: string;
+  baseDirectory?: string; dockerfileLocation?: string;
+  nodeVersion: string; phpVersion: string; pythonVersion: string;
+  installCommand: string; buildCommand: string; startCommand: string;
+};
+
+
+export type PublicPortProtocol = "TCP" | "UDP" | "TCP_UDP";
+export type PublicPortSlot = {publicPort:number;targetPort:number;protocol:PublicPortProtocol;host:string|null;address:string|null};
+
 export type NewDeploymentInput = {
+  previewAuth?: {enabled:true;username:string;password:string};
+  envVars?: Array<{ key: string; value: string }>;
+  exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
+  autoDeploy?: boolean;
   branch?: string;
   name?: string;
   buildPack?: string;
   nodeVersion?: "auto" | "20" | "22";
   phpVersion?: "auto" | "8.2" | "8.3" | "8.4";
+  pythonVersion?: "auto" | "3.10" | "3.11" | "3.12" | "3.13";
+  installCommand?: string;
+  buildCommand?: string;
+  startCommand?: string;
   port?: number;
   isStatic?: boolean;
   publishDirectory?: string;
+  baseDirectory?: string;
+  dockerfileLocation?: string;
+  /** Yalnız buildPack "dockercompose": depo kökündeki dosya adı ve alan adına bağlanacak servis. */
+  composeFile?: string;
+  composeService?: string;
+  /** Hesap alan adı alt alanı: yok = varsayılan etiket, `{label}` = özel, `null` = alt alan adı istemiyorum. `domain` = kullanıcının doğrulanmış hesap alan adlarından biri (yoksa varsayılan). */
+  accountSubdomain?: { label?: string; domain?: string } | null;
+};
+
+export type RepositoryStartupInspection = {
+  manifestFound: boolean;
+  packageName: string | null;
+  startScript: string | null;
+  suggestedStartCommand: string | null;
+  warning: "manifest_missing" | "missing_start" | "development_only" | "development_start" | "unavailable" | null;
+  /** Added by the API separately; absent on older API versions. */
+  detection?: RepositoryDetection | null;
+};
+
+/** Repository root detection (additive API contract; every field may be missing or malformed on older APIs). */
+export type RepositoryDetection = {
+  rootFiles?: string[];
+  dockerfile?: boolean;
+  dockerCompose?: boolean;
+  packageJson?: boolean;
+  composer?: boolean;
+  python?: boolean;
+  staticIndex?: boolean;
+  staticSite?: boolean;
+  recommended?: "dockerfile" | "nixpacks" | "static" | null;
+  composeIgnored?: boolean;
+  publishDirectoryHint?: string | null;
+  versionHints?: {
+    node?: "20" | "22" | null;
+    python?: "3.10" | "3.11" | "3.12" | "3.13" | null;
+    php?: "8.2" | "8.3" | "8.4" | null;
+  } | null;
+  portHint?: number | null;
+  /** Where `portHint` came from; absent on older APIs. */
+  portSource?: "dockerfile" | "env" | "package" | "framework" | null;
+  /** Env file the port was read from (only with `portSource: "env"`). */
+  portFile?: string | null;
+  /** Environment variable NAMES found in the repository's env example file; values are never sent. */
+  envNames?: string[];
+  envFile?: string | null;
 };
 
 export type GitHubStatus = {
@@ -775,6 +1280,71 @@ export type GitLabRepository = {
   defaultBranch: string;
 };
 
+export type GiteaStatus = {
+  configured: boolean;
+  connectorAllowed: boolean;
+  personalTokenAvailable: boolean;
+  supportsGranularScopes: boolean;
+  legacyOAuthAvailable?: boolean;
+  autoDeployAvailable: boolean;
+  connected: boolean;
+  needsReconnect?: boolean;
+  username: string | null;
+  origin: string | null;
+};
+
+export type GiteaRepository = {
+  id: number;
+  fullName: string;
+  htmlUrl: string;
+  sshUrl: string;
+  private: boolean;
+  defaultBranch: string;
+  permissions: { read: boolean; write: boolean; admin: boolean };
+};
+
+export const PRODUCT_JOURNEY_STEPS = [
+  "landing", "pricing", "registration", "registration_submit",
+  "email_verification", "sign_in", "dashboard", "profile", "order",
+  "plan_selection", "service_creation", "invoice", "payment",
+  "source_connection", "repository_selection", "deployment_setup",
+  "deployment_creation", "build_start", "first_live_deploy", "return_visit",
+] as const;
+
+export type ProductJourneyStep = (typeof PRODUCT_JOURNEY_STEPS)[number];
+export type ProductJourneyState = "entered" | "attempted" | "completed" | "failed" | "left";
+export type ProductJourneyEvent = {
+  consent: true;
+  id: string;
+  sessionId: string;
+  step: ProductJourneyStep;
+  state: ProductJourneyState;
+  durationMs?: number;
+};
+export type ProductJourneyReport = {
+  days: number;
+  generatedAt: string;
+  steps: Array<{
+    index: number;
+    step: ProductJourneyStep;
+    entered: number;
+    attempted: number;
+    completed: number;
+    failed: number;
+    completionRate: number;
+    medianDurationMs: number | null;
+  }>;
+  stuckUsers: Array<{
+    userId: string;
+    email: string;
+    name: string | null;
+    step: ProductJourneyStep;
+    state: ProductJourneyState;
+    lastEventAt: string;
+    minutesSinceLastEvent: number;
+  }>;
+};
+
 /** Sayılar bigint, tutarlar NUMERIC — ikisi de API'de metin döner. */
 export type AdminCounts = {
   users: string;
@@ -798,6 +1368,9 @@ export type AdminCounts = {
   revenue_month_usd: string;
   revenue_total_usd: string;
   outstanding_usd: string;
+  revenue_month_eur?: string;
+  revenue_total_eur?: string;
+  outstanding_eur?: string;
   stale_pending_users: string;
   pilot_claimed: string;
   pilot_remaining: string;
@@ -865,6 +1438,22 @@ export type AdminDeployment = {
   source_provider?: string | null;
 };
 
+export type AdminDatabase = {
+  id: string;
+  user_id: string;
+  user_email: string;
+  name: string;
+  engine: string;
+  source: "MANAGED" | "DEPLOYMENT" | "CONNECTION";
+  service_id: string | null;
+  service_label: string | null;
+  service_status: string | null;
+  deployment_id: string | null;
+  deployment_name: string | null;
+  status: string;
+  created_at: string;
+};
+
 export type AdminDeploymentContext = {
   userId: string;
   deployment: AdminDeployment;
@@ -905,6 +1494,8 @@ export type AdminPlan = {
   name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   monthly_price: string;
   yearly_price: string;
+  monthly_price_eur?: string | null;
+  yearly_price_eur?: string | null;
   monthly_price_usd: string | null;
   yearly_price_usd: string | null;
   currency: string;
@@ -998,6 +1589,8 @@ export type AdminCustomerWorkspace = {
 export type PlanUpdateInput = {
   monthlyPrice: number;
   yearlyPrice: number;
+  monthlyPriceEur?: number | null;
+  yearlyPriceEur?: number | null;
   monthlyPriceUsd: number;
   yearlyPriceUsd: number;
   active: boolean;
@@ -1057,7 +1650,13 @@ export type LoginEvent = {
 
 const intent = (method: string, path: string): ReauthIntent => ({ method, path });
 
+export type NewsletterKind = "MARKETING" | "NOTICE";
+export type NewsletterCampaign = { id: string; kind: NewsletterKind; status: "DRAFT" | "SENDING" | "SENT" | "CANCELLED"; running: boolean; subjects: Record<string, string>; created_at: string; started_at: string | null; finished_at: string | null; sent: number; failed: number };
+
 export const adminActionIntent = {
+  newsletterTest: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`),
+  newsletterCancel: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`),
+  newsletterSend: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`),
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
   complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
@@ -1066,19 +1665,63 @@ export const adminActionIntent = {
   deploymentContact: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/contact`),
   deploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
     intent("POST", `/admin/deployments/${id}/${action}`),
+  deploymentSecurityNotice: (id: string) =>
+    intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/security-notice`),
+  deploymentBuildSettings: (id: string) =>
+    intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/build-settings`),
+  customerDeploymentCreate: (userId: string) => intent("POST", `/admin/users/${userId}/deployments`),
+  deploymentSourceUpdate: (id: string) => intent("PATCH", `/admin/deployments/${id}/source`),
+  deploymentSourceMigrationStart: (id: string) => intent("POST", `/admin/deployments/${id}/source-migrations`),
+  deploymentSourceMigrationCutover: (id: string) => intent("POST", `/admin/deployments/${id}/source-migration/cutover`),
   planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
   serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
   invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
+  invoiceMarkUnpaid: (id: string) => intent("POST", `/admin/invoices/${id}/mark-unpaid`),
   invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
   ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
   ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
+  billingCron: () => intent("POST", "/admin/cron/run"),
+  mobileDevicePairing: () => intent("POST", "/admin/mobile-devices/pairing"),
+  domainPrice: (tld: string) => intent("PUT", `/admin/domain-prices/${encodeURIComponent(tld)}`),
+  domainRetry: (id: string) => intent("POST", `/admin/domain-registrations/${encodeURIComponent(id)}/retry`),
 };
 
+export const databaseReauthIntent = {
+  profileIdentityUpdate: () => intent("PATCH", "/me"),
+  githubDisconnect: () => intent("DELETE", "/github"),
+  gitlabDisconnect: () => intent("DELETE", "/gitlab"),
+  giteaDisconnect: () => intent("DELETE", "/gitea"),
+  serviceCancel: (id: string) => intent("POST", `/services/${id}/cancel`),
+  serviceDelete: (id: string) => intent("DELETE", `/services/${id}`),
+  deploymentDelete: (id: string) => intent("DELETE", `/deployments/${id}`),
+  deploymentLogs: (id: string) => intent("GET", `/deployments/${id}/logs`),
+  workspace: (id: string) => intent("POST", `/deployments/${id}/workspace`),
+  mfaSetup: () => intent("POST", "/mfa/setup"),
+  envList: (id: string) => intent("GET", `/deployments/${id}/envs`),
+  envCreate: (id: string) => intent("POST", `/deployments/${id}/envs`),
+  envBulk: (id: string) => intent("POST", `/deployments/${id}/envs/bulk`),
+  envRemove: (id: string, envUuid: string) =>
+    intent("DELETE", `/deployments/${id}/envs/${envUuid}`),
+  externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
+  managedLogs: (id: string) => intent("GET", `/managed-databases/${id}/logs`),
+  managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
+  managedCompass: (id: string) => intent("POST", `/managed-databases/${id}/compass`),
+  managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 
 export const api = {
+  workspaceAuthorize: (id: string, accountReauthToken: string) => request<{token:string;expiresInSeconds:number}>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,accountReauthToken,invalidateReadCache:false,body:{action:"authorize"}}),
+  workspaceAction: <T = Record<string,unknown>>(id:string,workspaceToken:string,action:string,payload:Record<string,unknown>={})=>request<T>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,invalidateReadCache:false,body:{...payload,action,workspaceToken}}),
   health: () => request<{ status: string; timestamp: string }>("/health"),
+
+  measurementConsent:()=>request<{choice:"accepted"|"necessary"|"rejected"|null;policyVersion:string|null}>("/measurement/consent",{auth:true}),
+  saveMeasurementConsent:(choice:"accepted"|"necessary"|"rejected")=>request("/measurement/consent",{method:"PUT",auth:true,body:{choice}}),
+  recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
+    request<Record<string, never>>(
+      authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",
+      { body: event, auth: authenticated, invalidateReadCache: false },
+    ),
 
   contact: (input: {
     name: string;
@@ -1093,6 +1736,13 @@ export const api = {
 
   designPartnerPilot: () =>
     request<{ pilot: DesignPartnerPilotStatus }>("/design-partner-pilot"),
+
+  claimDesignPartnerPilot: (input: {
+    projectName: string;
+    repoUrl: string;
+    stack?: string;
+    targetLaunchDate?: string;
+  }) => request<{ pilot: DesignPartnerPilot; service: AdminService }>("/design-partner-pilot/claim", { body: input }),
 
   register: (input: RegisterInput) =>
     request<RegisterResponse>("/register", {
@@ -1124,7 +1774,9 @@ export const api = {
   passwordPolicy: () =>
     request<PasswordPolicy>("/password-policy", { auth: true }),
 
+  setPasswordPolicy: (enabled: boolean, days?: number) =>
     request<{ status: string }>("/password-policy", {
+      body: { enabled, days },
       auth: true,
     }),
 
@@ -1185,6 +1837,7 @@ export const api = {
 
   me: () => request<MeResponse>("/me", { auth: true }),
 
+  updateProfile: (input: Partial<UpdateProfileInput>, accountReauthToken?: string) =>
     request<MeResponse>("/me", {
       method: "PATCH",
       body: input,
@@ -1213,6 +1866,7 @@ export const api = {
 
   // --- katalog ve hizmetler ---
 
+  plans: async (options: { category?: string; includeUnavailable?: boolean; currency?: BillingCurrency } = {}) => {
     const query = new URLSearchParams();
     if (options.category) query.set("category", options.category);
     if (options.includeUnavailable) query.set("includeUnavailable", "true");
@@ -1240,6 +1894,8 @@ export const api = {
 
   /** Sipariş: yalnızca hangi paket istendiği gider, tutarı sunucu belirler. */
   order: (input: {
+    legalAcceptance?: LegalAcceptanceInput;
+    currency?: BillingCurrency; planId: string;
     billingCycle?: "MONTHLY" | "YEARLY";
     label?: string;
   }) =>
@@ -1249,7 +1905,15 @@ export const api = {
       unlock: true,
     }),
 
+  createInternalProject: (input: { planId: string; label: string }) =>
+    request<{ status: string; service: ApiService }>("/services/internal-project", {
+      body: input,
+      auth: true,
+    }),
+
   /** Hesap bu paket için (ya da kanonik e-postasıyla) daha önce deneme kullandı mı. */
+  activateFreePlan: (acceptance: LegalAcceptanceInput) => request<{ status: string; service: ApiService }>("/services/free", { body:{legalAcceptance:acceptance}, auth: true }),
+
   trialStatus: () =>
     request<{ claimed: boolean }>("/services/trial", { auth: true }),
 
@@ -1262,6 +1926,15 @@ export const api = {
   startTrial: (input: { planId: string; label?: string }) =>
     request<{ status: string; service: ApiService }>("/services/trial", {
       body: input,
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Hizmete müşterinin verdiği ad (label). Boş string adı kaldırır. */
+  renameService: (id: string, label: string) =>
+    request<{ service: ApiService }>(`/services/${id}`, {
+      method: "PATCH",
+      body: { label },
       auth: true,
       unlock: true,
     }),
@@ -1298,7 +1971,13 @@ export const api = {
    * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
    * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
    */
+      await request<AccountReauthGrant>("/account/reauth", {
+        // Admin hesabında aynı şifre + TOTP yönetim kilidini de açar; sunucu
+        // rolü kendisi doğrular, müşteri hesabında alan yok sayılır.
+        body: { password, code: code || undefined, ...intent, unlockAdmin: true },
         auth: true,
+      }),
+      adminSecurity.setUnlock,
 
   openDatabaseSession: (connectionId: string, accountReauthToken: string) =>
     request<{ url: string; expiresInSeconds: number }>(
@@ -1320,12 +1999,18 @@ export const api = {
 
   createManagedDatabase: (
     serviceId: string,
+    input: { name: string; engine: "POSTGRESQL" | "MONGODB" | "MYSQL" | "REDIS" },
   ) =>
     request<{ database: ApiManagedDatabase }>(
       `/services/${serviceId}/managed-databases`,
       { body: input, auth: true, unlock: true },
     ),
 
+  managedDatabaseLogs: (databaseId: string, accountReauthToken: string) =>
+    request<{ logs: string; lines: number; fetchedAt: string }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/logs`,
+      { auth: true, unlock: true, accountReauthToken },
+    ),
   managedDatabaseConnection: (databaseId: string, accountReauthToken: string) =>
     request<{ uri: string; variable: string }>(
       `/managed-databases/${databaseId}/connection`,
@@ -1378,6 +2063,7 @@ export const api = {
 
   /** "Şimdi öde": ₺0 fatura anında kapanır, diğerleri Iyzico'ya yönlendirir. */
   payInvoice: (id: string, agreementsAccepted = false) =>
+    requestIdempotent<ApiPayInvoiceResult>(`invoice-payment:${id}`, { invoiceId: id, agreementsAccepted }, `/invoices/${id}/pay`, {
       method: "POST",
       body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
@@ -1405,6 +2091,23 @@ export const api = {
       body: { message },
       auth: true,
     }),
+
+  uploadTicketAttachment: (ticketId: string, messageId: string, file: File) =>
+    request<{ attachment: ApiTicketAttachment }>(
+      `/tickets/${ticketId}/messages/${messageId}/attachments`,
+      {
+        method: "POST",
+        rawBody: file,
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Upload-Filename": encodeURIComponent(file.name),
+        },
+        auth: true,
+      },
+    ),
+
+  downloadTicketAttachment: (ticketId: string, attachmentId: string) =>
+    requestBlob(`/tickets/${ticketId}/attachments/${attachmentId}`),
 
   // --- dağıtımlar ---
 
@@ -1442,6 +2145,23 @@ export const api = {
       method: "DELETE", auth: true, unlock: true, accountReauthToken,
     }),
 
+  giteaStatus: () =>
+    request<{ gitea: GiteaStatus }>("/gitea/status", { auth: true }),
+
+  giteaConnect: (allowLegacyAccess = false) =>
+    request<{ url: string }>("/gitea/connect", { method: "POST", body: { allowLegacyAccess }, auth: true }),
+
+  giteaConnectWithToken: (token: string) =>
+    request<{ gitea: { username: string } }>("/gitea/token", { method: "POST", body: { token }, auth: true }),
+
+  giteaRepositories: (category: "account" | "public" = "account", search = "") =>
+    request<{ repositories: GiteaRepository[] }>(`/gitea/repositories?${new URLSearchParams({ category, q: search })}`, { auth: true }),
+
+  giteaDisconnect: (accountReauthToken?: string) =>
+    request<{ status: string }>("/gitea", {
+      method: "DELETE", auth: true, accountReauthToken,
+    }),
+
   /**
    * `sync` verildiğinde sunucu, hareket halindeki kayıtları önce Coolify'dan
    * tazeler. Yoklama bunu kullanıyor; yoksa liste kendi veritabanını okur
@@ -1461,7 +2181,12 @@ export const api = {
       unlock: true,
     }),
 
+  /** Panel yalnız bayrak açıkken Compose seçeneğini gösterir; hata durumunda kapalı sayılır. */
+
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
+    requestIdempotent<{ deployment: ApiDeployment; buildStarted?: boolean; buildStartError?: string }>(
+      `deployment-create:${serviceId}`,
+      { serviceId, body: input },
       `/services/${serviceId}/deployments`,
       {
         body: input,
@@ -1470,12 +2195,43 @@ export const api = {
       },
     ),
 
+  inspectDeploymentRepository: (input: { repoUrl: string; source: NewDeploymentInput["source"]; branch?: string }) =>
+    request<{ inspection: RepositoryStartupInspection }>("/deployments/inspect-repository", {
+      method: "POST", body: input, auth: true,
+    }),
+
+  newDeploymentRepositoryBranches: (input: { repoUrl: string; source: NewDeploymentInput["source"] }) =>
+    request<{ branches: string[] }>("/deployments/repository-branches", {
+      method: "POST", body: input, auth: true,
+    }),
+
   updateDeployment: (id: string, input: { name: string; repoUrl: string; branch: string }) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}`, {
       method: "PATCH",
       body: input,
       auth: true,
       unlock: true,
+    }),
+
+  securityNotices: () => request<{ notices: DeploymentSecurityNotice[] }>("/security-notices", { auth: true }),
+  resourceUsage: (range="24h") => request<{report:CustomerResourceReport}>(`/resource-usage?range=${encodeURIComponent(range)}`,{auth:true}),
+  adminResourceUsage: (range: string) => request<{report:ResourceUsageReport}>(`/admin/resource-usage?range=${encodeURIComponent(range)}`, { auth:true, unlock:true }),
+
+  deploymentBuildSettings: (id: string) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { auth: true, unlock: true }),
+  updateDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { method: "PATCH", body: settings, auth: true, unlock: true }),
+
+  buildResourceUsage:(id:string,buildId:string)=>request<{buildUsage:{scope:'BUILD_HELPER_ONLY';buildId:string;status:string;sampledAt:string|null;current:{at:string;cpuVcpu:number|null;memoryMb:number}|null;peakMemoryMb:number|null;peakCpuVcpu:number|null}}>(`/deployments/${id}/builds/${buildId}/resource-usage`,{auth:true,unlock:true}),
+  deploymentPreviewAuth:(id:string)=>request<{previewAuth:{supported:boolean;reason:string|null;configured:boolean;username:string;liveProtected:boolean|null}}>(`/deployments/${id}/preview-auth`,{auth:true,unlock:true}),
+  setDeploymentPreviewAuth:(id:string,input:{enabled:boolean;username?:string;password?:string},accountReauthToken:string)=>request<{previewAuth:{configured:boolean;applying:boolean}}>(`/deployments/${id}/preview-auth`,{method:"PATCH",body:input,auth:true,unlock:true,accountReauthToken}),
+
+  // Genel IP'de ayrılmış TCP/UDP port yuvası: konteyner gerçek istemci IP'sini header'sız görür.
+  deploymentPublicPort:(id:string)=>request<{publicPort:PublicPortSlot|null;available?:boolean}>(`/deployments/${id}/public-port`,{auth:true,unlock:true}),
+  assignDeploymentPublicPort:(id:string,input:{targetPort:number;protocol:PublicPortProtocol})=>request<{publicPort:PublicPortSlot}>(`/deployments/${id}/public-port`,{method:"PUT",body:input,auth:true,unlock:true}),
+  releaseDeploymentPublicPort:(id:string)=>request<{released:boolean}>(`/deployments/${id}/public-port`,{method:"DELETE",auth:true,unlock:true}),
+
+  setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
+      method: "PATCH", body: { exposure }, auth: true, unlock: true,
     }),
 
   moveDeployment: (id: string, serviceId: string) =>
@@ -1494,6 +2250,8 @@ export const api = {
       unlock: true,
     }),
 
+  runtimeDiagnosis: (id:string) => request<{diagnosis:ApiBuild["failureDiagnosis"]}>(`/deployments/${id}/runtime-diagnosis`, {auth:true,unlock:true}),
+
   setAutoDeploy: (id: string, enabled: boolean) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/auto-deploy`, {
       method: "PATCH",
@@ -1502,14 +2260,167 @@ export const api = {
       unlock: true,
     }),
 
+  setCustomDomain: (id: string, domain: string, includeWww?: boolean) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/domain`, {
       method: "PATCH",
+      body: includeWww === undefined ? { domain } : { domain, includeWww },
       auth: true,
       unlock: true,
     }),
 
+  prepareCustomDomain: (id: string, domain: string, includeWww?: boolean) =>
+    request<{ status?: string; verification: DomainVerification }>(`/deployments/${id}/domain/verification`, {
+      body: includeWww === undefined ? { domain } : { domain, includeWww },
       auth: true,
       unlock: true,
+    }),
+
+  // --- Alan adları (docs/CUSTOM_DOMAINS_DESIGN.md) ---
+
+  domainConnections: () =>
+    request<DomainConnectionsResponse>("/domains/connections", { auth: true, unlock: true }),
+
+  checkDomainConnection: (deploymentId: string) =>
+    request<DomainCheckResult>(`/domains/connections/${encodeURIComponent(deploymentId)}/check`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  domainRegistrar: () =>
+    request<DomainRegistrarInfo>("/domains/registrar", { auth: true, unlock: true }),
+
+  searchDomains: (query: string, currency: BillingCurrency) =>
+    request<DomainSearchResponse>(
+      `/domains/search?q=${encodeURIComponent(query)}&currency=${encodeURIComponent(currency)}`,
+      { auth: true, unlock: true },
+    ),
+
+  domainRegistrations: () =>
+    request<{ registrations: DomainRegistration[] }>("/domains/registrations", { auth: true, unlock: true }),
+
+  /** Alan adı siparişi: tutarı sunucu belirler; aynı girdi aynı Idempotency-Key ile tekrar edilir. */
+  createDomainRegistration: (input: DomainRegistrationInput) =>
+    requestIdempotent<{ registration: DomainRegistration; invoiceId: string }>(
+      "domain-registration",
+      input,
+      "/domains/registrations",
+      { body: input, auth: true, unlock: true },
+    ),
+
+  // --- DNS sağlayıcı tespiti ve otomatik kurulum (CUSTOM_DOMAINS_DESIGN.md, Bölüm D) ---
+
+  dnsProvider: (domain: string) =>
+    request<DnsProviderInfo>(`/dns/provider?domain=${encodeURIComponent(domain)}`, { auth: true, unlock: true }),
+
+  dnsAutoSetup: (body: DnsAutoSetupBody) =>
+    request<DnsAutoSetupResult>("/dns/auto-setup", { method: "POST", body, auth: true, unlock: true }),
+
+  dnsCheck: (target: DnsAutoSetupTarget) =>
+    request<Partial<DnsCheckResult>>("/dns/check", { method: "POST", body: { target }, auth: true, unlock: true }).then(
+      (result): DnsCheckResult => ({
+        records: Array.isArray(result.records) ? result.records : [],
+        ready: result.ready === true,
+        checkedAt: typeof result.checkedAt === "string" ? result.checkedAt : undefined,
+      }),
+    ),
+
+  domainConnectStart: (target: DnsAutoSetupTarget) =>
+    request<{ url: string }>("/dns/domain-connect/start", { method: "POST", body: { target }, auth: true, unlock: true }),
+
+  // --- Hesap alan adları (CUSTOM_DOMAINS_DESIGN.md, Bölüm C) ---
+
+  accountDomains: () =>
+    request<Partial<AccountDomainsResponse>>("/account-domains", { auth: true, unlock: true }).then(
+      (result): AccountDomainsResponse => ({ edgeTarget: result.edgeTarget ?? "", domains: result.domains ?? [] }),
+    ),
+
+  createAccountDomain: (domain: string, baseLabel?: string | null) =>
+    request<{ domain: AccountDomain }>("/account-domains", {
+      method: "POST",
+      body: baseLabel ? { domain, baseLabel } : { domain },
+      auth: true,
+      unlock: true,
+    }),
+
+  verifyAccountDomain: (id: string) =>
+    request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}/verify`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+    }),
+
+  setAccountDomainAutoAssign: (id: string, autoAssign: boolean) =>
+    request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { autoAssign },
+      auth: true,
+      unlock: true,
+    }),
+
+  /** Taban alt alan adını değiştirir (null = doğrudan alan adı); mevcut projeler taşınmaz. */
+  setAccountDomainBaseLabel: (id: string, baseLabel: string | null) =>
+    request<{ domain: AccountDomain }>(`/account-domains/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { baseLabel },
+      auth: true,
+      unlock: true,
+    }),
+
+  removeAccountDomain: (id: string) =>
+    request<unknown>(`/account-domains/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      auth: true,
+      unlock: true,
+    }),
+
+  assignAccountSubdomain: (id: string, deploymentId: string, label?: string) =>
+    request<{ deployment: ApiDeployment; hostname: string }>(`/account-domains/${encodeURIComponent(id)}/assign`, {
+      method: "POST",
+      body: label ? { deploymentId, label } : { deploymentId },
+      auth: true,
+      unlock: true,
+    }),
+
+  adminDomainPrices: async () => {
+    // Sözleşme yalnızca PUT gövdesini tanımlar; satırlar hem camelCase hem snake_case gelebilir.
+    // API registrar maliyetini ayrı `costs` dizisinde ({ tld, register: { currency, amount } }) döndürür.
+    const response = await request<{
+      prices?: Record<string, unknown>[];
+      costs?: { tld: string; register?: { currency: string; amount: number } | null }[] | null;
+    }>("/admin/domain-prices", { auth: true, unlock: true });
+    const costByTld = new Map((response.costs ?? []).map((cost) => [cost.tld, cost.register ?? null]));
+    const prices: AdminDomainPrice[] = (response.prices ?? []).map((row) => ({
+      tld: String(row.tld ?? ""),
+      currency: String(row.currency ?? "TRY"),
+      registerPrice: (row.registerPrice ?? row.register_price ?? 0) as number | string,
+      renewPrice: (row.renewPrice ?? row.renew_price ?? 0) as number | string,
+      active: row.active === true,
+      registrarCost: costByTld.get(String(row.tld ?? ""))?.amount ?? null,
+      registrarCostCurrency: costByTld.get(String(row.tld ?? ""))?.currency ?? null,
+      updatedAt: (row.updatedAt ?? row.updated_at ?? null) as string | null,
+    }));
+    return { prices };
+  },
+
+  setAdminDomainPrice: (tld: string, input: { currency: BillingCurrency; registerPrice: number; renewPrice: number; active: boolean }) =>
+    request<{ price?: AdminDomainPrice }>(`/admin/domain-prices/${encodeURIComponent(tld)}`, {
+      method: "PUT",
+      body: input,
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminDomainRegistrations: () =>
+    request<{ registrations: AdminDomainRegistration[] }>("/admin/domain-registrations", { auth: true, unlock: true }),
+
+  retryAdminDomainRegistration: (id: string) =>
+    request<{ registration?: AdminDomainRegistration }>(`/admin/domain-registrations/${encodeURIComponent(id)}/retry`, {
+      method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
     }),
 
   removeCustomDomain: (id: string) =>
@@ -1561,14 +2472,47 @@ export const api = {
       auth: true,
       unlock: true,
 
+  adminUnlock: (credential: string, internalMode = false) =>
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
+      body: internalMode ? { password: credential } : { code: credential },
       auth: true,
     }),
 
   adminLock: () =>
     request<{ status: string }>("/admin/lock", { method: "POST", auth: true }),
 
-  adminOverview: () =>
+  adminMobileDevicePairing: () =>
+    request<{ pairing: { code: string; expiresAt: string } }>("/admin/mobile-devices/pairing", {
+      method: "POST",
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminNewsletterAudience: (kind: NewsletterKind) =>
+    request<{ total: number; rows: { language: string; source: string; count: number }[] }>(`/admin/newsletter/audience?kind=${kind}`, { auth: true, unlock: true }),
+  adminNewsletterCampaigns: () =>
+    request<{ campaigns: NewsletterCampaign[] }>("/admin/newsletter/campaigns", { auth: true, unlock: true }),
+  adminTranslateNewsletter: (input: { sourceLang: string; subject: string; body: string; targets?: string[] }) =>
+    request<{ translations: Record<string, { subject: string; body: string }> }>("/admin/newsletter/translate", { method: "POST", body: input, auth: true, unlock: true }),
+  adminCreateNewsletterCampaign: (input: { kind: NewsletterKind; subjects: Record<string, string>; bodies: Record<string, string> }) =>
+    request<{ campaign: { id: string } }>("/admin/newsletter/campaigns", { method: "POST", body: input, auth: true, unlock: true }),
+  adminTestNewsletterCampaign: (id: string, language: string) =>
+    request<{ status: string; language: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`, { method: "POST", body: { language }, auth: true, unlock: true, reauth: true }),
+  adminSendNewsletterCampaign: (id: string) =>
+    request<{ status: string; recipients: number }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  adminCancelNewsletterCampaign: (id: string) =>
+    request<{ status: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  confirmNewsletter: (email: string, token: string) =>
+    request<{ status: string }>("/newsletter/confirm", { method: "POST", body: { email, token } }),
+  unsubscribeNewsletter: (email: string, token: string) =>
+    request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
+
+      auth: true,
+      unlock: true,
+    }),
+
+  adminProductJourney: (days: 7 | 14 | 30 | 90) =>
       auth: true,
       unlock: true,
     }),
@@ -1608,6 +2552,46 @@ export const api = {
     request<AdminCustomerWorkspace>(`/admin/users/${id}/workspace`, {
       auth: true,
       unlock: true,
+    }),
+
+  adminCreateCustomerDeployment: (userId: string, serviceId: string, input: NewDeploymentInput) =>
+    request<{ deployment: ApiDeployment }>(`/admin/users/${userId}/deployments`, {
+      body: { ...input, serviceId },
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminUpdateDeploymentSource: (
+    id: string,
+    input: Pick<NewDeploymentInput, "name" | "repoUrl" | "branch">,
+  ) => request<{ deployment: ApiDeployment }>(`/admin/deployments/${id}/source`, {
+    method: "PATCH",
+    body: input,
+    auth: true,
+    unlock: true,
+    reauth: true,
+  }),
+
+  adminStartDeploymentSourceMigration: (id: string, input: Pick<NewDeploymentInput, "repoUrl" | "branch">) =>
+    request<{ migration: AdminSourceMigration }>(`/admin/deployments/${id}/source-migrations`, {
+      body: input,
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminDeploymentSourceMigration: (id: string) =>
+    request<{ migration: AdminSourceMigration | null }>(`/admin/deployments/${id}/source-migration`, {
+      auth: true,
+      unlock: true,
+    }),
+
+  adminCompleteDeploymentSourceMigration: (id: string) =>
+    request<{ deployment: ApiDeployment }>(`/admin/deployments/${id}/source-migration/cutover`, {
+      body: {},
+      auth: true,
+      unlock: true,
       reauth: true,
     }),
 
@@ -1639,8 +2623,18 @@ export const api = {
       { auth: true, unlock: true },
     ),
 
-      { auth: true, unlock: true },
+  adminPlatformDatabaseLogs: () => request<{ logs: string; lines: number; fetchedAt: string }>(
+  ),
+  adminManagedDatabaseLogs: (databaseId: string) =>
+    request<{ logs: string; lines: number; fetchedAt: string }>(
+      `/admin/managed-databases/${encodeURIComponent(databaseId)}/logs`,
     ),
+  adminDatabases: () =>
+    request<{ databases: AdminDatabase[]; total: number; engines: Record<string, number>; platformLogsAvailable: boolean }>(
+      "/admin/databases", { auth: true, unlock: true },
+    ),
+
+      { auth: true, unlock: true },
 
   adminDeploymentLogs: (id: string, lines = 300) =>
     request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
@@ -1663,6 +2657,8 @@ export const api = {
       reauth: true,
     }),
 
+  adminDeploymentBuilds: (id: string, page = 0) =>
+    request<{ builds: ApiBuild[] }>(`/admin/deployments/${encodeURIComponent(id)}/builds?skip=${page * 10}&take=10`, {
       auth: true,
       unlock: true,
     }),
@@ -1670,6 +2666,27 @@ export const api = {
   adminDeploymentBuild: (id: string, buildId: string) =>
     request<{ build: ApiBuild }>(
       `/admin/deployments/${encodeURIComponent(id)}/builds/${encodeURIComponent(buildId)}`,
+    ),
+
+  adminDeploymentSecurityNotice: (id: string) =>
+    request<{ state: SecurityNoticeState | null; advisory?: SecurityAdvisory | null }>(
+      `/admin/deployments/${encodeURIComponent(id)}/security-notice`, { auth: true, unlock: true },
+    ),
+  updateAdminDeploymentSecurityNotice: (id: string, state: SecurityNoticeState, advisory: SecurityAdvisory | null) =>
+    request<{ state: SecurityNoticeState }>(
+      `/admin/deployments/${encodeURIComponent(id)}/security-notice`,
+      { method: "PATCH", body: { state, advisory }, auth: true, unlock: true, reauth: true },
+    ),
+
+  adminDeploymentBuildSettings: (id: string) =>
+    request<{ settings: DeploymentBuildSettings }>(
+      `/admin/deployments/${encodeURIComponent(id)}/build-settings`,
+    ),
+
+  updateAdminDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings, redeploy: boolean) =>
+    request<{ settings: DeploymentBuildSettings; deployment?: AdminDeployment }>(
+      `/admin/deployments/${encodeURIComponent(id)}/build-settings`,
+      { method: "PATCH", body: { ...settings, redeploy }, auth: true, unlock: true, reauth: true },
     ),
 
   adminDeploymentAction: (id: string, action: "deploy" | "start" | "stop" | "restart") =>
@@ -1697,6 +2714,9 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  downloadAdminTicketAttachment: (ticketId: string, attachmentId: string) =>
+    requestBlob(`/admin/tickets/${ticketId}/attachments/${attachmentId}`, { unlock: true }),
 
   adminReplyTicket: (id: string, message: string) =>
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
@@ -1762,6 +2782,10 @@ export const api = {
     }),
 
   /** Yalnızca PAID bir faturada geçerli; ödeme kaydını da REFUNDED yapar. */
+  adminMarkInvoiceUnpaid: (id: string, reason: string) =>
+    request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/mark-unpaid`, {
+      method: "POST", body: { reason }, auth: true, unlock: true, reauth: true,
+    }),
   adminRefundInvoice: (id: string) =>
       method: "POST",
       auth: true,
@@ -1770,6 +2794,9 @@ export const api = {
     }),
 
   /** Hassas işlemler öncesi tazelenmiş kanıt: şifre + TOTP birlikte. */
+  adminReauth: (password: string, code: string | undefined, intent?: ReauthIntent) =>
+    request<{ token: string; expiresInSeconds: number; view?: { token: string; expiresInSeconds: number } }>("/admin/reauth", {
+      body: { password, ...(!internalMode && code ? { code } : {}), ...(intent ?? {}) },
       auth: true,
       unlock: true,
     }),
@@ -1799,6 +2826,13 @@ export const api = {
 
   // --- ortam değişkenleri ---
 
+  cancelBuild: (id: string, buildId: string) =>
+    request<{ deployment: ApiDeployment }>(`/deployments/${id}/builds/${buildId}/cancel`, {
+      method: "POST", auth: true, unlock: true,
+    }),
+
+  builds: (id: string, page = 0) =>
+    request<{ builds: ApiBuild[] }>(`/deployments/${id}/builds?skip=${page * 10}&take=10`, {
       auth: true,
       unlock: true,
     }),
@@ -1822,8 +2856,16 @@ export const api = {
       { method: "POST", auth: true, unlock: true },
     ),
 
+  deploymentCommitStatus: (id: string, refresh = false) => request<ApiCommitStatus>(`/deployments/${id}/commit-status${refresh ? "?refresh=1" : ""}`, {auth:true, unlock:true}),
+
   repositoryCommits: (id: string) =>
     request<{ commits: ApiRepositoryCommit[] }>(`/deployments/${id}/repository-commits`, {
+      auth: true,
+      unlock: true,
+    }),
+
+  repositoryBranches: (id: string) =>
+    request<{ branches: string[] }>(`/deployments/${id}/repository-branches`, {
       auth: true,
       unlock: true,
     }),
@@ -1842,14 +2884,21 @@ export const api = {
     }),
 
   /** `.env` yüklemesi: tek istekte çok değişken. */
+  setEnvBulk: (id: string, vars: Array<{ key: string; value: string; buildTime?: boolean }>, accountReauthToken: string) =>
+    request<{ saved: number; skipped: Array<{ key: string; reason: string }>; envs: ApiEnvVar[]; applyMode?: "REBUILD" | "RESTART" }>(
       `/deployments/${id}/envs/bulk`,
       { body: { vars }, auth: true, unlock: true, accountReauthToken },
     ),
 
+  setEnv: (id: string, key: string, value: string, accountReauthToken: string, buildTime?: boolean) =>
+    request<{ status: string; envs: ApiEnvVar[]; applyMode?: "REBUILD" | "RESTART" }>(`/deployments/${id}/envs`, {
+      body: { key, value, buildTime },
       auth: true,
       unlock: true,
       accountReauthToken,
     }),
+
+  applyRuntimeEnv: (id:string) => request<{deployment:ApiDeployment}>(`/deployments/${id}/envs/apply`,{body:{},auth:true,unlock:true}),
 
   removeEnv: (id: string, envUuid: string, accountReauthToken: string) =>
     request<{ status: string; envs: ApiEnvVar[] }>(`/deployments/${id}/envs/${envUuid}`, {

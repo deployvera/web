@@ -5,11 +5,14 @@ import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
 import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
+import { comparedTo } from "../docs/comparisons";
+import { VERCEL_PAGE_MODIFIED, vercelAlternateTags } from "./vercel-alternates";
 
 const content = {
   tr: {
     eyebrow: "DeployVera PaaS · Vercel alternatifi",
     pricing: "Paketleri incele",
+    startFree: "Ücretsiz hesap oluştur",
     fitHeading: "Yönetilen Docker ne zaman uygun?",
     comparisonHeading: "DeployVera ve Vercel: hangi projeye hangisi uygun?",
     comparisonLead: "Bu tablo bir “her koşulda daha iyi” iddiası değildir. Özellikler ve fiyatlar değişebilir; karar vermeden önce Vercel’in güncel resmi kaynaklarını kontrol edin.",
@@ -25,10 +28,12 @@ const content = {
     limitsHeading: "DeployVera’nın henüz sunmadıkları",
     ctaHeading: "DeployVera’yı gerçek bir projede deneyin.",
     motto: "Gönder. Yayınla. Bitti.",
+    ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
     eyebrow: "DeployVera PaaS · Vercel alternative",
     pricing: "See DeployVera pricing",
+    startFree: "Create a free account",
     fitHeading: "When is managed Docker a good fit?",
     comparisonHeading: "DeployVera vs Vercel: which fits your project?",
     comparisonLead: "This is a fit comparison, not a claim that one platform is universally better. Capabilities and pricing can change; check Vercel’s current official sources before deciding.",
@@ -43,22 +48,27 @@ const content = {
     costLink: "Review live plans",
     limitsHeading: "What DeployVera does not promise",
     ctaHeading: "Try DeployVera on a real project.",
+    ctaButton: "Create a free account",
   },
  de: {
+    startFree: "Kostenloses Konto erstellen",
     fitHeading: "Wann ist verwaltetes Docker die richtige Wahl?",
     category: "Kategorie",
     rows: [
     ],
     sources: "Vercel-Quellen:", dockerSource: "Unterstützung von Dockerfiles", pricingSource: "Preisgestaltung", deploymentsSource: "Bereitstellungen",
     limitsHeading: "Was DeployVera nicht verspricht",
+    ctaButton: "Kostenloses Konto erstellen",
   },
  fr: {
+    startFree: "Créer un compte gratuit",
     fitHeading: "Quand choisir un hébergement Docker géré ?",
     category: "Catégorie",
     rows: [
     ],
     limitsHeading: "Ce que DeployVera ne promet pas",
     ctaHeading: "Essayez DeployVera sur un vrai projet.",
+    ctaButton: "Créer un compte gratuit",
   },
   zh: {
     title: "DeployVera：定价清晰的 PaaS 与 Vercel 替代方案",
@@ -66,6 +76,7 @@ const content = {
     eyebrow: "DeployVera PaaS · Vercel 替代方案",
     heading: "面向 Docker 应用、定价清晰的 Vercel 替代方案",
     pricing: "查看 DeployVera 套餐",
+    startFree: "创建免费账户",
     fitHeading: "何时适合使用托管 Docker？",
     comparisonHeading: "DeployVera 与 Vercel：哪种更适合你的项目？",
     comparisonLead: "此表用于比较适用场景，并不表示某个平台适合所有项目。功能和价格可能变化；决定前请查看 Vercel 的最新官方资料。",
@@ -79,7 +90,61 @@ const content = {
     costLink: "查看当前套餐",
     limitsHeading: "DeployVera 目前不承诺什么？",
     motto: "推送。部署。完成。",
+    ctaButton: "创建免费账户",
   },
+} as const;
+
+const RETRIEVED_WORD = { tr: "erişim", en: "retrieved", de: "abgerufen", fr: "consulté le", zh: "访问日期" } as const;
+const REVIEWED_WORD = { tr: "Son gözden geçirme", en: "Last reviewed", de: "Zuletzt geprüft", fr: "Dernière révision", zh: "最后审阅" } as const;
+const RETRIEVED_AT = comparedTo[0].sources[0].retrievedAt;
+
+const faqByLanguage = {
+  tr: {
+    heading: "Vercel alternatifi hakkında sık sorulan sorular",
+    items: [
+      ["DeployVera hangi durumda Vercel alternatifi olabilir?", "Sürekli çalışan Node.js veya Python API’niz, Dockerfile’ınız ya da belirli CPU ve RAM sınırlarıyla çalıştırmak istediğiniz bir web uygulamanız varsa yönetilen Docker modeli uygun olabilir."],
+      ["DeployVera doğrudan Dockerfile çalıştırıyor mu?", "Evet. Git deposundaki Dockerfile ile dağıtım yapabilir veya desteklenen projelerde otomatik paketleme seçeneklerinden birini kullanabilirsiniz."],
+      ["Vercel’den DeployVera’ya geçerken kodu değiştirmek gerekir mi?", "Projeye göre değişir. Dockerfile kullanan bir HTTP uygulamasında çoğunlukla depo, port ve ortam değişkenlerini tanımlamak yeterlidir. Vercel’e özel Functions veya platform API’leri kullanıyorsanız bunları uzun yaşayan uygulama modeline uyarlamanız gerekebilir."],
+    ],
+  },
+  en: {
+    heading: "Frequently asked questions about Vercel alternatives",
+    items: [
+      ["When can DeployVera be a Vercel alternative?", "Managed Docker can fit when you run a continuously available Node.js or Python API, already use a Dockerfile, or want explicit CPU and memory limits for a web application."],
+      ["Does DeployVera run a Dockerfile directly?", "Yes. You can deploy the Dockerfile in your Git repository or use an automatic packaging option for a supported project."],
+      ["Do I need to change code when moving from Vercel?", "It depends on the project. A Dockerized HTTP application usually needs its repository, port and environment variables configured. Vercel-specific Functions or platform APIs may need to be adapted to a long-running application model."],
+    ],
+  },
+  de: {
+    heading: "Häufige Fragen zu Vercel-Alternativen",
+    items: [
+      ["Wann kann DeployVera eine Vercel-Alternative sein?", "Managed Docker passt zu dauerhaft laufenden APIs, Dockerfile-Projekten und Anwendungen mit klaren CPU- und RAM-Grenzen."],
+      ["Führt DeployVera ein Dockerfile direkt aus?", "Ja. Sie können das Dockerfile im Git-Repository bereitstellen oder eine automatische Paketierung für unterstützte Projekte verwenden."],
+      ["Muss ich beim Wechsel Code ändern?", "Das hängt vom Projekt ab. Vercel-spezifische Functions oder Plattform-APIs müssen möglicherweise an ein dauerhaft laufendes Anwendungsmodell angepasst werden."],
+    ],
+  },
+  fr: {
+    heading: "Questions fréquentes sur les alternatives à Vercel",
+    items: [
+      ["Quand DeployVera peut-il remplacer Vercel ?", "Docker géré convient aux API toujours actives, aux projets Dockerfile et aux applications qui nécessitent des limites CPU et RAM explicites."],
+      ["DeployVera exécute-t-il directement un Dockerfile ?", "Oui. Vous pouvez déployer le Dockerfile du dépôt Git ou utiliser l’empaquetage automatique d’un projet pris en charge."],
+      ["Faut-il modifier le code lors d’une migration ?", "Cela dépend du projet. Les Functions et API propres à Vercel peuvent devoir être adaptées à un modèle d’application à exécution continue."],
+    ],
+  },
+  zh: {
+    heading: "关于 Vercel 替代方案的常见问题",
+    items: [
+      ["DeployVera 何时适合作为 Vercel 替代方案？", "当项目需要持续运行的 API、Dockerfile，或明确的 CPU 与内存限制时，托管 Docker 模式可能更合适。"],
+    ],
+  },
+} as const;
+
+const migrationByLanguage = {
+  tr: { heading: "Vercel’den DeployVera’ya geçiş kontrol listesi", intro: "Sürekli çalışan bir web uygulaması veya API taşıyorsanız önce çalışma modelini doğrulayın. Çoğu Docker projesinde geçiş şu dört adımla başlar:", steps: ["Uygulamanın 0.0.0.0 adresinde ve tanımladığınız servis portunda dinlediğini doğrulayın.", "Dockerfile’ı veya desteklenen otomatik build yöntemini seçin.", "Ortam değişkenlerini koda eklemek yerine DeployVera panelinde tanımlayın.", "İlk dağıtımdan sonra build loglarını, uygulama loglarını ve kritik API uçlarını test edin."], guide: "Docker projesi yayınlama rehberini aç", comparison: "Serverless ve yönetilen Docker rehberini oku", author: "Yusuf Celal Çelik · DeployVera kurucusu" },
+  en: { heading: "Vercel to DeployVera migration checklist", intro: "For a continuously running web app or API, confirm the runtime model first. Most Docker migrations start with these four steps:", steps: ["Make sure the app listens on 0.0.0.0 and the configured service port.", "Choose the repository Dockerfile or a supported automatic build method.", "Set environment variables in DeployVera instead of committing secrets.", "After the first deployment, test build logs, application logs and critical API endpoints."], guide: "Open the Docker deployment guide", comparison: "Read the serverless and managed Docker guide", author: "Yusuf Celal Çelik · Founder of DeployVera" },
+  de: { heading: "Checkliste für den Wechsel zu DeployVera", intro: "Prüfen Sie bei einer dauerhaft laufenden Webanwendung oder API zuerst das Laufzeitmodell. Die meisten Docker-Migrationen beginnen mit diesen vier Schritten:", steps: ["Stellen Sie sicher, dass die Anwendung auf 0.0.0.0 und dem konfigurierten Port lauscht.", "Wählen Sie das Dockerfile oder eine unterstützte automatische Build-Methode.", "Hinterlegen Sie Umgebungsvariablen in DeployVera, statt Secrets einzuchecken.", "Testen Sie nach dem ersten Deployment Build-Logs, App-Logs und wichtige API-Endpunkte."], guide: "Docker-Bereitstellungsanleitung öffnen", comparison: "Serverless- und Managed-Docker-Anleitung lesen", author: "Yusuf Celal Çelik · Gründer von DeployVera" },
+  fr: { heading: "Liste de contrôle pour migrer vers DeployVera", intro: "Pour une application web ou une API toujours active, vérifiez d’abord le modèle d’exécution. La plupart des migrations Docker commencent par ces quatre étapes :", steps: ["Vérifiez que l’application écoute sur 0.0.0.0 et sur le port configuré.", "Choisissez le Dockerfile du dépôt ou une méthode de build automatique prise en charge.", "Définissez les variables d’environnement dans DeployVera sans enregistrer les secrets dans le code.", "Après le premier déploiement, testez les logs de build, les logs applicatifs et les API critiques."], guide: "Ouvrir le guide de déploiement Docker", comparison: "Lire le guide serverless et Docker géré", author: "Yusuf Celal Çelik · Fondateur de DeployVera" },
+  zh: { heading: "从 Vercel 迁移到 DeployVera 的检查清单", intro: "迁移持续运行的 Web 应用或 API 时，请先确认运行模式。大多数 Docker 迁移从以下四步开始：", steps: ["确认应用监听 0.0.0.0 和已配置的服务端口。", "选择仓库中的 Dockerfile 或受支持的自动构建方式。", "在 DeployVera 中设置环境变量，不要将密钥提交到代码仓库。", "首次部署后检查构建日志、应用日志和关键 API。"], guide: "打开 Docker 部署指南", comparison: "阅读 Serverless 与托管 Docker 指南", author: "Yusuf Celal Çelik · DeployVera 创始人" },
 } as const;
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -87,6 +152,7 @@ export function meta({ matches }: Route.MetaArgs) {
   const { title, description } = content[lang];
   return [
     { title }, { name: "description", content: description }, canonicalTag("/vercel-alternative"),
+    ...vercelAlternateTags(),
     ...ogTags({ title, description, path: "/vercel-alternative", lang }),
   ];
 }
@@ -95,20 +161,39 @@ export function VercelAlternativePage() {
   const { lang } = usePreferences();
   const { pathname } = useLocation();
   const copy = content[lang];
+  const baseFaq = faqByLanguage[lang];
+  const migration = migrationByLanguage[lang];
   return (
     <PageShell>
+      <StructuredData value={{
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebPage", name: copy.title, url: `https://deployvera.com${pathname}`, description: copy.description, inLanguage: lang, dateModified: VERCEL_PAGE_MODIFIED, author: { "@type": "Person", name: "Yusuf Celal Çelik", url: "https://yusufcelalcelik.com" }, reviewedBy: { "@type": "Person", name: "Yusuf Celal Çelik" } },
+          { "@type": "BreadcrumbList", itemListElement: [
+            { "@type": "ListItem", position: 1, name: "DeployVera", item: "https://deployvera.com/" },
+            { "@type": "ListItem", position: 2, name: copy.heading, item: `https://deployvera.com${pathname}` },
+          ] },
+          { "@type": "FAQPage", mainEntity: faq.items.map(([question, answer]) => ({
+            "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer },
+          })) },
+        ],
+      }} />
       <article>
         <header className="border-b border-line bg-bg-2">
           <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
+            <p className="nv-mono font-medium text-accent">{copy.eyebrow}</p>
             <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] tracking-[-0.055em] text-fg sm:text-7xl">{copy.heading}</h1>
             <p className="mt-7 max-w-3xl text-lg leading-8 text-fg-muted">{copy.intro}</p>
+            <p className="mt-5 text-sm text-fg-subtle"><a href="https://yusufcelalcelik.com" rel="author" className="font-medium text-fg hover:text-accent">{migration.author}</a><span aria-hidden="true"> · </span>{REVIEWED_WORD[lang]}: <time dateTime={VERCEL_PAGE_MODIFIED}>{VERCEL_PAGE_MODIFIED}</time></p>
             <div className="mt-9 flex flex-wrap gap-3">
+              <Link viewTransition to="/docker" className="nv-btn nv-btn-primary">{copy.pricing}</Link>
             </div>
           </div>
         </header>
         <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
           <section>
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{copy.fitHeading}</h2>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">{copy.fit.map((item) => <div key={item} className="flex gap-3 rounded-2xl border border-line bg-surface p-5 text-sm leading-6 text-fg-muted"><Check className="mt-0.5 shrink-0 text-accent" size={18} />{item}</div>)}</div>
           </section>
           <section className="mt-24">
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{copy.comparisonHeading}</h2>
@@ -116,17 +201,64 @@ export function VercelAlternativePage() {
             <div className="mt-9 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full min-w-[720px] border-collapse text-left">
                 <caption className="sr-only">{copy.caption}</caption>
+                <thead className="bg-elev"><tr><th scope="col" className="p-4 text-sm font-medium text-fg">{copy.category}</th><th scope="col" className="p-4 text-sm font-medium text-accent">DeployVera</th><th scope="col" className="p-4 text-sm font-medium text-fg">Vercel</th></tr></thead>
                 <tbody>{copy.rows.map(([label, deployvera, vercel]) => <tr key={label} className="border-t border-line"><th scope="row" className="p-4 text-sm font-medium text-fg">{label}</th><td className="p-4 text-sm leading-6 text-fg-muted">{deployvera}</td><td className="p-4 text-sm leading-6 text-fg-muted">{vercel}</td></tr>)}</tbody>
               </table>
             </div>
+            <p className="mt-4 text-sm leading-6 text-fg-subtle">{copy.sources} <a href="https://vercel.com/changelog/bring-your-dockerfile-to-vercel-functions" className="underline hover:text-accent">{copy.dockerSource}</a>, <a href="https://vercel.com/docs/pricing" className="underline hover:text-accent">{copy.pricingSource}</a> {lang === "de" ? "und" : lang === "fr" ? "et" : lang === "zh" ? "和" : lang === "tr" ? "ve" : "and"} <a href="https://vercel.com/docs/deployments" className="underline hover:text-accent">{copy.deploymentsSource}</a>. ({RETRIEVED_WORD[lang]} {RETRIEVED_AT})</p>
           </section>
+          {decision && (
+              <h2 id="vercel-decision-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{decision.heading}</h2>
+              <div className="mt-8 grid gap-4 lg:grid-cols-3">
+                {[decision.chooseDeployvera, decision.chooseVercel, decision.ourLimits].map((block) => (
+                  <div key={block.heading} className="rounded-2xl border border-line bg-surface p-6">
+                    <h3 className="text-lg font-medium text-fg">{block.heading}</h3>
+                    <ul className="mt-4 space-y-3 text-sm leading-6 text-fg-muted">{block.items.map((item) => <li key={item} className="flex gap-3"><Check className="mt-0.5 shrink-0 text-accent" size={16} />{item}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6 rounded-2xl border border-line bg-bg-2 p-6">
+                <h3 className="text-lg font-medium text-fg">{decision.verifiedHeading}</h3>
+                <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-fg-muted">{decision.verifiedItems.map((item) => <li key={item}>{item}</li>)}</ul>
+                <p className="mt-5 text-sm font-medium text-fg">{decision.sourcesLabel}</p>
+                <ul className="mt-2 space-y-1 text-sm leading-6 text-fg-subtle">
+                  {comparedTo[0].sources.map((source) => (
+                    <li key={source.url}><a href={source.url} className="underline hover:text-accent">{source.url.replace("https://", "")}</a> — {decision.retrieved} {source.retrievedAt}{source.publisherLastUpdated ? `; ${decision.publisherUpdated} ${source.publisherLastUpdated}` : ""}</li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-sm leading-6 text-fg-subtle">{decision.reviewedNote}</p>
+              </div>
+            </section>
+          )}
           <section className="mt-24 grid gap-6 lg:grid-cols-2">
+            <div className="rounded-3xl border border-accent/35 bg-accent/[0.05] p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.costHeading}</h2>
               <p className="mt-4 leading-7 text-fg-muted">{copy.costBody}</p>
+              <Link viewTransition to="/docker" className="mt-6 inline-flex text-sm font-medium text-accent hover:underline">{copy.costLink} →</Link>
             </div>
             <div className="rounded-3xl border border-line bg-surface p-7">
               <h2 className="text-2xl tracking-[-0.03em] text-fg">{copy.limitsHeading}</h2>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-fg-muted">{copy.limits.map((item) => <li key={item} className="flex gap-3"><Minus className="mt-0.5 shrink-0 text-fg-subtle" size={17} />{item}</li>)}</ul>
+            </div>
+          </section>
+          <section className="mt-24 rounded-3xl border border-line bg-surface p-6 sm:p-9" aria-labelledby="migration-heading">
+            <h2 id="migration-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{migration.heading}</h2>
+            <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{migration.intro}</p>
+            <ol className="mt-8 grid gap-4 sm:grid-cols-2">
+              {migration.steps.map((step, index) => <li key={step} className="flex gap-4 rounded-2xl border border-line bg-bg p-5 text-sm leading-6 text-fg-muted"><span className="font-semibold text-accent">{index + 1}.</span>{step}</li>)}
+            </ol>
+            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
+            </div>
+          </section>
+          <section className="mt-24" aria-labelledby="vercel-faq-heading">
+            <h2 id="vercel-faq-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{faq.heading}</h2>
+            <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface px-5 sm:px-7">
+              {faq.items.map(([question, answer], index) => (
+                <details key={question} className="group py-5" open={index === 0}>
+                  <summary className="cursor-pointer list-none pr-8 text-base font-medium text-fg marker:hidden">{question}</summary>
+                  <p className="mt-3 max-w-3xl text-sm leading-7 text-fg-muted">{answer}</p>
+                </details>
+              ))}
             </div>
           </section>
             <h2 className="mx-auto mt-4 max-w-2xl text-3xl tracking-[-0.04em] sm:text-5xl">{copy.ctaHeading}</h2>

@@ -15,7 +15,11 @@ export function withNext(path: string, next: string): string {
 export function authDestination(params: URLSearchParams, selectedPlan?: string): string {
   const plan = selectedPlan ?? (params.get("category") === "container" ? params.get("plan") : null);
     const order = new URLSearchParams({ category: "container", plan, period: params.get("period") === "yearly" ? "yearly" : "monthly" });
+    if (["TRY","USD","EUR"].includes(params.get("currency") ?? "")) order.set("currency",params.get("currency")!);
     return `/clientarea/order?${order}`;
   }
   if (params.has("next")) return safeClientPath(params.get("next"));
+  return params.get("pilot") === "design-partner"
+    ? "/clientarea/support?new=1&pilot=design-partner"
+    : "/clientarea";
 }

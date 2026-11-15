@@ -1,0 +1,748 @@
+export type DocLanguage = "tr" | "en";
+export type DocSection = {id:string;title:string;body:string[];items?:string[];code?:string};
+export type DocPage = {slug:string;title:string;summary:string;sections:DocSection[]};
+/** Single "last reviewed" date: docs, comparison pages, JSON-LD dateModified, sitemap lastmod. Bump only after re-checking the content. */
+export const VERIFIED_AT = "2026-11-12";
+export const MARKETING_REVIEWED_AT = VERIFIED_AT;
+export const documentation: Record<DocLanguage, DocPage[]> = {
+  "tr": [
+    {
+      "slug": "overview",
+      "title": "DeployVera teknik dokümantasyonu",
+      "summary": "Bir uygulamayı yayına almadan önce kapsamı, sınırları ve veri davranışını doğrulayın.",
+      "sections": [
+        {
+          "id": "scope",
+          "title": "Ücretin kapsamı",
+          "body": [
+            "Web uygulaması veya HTTP API, hizmetinizin uygulama kotasını ve ortak CPU/RAM/disk havuzunu kullanır. API barındırma için ayrı bir ürün almanız gerekmez.",
+          ]
+        },
+        {
+          "id": "sleep",
+          "title": "Hareketsizlikte uyku",
+          "body": [
+            "Mevcut ürün çalışan Docker konteynerleri kullanır; trafik gelmediğinde otomatik uyutma veya sıfıra ölçekleme uygulanmaz. Kullanıcının durdurması, hizmetin askıya alınması, bakım veya uygulama hatası farklı durumlardır."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Yeniden dağıtımda veri",
+          "body": [
+            "Uygulamanın geçici dosya sistemi kalıcı depolama değildir. Kalıcı volume ile eşleşen yollar ve ayrı yönetilen veritabanının verileri, normal uygulama yeniden dağıtımından bağımsızdır. Silme, veri taşıma ve veritabanı yeniden oluşturma farklı işlemlerdir."
+          ]
+        },
+        {
+          "id": "backup",
+          "title": "Yedek ve geri yükleme",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "quickstart",
+      "summary": "Git deposundan çalışan bir API veya web uygulamasına.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Depoyu hazırla",
+          "body": [
+            "Derlenecek dalı, Dockerfile veya otomatik derleme yöntemini ve uygulamanın dinlediği portu belirleyin. Sunucu `0.0.0.0` üzerinde dinlemelidir; yalnız `localhost` üzerinde dinleyen süreç proxy tarafından erişilemez."
+          ]
+        },
+        {
+          "id": "create",
+          "title": "Panelde oluştur",
+          "body": [],
+          "items": [
+            "Etkin hizmeti seçin; uygulama kotasını kontrol edin.",
+            "Derleme yöntemini, portu ve gerekli ortam değişkenlerini girin.",
+            "Dağıtımı başlatın; derleme loglarını, ardından çalışma durumunu izleyin."
+          ]
+        },
+        {
+          "id": "python",
+          "title": "Python API örneği",
+          "body": [
+            "Bu örnekte panelde uygulama portu 8000 olmalıdır. Modül yolunu kendi projenize göre değiştirin."
+          ],
+          "code": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+        },
+        {
+          "id": "verify",
+          "title": "Canlı sürümü doğrula",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "static-html",
+      "title": "Düz HTML sitesi yayınla",
+      "summary": "package.json ve derleme adımı olmayan bir index.html sitesini güvenle yayınlayın.",
+      "sections": [
+        {
+          "id": "root",
+          "title": "Depo kökü neden yayınlanmaz",
+          "body": [
+            "Statik frontend modu tek bir klasörü Nginx ile sunar. Depo kökü (`/`) yayın klasörü olarak kabul edilmez; aksi durumda README, yapılandırma dosyaları ve yanlışlıkla commit edilmiş dosyalar dahil deponun tamamı herkese açılırdı. Yayınlanacak dosyaları bir alt klasöre koyun."
+          ]
+        },
+        {
+          "id": "public-folder",
+          "title": "Yöntem 1: public klasörü (önerilen)",
+          "body": [],
+          "items": [
+            "`index.html` dosyasını ve kullandığı CSS, JavaScript ve görsel dosyalarını depo kökündeki `public/` klasörüne taşıyın; göreli bağlantılar aynı kalır.",
+            "Panelde derleme yöntemini otomatik bırakın, Statik frontend / SPA seçeneğini açın ve yayın klasörüne `/public` yazın. Port otomatik olarak 80 olur.",
+            "Dağıtımı başlatın; derleme logu bittiğinde adresi açın."
+          ],
+          "code": "my-site/\n├── README.md\n└── public/\n    ├── index.html\n    ├── styles.css\n    └── images/\n        └── logo.png"
+        },
+        {
+          "id": "dockerfile",
+          "title": "Yöntem 2: Dockerfile",
+          "body": [
+            "`index.html` dosyasını depo kökünde tutmak istiyorsanız yalnız yayınlanacak dosyaları Nginx imajına kopyalayan bir Dockerfile ekleyin. Derleme yöntemi olarak Dockerfile seçin ve uygulama portunu 80 yapın. Kopyalanmayan dosya yayınlanmaz; sitenin ihtiyaç duyduğu her dosya ve klasörü listeleyin."
+          ],
+          "code": "FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n# Sitenin ihtiyaç duyduğu diğer dosya ve klasörleri de kopyalayın, örneğin:\n# COPY assets/ /usr/share/nginx/html/assets/"
+        },
+        {
+          "id": "routing",
+          "title": "Bilinmeyen adresler",
+          "body": [
+            "Statik frontend modu bulunamayan yolları `index.html` dosyasına yönlendirir; eksik bir sayfa 404 yerine ana sayfayı döndürür. Gerçek 404 yanıtı gereken çok sayfalı sitelerde Dockerfile yöntemini kullanın."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "plans-and-databases",
+      "title": "Paketler ve PostgreSQL",
+      "sections": [
+        {
+          "id": "plans",
+          "title": "Kaynaklar hizmet içinde paylaşılır",
+          "body": [
+            "Aynı hizmetteki uygulamalar ve bağlı yönetilen veritabanları ortak CPU/RAM/disk sınırını paylaşır. Her uygulamaya ayrı ayrı paket kadar kaynak ayrıldığını varsaymayın.",
+          ]
+        },
+        {
+          "id": "setup-packages",
+          "title": "İsteğe bağlı kurulum paketleri",
+          "body": [
+            "Hızlı Kurulum (49 USD / 49 EUR / 1.799 TRY, 2 iş günü): Git deposu, Dockerfile veya otomatik algılama, alan adı ve SSL, ortam değişkenleri, bir veritabanı bağlantısı ve canlı kontrol ile tek uygulama. Taşıma (149 USD / 149 EUR / 5.490 TRY, 5 iş günü): Heroku, Vercel, bir VPS veya Compose projesinden en fazla 3 uygulama ve 1 veritabanı. Ajans Başlangıç (390 USD / 390 EUR / 14.490 TRY, 10 iş günü): en fazla 10 müşteri projesi ve bir onboarding çalıştayı.",
+          ]
+        },
+        {
+          "id": "postgres",
+          "title": "Yönetilen PostgreSQL",
+          "body": [
+            "Veritabanının iç ağ uç noktasını ve bağlantı bilgilerini panelden alın. Uygulama ile veritabanını aynı hizmetin özel ağına bağlayın. `DATABASE_URL` değerini uygulamanın gerçek çalışma ortamına ekleyin; depoya yazmayın."
+          ]
+        },
+        {
+          "id": "separate",
+          "title": "API ile veritabanı ayrı kaynaklardır",
+          "body": [
+            "Bir API uygulaması uygulama kotasından bir yer kullanır. Yönetilen veritabanı ayrı kotadan sayılır. Veritabanını uygulama imajının içine kurmak, yönetilen veritabanı oluşturmakla aynı kurulum değildir. Kaynak, depolama ve yedekleme sorumlulukları farklılaşır."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "persistence",
+      "title": "Kalıcı veri ve yeniden dağıtım",
+      "summary": "Hangi veri imajda, hangi veri kalıcı depoda?",
+      "sections": [
+        {
+          "id": "layers",
+          "title": "Üç depolama türü",
+          "body": [],
+          "items": [
+            "Depodaki dosya: build sırasında imaja alınan sürümlü içerik.",
+            "Konteynerin yazılabilir katmanı: çalışma sırasında oluşan ve yeni konteynerle kaybolabilen geçici dosyalar.",
+            "Kalıcı volume / veritabanı: imajdan bağımsız veri; normal yeniden dağıtımda korunur."
+          ]
+        },
+        {
+          "id": "paths",
+          "title": "Doğru dizini kullanın",
+          "body": [
+            "Dosya yüklemeleri, SQLite verisi veya üretilen modeller için gerçek kalıcı mount yolunu doğrulayın. Bir klasöre storage adını vermek onu kalıcı yapmaz.",
+            "Bir volume imajdaki bir dizinin üzerine bağlanırsa, yeni commit ile o dizine eklenen dosyalar mount’un arkasında kalabilir. Veri aktarım dosyasının çalışan konteynerde gerçekten bulunduğunu kontrol edin."
+          ]
+        },
+        {
+          "id": "database",
+          "title": "PostgreSQL kalıcılığı",
+          "body": [
+            "Ayrı yönetilen PostgreSQL’in veri volume’ü uygulama konteynerinden ayrıdır. Yalnız uygulamayı yeniden dağıtmak veritabanını sıfırlamaz. Veritabanı veya hizmet silme işlemlerinin veri silme etkisi olabilir; silme ile yeniden dağıtımı karıştırmayın."
+          ]
+        },
+        {
+          "id": "schema",
+          "title": "Şema değişiklikleri",
+          "body": [
+            "Kod dağıtımı veritabanı şemasını kendiliğinden uyumlu hâle getirmez. Uygulamanızın migration adımını ve geri dönüş uyumluluğunu ayrıca yönetin. Kalıcı veri ile bir defalık seed/import adımı aynı şey değildir."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "backups",
+      "title": "Yedekler, dışarı aktarma ve geri yükleme",
+      "summary": "Otomatik platform yedeğinin kapsamını doğru okuyun.",
+      "sections": [
+        {
+          "id": "operations",
+          "title": "Operasyonel yedekleme",
+          "body": [
+            "Platform işletiminde zamanlanmış yerel veritabanı yedeği ve şifreli dış kopya işleri vardır. Dış kopyalarda bütünlük kontrolü ve geri yükleme denemeleri işletim prosedürünün parçalarıdır.",
+            "Bu mekanizma, her müşteri veritabanının her an geri yüklenebilir olduğuna dair tek başına kanıt değildir. Güncel yedek kaydı, o veritabanının kapsama dâhil olması ve geri yükleme kanıtı ayrı ayrı doğrulanmalıdır."
+          ]
+        },
+        {
+          "id": "selfservice",
+          "title": "Paneldeki mevcut kapsam",
+          "body": [
+          ]
+        },
+        {
+          "id": "export",
+          "title": "Bağımsız mantıksal yedek",
+          "body": [
+            "PostgreSQL için pg_dump / pg_restore gibi veritabanının kendi araçları kullanılabilir. Bağlantı yetkisi ve erişilebilir ağ yolu gerekir; iç ağ adresinin internetten erişilebilir olduğunu varsaymayın.",
+            "Kendi uygulamanızın kritik verileri için bağımsız bir yedek politikası belirleyin. İmaj, commit veya başarılı deploy kaydı veritabanı yedeği değildir."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Geri yükleme isteğinde belirtin",
+          "body": [],
+          "items": [
+            "Hangi veritabanı ve hizmet?",
+            "Hangi yedek tarihi ve hedef zaman?",
+            "Mevcut verinin üzerine yazılacak mı, ayrı bir veritabanına mı dönülecek?",
+            "Uygulama şemasıyla uyumluluk ve doğrulama nasıl yapılacak?"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "operations",
+      "title": "Tek seferlik komutlar ve proje ayarları",
+      "summary": "Çalışan uygulamayla aynı ortamı kullanın.",
+      "sections": [
+        {
+          "id": "groups",
+          "title": "Proje ayarlarının düzeni",
+          "body": [],
+          "items": [
+            "Erişim ve güvenlik: proje ziyaretçi şifresi ve internet/iç ağ erişimi.",
+            "Dağıtım ayarları: depo, dal, hizmet, alan adı ve dağıtım işlemleri.",
+            "Teknik ayarlar: çalışma sürümü, port, derleme/başlatma komutları ve ortam değişkenleri."
+          ]
+        },
+        {
+          "id": "once",
+          "title": "Tek seferlik import / migration",
+          "body": [
+            "Bir veri aktarımını başlangıç komutuna eklemek her yeniden başlatmada tekrar çalışmasına yol açabilir. Tek seferlik iş için betiğin idempotent olup olmadığını ve doğru veritabanını hedeflediğini kontrol edin.",
+            "Aşağıdaki komut sunucu operatörüne aittir. Genel müşteri panelinde host Docker/SSH yetkisi bulunduğunu varsaymayın; kabuk erişiminiz yoksa destek üzerinden çalıştırılmasını isteyin."
+          ],
+          "code": "docker exec -w /app <uygulama_konteyneri> \\\n  python scripts/import_data.py /data/import.json"
+        },
+        {
+          "id": "runtime",
+          "title": "Çalışma ortamı önemlidir",
+          "body": [
+            "docker exec, entrypoint’in yalnız kendi alt sürecine aktardığı ortam değişkenlerini otomatik olarak devralmaz. Özellikle `DATABASE_URL` değerinin uygulamanın gerçek bağlantısıyla aynı olduğunu doğrulayın. Şifreleri komut geçmişine veya sohbetlere yazmak yerine mevcut güvenli çalışma yapılandırmasını kullanın."
+          ]
+        },
+        {
+          "id": "repeat",
+          "title": "Ne zaman tekrar gerekir?",
+          "body": [
+            "Aynı kalıcı veritabanı korunuyorsa, tamamlanmış tek seferlik import her deploy’da tekrarlanmaz. Yeni veri seti veya yeniden oluşturulmuş veritabanı tekrar aktarım gerektirebilir. Tekrar davranışını dosya adına göre değil betiğin insert/upsert mantığına göre değerlendirin."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "compose-migration",
+      "title": "Compose projesini DeployVera'ya uyarla",
+      "summary": "Docker Compose dosyasındaki servisleri ayrı uygulamalara ve yönetilen veritabanlarına dönüştürme rehberi.",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Docker Compose şu an desteklenmiyor",
+          "body": [
+            "Panelde Docker Compose dosyası olduğu gibi çalıştırılmaz. Kullanıcının yazdığı Compose dosyası ayrıcalıklı konteyner, ana makine ağı ya da sunucu klasörü bağlama gibi ayarlar isteyebildiği için çok kiracılı sunucuda güvenli kabul edilmez.",
+            "Çoğu Compose projesi aynı hizmet içinde ayrı uygulamalara ve yönetilen veritabanlarına bölünerek çalıştırılabilir. Aynı hizmetteki uygulamalar ve veritabanları özel ağ üzerinden birbirine erişir.",
+            "Bu bölüm varsayılan durumu anlatır. Kısıtlı Compose desteği açıldığında yeni dağıtım sihirbazında \"Docker Compose (kısıtlı)\" yöntemi görünür; bu yöntemi görmüyorsanız Compose desteği henüz açık değildir."
+          ]
+        },
+        {
+          "id": "restricted-compose",
+          "title": "Kısıtlı Compose desteği (açıldığında)",
+          "body": [
+            "Destek açıkken Compose dosyanız her dağıtımdan önce sunucuda denetlenir ve yalnız izin verilen seçenekler kabul edilir. Dosya depo kökünde olmalı (docker-compose.yaml/yml veya compose.yaml/yml) ve GitHub, bağlı GitLab ya da bağlı Gitea deposundan gelmelidir. En fazla 10 servis, 100 KB dosya boyutu ve 50 YAML takma adı kabul edilir. Alan adı, port (expose) açan tek servise bağlanır.",
+            "Kabul edilenler: image veya depo içi build, environment, expose, depends_on, healthcheck, restart, bildirilmiş adlandırılmış volume'lar, tmpfs, CPU/bellek sınırları ve bildirilmiş bridge ağları.",
+            "Reddedilenler: privileged, cap_add, devices, network_mode, host pid/ipc/uts/userns/cgroup, ports (bunun yerine expose), extra_hosts, sysctls, container_name, links, ana makine yolu bağlama (mutlak, göreli ./ veya .. içeren yollar ve docker.sock dahil), harici ağ ve volume, depo dışına çıkan build bağlamı, extends/configs/secrets/include, traefik/caddy/coolify etiketleri ve tanınmayan her seçenek. Reddedilen her kural panelde kendi açıklamasıyla gösterilir.",
+            "Önizleme şifre koruması, özel (PRIVATE) erişim, statik site modu, derleme dizini ve kaynak aktarımı Compose dağıtımlarında kullanılamaz."
+          ]
+        },
+        {
+          "id": "mapping",
+          "title": "Hangi parça nereye gider",
+          "body": [],
+          "items": [
+            "Kodunuzdan derlenen servis (`build:`): depodaki Dockerfile ile ayrı bir uygulama olur. Her uygulama bir uygulama hakkı kullanır; hak sayısı paketinize bağlıdır.",
+            "`redis`, `postgres`, `mysql`, `mongo` imajları: yönetilen Redis, PostgreSQL, MySQL ve MongoDB veritabanları. Veritabanı kotası uygulama kotasından ayrıdır.",
+            "`ports:`: uygulamanın dinlediği tek port. İnternetten erişilecekse açık, yalnız diğer uygulamalar kullanacaksa özel (PRIVATE) erişim modunu seçin.",
+            "`environment:` ve `env_file:`: uygulamanın ortam değişkenleri. Parola ve anahtarları depoya yazmayın; panelden girin.",
+            "Servis adları (`http://api:3000`, `redis:6379`): özel ağda adresler `dv-` ile başlayan iç adrestir. Panel, uygulama detayında ve her veritabanı için bu adresi gösterir. Adresi ortam değişkeni olarak diğer uygulamaya verin.",
+            "`depends_on:`: başlatma sırası yoktur. Uygulamalarınız bağımlı oldukları servise bağlanamazsa yeniden denemelidir.",
+            "`volumes:`: taşınmaz. Kalıcı veri için yönetilen veritabanını kullanın."
+          ]
+        },
+        {
+          "id": "redis",
+          "title": "Yönetilen Redis",
+          "body": [
+            "Veritabanları sayfasında motor olarak Redis seçilebilir. Bağlantı değerini panelden kopyalayıp uygulamanın ortam değişkenlerine `REDIS_URL` adıyla kendiniz ekleyin; kullanıcı adı `default`, veritabanı numarası 0'dır.",
+            "Redis verisinin diske kalıcılığı garanti edilmez. Önbellek, oturum ve yeniden üretilebilir kuyruk verisi için kullanın; tek doğruluk kaynağı olarak kullanmayın. Redis'in bellek sınırı vardır; dolarsa süreç kapanıp yeniden başlayabilir, bu yüzden uygulamanızda bellek kullanımını sınırlayın. Redis için tarayıcıdan yönetim ekranı yoktur."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Bilmeniz gerekenler",
+          "body": [],
+          "items": [
+            "Ana makine ağı, ayrıcalıklı konteyner ve sunucu klasörü bağlama desteklenmez.",
+            "Hizmetin CPU, RAM ve disk sınırı hizmetteki uygulamalar arasında paylaşılır; her yönetilen veritabanının da kendi bellek ve CPU sınırı vardır."
+          ]
+        },
+        {
+          "id": "help",
+          "title": "Birlikte uyarlayalım",
+          "body": [
+            "Projenizi uyarlamak için destek bileti açın ya da iletişim sayfasından yazın; Compose dosyanızı ve depo bağlantınızı ekleyin. İlk kurulumda birlikte bakarız.",
+            "Dosyanızı taşımadan önce ücretsiz Compose uyumluluk denetimine (/tools/compose-check) yapıştırabilirsiniz. Denetim tarayıcınızda çalışır; hiçbir şey yüklenmez ya da saklanmaz."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-reference",
+      "title": "AI asistanları için referans",
+      "sections": [
+        {
+          "id": "sources",
+          "title": "Kaynak önceliği",
+          "body": [],
+          "items": [
+            "Güncel fiyat ve paket limiti: canlı /api/plans kataloğu.",
+            "Özellik kapsamı: bu dokümantasyon ve platform.json.",
+            "Belirli projenin durumu: kullanıcının yetkili paneli veya kimliği doğrulanmış API yanıtı.",
+            "Anlık erişim: status sayfası ve ilgili uygulamanın sağlık uç noktası."
+          ]
+        },
+        {
+          "id": "machine",
+          "title": "Makine tarafından okunabilen sürüm",
+          "body": [
+            "Her makalenin Markdown bağlantısı vardır. `/docs/platform.json` özellik kapsamını, `/docs/llms.txt` dizini, `/llms-full.txt` İngilizce teknik içeriğin tamamını verir. Metinler sunucuda oluşturulur; okumak için giriş veya JavaScript gerekmez."
+          ]
+        },
+        {
+          "id": "api",
+          "title": "API kapsamı",
+          "body": [
+            "Herkese açık ürün kataloğu GET https://api.deployvera.com/api/plans üzerinden okunabilir. Uygulama/API barındırma, DeployVera yönetim API’sine sınırsız erişim sağlamak anlamına gelmez.",
+          ]
+        },
+        {
+          "id": "limits",
+          "body": [
+          ]
+        }
+      ]
+    }
+  ],
+  "en": [
+    {
+      "slug": "overview",
+      "title": "DeployVera technical documentation",
+      "summary": "Verify scope, limits and data behaviour before moving an application.",
+      "sections": [
+        {
+          "id": "scope",
+          "title": "What the service price covers",
+          "body": [
+            "A web application or HTTP API uses an application slot and the service’s shared CPU, RAM and disk pool. API hosting does not require a separate product.",
+          ]
+        },
+        {
+          "id": "sleep",
+          "title": "Idle sleep",
+          "body": [
+            "Current deployments run Docker containers. There is no automatic traffic-based idle sleep or scale-to-zero feature. User stops, service suspension, maintenance and application failures are separate conditions."
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Data across redeployments",
+          "body": [
+            "The application’s writable container layer is not persistent storage. Data on a correctly mounted persistent volume and in a separate managed database is independent of a normal application redeployment. Deletion, data migration and database recreation are different operations."
+          ]
+        },
+        {
+          "id": "backup",
+          "title": "Backups and restoration",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "quickstart",
+      "title": "Deploy your first application",
+      "summary": "From a Git repository to a running API or website.",
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "Prepare the repository",
+          "body": [
+            "Choose the branch, Dockerfile or automatic build method, and listening port. Bind the HTTP server to `0.0.0.0`; a process listening only on localhost cannot be reached by the application proxy."
+          ]
+        },
+        {
+          "id": "create",
+          "title": "Create it in the panel",
+          "body": [],
+          "items": [
+            "Select an active service and check its available application slots.",
+            "Configure the build method, port and required environment variables.",
+            "Start deployment, inspect build logs, then verify runtime status."
+          ]
+        },
+        {
+          "id": "python",
+          "title": "Python API example",
+          "body": [
+            "Set the application port to 8000 for this example. Change the module path to match your project."
+          ],
+          "code": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+        },
+        {
+          "id": "verify",
+          "title": "Verify the live revision",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "static-html",
+      "title": "Deploy a plain HTML site",
+      "summary": "Publish an index.html site with no package.json or build step, without exposing the rest of the repository.",
+      "sections": [
+        {
+          "id": "root",
+          "title": "Why the repository root is not published",
+          "body": [
+            "Static frontend mode serves one folder with Nginx. The repository root (`/`) is rejected as the publish directory, because Nginx would then serve every file in the repository, including README, configuration files and anything committed by mistake. Put the files you want online in a subfolder."
+          ]
+        },
+        {
+          "id": "public-folder",
+          "title": "Option 1: public folder (recommended)",
+          "body": [],
+          "items": [
+            "Move `index.html` and the CSS, JavaScript and image files it uses into a `public/` folder at the repository root; relative links stay the same.",
+            "In the panel, keep the automatic build method, enable Static frontend / SPA and set the publish directory to `/public`. The port is set to 80 automatically.",
+            "Start the deployment and open the address once the build log finishes."
+          ],
+          "code": "my-site/\n├── README.md\n└── public/\n    ├── index.html\n    ├── styles.css\n    └── images/\n        └── logo.png"
+        },
+        {
+          "id": "dockerfile",
+          "title": "Option 2: Dockerfile",
+          "body": [
+            "To keep `index.html` at the repository root, add a Dockerfile that copies only the files to publish into the Nginx image. Choose the Dockerfile build method and set the application port to 80. Files that are not copied are not published, so list every file and folder the site needs."
+          ],
+          "code": "FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n# Copy every other file or folder the site needs, for example:\n# COPY assets/ /usr/share/nginx/html/assets/"
+        },
+        {
+          "id": "routing",
+          "title": "Unknown paths",
+          "body": [
+            "Static frontend mode falls back to `index.html` for paths it cannot find, so a missing page returns the home page instead of a 404. Use the Dockerfile option for a multi-page site that needs real 404 responses."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "plans-and-databases",
+      "title": "Plans and PostgreSQL",
+      "sections": [
+        {
+          "id": "plans",
+          "title": "Service resources are shared",
+          "body": [
+            "Applications and attached managed databases share the service’s CPU, RAM and disk limits. Do not assume each application receives the whole plan’s resources independently.",
+          ]
+        },
+        {
+          "id": "setup-packages",
+          "title": "Optional setup packages",
+          "body": [
+            "Setup packages are optional, one-time services. You can always set up your applications yourself at no charge. Prices are fixed per currency (USD / EUR / TRY) and are not converted.",
+            "Quick setup (49 USD / 49 EUR / 1,799 TRY, 2 business days): one app with a Git repository, Dockerfile or automatic detection, domain and SSL, environment variables, one database connection and a live check. Migration (149 USD / 149 EUR / 5,490 TRY, 5 business days): up to 3 apps and 1 database moved from Heroku, Vercel, a VPS or a Compose project. Agency starter (390 USD / 390 EUR / 14,490 TRY, 10 business days): up to 10 client projects plus an onboarding workshop.",
+          ]
+        },
+        {
+          "id": "postgres",
+          "title": "Managed PostgreSQL",
+          "body": [
+            "Get the private endpoint and credentials from the panel. Connect the application and database through the service’s private network. Set DATABASE_URL in the actual application runtime; keep it out of the repository."
+          ]
+        },
+        {
+          "id": "separate",
+          "title": "API and database are separate resources",
+          "body": [
+            "An API application consumes one application slot. A managed database uses the separate database quota. Installing a database inside an application image is a different arrangement with different resource, storage and backup responsibilities."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "persistence",
+      "title": "Persistent data and redeployment",
+      "summary": "Know which data belongs to the image and which belongs to storage.",
+      "sections": [
+        {
+          "id": "layers",
+          "title": "Three kinds of storage",
+          "body": [],
+          "items": [
+            "Repository files: versioned content copied into the image during build.",
+            "Writable container layer: runtime files that may disappear when the container is replaced.",
+            "Persistent volume or database: image-independent data retained across normal redeployment."
+          ]
+        },
+        {
+          "id": "paths",
+          "title": "Use the real persistent path",
+          "body": [
+            "Verify the actual mount path for uploads, SQLite files or generated models. Calling a folder storage does not make it persistent.",
+            "A mounted volume can hide files copied into the same image directory by a new commit. Check that an import file is actually present in the running container."
+          ]
+        },
+        {
+          "id": "database",
+          "title": "PostgreSQL persistence",
+          "body": [
+            "A separate managed PostgreSQL data volume is independent of the application container. Redeploying only the application does not reset that database. Deleting a database or service can delete data; deletion is not redeployment."
+          ]
+        },
+        {
+          "id": "schema",
+          "title": "Schema changes",
+          "body": [
+            "Deploying code does not automatically make a database schema compatible. Manage application migrations and rollback compatibility explicitly. Persistent storage and a one-off seed/import step are separate concerns."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "backups",
+      "title": "Backups, exports and restoration",
+      "summary": "Understand the scope of operational platform backups.",
+      "sections": [
+        {
+          "id": "operations",
+          "title": "Operational backups",
+          "body": [
+            "Platform operations include scheduled local database backups and encrypted off-site copies. Integrity checks and restore drills are part of the operational procedure.",
+            "That mechanism alone does not prove every customer database can be restored at any moment. Verify the latest evidence, coverage of that database, and a relevant restoration test separately."
+          ]
+        },
+        {
+          "id": "selfservice",
+          "title": "Current customer-panel scope",
+          "body": [
+          ]
+        },
+        {
+          "id": "export",
+          "title": "Independent logical exports",
+          "body": [
+            "PostgreSQL tools such as pg_dump and pg_restore can be used with appropriate credentials and an available network path. Do not assume a private endpoint is directly reachable from the internet.",
+            "Define an independent backup policy for critical application data. An image, commit or successful deployment record is not a database backup."
+          ]
+        },
+        {
+          "id": "restore",
+          "title": "Include in a restoration request",
+          "body": [],
+          "items": [
+            "Which database and service?",
+            "Which backup date and target point?",
+            "Overwrite existing data or restore into a separate database?",
+            "How will schema compatibility and restored data be verified?"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "operations",
+      "title": "One-off commands and project settings",
+      "summary": "Use the same runtime configuration as the running application.",
+      "sections": [
+        {
+          "id": "groups",
+          "title": "Project settings groups",
+          "body": [],
+          "items": [
+            "Access and security: project visitor password and public/private exposure.",
+            "Deployment settings: repository, branch, service, domains and deployment actions.",
+            "Technical settings: runtime version, port, build/start commands and environment variables."
+          ]
+        },
+        {
+          "id": "once",
+          "title": "One-off imports and migrations",
+          "body": [
+            "Putting an import in the start command can run it on every restart. Verify whether a one-off script is idempotent and targets the intended database.",
+            "The following command is for a server operator. Do not assume customer-panel users have host Docker or SSH access; request operator assistance if no shell is available."
+          ],
+          "code": "docker exec -w /app <application_container> \\\n  python scripts/import_data.py /data/import.json"
+        },
+        {
+          "id": "runtime",
+          "title": "The runtime environment matters",
+          "body": [
+            "docker exec does not automatically inherit variables exported by an entrypoint only to its own child process. In particular, verify DATABASE_URL matches the running application’s connection. Use the existing secure runtime configuration rather than putting passwords in shell history or chat."
+          ]
+        },
+        {
+          "id": "repeat",
+          "title": "When must it run again?",
+          "body": [
+            "If the same persistent database is retained, a completed one-off import does not need to run on every deploy. A new dataset or recreated database may require another import. Determine repeat behaviour from the script’s insert/upsert logic, not its filename."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "compose-migration",
+      "title": "Adapt a Compose project to DeployVera",
+      "summary": "How to turn the services in a Docker Compose file into separate applications and managed databases.",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Docker Compose is not supported yet",
+          "body": [
+            "The panel does not run a Docker Compose file as written. A customer-written Compose file can ask for privileged containers, host networking or host folder mounts, which is not safe on a multi-tenant server.",
+            "Most Compose projects can be split into separate applications and managed databases inside one service. Applications and databases of the same service reach each other over a private network.",
+            "This section describes the default state. When restricted Compose support is switched on, the new-deployment wizard shows a \"Docker Compose (restricted)\" method; if you do not see it, Compose support is not enabled yet."
+          ]
+        },
+        {
+          "id": "restricted-compose",
+          "title": "Restricted Compose support (when enabled)",
+          "body": [
+            "When enabled, your Compose file is checked on the server before every deployment and only allowed options are accepted. The file must be in the repository root (docker-compose.yaml/yml or compose.yaml/yml) and come from GitHub, a connected GitLab or a connected Gitea repository. Up to 10 services, 100 KB and 50 YAML aliases are accepted. The domain is attached to the single service that exposes a port (expose).",
+            "Accepted: image or in-repository build, environment, expose, depends_on, healthcheck, restart, declared named volumes, tmpfs, CPU/memory limits and declared bridge networks.",
+            "Rejected: privileged, cap_add, devices, network_mode, host pid/ipc/uts/userns/cgroup, ports (use expose instead), extra_hosts, sysctls, container_name, links, host path mounts (absolute, relative ./ or .. paths and docker.sock included), external networks and volumes, a build context that leaves the repository, extends/configs/secrets/include, traefik/caddy/coolify labels and every unrecognised option. Each rejected rule is shown in the panel with its own explanation.",
+            "Preview password protection, PRIVATE access, static site mode, build directory and source migration are not available for Compose deployments."
+          ]
+        },
+        {
+          "id": "mapping",
+          "title": "Where each part goes",
+          "body": [],
+          "items": [
+            "A service built from your code (`build:`): a separate application using the Dockerfile in the repository. Each application uses one application slot; the number of slots depends on your plan.",
+            "`redis`, `postgres`, `mysql`, `mongo` images: managed Redis, PostgreSQL, MySQL and MongoDB databases. The database quota is separate from the application quota.",
+            "`ports:`: the single port the application listens on. Choose public access if it must be reachable from the internet, or private (PRIVATE) access if only other applications use it.",
+            "`environment:` and `env_file:`: the application's environment variables. Do not commit passwords or keys; enter them in the panel.",
+            "Service names (`http://api:3000`, `redis:6379`): on the private network, addresses are internal addresses starting with `dv-`. The panel shows this address on the application detail page and for each database. Pass it to the other application as an environment variable.",
+            "`depends_on:`: there is no start order. Your applications should retry when the service they depend on is not reachable yet.",
+            "`volumes:`: not carried over. Use a managed database for persistent data."
+          ]
+        },
+        {
+          "id": "redis",
+          "title": "Managed Redis",
+          "body": [
+            "Redis can be chosen as an engine on the Databases page. Copy the connection value from the panel and add it yourself to the application's environment variables as `REDIS_URL`; the user name is `default` and the database number is 0.",
+            "Persistence of Redis data to disk is not guaranteed. Use it for cache, sessions and rebuildable queue data, not as the single source of truth. Redis has a memory limit; if it fills up, the process can stop and restart, so limit memory use in your application. There is no browser management screen for Redis."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "What to know",
+          "body": [],
+          "items": [
+            "Host networking, privileged containers and host folder mounts are not supported.",
+            "The service's CPU, RAM and disk limit is shared by the applications inside it; each managed database also has its own memory and CPU limit."
+          ]
+        },
+        {
+          "id": "help",
+          "title": "Let's adapt it together",
+          "body": [
+            "Open a support ticket or write through the contact page and attach your Compose file and repository link. We will go through the first setup together.",
+            "Before you move, you can paste your file into the free Compose compatibility check (/tools/compose-check). It runs in your browser; nothing is uploaded or stored."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-reference",
+      "title": "Reference for AI assistants",
+      "sections": [
+        {
+          "id": "sources",
+          "title": "Source priority",
+          "body": [],
+          "items": [
+            "Current prices and plan limits: the live /api/plans catalog.",
+            "Feature scope: these documents and platform.json.",
+            "A specific project’s state: the owner’s authorized panel or authenticated API response.",
+            "Current reachability: the status page and the application’s health endpoint."
+          ]
+        },
+        {
+          "id": "machine",
+          "title": "Machine-readable versions",
+          "body": [
+            "Every article has a Markdown URL. /docs/platform.json describes capability scope, /docs/llms.txt indexes articles, and /llms-full.txt contains all English technical articles. Content is rendered on the server and needs neither authentication nor JavaScript to read."
+          ]
+        },
+        {
+          "id": "api",
+          "title": "API scope",
+          "body": [
+            "The public product catalog is available at GET https://api.deployvera.com/api/plans. Hosting an API application does not grant unrestricted access to DeployVera’s management API.",
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Keep these facts separate",
+          "body": [
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+  return `# ${page.title}\n\n${page.summary}\n\nLast reviewed: ${VERIFIED_AT}\n\n` + page.sections.map(section => `## ${section.title}\n\n${section.body.join("\n\n")}${section.items ? "\n\n"+section.items.map(item=>"- "+item).join("\n") : ""}${section.code ? "\n\n```\n"+section.code+"\n```" : ""}`).join("\n\n") + "\n\nSources: https://api.deployvera.com/api/plans · https://deployvera.com/docker · https://deployvera.com/help\n";
+}

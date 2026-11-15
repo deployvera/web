@@ -1,3 +1,6 @@
+import {billingCurrency,currencyForLanguage} from "../data/currency";
+import LegalConsent, { legalAcceptance } from "../legal/consent";
+import { freePlanCopy } from "../data/free-plan";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/signup";
 import { langFromMatches, metaFor } from "../i18n/meta";
@@ -5,10 +8,13 @@ import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import PasswordStrength from "./password-strength";
 import { formatPrice } from "../data/plans";
+import { availableTrialPlan, isFreePlan, directPurchaseOffer, offerCopy, planPrice } from "../data/offer-copy";
 import { useApi } from "../api/use-api";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
+import { readAttribution, trackJourney } from "../marketing/analytics";
+import { internalEmailDomain, internalMode, isAllowedInternalEmail } from "../lib/internal-mode";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -46,7 +52,9 @@ export default function Signup() {
   const copy = offerCopy(lang);
   const offerPercent = directPurchaseOffer(offer);
   const offerOpen = offerPercent > 0;
+  const freeCopy = freePlanCopy(lang);
   const trialPlan = availableTrialPlan(signupPlans);
+  const explicitPlan = (!requestedCategory || requestedCategory === "container") ? requestedPlan ?? "" : "";
   // Yalnızca ziyaretçi landing'de gerçekten bir paket seçtiyse onu işaretle.
   // Genel kayıt bağlantısı kimlik bilgisi zorunluluğu doğurmamalı.
   const [planId, setPlanId] = useState(explicitPlan);
@@ -58,6 +66,7 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [privacyAcknowledged,setPrivacyAcknowledged] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
@@ -71,15 +80,13 @@ export default function Signup() {
   const intendedNext = authDestination(searchParams, planId);
 
 
-
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+    }
+    }
     setErrors(nextErrors);
     setFormError(null);
 
     setPending(true);
+    trackJourney("registration_submit", "attempted");
 
     try {
       const { name, surname } = splitName(fullName);
@@ -90,8 +97,10 @@ export default function Signup() {
         surname,
         phone: phone || undefined,
         marketingConsent,
+        legalAcceptance: internalMode ? undefined : legalAcceptance(acceptedTerms,privacyAcknowledged),
         lang,
       });
+      trackJourney("registration_submit", "completed");
 
       // Maskelenmiş hedef state'te; satın alma niyeti güvenli bir iç yolda taşınır.
       navigate(
@@ -106,6 +115,7 @@ export default function Signup() {
         },
       );
     } catch (caught) {
+      trackJourney("registration_submit", "failed");
       setPending(false);
     }
   };
@@ -116,13 +126,16 @@ export default function Signup() {
       title={
         <>
           {t("auth.registerTitleA")}{" "}
+          <span>{t("auth.registerTitleB")}</span>
         </>
       }
       subtitle={t("auth.registerSubtitle")}
       footer={
         <>
           {t("auth.hasAccount")}{" "}
+          <Link viewTransition
             to={withNext("/login", intendedNext)}
+            className="text-accent hover:text-accent transition-colors"
           >
             {t("auth.doLogin")}
           </Link>
@@ -131,6 +144,7 @@ export default function Signup() {
     >
       <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
                 <label
+                      ? "border-accent/70 bg-accent/10"
                       : "border-line bg-elev hover:border-line-strong"
                   }`}
                 >
@@ -148,14 +162,12 @@ export default function Signup() {
 
           <Field
           />
+        </div>}
 
-            <input
-              type="checkbox"
-              className="mt-0.5 w-4 h-4 shrink-0 rounded border-line bg-elev accent-brand"
-            />
 
 
         {formError && (
+          <p role="alert" className="text-xs text-danger">
             {t(formError.key, formError.vars)}
           </p>
         )}

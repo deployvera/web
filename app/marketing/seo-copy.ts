@@ -1,4 +1,6 @@
 import type { Language } from "../i18n/config";
+import { freePlanCopy } from "../data/free-plan";
+import { platformOffer } from "../data/offer-copy";
 
 export const seoCopy = {
   "en": {
@@ -11,6 +13,7 @@ export const seoCopy = {
     "followHelp": "See build status and recent application logs without managing the host over SSH.",
     "brand": "DeployVera PaaS",
     "paasHeading": "Managed Docker deployments from GitHub",
+    "startFree": freePlanCopy("en").start,
     "reviewPlans": "Review plans and limits",
     "whatIsPaas": "What is DeployVera PaaS?",
     "paasExplanation": "DeployVera is a platform as a service for running Docker-based web applications without setting up and maintaining the underlying server yourself. It focuses on the path from source code to a managed container—not on selling a raw VPS.",
@@ -24,6 +27,7 @@ export const seoCopy = {
     "audienceManaged": "Users who prefer a managed Docker workflow over routine server administration.",
     "startProject": "Start with a real project",
     "vercelAlternative": "Docker-first Vercel alternative",
+    "createAccount": "Create a free account",
     "pricingTopic": "Predictable PaaS pricing",
     "pricingEyebrow": "Predictable pricing PaaS",
     "pricingHeading": "Know the plan price and resource limits before you deploy",
@@ -57,6 +61,7 @@ export const seoCopy = {
     "followHelp": "Sunucuyu SSH ile yönetmeden build durumunu ve güncel uygulama loglarını görün.",
     "brand": "DeployVera PaaS",
     "paasHeading": "GitHub'dan yönetilen Docker yayınları",
+    "startFree": freePlanCopy("tr").start,
     "reviewPlans": "Paketleri ve sınırları incele",
     "whatIsPaas": "DeployVera PaaS nedir?",
     "paasExplanation": "DeployVera, sunucuyu kendiniz kurup bakımını yapmadan Docker tabanlı web uygulamalarını çalıştırmanızı sağlayan bir platformdur. Ham VPS satmak yerine kaynak koddan yönetilen konteynere uzanan sürece odaklanır.",
@@ -70,6 +75,7 @@ export const seoCopy = {
     "audienceManaged": "Rutin sunucu yönetimi yerine yönetilen Docker akışını tercih edenler.",
     "startProject": "Gerçek bir projeyle başlayın",
     "vercelAlternative": "Docker odaklı Vercel alternatifi",
+    "createAccount": "Ücretsiz hesap oluştur",
     "pricingTitle": "Öngörülebilir PaaS Fiyatları — Açık Kaynak Sınırları · DeployVera",
     "pricingTopic": "Öngörülebilir PaaS fiyatları",
     "pricingEyebrow": "Öngörülebilir fiyatlı PaaS",
@@ -104,6 +110,7 @@ export const seoCopy = {
     "followHelp": "无需通过 SSH 管理主机，即可查看构建状态和最新应用日志。",
     "brand": "DeployVera PaaS",
     "paasHeading": "从 GitHub 部署托管 Docker 应用",
+    "startFree": freePlanCopy("zh").start,
     "reviewPlans": "查看套餐和限制",
     "whatIsPaas": "什么是 DeployVera PaaS？",
     "paasExplanation": "DeployVera 是一个运行 Docker Web 应用的平台，无需自行搭建和维护底层服务器。它专注于从源代码到托管容器的过程，而非出售裸 VPS。",
@@ -117,6 +124,7 @@ export const seoCopy = {
     "audienceManaged": "倾向于托管 Docker 流程而非日常服务器管理的用户。",
     "startProject": "从真实项目开始",
     "vercelAlternative": "以 Docker 为核心的 Vercel 替代方案",
+    "createAccount": "创建免费账户",
     "pricingTitle": "可预期的 PaaS 定价 — 清晰的资源限制 · DeployVera",
     "pricingTopic": "可预期的 PaaS 定价",
     "pricingEyebrow": "可预期定价的 PaaS",
@@ -151,6 +159,7 @@ export const seoCopy = {
     "followHelp": "Sehen Sie Build-Status und aktuelle Anwendungsprotokolle, ohne den Server per SSH zu verwalten.",
     "brand": "DeployVera PaaS",
     "paasHeading": "Verwaltete Docker-Bereitstellungen von GitHub",
+    "startFree": freePlanCopy("de").start,
     "reviewPlans": "Tarife und Limits ansehen",
     "whatIsPaas": "Was ist DeployVera PaaS?",
     "paasExplanation": "DeployVera ist eine Plattform für Docker-Webanwendungen, bei der Sie den Server nicht selbst einrichten und warten müssen. Im Mittelpunkt steht der Weg vom Quellcode zum verwalteten Container statt der Verkauf eines reinen VPS.",
@@ -164,6 +173,7 @@ export const seoCopy = {
     "audienceManaged": "Nutzer, die einen verwalteten Docker-Ablauf der laufenden Serveradministration vorziehen.",
     "startProject": "Mit einem echten Projekt starten",
     "vercelAlternative": "Eine Docker-basierte Alternative zu Vercel",
+    "createAccount": "Kostenloses Konto erstellen",
     "pricingTitle": "Planbare PaaS-Preise — Klare Ressourcenlimits · DeployVera",
     "pricingTopic": "Planbare PaaS-Preise",
     "pricingEyebrow": "PaaS mit planbaren Preisen",
@@ -198,6 +208,7 @@ export const seoCopy = {
     "followHelp": "Consultez l’état du build et les journaux récents sans gérer le serveur en SSH.",
     "brand": "DeployVera PaaS",
     "paasHeading": "Déploiements Docker gérés depuis GitHub",
+    "startFree": freePlanCopy("fr").start,
     "reviewPlans": "Consulter les offres et les limites",
     "whatIsPaas": "Qu’est-ce que DeployVera PaaS ?",
     "paasExplanation": "DeployVera est une plateforme pour exécuter des applications web Docker sans installer ni entretenir vous-même le serveur. Elle se concentre sur le passage du code source au conteneur géré plutôt que sur la vente d’un VPS brut.",
@@ -211,6 +222,7 @@ export const seoCopy = {
     "audienceManaged": "Les utilisateurs préférant un parcours Docker géré à l’administration quotidienne d’un serveur.",
     "startProject": "Commencez avec un vrai projet",
     "vercelAlternative": "Une alternative à Vercel axée sur Docker",
+    "createAccount": "Créer un compte gratuit",
     "pricingTitle": "Tarifs PaaS prévisibles — Limites de ressources claires · DeployVera",
     "pricingTopic": "Tarifs PaaS prévisibles",
     "pricingEyebrow": "PaaS aux tarifs prévisibles",

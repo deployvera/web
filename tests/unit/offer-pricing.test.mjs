@@ -9,6 +9,7 @@ const starter = {
   assert.equal(availableTrialPlan([{ ...starter, id: "container-pro" }]), undefined);
   assert.equal(availableTrialPlan([{ ...starter, trial_days: 30 }]), undefined);
   assert.equal(availableTrialPlan([{ ...starter, active: false }]), undefined);
+  assert.equal(availableTrialPlan([starter]), undefined);
 });
 
 test("unavailable or malformed founder offers never produce a discounted quote", () => {

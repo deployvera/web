@@ -1,9 +1,14 @@
+import { DatabaseConnectionHelp } from "./connection-help";
+import { confirmAction } from "../../components/confirmation-dialog";
+import { InternalEndpoint } from "../internal-endpoint";
+import { ManagedDatabaseLogs } from "./database-logs";
 import { CompassAccess } from "./compass-access";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import {
   CircleAlert,
   Database,
+  Info,
   ExternalLink,
   Play,
   Plus,
@@ -16,7 +21,9 @@ import type { Route } from "./+types/databases";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
+import { AdminUnlockHint } from "../admin-unlock-context";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { Card, MetricCard, PageHeader, SectionSkeleton } from "../ui";
 
 
 
@@ -40,6 +47,7 @@ export default function Databases() {
   const [showCreate, setShowCreate] = useState(searchParams.get("create") === "1");
   const [serviceId, setServiceId] = useState(searchParams.get("service") || "");
   const [name, setName] = useState("");
+  const [engine, setEngine] = useState<"POSTGRESQL" | "MONGODB" | "MYSQL" | "REDIS">("POSTGRESQL");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -52,6 +60,7 @@ export default function Databases() {
   const selectedServiceId = serviceId || services.find((service) => service.status === "ACTIVE")?.id || services[0]?.id || "";
   const databases = state.data?.managed.databases || [];
   const filtered = filter === "ALL" ? databases : databases.filter((database) => database.status === filter);
+  const serviceNames = new Map(services.map((service) => [service.id, serviceNameWithCode(service, pick(service.plan_name))]));
   const counts = {
     ALL: databases.length,
     RUNNING: databases.filter((database) => database.status === "RUNNING").length,
@@ -59,6 +68,7 @@ export default function Databases() {
     FAILED: databases.filter((database) => database.status === "FAILED").length,
   };
 
+  usePolling(() => void state.refresh(), counts.PROVISIONING > 0 ? 7_000 : 30_000, Boolean(state.data));
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -97,6 +107,7 @@ export default function Databases() {
   };
 
   const remove = async (id: string) => {
+    if (!(await confirmAction(t("svc.deleteDatabaseConfirm")))) return;
     setBusy(`${id}:delete`); setError(null);
     try { await api.deleteManagedDatabase(id); await state.reload(); }
     catch (caught) { setError(apiMessage(caught)); }
@@ -107,6 +118,7 @@ export default function Databases() {
     <div className="space-y-8">
       <PageHeader
         action={
+          <button type="button" onClick={() => setShowCreate((value) => !value)} className={`nv-btn ${showCreate ? "nv-btn-ghost" : "nv-btn-primary"} inline-flex items-center justify-center gap-2`}>
             <Plus size={16} />{t("svc.addDatabase")}
           </button>
         }
@@ -119,6 +131,7 @@ export default function Databases() {
           ["PROVISIONING", t("db.metricPreparing"), counts.PROVISIONING, RefreshCw, "amber"],
           ["FAILED", t("db.metricFailed"), counts.FAILED, CircleAlert, "red"],
         ] as const).map(([value, label, count, icon, tone]) => (
+          <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`rounded-2xl text-left transition ${filter === value ? "ring-1 ring-accent" : "hover:-translate-y-0.5"}`}>
             <MetricCard label={label} value={count} icon={icon} tone={tone} />
           </button>
         ))}
@@ -135,23 +148,34 @@ export default function Databases() {
               <input required maxLength={48} value={name} onChange={(event) => setName(event.target.value)} placeholder={t("svc.databaseNamePlaceholder")} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-2.5 text-sm text-fg" />
             </label>
             <label className="text-xs font-medium text-panel-muted">{t("svc.databaseEngine")}
+              <select value={engine} onChange={(event) => setEngine(event.target.value as typeof engine)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-2.5 text-sm text-fg"><option value="POSTGRESQL">PostgreSQL</option><option value="MYSQL">MySQL</option><option value="MONGODB">MongoDB</option><option value="REDIS">Redis</option></select>
             </label>
+            <button type="submit" disabled={!name.trim() || !selectedServiceId || busy === "create"} className="nv-btn nv-btn-primary disabled:opacity-50">{busy === "create" ? t("auth.pending") : t("svc.createDatabase")}</button>
           </form>
         </Card>
       )}
 
+      {(state.error || error) && <p className="rounded-xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">{t((error || state.error)!.key, (error || state.error)!.vars)}<AdminUnlockHint errorKey={(error || state.error)!.key} /></p>}
 
       <section className="space-y-4" data-tour="databases-list">
+        {state.loading && !state.data && <SectionSkeleton rows={4} />}
         {state.data && filtered.length === 0 && <Card className="p-8 text-center"><Database className="mx-auto text-panel-muted" /><p className="mt-3 text-sm font-medium text-fg">{t("db.empty")}</p><p className="mt-1 text-xs text-panel-muted">{t("db.emptyLead")}</p></Card>}
           {filtered.map((database) => {
             const running = database.status === "RUNNING";
             const pending = database.status === "PROVISIONING";
             const serviceActive = database.service_status === "ACTIVE";
+            const statusClass = running ? "bg-success/10 text-success" : database.status === "FAILED" ? "bg-danger/10 text-danger" : pending ? "bg-warning/10 text-warning" : "bg-elev text-panel-muted";
+              <div className="flex items-start gap-3"><span className="rounded-xl bg-accent/10 p-2 text-accent"><Database size={18} /></span><div className="min-w-0 flex-1"><h2 className="truncate text-sm font-semibold text-fg">{database.name}</h2><p className="mt-1 text-xs text-panel-muted">{database.engine === "POSTGRESQL" ? "PostgreSQL" : database.engine === "MYSQL" ? "MySQL" : database.engine === "REDIS" ? "Redis" : "MongoDB"} · {database.database_name}</p><p className="mt-1 truncate text-xs text-panel-muted">{serviceNames.get(database.service_id) || database.service_label || t("db.unknownService")}</p></div><span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${statusClass}`}>{t(`svc.databaseStatus.${database.status}` as "svc.databaseStatus.RUNNING")}</span></div>
+              <DatabaseConnectionHelp engine={database.engine} copied={copied===database.id} disabled={!running||busy!==null} onCopy={()=>void copy(database.id)}/>
                 {running ? <button type="button" disabled={busy !== null} onClick={() => void control(database.id, "stop")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Square size={13} />{t("svc.stopDatabase")}</button> : <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "start")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Play size={13} />{t("svc.startDatabase")}</button>}
                 <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "restart")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><RefreshCw size={13} />{t("svc.restartDatabase")}</button>
+                <button type="button" disabled={busy !== null} onClick={() => void remove(database.id)} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-danger/25 px-3.5 py-2 text-xs text-danger disabled:opacity-40"><Trash2 size={13} />{t("svc.deleteDatabase")}</button>
               </div>
 
+              <details className="mt-4 text-xs text-panel-muted"><summary className="cursor-pointer py-2">{pick({tr:"Yalnız sunucu adresi (gelişmiş)",en:"Server address only (advanced)",de:"Nur Serveradresse (erweitert)",fr:"Adresse du serveur uniquement (avancé)",zh:"仅服务器地址（高级）"})}</summary><InternalEndpoint key={database.internal_endpoint?.address} endpoint={database.internal_endpoint} connectionVariable={database.engine === "REDIS" ? "REDIS_URL" : "DATABASE_URL"} /></details>
+              <ManagedDatabaseLogs id={database.id} />
               {database.engine === "MONGODB" && <CompassAccess id={database.id} disabled={!running || !serviceActive} />}
+              {database.engine === "MONGODB" && <details className="mt-3 text-xs text-panel-muted"><summary className="inline-flex cursor-pointer items-center gap-1.5"><Info size={13} className="text-accent" />{pick({tr:"Mongo Express ve Compass hakkında",en:"About Mongo Express and Compass",de:"Über Mongo Express und Compass",fr:"À propos de Mongo Express et Compass",zh:"关于 Mongo Express 与 Compass"})}</summary><p className="mt-2">{t("db.mongoManageNote")}</p></details>}
             </Card>;
           })}
         </div>

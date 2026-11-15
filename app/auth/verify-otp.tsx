@@ -10,6 +10,7 @@ import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import { safeClientPath, withNext } from "./next-path";
+import { trackJourney, trackMarketingEvent } from "../marketing/analytics";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("verifyOtp", langFromMatches(matches));
@@ -64,6 +65,7 @@ export default function VerifyOtp() {
       setPending(true);
       setError(null);
       setNotice(null);
+      trackJourney("email_verification", "attempted");
 
       try {
         const response = await api.verifyOtp(email, code);
@@ -72,10 +74,12 @@ export default function VerifyOtp() {
         // sorulmadığı için oturum kalıcı değil (tarayıcı kapanınca düşer).
         adoptSession(response.user, response.token, response.expiresInSeconds, false);
         trackMarketingEvent("signup_completed");
+        trackJourney("email_verification", "completed");
         setVerified(true);
         // Kısa bir onay anı bırakıp panele geçiyoruz.
         setTimeout(() => navigate(next), 1400);
       } catch (caught) {
+        trackJourney("email_verification", "failed");
         // Hesap zaten doğrulanmışsa burada kalmanın anlamı yok.
         if (caught instanceof HostingApiError && caught.code === "ALREADY_VERIFIED") {
           navigate(withNext(`/login?verified=1&email=${encodeURIComponent(email)}`, next));
@@ -134,6 +138,8 @@ export default function VerifyOtp() {
         title={t("otp.missingTitle")}
         subtitle={t("otp.missingLead")}
         footer={
+          <Link viewTransition
+            className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
           </Link>
@@ -160,12 +166,15 @@ export default function VerifyOtp() {
       titleAriaLabel={`${t("otp.titleA")} ${t("otp.titleB")}`}
       title={
         <>
+          {t("otp.titleA")} <span>{t("otp.titleB")}</span>
         </>
       }
       subtitle={t(subtitleKey, { target })}
       footer={
         <>
           {t("otp.wrongEmail")}{" "}
+          <Link viewTransition
+            className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
           </Link>
@@ -173,6 +182,8 @@ export default function VerifyOtp() {
       }
     >
       {verified ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm text-fg">
+          <CheckCircle2 size={20} className="shrink-0 text-accent" />
           {t("otp.verified")}
         </div>
       ) : (
@@ -198,10 +209,12 @@ export default function VerifyOtp() {
           />
 
           {error && (
+            <p role="alert" className="text-xs text-danger">
               {t(error.key, error.vars)}
             </p>
           )}
           {notice && (
+            <p role="status" className="flex items-center gap-2 text-xs text-accent">
               <MailCheck size={14} />
               {notice}
             </p>

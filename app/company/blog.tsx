@@ -20,12 +20,14 @@ export default function Blog() {
   return (
     <PageShell>
       <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
+        <p className="nv-mono font-medium text-accent">DeployVera blog</p>
         <h1 className="mt-5 max-w-4xl text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{t.heading}</h1>
         <p className="mt-7 max-w-2xl text-lg leading-8 text-fg-muted">{t.lead}</p>
         <div className="mt-14 grid gap-5 md:grid-cols-2">
           {BLOG_POSTS.map((source, index) => {
             const post = localizedBlogPost(source, lang);
             return (
+              <article key={post.slug} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-1 hover:border-accent/35 hover:shadow-[0_20px_55px_color-mix(in_srgb,var(--color-accent)_10%,transparent)]">
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex flex-wrap items-center gap-4 text-xs text-fg-subtle"><span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${post.published}T12:00:00Z`))}</span><span>{post.minutes} {t.minutes}</span></div>
                   <h2 className="mt-5 text-2xl font-semibold tracking-[-0.035em] text-fg">{post.title}</h2>

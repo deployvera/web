@@ -188,6 +188,10 @@ export const BUILD_LOG: string[] = [
 ];
 
 export const DEPLOYMENT_STATUS_TONES: Record<DeploymentStatus, string> = {
+  live: "bg-success/12 text-success border-success/25",
+  building: "bg-blue/12 text-blue border-blue/25",
+  queued: "bg-warning/12 text-warning border-warning/25",
+  failed: "bg-danger/12 text-danger border-danger/25",
 };
 
 export function findDeployment(id: string): Deployment | undefined {

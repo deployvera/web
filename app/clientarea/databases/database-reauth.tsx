@@ -1,6 +1,8 @@
+import { useEffect, useId, useRef, useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { api, type ReauthIntent } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
+import { ApiErrorText } from "../../api/error-text";
 import { usePreferences } from "../../i18n/context";
 
 export function DatabaseReauthDialog({
@@ -14,8 +16,12 @@ export function DatabaseReauthDialog({
   onAuthorized: (token: string, preparedWindow: Window | null) => Promise<void>;
   onClose: () => void;
   prepareWindow?: () => Window | null;
+  purpose?: "database" | "security" | "secrets" | "logs";
 }) {
   const { t, pick } = usePreferences();
+  const titleId=useId();
+  const previousFocus=useRef<HTMLElement|null>(typeof document==="undefined"?null:document.activeElement as HTMLElement);
+  useEffect(()=>()=>previousFocus.current?.focus(),[]);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -36,9 +42,16 @@ export function DatabaseReauthDialog({
   };
 
   return (
+    <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onKeyDown={e=>{if(e.key==="Escape"&&!busy){e.preventDefault();onClose()}if(e.key==="Tab"){const items=[...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href]")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
+      <div className="panel-modal-surface w-full max-w-sm rounded-2xl border border-panel-border bg-panel-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 gap-3">
+            <ShieldCheck size={19} className="mt-0.5 shrink-0 text-accent" />
             <div>
+              <h2 id={titleId} className="text-sm font-semibold text-fg">
+                {purpose === "logs"
+                  ? pick({ tr: "Log erişimini doğrula", en: "Verify log access", de: "Protokollzugriff bestätigen", fr: "Vérifier l’accès aux journaux", zh: "验证日志访问" })
+                  : purpose === "database"
                   ? pick({ tr: "Veritabanı erişimini doğrula", en: "Verify database access",
  de: "Datenbankzugriff überprüfen",
  fr: "Vérifier l'accès à la base de données", zh: "验证数据库访问" })
@@ -51,6 +64,9 @@ export function DatabaseReauthDialog({
  fr: "Vérifier le changement de sécurité", zh: "验证安全更改" })}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-panel-muted">
+                {purpose === "logs"
+                  ? pick({ tr: "Loglar hassas bilgi içerebilir. Parolanızla kısa süreli erişimi açın.", en: "Logs may contain sensitive information. Verify your password for temporary access.", de: "Protokolle können vertrauliche Daten enthalten. Bestätigen Sie Ihr Passwort für einen zeitlich begrenzten Zugriff.", fr: "Les journaux peuvent contenir des informations sensibles. Vérifiez votre mot de passe pour un accès temporaire.", zh: "日志可能包含敏感信息。请验证密码以获得临时访问权限。" })
+                  : purpose === "database"
                   ? pick({
                       tr: "Bağlantı bilgileri hassastır. Devam etmek için parolanızı, iki adımlı doğrulama açıksa kodunuzu girin.",
                       en: "Database credentials are sensitive. Enter your password and, if enabled, your two-factor code.",
@@ -68,15 +84,19 @@ export function DatabaseReauthDialog({
               </p>
             </div>
           </div>
+          <button type="button" disabled={busy} onClick={onClose} aria-label={t("common.cancel")} className="rounded-lg p-1.5 text-panel-muted hover:bg-panel-hover hover:text-fg">
             <X size={16} />
           </button>
         </div>
 
           <label className="block text-xs font-medium text-panel-muted">
             {t("pc.current")}
+            <input type="password" autoComplete="current-password" autoFocus required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent/60" />
           </label>
  de: "Authentifizierungscode (wenn 2FA aktiviert ist)",
  fr: "Code de l'authentification (si 2FA est activé)", zh: "验证器代码（若已启用双重验证）" })}
+          {error && <p role="alert" className="text-xs text-danger"><ApiErrorText error={error} /></p>}
+          <button type="submit" disabled={busy || !password} className="nv-btn nv-btn-primary w-full disabled:opacity-50">
             {busy ? t("auth.pending") : pick({ tr: "Doğrula ve devam et", en: "Verify and continue",
  de: "Prüfen und fortsetzen",
  fr: "Vérifier et poursuivre", zh: "验证并继续" })}

@@ -5,9 +5,19 @@ import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 
 const TONES = [
+  "bg-danger",
+  "bg-danger",
+  "bg-warning",
+  "bg-success",
+  "bg-success",
 ] as const;
 
 const TEXT_TONES = [
+  "text-danger",
+  "text-danger",
+  "text-warning",
+  "text-success",
+  "text-success",
 ] as const;
 
 /**
@@ -70,6 +80,7 @@ export default function PasswordStrength({
         <button
           type="button"
           onClick={suggest}
+          className="inline-flex items-center gap-1.5 text-xs text-fg-muted transition-colors hover:text-accent"
         >
           <Wand2 size={13} />
           {t("pw.suggest")}

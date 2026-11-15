@@ -1,3 +1,9 @@
+import { ResourceSummary } from "../resource-summary";
+import { SecurityNotices } from "../security-notices";
+import GettingStarted from "./getting-started";
+import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   AlertTriangle,
   ArrowRight,
@@ -12,6 +18,7 @@ import {
 import type { Route } from "./+types/dashboard";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiDeployment, type ApiService } from "../../api/client";
+import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { useApi } from "../../api/use-api";
 import { useAuth } from "../../api/auth";
 import { usePreferences } from "../../i18n/context";
@@ -19,6 +26,7 @@ import { formatPrice } from "../../data/plans";
 import { TimeAgo } from "../../components/datetime";
 import {
   Card,
+  DashboardSkeleton,
   PageHeader,
   EmptyState,
   MetricCard,
@@ -26,8 +34,10 @@ import {
   type MetricTone,
 } from "../ui";
 import { ServiceStatusBadge } from "../services/status";
+import { DeploymentQueuePanel } from "../deployments/deployment-queue";
 import { DeployStatus } from "../deployments/status";
 import { PANEL_TOUR_EVENT } from "../panel-tour";
+import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("dashboard", langFromMatches(matches));
@@ -42,7 +52,15 @@ export function meta({ matches }: Route.MetaArgs) {
 export default function Dashboard() {
   const { t, lang, pick } = usePreferences();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [actionsOpen, setActionsOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("pilot") === "design-partner") {
+      navigate("/clientarea/support?new=1&pilot=design-partner", { replace: true });
+    }
+  }, [navigate, searchParams]);
 
   // Bu iki uç birbirinden bağımsızdır. Bir dağıtım sorgusu bozulduğunda
   // kullanıcının hizmetlerini de gizlemek, tek arızayı tüm panele yayıyordu.
@@ -51,11 +69,19 @@ export default function Dashboard() {
     () => api.deployments().then((result) => result.deployments),
     [],
   );
+  const invoicesState = useApi(
+    () => internalMode ? Promise.resolve([]) : api.invoices().then((result) => result.invoices),
+    [],
+  );
   const ticketsState = useApi(() => api.tickets().then((result) => result.tickets), []);
 
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
   const services = servicesState.data ?? [];
   const deployments = deploymentsState.data ?? [];
+  useEffect(() => onDeploymentUpdates((updates, path) => {
+    if (path === "/deployments") deploymentsState.setData(updates);
+    else if (deploymentsState.data) deploymentsState.setData(deploymentsState.data.map((item) => ({ ...item, ...updates.find((update) => update.id === item.id) })));
+  }), [deploymentsState.data, deploymentsState.setData]);
   const invoices = invoicesState.data ?? [];
   const tickets = ticketsState.data ?? [];
 
@@ -74,8 +100,13 @@ export default function Dashboard() {
   const openTickets = tickets.filter((ticket) => ticket.status !== "CLOSED");
   const waitingForCustomer = tickets.filter((ticket) => ticket.status === "WAITING_CUSTOMER");
   const quota = active.reduce((total, service) => total + service.app_quota, 0);
+  const pendingActions = failed.length + (internalMode ? 0 : unpaid.length) + waitingForCustomer.length;
+  const trialAttention = !internalMode && trialService && trialService.status !== "ACTIVE" && unpaid.length === 0;
+  const actionCount = pendingActions + (trialAttention ? 1 : 0);
+  const healthError = deploymentsState.error || (internalMode ? null : invoicesState.error) || ticketsState.error;
   const healthLoading =
     (deploymentsState.loading && deploymentsState.data === undefined) ||
+    (!internalMode && invoicesState.loading && invoicesState.data === undefined) ||
     (ticketsState.loading && ticketsState.data === undefined);
   const initialLoading =
     servicesState.loading &&
@@ -127,10 +158,13 @@ export default function Dashboard() {
       to: "/clientarea/deployments?status=failed",
       tone: "red",
     },
+    ...(!internalMode ? [{
       label: t("panel.unpaidInvoices"),
       value: invoicesState.data ? unpaid.length : "—",
       icon: CreditCard,
       to: "/clientarea/invoices?status=unpaid",
+      tone: "amber" as MetricTone,
+    }] : []),
     {
       label: t("panel.openTickets"),
       value: ticketsState.data ? openTickets.length : "—",
@@ -151,6 +185,7 @@ export default function Dashboard() {
   ];
 
   return (
+    <div className="client-overview space-y-8">
       <PageHeader
         title={t("panel.welcome", { name: firstName })}
         description={t("panel.welcomeLead")}
@@ -164,6 +199,7 @@ export default function Dashboard() {
                   invoicesState.reload(),
                   ticketsState.reload(),
                 ]);
+                refreshCommitFreshness();
               }}
               lastLoadedAt={Math.max(
                 servicesState.lastLoadedAt ?? 0,
@@ -173,25 +209,47 @@ export default function Dashboard() {
               ) || null}
             />
             <Link
+                to="/clientarea/order"
+                className={`nv-btn ${!internalMode && servicesState.data?.length === 0 ? "nv-btn-ghost" : "nv-btn-primary"}`}
+              >
+                {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("panel.newService")}
+                <ArrowRight size={15} />
+              </Link>
           </div>
         }
       />
 
+      <SecurityNotices />
+
+      {!internalMode && servicesState.data?.length === 0 && <Card className="free-plan-callout flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="permanent-free-notice">
+      </Card>}
+
 
       <Card
         data-tour="health"
+        data-testid="dashboard-priority"
         className={`p-5 ${
           healthLoading
+            ? ""
+            : healthError || actionCount > 0
+            ? "panel-alert-amber"
+            : ""
         }`}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <span
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border ${
                 healthLoading
+                  ? "border-panel-border text-fg-muted"
+                  : healthError || actionCount > 0
+                  ? "border-warning/40 text-warning"
+                  : "border-panel-border text-accent"
               }`}
             >
               {healthLoading ? (
                 <Clock size={20} />
+              ) : healthError || actionCount > 0 ? (
                 <AlertTriangle size={20} />
               ) : (
                 <CheckCircle2 size={20} />
@@ -201,6 +259,7 @@ export default function Dashboard() {
               <h2 className="text-sm font-semibold text-fg">
                 {healthLoading
                   ? t("common.loading")
+                  : healthError
                   ? t("panel.healthUnavailable")
                   : actionCount > 0
                     ? t("panel.attentionNeeded")
@@ -209,6 +268,7 @@ export default function Dashboard() {
               <p className="mt-1 text-xs leading-relaxed text-panel-muted">
                 {healthLoading
                   ? t("panel.healthLoadingLead")
+                  : healthError
                   ? t("panel.healthUnavailableLead")
                   : actionCount > 0
                     ? t("panel.healthNeedsAttention", { count: actionCount })
@@ -216,43 +276,85 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
+          {!healthLoading && pendingActions > 0 && (
             <button
               type="button"
               onClick={() => setActionsOpen((value) => !value)}
               aria-expanded={actionsOpen}
               aria-controls="dashboard-attention-items"
+              className="panel-btn-amber shrink-0"
             >
               {actionsOpen ? t("panel.hideActions") : t("panel.reviewActions")}
             </button>
           )}
         </div>
 
+      {!internalMode && trialService && (
+        <div
+          className={
+            trialService.status === "ACTIVE"
+              ? "dashboard-trial-context flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+              : "dashboard-trial-context flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          }
+        >
+          <div className="flex items-start gap-3">
+            <Clock
+              size={18}
+              className={`mt-0.5 shrink-0 ${trialService.status === "ACTIVE" ? "text-accent" : "text-warning"}`}
+            />
+            <p className="text-sm text-fg">
+              {trialService.status === "ACTIVE"
+                ? t("panel.trialActive", { days: Math.max(0, trialDaysLeft ?? 0) })
+            </p>
+          </div>
+          <Link
+            to="/clientarea/invoices"
+            className={
+              trialService.status === "ACTIVE"
+                ? "nv-btn nv-btn-ghost shrink-0"
+                : "panel-btn-amber shrink-0"
+            }
+          >
+            {t("dp.payNow")}
+          </Link>
+        </div>
+      )}
+
+        {actionsOpen && pendingActions > 0 && (
           <div
             id="dashboard-attention-items"
+            className="mt-4 grid gap-2 border-t border-warning/20 pt-4"
             aria-label={t("panel.attentionList")}
           >
             {failed.map((deployment) => (
               <Link
                 key={`deployment-${deployment.id}`}
                 to={`/clientarea/deployments/${deployment.id}`}
+                className="flex items-center gap-3 rounded-xl border border-danger/20 bg-danger/[0.06] px-4 py-3 transition-colors hover:bg-danger/[0.11]"
               >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-danger" />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">
                   {t("panel.failedAction", { name: deployment.name })}
                 </span>
+                <span className="shrink-0 text-xs font-medium text-danger">
                   {t("panel.openAction")} →
                 </span>
               </Link>
             ))}
+            {!internalMode && unpaid.map((invoice) => (
               <Link
                 key={`invoice-${invoice.id}`}
                 to={`/clientarea/invoices/${invoice.id}/pay`}
+                className="flex items-center gap-3 rounded-xl border border-warning/20 bg-warning/[0.06] px-4 py-3 transition-colors hover:bg-warning/[0.11]"
               >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-warning" />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">
                   {t("panel.invoiceAction", {
                     number: invoice.number,
                     amount: formatPrice(Number(invoice.total), lang, invoice.currency),
                   })}
                 </span>
+                <span className="shrink-0 text-xs font-medium text-warning">
                   {t("panel.payAction")} →
                 </span>
               </Link>
@@ -261,10 +363,13 @@ export default function Dashboard() {
               <Link
                 key={`ticket-${ticket.id}`}
                 to={`/clientarea/support/${ticket.id}`}
+                className="flex items-center gap-3 rounded-xl border border-blue/20 bg-blue/[0.06] px-4 py-3 transition-colors hover:bg-blue/[0.11]"
               >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-blue" />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">
                   {t("panel.ticketAction", { subject: ticket.subject })}
                 </span>
+                <span className="shrink-0 text-xs font-medium text-blue">
                   {t("panel.replyAction")} →
                 </span>
               </Link>
@@ -274,8 +379,14 @@ export default function Dashboard() {
       </Card>
 
       {initialLoading ? (
+        <DashboardSkeleton />
       ) : (
+              <div className="overview-metrics">
               </div>
+
+              )}
+
+
 
               <section data-tour="services">
                 <div className="flex items-center justify-between">
@@ -296,16 +407,20 @@ export default function Dashboard() {
                 </div>
 
                 {servicesState.error ? (
+                  <Card className="mt-4 p-8 text-center text-sm text-danger">
                     {t(servicesState.error.key, servicesState.error.vars)}
                   </Card>
                 ) : services.length === 0 ? (
                   <div className="mt-4">
                     <EmptyState
                       icon={<Server size={26} />}
+                      title={internalMode ? pick({ tr: "Henüz projeniz yok", en: "You have no projects yet", de: "Sie haben noch keine Projekte", fr: "Vous n’avez pas encore de projets", zh: "您还没有项目" }) : t("svc.empty")}
+                      description={internalMode ? pick({ tr: "Kaynak seçerek ilk projenizi oluşturun.", en: "Choose resources to create your first project.", de: "Wählen Sie Ressourcen für Ihr erstes Projekt.", fr: "Choisissez les ressources de votre premier projet.", zh: "选择资源以创建第一个项目。" }) : t("svc.emptyLead")}
                       action={
                         <Link
                           to="/clientarea/order"
                         >
+                          {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("sv.orderTitle")}
                         </Link>
                       }
                     />
@@ -334,6 +449,10 @@ export default function Dashboard() {
                             </div>
 
                             {deploymentsState.loading && deploymentsState.data === undefined ? (
+                              <div role="status" aria-label={t("common.loading")} className="space-y-2 py-2">
+                                <span className="block h-3 w-2/3 rounded bg-elev motion-safe:animate-pulse" />
+                                <span className="block h-3 w-1/2 rounded bg-elev motion-safe:animate-pulse" />
+                              </div>
                             ) : linkedDeployments.length === 0 ? (
                                 {t("panel.noLinkedDeployments")}
                               </p>
@@ -342,6 +461,9 @@ export default function Dashboard() {
                                     key={deployment.id}
                                   >
                                         {deployment.name}
+                                      </Link>
+                                      <CommitFreshnessBadge deployment={deployment} />
+                                        {deployment.exposure === "PRIVATE" ? t("network.private") : deployment.domain?.replace(/^https?:\/\//, "") ?? deployment.branch}
                                       </span>
                                     </span>
                                 ))}
@@ -355,6 +477,7 @@ export default function Dashboard() {
               </section>
 
               {deploymentsState.error && (
+                <Card className="p-8 text-center text-sm text-danger">
                   {t(deploymentsState.error.key, deploymentsState.error.vars)}
                 </Card>
               )}
@@ -381,8 +504,10 @@ export default function Dashboard() {
                         to={`/clientarea/deployments/${deployment.id}`}
                         className="flex items-center gap-3 border-t border-panel-border py-3 first:border-t-0 first:pt-0"
                       >
+                        <span className="min-w-0 flex-1 truncate text-sm text-fg hover:text-accent">
                           {deployment.name}
                         </span>
+                        <DeployStatus status={deployment.status} lastError={deployment.last_error} />
                       </Link>
                     ))}
                   </Card>

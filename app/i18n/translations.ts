@@ -1,6 +1,7 @@
 import type { Language } from "./config";
 import { panelEn, panelTr, panelZh, panelDe, panelFr } from "./translations-panel";
 import { manageEn, manageTr, manageZh, manageDe, manageFr } from "./translations-manage";
+import { wizardEn, wizardTr, wizardZh, wizardDe, wizardFr } from "./translations-wizard";
 
 /**
  * Arayüz metinleri. Anahtarlar `bolum.alan` biçiminde.
@@ -8,6 +9,7 @@ import { manageEn, manageTr, manageZh, manageDe, manageFr } from "./translations
  */
 import { tr } from "./base-tr";
 
+const trAll = { ...tr, ...panelTr, ...manageTr, ...wizardTr };
 
 export type TranslationKey = keyof typeof trAll;
 export type Dictionary = Record<TranslationKey, string>;
@@ -15,6 +17,7 @@ export type Dictionary = Record<TranslationKey, string>;
 const en: Dictionary = {
   ...panelEn,
   ...manageEn,
+  ...wizardEn,
   "nav.plans": "Plans",
   "nav.features": "Features",
   "nav.comparison": "Compare",
@@ -121,7 +124,9 @@ const en: Dictionary = {
   "footer.colPlatform": "Platform",
   "footer.docker": "Managed Docker",
   "footer.colResources": "Resources",
+  "footer.dockerHosting": "Docker hosting",
   "footer.vercelAlternative": "Vercel alternative",
+  "footer.composeCheck": "Compose compatibility check",
   "footer.colServers": "Servers",
   "footer.colCompany": "Company",
   "footer.colSupport": "Support",
@@ -146,6 +151,9 @@ const en: Dictionary = {
 
   "auth.backHome": "Home",
   "auth.quote":
+    "I would search for the right setting in cPanel, hardcode environment variables and deal with server-specific issues. With DeployVera, I commit and push; it takes care of the rest.",
+  "auth.quoteLead": "Deploying a project used to take me hours:",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — IoT Software Development Team Lead",
   "auth.proof1": "Refund requests within the first 30 days",
   "auth.proof2": "Automatic project detection and setup",
   "auth.proof3": "Traceable deployments and tracked support tickets",
@@ -177,6 +185,7 @@ const en: Dictionary = {
   "auth.fullNamePlaceholder": "Jane Doe",
   "auth.fullNameError": "Enter your first and last name.",
   "auth.passwordPlaceholder": "At least 8 characters",
+  "auth.legalVersionChanged": "Agreements have changed. Refresh the page and confirm again.",
   "auth.termsError": "Please accept the agreements to continue.",
   "auth.termsSentence": "I have read and accept the {docs}.",
   "auth.marketingConsent":
@@ -209,6 +218,7 @@ const en: Dictionary = {
   "legal.disclaimer":
     "Business formation and tax registration are in progress. Tax, MERSIS and registered e-mail details will be updated when registration is complete.",
   "legal.turkishNotice":
+    "This is a translation of the Turkish original. The Turkish version remains the binding original.",
 
   "panel.general": "General",
   "panel.account": "Account",
@@ -250,6 +260,7 @@ const en: Dictionary = {
 const de: Dictionary = {
   ...panelDe,
   ...manageDe,
+  ...wizardDe,
   "nav.plans": "Tarife",
   "nav.features": "Merkmale",
   "nav.comparison": "Vergleich",
@@ -355,7 +366,9 @@ const de: Dictionary = {
   "footer.colPlatform": "Plattform",
   "footer.docker": "Verwalteter Docker",
   "footer.colResources": "Ressourcen",
+  "footer.dockerHosting": "Docker-Hosting",
   "footer.vercelAlternative": "Alternative zu Vercel",
+  "footer.composeCheck": "Compose-Kompatibilitätsprüfung",
   "footer.colServers": "Server",
   "footer.colCompany": "Unternehmen",
   "footer.colSupport": "Support",
@@ -379,6 +392,9 @@ const de: Dictionary = {
 
   "auth.backHome": "Startseite",
   "auth.quote":
+    "Ich suchte in cPanel nach der richtigen Einstellung, hinterlegte Umgebungsvariablen fest im Code und kämpfte mit serverspezifischen Problemen. Mit DeployVera committe und pushe ich – den Rest erledigt die Plattform.",
+  "auth.quoteLead": "Früher dauerte es Stunden, ein Projekt live zu schalten:",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — Teamleiterin IoT-Softwareentwicklung",
   "auth.proof1": "Erstattungsanträge innerhalb der ersten 30 Tage",
   "auth.proof2": "Automatische Projekterkennung und -einrichtung",
   "auth.proof3": "Rückverfolgbare Bereitstellungen und verfolgte Support-Tickets",
@@ -410,6 +426,7 @@ const de: Dictionary = {
   "auth.fullNamePlaceholder": "Jane Doe",
   "auth.fullNameError": "Geben Sie Ihren Vor- und Nachnamen ein.",
   "auth.passwordPlaceholder": "Mindestens 8 Zeichen",
+  "auth.legalVersionChanged": "Die Vereinbarungen wurden aktualisiert. Laden Sie die Seite neu und bestätigen Sie erneut.",
   "auth.termsError": "Bitte akzeptieren Sie die Vereinbarungen, um fortzufahren.",
   "auth.termsSentence": "Ich habe gelesen und akzeptiere die {docs}.",
   "auth.marketingConsent":
@@ -442,6 +459,7 @@ const de: Dictionary = {
   "legal.disclaimer":
     "Unternehmensgründung und Steuerregistrierung sind im Gange. Steuern, MERSIS und registrierte E-Mail-Daten werden aktualisiert, wenn die Registrierung abgeschlossen ist.",
   "legal.turkishNotice":
+    "Dies ist eine Übersetzung des türkischen Originals. Die türkische Fassung bleibt das verbindliche Original.",
 
   "panel.general": "Allgemeines",
   "panel.account": "Konto",
@@ -483,6 +501,7 @@ const de: Dictionary = {
 const fr: Dictionary = {
   ...panelFr,
   ...manageFr,
+  ...wizardFr,
   "nav.plans": "Offres",
   "nav.features": "Caractéristiques",
   "nav.comparison": "Comparer",
@@ -587,7 +606,9 @@ const fr: Dictionary = {
   "footer.colPlatform": "Plateforme",
   "footer.docker": "Docker géré",
   "footer.colResources": "Ressources",
+  "footer.dockerHosting": "Hébergement Docker",
   "footer.vercelAlternative": "Alternative à Vercel",
+  "footer.composeCheck": "Contrôle de compatibilité Compose",
   "footer.colServers": "Serveurs",
   "footer.colCompany": "Société",
   "footer.colSupport": "Assistance",
@@ -611,6 +632,9 @@ const fr: Dictionary = {
 
   "auth.backHome": "Accueil",
   "auth.quote":
+    "je cherchais le bon réglage dans cPanel, j’intégrais les variables d’environnement au code et je devais résoudre des problèmes propres au serveur. Avec DeployVera, je fais un commit et un push ; la plateforme s’occupe du reste.",
+  "auth.quoteLead": "Auparavant, la mise en ligne d’un projet me prenait des heures :",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — Responsable de l’équipe de développement logiciel IoT",
   "auth.proof1": "Demandes de remboursement dans les 30 premiers jours",
   "auth.proof2": "Détection et configuration automatiques du projet",
   "auth.proof3": "Déploiement traçable et suivi des tickets d ' appui",
@@ -642,6 +666,7 @@ const fr: Dictionary = {
   "auth.fullNamePlaceholder": "Jane Doe",
   "auth.fullNameError": "Entrez votre prénom et votre nom de famille.",
   "auth.passwordPlaceholder": "Au moins 8 caractères",
+  "auth.legalVersionChanged": "Les accords ont été mis à jour. Actualisez la page et confirmez à nouveau.",
   "auth.termsError": "Veuillez accepter les accords pour continuer.",
   "auth.termsSentence": "J'ai lu et j'accepte les {docs}.",
   "auth.marketingConsent":
@@ -668,11 +693,13 @@ const fr: Dictionary = {
     "Chaque accord et politique qui s'applique lorsque vous utilisez nos services. Si vous avez une question sur une clause, écrivez à notre équipe de support.",
   "legal.read": "Lire le document",
   "legal.allDocuments": "Tous les documents",
+  "legal.documents": "Documents",
   "legal.updated": "Dernière mise à jour:",
   "legal.contact": "Contact",
   "legal.disclaimer":
     "La formation des entreprises et l'enregistrement fiscal sont en cours. Les données fiscales, MERSIS et e-mails enregistrés seront mises à jour une fois l'enregistrement terminé.",
   "legal.turkishNotice":
+    "Ce document est une traduction de l’original turc. La version turque demeure l’original faisant foi.",
 
   "panel.general": "Généralités",
   "panel.account": "Compte",
@@ -715,6 +742,7 @@ const fr: Dictionary = {
 const zh: Dictionary = {
   ...panelZh,
   ...manageZh,
+  ...wizardZh,
   "nav.plans": "套餐",
   "nav.features": "功能",
   "nav.comparison": "对比",
@@ -819,7 +847,9 @@ const zh: Dictionary = {
   "footer.colPlatform": "平台",
   "footer.docker": "托管 Docker",
   "footer.colResources": "资源",
+  "footer.dockerHosting": "Docker 托管",
   "footer.vercelAlternative": "Vercel 替代方案",
+  "footer.composeCheck": "Compose 兼容性检查",
   "footer.colServers": "服务器",
   "footer.colCompany": "公司",
   "footer.colSupport": "支持",
@@ -843,6 +873,9 @@ const zh: Dictionary = {
   "footer.rights": "© 2026 DeployVera — 保留所有权利",
 
   "auth.backHome": "首页",
+  "auth.quote": "我得在 cPanel 中寻找正确设置，把环境变量写进代码，还要处理服务器特有的问题。使用 DeployVera 后，我只需提交并推送代码，其余工作都由它完成。",
+  "auth.quoteLead": "以前，将一个项目部署上线要花费我好几个小时：",
+  "auth.quoteAuthor": "Meltem Tekeli Akdağ — 物联网软件开发团队负责人",
   "auth.proof1": "首次 30 天内可申请退款",
   "auth.proof2": "自动识别项目并完成部署",
   "auth.proof3": "可追踪部署与有记录的支持工单",
@@ -872,6 +905,7 @@ const zh: Dictionary = {
   "auth.fullNamePlaceholder": "张三",
   "auth.fullNameError": "请填写您的姓名。",
   "auth.passwordPlaceholder": "至少 8 个字符",
+  "auth.legalVersionChanged": "协议已更新，请刷新页面后重新确认。",
   "auth.termsError": "请先同意相关协议。",
   "auth.termsSentence": "我已阅读并同意{docs}。",
   "auth.marketingConsent": "我希望接收有关活动、折扣和产品更新的电子邮件，并可随时撤回同意。",
@@ -901,6 +935,7 @@ const zh: Dictionary = {
   "legal.disclaimer":
     "企业设立和税务登记正在进行中。税务、MERSIS 和注册电子邮件信息将在登记完成后更新。",
   "legal.turkishNotice":
+    "本文为土耳其语原文的译文。土耳其语版本仍为具有法律约束力的正式文本。",
 
   "panel.general": "总览",
   "panel.account": "账户",

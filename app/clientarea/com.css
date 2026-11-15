@@ -1,1 +1,7 @@
 /* clientarea ortak stilleri — tema app.css icinde tanimli */
+
+.order-plan-grid > article, .order-plan-grid > div { min-width:0; }
+.audit-timeline { position:relative; }
+.audit-timeline li { position:relative; }
+.audit-timeline li + li:before { content:""; position:absolute;left:29px;top:-14px;height:28px;width:1px;background:var(--color-panel-border);pointer-events:none; }
+.audit-detail-dialog { width:min(620px, calc(100% - 32px)); }

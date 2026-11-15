@@ -1,6 +1,16 @@
 
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
+  route("robots.txt", "publication/robots.ts"),
+  route("sitemap.xml", "publication/sitemap.ts"),
+  route("llms.txt", "publication/llms.ts"),
+  route("llms-full.txt", "docs/llms-full.ts"),
+  route("docs/llms.txt", "docs/llms.ts"),
+  route("docs/platform.json", "docs/capabilities.ts"),
+  route("docs/:language/:slug.md", "docs/markdown.ts"),
+  route("docs/*", "docs/documentation.tsx"),
+  // Dahili kurulumlarda giriş ekranına gider; genel DeployVera kurulumunda
+  // aynı bileşen public landing'i render etmeye devam eder.
   // İndekslenebilir, dile sabitlenmiş ana sayfalar. Düz `/` x-default'tur.
   route("tr", "landing/landing-tr.tsx"),
   route("en", "landing/landing-en.tsx"),
@@ -14,15 +24,20 @@
   route("contact", "company/contact.tsx"),
   route("blog", "company/blog.tsx"),
   route("vercel-alternative", "company/vercel-alternative.tsx"),
+  route("de/vercel-alternative", "company/vercel-alternative-de.tsx"),
+  route("fr/vercel-alternative", "company/vercel-alternative-fr.tsx"),
   route("help", "company/help.tsx"),
   route("status", "company/status.tsx"),
   route("security", "company/security.tsx"),
+  route("tools/compose-check", "tools/compose-check.tsx"),
 
   // Kimlik doğrulama
   route("login", "auth/login.tsx"),
   route("register", "auth/signup.tsx"),
   route("verify-otp", "auth/verify-otp.tsx"),
   route("forgot-password", "auth/forgot-password.tsx"),
+  route("unsubscribe", "marketing/unsubscribe.tsx"),
+  route("newsletter/confirm", "marketing/newsletter-confirm.tsx"),
   route("reset-password", "auth/reset-password.tsx"),
 
   // Oturum gerektirmeyen ürün vitrinleri. Fiyat ve limitler canlı API'den.
@@ -49,6 +64,7 @@
     route("deployments/:id", "clientarea/deployments/deployment-detail.tsx"),
 
     route("domains", "clientarea/domains/domains.tsx"),
+    route("domains/connect", "clientarea/domains/domain-connect.tsx"),
     route("domains/register", "clientarea/domains/domain-register.tsx"),
 
     route("invoices", "clientarea/invoices/invoices.tsx"),
@@ -60,6 +76,7 @@
     route("support", "clientarea/support/support.tsx"),
     route("support/:id", "clientarea/support/ticket-detail.tsx"),
     route("settings", "clientarea/settings/settings.tsx"),
+    route("settings/git-connections", "clientarea/settings/git-connections.tsx"),
     route("profile", "clientarea/profile/profile.tsx"),
   ]),
 ] satisfies RouteConfig;

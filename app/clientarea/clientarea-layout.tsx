@@ -1,3 +1,4 @@
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigation } from "react-router";
 import {
   Compass,
   CreditCard,
@@ -25,6 +26,10 @@ import { LogoMark, LogoWordmark } from "../components/logo";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
+import { DeploymentQueue } from "./deployments/deployment-queue";
+import { internalMode } from "../lib/internal-mode";
+import { isInternalBlockedPath } from "../lib/internal-access";
+
 
 const NAV_SECTIONS: Array<{
   title: TranslationKey;
@@ -48,7 +53,12 @@ const NAV_SECTIONS: Array<{
   },
 ];
 
+  ...section,
+})).filter((section) => section.items.length > 0);
+
+  const { t, pick } = usePreferences();
   const { user, logout } = useAuth();
+  const adminUnlock = useAdminUnlock();
 
   // API ad ve soyadı ayrı tutuyor; ikisi de boşsa e-postanın baş harfi kalsın.
   const displayName =
@@ -58,7 +68,9 @@ const NAV_SECTIONS: Array<{
     (user?.email?.[0] ?? "?").toUpperCase();
 
   return (
+      </a>
 
+        {(internalMode ? INTERNAL_NAV_SECTIONS : NAV_SECTIONS).map((section) => (
               {section.items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -79,8 +91,25 @@ const NAV_SECTIONS: Array<{
       </nav>
 
         </div>
-          </span>
-          >
+        {user?.role === "admin" && (() => {
+          // Kilit kapalıyken pencere açılır (yönetim paneline gitmeden); açıkken
+          // doğrudan yönetim paneline bağlantı ve kalan süre görünür. Internal
+          // kipinde kilit yoktur, bağlantı her zaman çalışır.
+          if (!internalMode && unlockRemaining === 0 && adminUnlock?.canUnlock && !adminUnlock.unlocked) {
+            return (
+              <button
+                type="button"
+                data-admin-box="locked"
+                onClick={() => { void adminUnlock.requestUnlock().then((ok) => { if (ok) onNavigate?.(); }); }}
+              >
+              </button>
+            );
+          }
+          return (
+            <Link to="/tiramisu" data-admin-box="open" onClick={onNavigate} className={adminBoxClass}>
+            </Link>
+          );
+        })()}
       </div>
     </div>
   );
@@ -91,25 +120,64 @@ const NAV_SECTIONS: Array<{
  * buraya gelindiğinde geçerli bir oturum var demektir.
  */
 function ClientAreaChrome() {
+  const { t, pick } = usePreferences();
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const location = useLocation();
+  const deploymentDetail = /^\/clientarea\/deployments\/[^/]+\/?$/.test(location.pathname) && !location.pathname.endsWith("/new");
+  const showQueueRail = !deploymentDetail && !/^\/clientarea\/?$/.test(location.pathname);
+
+  const navigation = useNavigation();
 
   // Sayfa değişince mobil menüyü kapat.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const { body, documentElement } = document;
+    const pathname = window.location.pathname;
+    const scrollY = window.scrollY;
+    const previousBody = { position: body.style.position, top: body.style.top, width: body.style.width };
+    const previousOverflow = documentElement.style.overflow;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    documentElement.style.overflow = "hidden";
+    desktop.addEventListener("change", closeOnDesktop);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("keydown", closeOnEscape);
+      Object.assign(body.style, previousBody);
+      documentElement.style.overflow = previousOverflow;
+      if (window.location.pathname === pathname) window.scrollTo({ top: scrollY, behavior: "instant" });
+    };
+  }, [menuOpen]);
+
+  if (internalMode && isInternalBlockedPath(location.pathname)) {
+    return <Navigate to="/clientarea" replace />;
+  }
+
   return (
       {/* Masaüstü kenar çubuğu */}
       </aside>
 
           <LogoWordmark className="text-lg" />
+        </a>
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
           aria-expanded={menuOpen}
+          aria-controls={menuOpen ? "clientarea-mobile-menu" : undefined}
         >
         </button>
       </header>
@@ -120,6 +188,12 @@ function ClientAreaChrome() {
         </>
       )}
 
+            {showQueueRail && (
+                <DeploymentQueue />
+              </div>
+            )}
+            </div>
+          </div>
         </div>
       </main>
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
@@ -131,6 +205,8 @@ function ClientAreaChrome() {
 export default function ClientAreaLayout() {
   return (
     <RequireSession>
+      <AdminUnlockProvider>
+      </AdminUnlockProvider>
     </RequireSession>
   );
 }

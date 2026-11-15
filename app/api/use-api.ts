@@ -25,10 +25,29 @@ type State<T> = {
 export function useApi<T>(
   fetcher: () => Promise<T>,
   deps: React.DependencyList = [],
+  options: {
+    showUnauthorizedError?: boolean;
+    /**
+     * Sunucuda (loader) önceden yüklenmiş veri. İlk render'da kartlar bununla
+     * çizilir (SSR HTML + sıçramasız hydration); yükleme yine de çalışır ve
+     * güncel veriyle değiştirir. Yalnızca ilk render'da okunur.
+     */
+    initialData?: T | null;
+    /** true ise yenileme hata verince eldeki (örn. sunucudan gelen) veri ekrandan silinmez. */
+    keepDataOnError?: boolean;
+  } = {},
+): State<T> & { reload: () => Promise<void>; refresh: () => Promise<void>; setData: (value: T) => void } {
+  const showUnauthorizedError = options.showUnauthorizedError ?? false;
+  const keepDataOnError = options.keepDataOnError ?? false;
+  const [state, setState] = useState<State<T>>(() => ({
+    data: options.initialData ?? undefined,
+    loading: options.initialData == null,
     error: null,
     lastLoadedAt: null,
+  }));
 
   const alive = useRef(true);
+  const requestVersion = useRef(0);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -39,8 +58,10 @@ export function useApi<T>(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(fetcher, deps);
 
+    const version = ++requestVersion.current;
     try {
       const data = await run();
+      if (alive.current && version === requestVersion.current) {
         setState({ data, loading: false, error: null, lastLoadedAt: Date.now() });
       }
     } catch (caught) {
@@ -48,8 +69,17 @@ export function useApi<T>(
       // ekrana hata basmak gereksiz gürültü olurdu.
       const sessionLost =
         caught instanceof HostingApiError && (caught.httpStatus === 401 || caught.code === "NO_SESSION");
+      if (alive.current && version === requestVersion.current) {
+          ? { ...current, loading: false, error: null }
+          : {
+            data: undefined,
+            loading: false,
+            error: sessionLost && !showUnauthorizedError ? null : apiMessage(caught),
+            lastLoadedAt: null,
+          });
       }
     }
+  }, [run, showUnauthorizedError, keepDataOnError]);
 
   useEffect(() => {
   }, [load]);
@@ -57,12 +87,18 @@ export function useApi<T>(
   // Yoklama sonucu da "güncellendi" sayılmalı: kullanıcı verinin ne kadar
   // taze olduğunu görebilsin, elle mi otomatik mi geldiği fark etmesin.
   const setData = useCallback((value: T) => {
+    // Bekleyen yükleme sonucu bu andan itibaren atılır; yükleme göstergesi
+    // da kapatılmazsa hiçbir yükleme onu kapatmadan kalır.
+    requestVersion.current += 1;
+    setState((current) => ({ ...current, data: value, loading: false, lastLoadedAt: Date.now() }));
   }, []);
 
   const reload = useCallback(async () => {
     clearReadCache();
   }, [load]);
 
+
+  return { ...state, reload, refresh, setData };
 }
 
 /**

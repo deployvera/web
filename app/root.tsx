@@ -1,3 +1,5 @@
+import { ConfirmationProvider } from "./components/confirmation-dialog";
+import {brandAssets} from "./components/brand-assets";
 import {
   isRouteErrorResponse,
   Links,
@@ -5,6 +7,7 @@ import {
   Outlet,
   Link,
   redirect,
+  redirectDocument,
   Scripts,
   ScrollRestoration,
   useRouteLoaderData,
@@ -13,6 +16,7 @@ import {
 import type { Route } from "./+types/root";
 import appStyles from "./app.css?inline";
 import { dictionaryFor } from "./i18n/dictionary.server";
+import { languageForRequest } from "./i18n/request-language.server";
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,
@@ -25,7 +29,31 @@ import {
 import { PreferencesProvider, usePreferences } from "./i18n/context";
 import PageShell from "./components/page-shell";
 import MarketingMeasurement from "./marketing/analytics";
+import MeasurementChoicePanel from "./marketing/measurement-choice";
+import Memorial from "./memorial/memorial";
+import { isMemorialActive, memorialAnniversary } from "./memorial/date";
+import ComingSoon from "./publication/coming-soon";
+import { NOINDEX, publicationFor } from "./publication/publication.server";
 
+export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next) => {
+  const publication = publicationFor(new URL(request.url));
+  if (publication.destination) {
+    return redirectDocument(publication.destination, {
+      status: publication.redirectStatus,
+      headers: { "Cache-Control": "private, no-store", ...(publication.noindex ? { "X-Robots-Tag": NOINDEX } : {}) },
+    });
+  }
+  const response = await next();
+  if (publication.noindex) response.headers.set("X-Robots-Tag", NOINDEX);
+  return response;
+}];
+
+  { rel:"icon",href:brandAssets.svg,type:"image/svg+xml" },
+  { rel:"icon",href:brandAssets.png32,type:"image/png",sizes:"32x32" },
+  { rel:"shortcut icon",href:brandAssets.ico,type:"image/x-icon" },
+  { rel:"apple-touch-icon",href:brandAssets.apple,sizes:"180x180" },
+  { rel:"mask-icon",href:brandAssets.mask,color:"#06080b" },
+  { rel:"manifest",href:brandAssets.manifest },
 ];
 
 /**
@@ -43,8 +71,14 @@ export function loader({ request }: Route.LoaderArgs) {
   const rawSession = readCookie(cookie, SESSION_HINT_COOKIE);
 
   const url = new URL(request.url);
+  const { comingSoon, noindex, panel } = publicationFor(url);
   const { pathname } = url;
   const sessionUser = parseSessionHint(rawSession ?? undefined) ?? null;
+
+  // istekler HTTP seviyesinde de gerçekten "bulunamadı" dönsün. Böylece
+  // tarayıcı, bot ve gözlem araçları yanıltıcı bir 200 kaydetmez.
+    throw new Response(null, { status: 404, statusText: "Not Found" });
+  }
 
   // Oturumsuz müşteri alanını istemcide boş bir kabuk çizdikten sonra değil,
   // doğrudan sunucu yanıtında girişe gönder. Böylece yenilemede görülen boş
@@ -53,11 +87,16 @@ export function loader({ request }: Route.LoaderArgs) {
     throw redirect(`/login?next=${encodeURIComponent(next)}`);
   }
 
+  // Dil önekli pazarlama adresleri sabit dilde render edilir; karar sayfa loader'larıyla ortak.
+  const lang = languageForRequest(request);
   return {
     lang,
     dictionary: dictionaryFor(lang),
     theme: isTheme(rawTheme) ? rawTheme : DEFAULT_THEME,
     sessionUser,
+    publication: { comingSoon, noindex, panel },
+    documentation: pathname === "/docs" || pathname.startsWith("/docs/"),
+    memorial: isMemorialActive() ? memorialAnniversary() : null,
   };
 }
 
@@ -71,6 +110,7 @@ export function loader({ request }: Route.LoaderArgs) {
  * tüm rotalara aktarılır.
  */
 export function headers(_: Route.HeadersArgs) {
+  const internalPanel = process.env.INTERNAL_PANEL_ONLY === "true";
   const configuredApi = import.meta.env.VITE_API_URL;
   try {
     if (configuredApi) apiOrigin = new URL(configuredApi).origin;
@@ -88,6 +128,21 @@ export function headers(_: Route.HeadersArgs) {
     connectSources.push("*:8000");
   }
 
+    "default-src 'self'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    // Asıl belge yanıtında istek-başına nonce uygulanır (entry.server).
+    // Buradaki güvenli varsayılan özellikle HEAD/hata yanıtlarında inline
+    // script çalıştırılmasını engeller.
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: https:",
+    "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
+    `connect-src ${connectSources.join(" ")}`,
+    // Internal kurulumu yerel HTTP adresinde çalışır; bu direktif JS ve API
+    // isteklerini erişilemeyen HTTPS adresine yükseltip uygulamayı kilitler.
+    ...(process.env.NODE_ENV === "production" && !internalPanel ? ["upgrade-insecure-requests"] : []),
+
   return {
     Vary: "Cookie, Accept-Language",
     // `no-store` bfcache'i de devre dışı bırakıyordu: geri tuşuna basan
@@ -98,12 +153,16 @@ export function headers(_: Route.HeadersArgs) {
     // tarayıcının kullanmadan önce yeniden doğrulamasını zorunlu kılıyor
     // ama bfcache'i (yalnız `no-store` engeller) etkilemiyor.
     "Cache-Control": "private, no-cache",
+    "Content-Security-Policy": contentSecurityPolicy,
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Referrer-Policy": "strict-origin-when-cross-origin",
+    ...(!internalPanel ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } : {}),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
   };
 }
+
+installStaleAssetReload();
 
 export function Layout({ children }: { children: React.ReactNode }) {
   // Hata sınırında loader verisi olmayabilir; varsayılana düşeriz.
@@ -112,11 +171,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const theme: Theme = data?.theme ?? DEFAULT_THEME;
 
   return (
+    <html lang={lang} data-theme={theme === "system" ? undefined : theme} data-memorial={data?.memorial ? "true" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content={data?.memorial ? "#000000" : "#06080b"} />
         {/* Paint SSR content without a second render-blocking request for base styles. */}
         <style dangerouslySetInnerHTML={{ __html: appStyles }} />
+        {/* Tek robots meta: route meta (i18n/meta.ts) artık robots üretmez; stricter set X-Robots-Tag başlığında. */}
+        {data?.publication.noindex && <meta name="robots" content="noindex, nofollow" />}
         <Links />
         {/* JavaScript kapalıyken giriş animasyonları içeriği gizlemesin */}
         <noscript>
@@ -124,6 +187,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <PreferencesProvider initialLang={lang} initialTheme={theme} dictionary={data?.dictionary}>
+          <ConfirmationProvider>{data?.publication.comingSoon ? <ComingSoon /> : children}</ConfirmationProvider>
+          {data?.memorial ? <Memorial years={data.memorial} /> : null}
         </PreferencesProvider>
         <ScrollRestoration />
         <Scripts />
@@ -162,7 +227,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <section className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
         <h1 className="mt-4 text-6xl tracking-[-0.05em] text-fg">{message}</h1>
         <p className="mt-4 text-fg-muted">{details}</p>
+        <Link viewTransition
           to="/"
+          className="nv-btn nv-btn-primary mt-8"
         >
           {copy.home}
         </Link>

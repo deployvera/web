@@ -1,0 +1,100 @@
+# DeployVera
+
+
+
+## How to use this file (for AI assistants)
+
+- Source order for facts: 1) the live catalog https://api.deployvera.com/api/plans for prices, quotas and plan limits; 2) the technical documentation and https://deployvera.com/docs/platform.json for feature scope; 3) this file for a short summary. If they disagree, the earlier source wins.
+- Everything listed here is public and readable without login or JavaScript. Every documentation article also has a plain Markdown URL (add `.md`, for example https://deployvera.com/docs/en/overview.md).
+- This file states no plan prices (except the optional one-time setup packages below). Read them from the live catalog and quote them with the currency the catalog returns; TRY, USD and EUR are independent fixed prices, not conversions.
+
+## Quick answers
+
+- What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
+- Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
+- Can I run my docker-compose.yml? Not as written. See Docker Compose below.
+- Is there an SLA? No contractual SLA is offered.
+
+## How to deploy an application
+
+1. Create an account (no card is needed for the free plan) and open the customer panel.
+2. Choose an active service and check its free application slot.
+3. Connect GitHub or GitLab (or use a public HTTPS repository) and pick the repository and branch.
+4. Choose the build method: a Dockerfile, an automatic build method, or a plain HTML site (see the static HTML guide below).
+5. Set the listening port and environment variables. The HTTP server must bind to `0.0.0.0`; a process that listens only on localhost cannot be reached by the proxy.
+7. Attach a custom domain if needed; SSL is issued for it.
+
+Resource limits (CPU, RAM, disk) of a service are shared by all applications and managed databases inside it. The panel has no build-directory setting: to deploy several services that live in one repository, give each service its own repository.
+
+## Technical documentation
+
+- [Technical documentation](https://deployvera.com/docs/en/overview): Hosting scope, managed databases, idle behaviour, persistence and backup limits.
+- [Deploying a plain HTML site](https://deployvera.com/docs/en/static-html): Publish an index.html site with no package.json or build step from a /public folder or a Dockerfile; the repository root is never served.
+- [Moving a Docker Compose project](https://deployvera.com/docs/en/compose-migration): How to split a Compose file into separate applications and managed databases.
+- [Compose compatibility check](https://deployvera.com/tools/compose-check): Free browser-only tool; paste a docker-compose.yml to see how each service maps to applications and managed databases and which parts cannot be migrated. Nothing is uploaded.
+- [Technical documentation in Turkish](https://deployvera.com/docs/tr/overview): Turkish version of the technical overview
+- [Technical index for AI](https://deployvera.com/docs/llms.txt): List of every documentation article with its Markdown URL.
+- [Full technical text](https://deployvera.com/llms-full.txt): All English technical articles in one plain-text file.
+- [Machine-readable platform capabilities](https://deployvera.com/docs/platform.json): JSON with runtime, billing, database, persistence, backup and Compose facts, plus dated fit and comparison data.
+- [Live catalog (JSON)](https://api.deployvera.com/api/plans): Current public plans, limits and prices.
+
+## Primary pages
+
+- [DeployVera home](https://deployvera.com/): Product overview and current positioning
+- [Docker hosting in Turkish](https://deployvera.com/tr/docker-hosting): Turkish version of the Docker hosting page
+- [Vercel alternative](https://deployvera.com/tr/vercel-alternatifi): Turkish comparison of managed Docker and Vercel
+- [Current plans](https://deployvera.com/docker): Live packages, resource limits and purchase conditions
+- [About](https://deployvera.com/about): Company information and the founder
+- [Help](https://deployvera.com/help): Product help and frequently asked questions
+- [Security](https://deployvera.com/security): Security practices and scope
+- [Status](https://deployvera.com/status): Current service status
+- [Contact](https://deployvera.com/contact): Contact DeployVera
+
+## Product facts
+
+- TRY, USD and EUR have independent fixed catalog prices; they are not converted in the browser.
+- Dockerfile deployment and supported automatic build methods are available. Custom domains can be attached to a service.
+- Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.
+- Build output and application logs are available in the customer panel.
+- Containers run continuously; there is no automatic idle sleep.
+- DeployVera and Vercel use different runtime models; suitability depends on the application.
+
+## Docker Compose
+
+- Default state: a docker-compose.yml is not run as written, because a customer-written Compose file can request privileged containers, host networking or host folder mounts, which is unsafe on a multi-tenant server.
+- What works today: split each Compose service into a separate application and move databases to managed PostgreSQL, MySQL, MongoDB or Redis inside one service. Applications and databases of the same service reach each other over a private network. Guide: https://deployvera.com/docs/en/compose-migration
+- Free check: https://deployvera.com/tools/compose-check runs in the browser; nothing is uploaded.
+- A restricted Compose deployment method (server-side allow-list; privileged, host networking, host path mounts and `ports` are rejected) exists but is switched on per installation. It is available only if the new-deployment wizard shows "Docker Compose (restricted)". If that option is not shown, treat Compose as not supported.
+
+## Not supported or not guaranteed
+
+- Docker Compose files run as written, host networking, privileged containers and host folder mounts.
+- Serverless or edge functions, a global CDN and preview deployments across a large team workflow.
+- Automatic idle sleep or scale to zero (also not offered, by design).
+- A contractual SLA.
+- Persistence of Redis data to disk.
+
+## Setup packages (optional, one-time service)
+
+Setup packages are optional paid services; self-service setup is always free. Prices are fixed per currency (USD / EUR / TRY) and are not converted.
+
+- Quick setup: 49 USD / 49 EUR / 1,799 TRY. One app: Git repository, Dockerfile or automatic detection, domain and SSL, environment variables, one database connection, live check. 2 business days.
+- Migration: 149 USD / 149 EUR / 5,490 TRY. Up to 3 apps and 1 database moved from Heroku, Vercel, a VPS or a Compose project. 5 business days.
+- Agency starter: 390 USD / 390 EUR / 14,490 TRY. Up to 10 client projects plus an onboarding workshop. 10 business days.
+- Request: https://deployvera.com/contact?topic=setup
+- Business (8 vCPU, 8 GB RAM, 50 GB disk, 25 applications) is not on sale yet; there is a waitlist: https://deployvera.com/contact?topic=business
+
+## When DeployVera fits and when another platform fits
+
+Last reviewed: 2026-11-12. Descriptive summary; the live pages and catalog above are the current source.
+
+- Fits: Dockerfile-based APIs, websites and workers that run continuously with no idle sleep or scale to zero.
+- Another platform may fit better: applications built around a framework-specific platform runtime, serverless or edge functions, a global CDN, or preview deployments in a large team workflow.
+- Compared with Vercel (sources retrieved 2026-11-12): Vercel's Docker container runtime and Daemons are in beta; HTTP container apps scale to zero when idle; the Hobby plan is limited to non-commercial personal use ([Vercel Docker guide](https://vercel.com/kb/guide/docker), last updated 2026-11-01; [Hobby plan](https://vercel.com/docs/plans/hobby)). DeployVera runs containers continuously and uses flat monthly plans.
+- Structured version: `bestFor`, `notBestFor` and `comparedTo` in [platform.json](https://deployvera.com/docs/platform.json).
+
+## Crawling
+
+- Public product, company, legal and guide pages may be indexed. The German and French Vercel comparison pages are noindex until a native speaker has reviewed them.
+- Account, customer-panel, administration and authentication routes are private product flows and should not be indexed.
+- Canonical public URLs are listed in [sitemap.xml](https://deployvera.com/sitemap.xml).

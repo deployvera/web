@@ -1,28 +1,51 @@
+import { confirmAction, promptAction } from "../../components/confirmation-dialog";
+import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
+import { AdminUnlockHint } from "../admin-unlock-context";
+import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
 import { formatPrice } from "../../data/plans";
 import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 
+
+export function meta({ matches }: Route.MetaArgs) {
+  return metaFor("services", langFromMatches(matches));
+}
+
+  return (
   );
+}
+
+  const { t, pick } = usePreferences();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
 
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
+    setBusy(true);
     setError(null);
     try {
+      await api.renameService(service.id, draft.trim());
+      await onSaved();
+      setEditing(false);
     } catch (caught) {
       setError(apiMessage(caught));
     } finally {
+      setBusy(false);
     }
   };
 
   return (
-      )}
+          <div className="flex gap-2">
           </div>
+        </form>
       )}
   );
 }
@@ -36,6 +59,7 @@ export default function ServiceDetail() {
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
   const [dangerReauth, setDangerReauth] = useState<"cancel" | "delete" | null>(null);
 
+    if (!(await confirmAction(t("svc.cancelConfirm")))) return;
     setDangerReauth("cancel");
   };
 
@@ -47,6 +71,7 @@ export default function ServiceDetail() {
   };
 
   const remove = async () => {
+    const confirmation = (await promptAction(t("svc.deleteConfirm")));
     if (confirmation !== "DELETE") return;
     setDangerReauth("delete");
   };
@@ -72,7 +97,7 @@ export default function ServiceDetail() {
 
               />
 
-                  )}
+
 
 
                     </div>

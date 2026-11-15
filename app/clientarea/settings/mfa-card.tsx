@@ -85,12 +85,15 @@ export default function MfaCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium text-fg">
           {enabled ? (
+            <ShieldCheck size={16} className="text-success" />
           ) : (
             <ShieldOff size={16} className="text-panel-muted" />
           )}
           {t("mfa.settingsTitle")}
         </h2>
         <span
+          data-tone={enabled ? "green" : "neutral"}
+          className="status-pill"
         >
           {enabled ? t("mfa.status.on") : t("mfa.status.off")}
         </span>
@@ -100,6 +103,7 @@ export default function MfaCard() {
 
       {/* Kurtarma kodları yalnızca bir kez gösteriliyor. */}
       {recovery && (
+        <div className="mt-5 rounded-xl border border-warning/30 bg-warning/[0.07] p-4">
           <h3 className="text-sm font-medium text-fg">{t("mfa.recoveryTitle")}</h3>
           <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{t("mfa.recoveryLead")}</p>
           <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-xs text-fg">
@@ -112,6 +116,7 @@ export default function MfaCard() {
             <button
               type="button"
               onClick={() => setRecovery(null)}
+              className="nv-btn nv-btn-ghost panel-btn-sm"
             >
               {t("mfa.done")}
             </button>
@@ -155,6 +160,7 @@ export default function MfaCard() {
           type="button"
           disabled={busy}
           onClick={() => setReauthOpen(true)}
+          className="nv-btn nv-btn-ghost panel-btn-sm mt-5 disabled:opacity-50"
         >
           {t("mfa.start")}
         </button>
@@ -181,6 +187,7 @@ export default function MfaCard() {
           {isAdmin ? (
             // Yöneticide kapatma veritabanı seviyesinde engelli; düğmeyi
             // göstermek yerine nedenini söylüyoruz.
+            <p className="mt-3 rounded-xl border border-warning/25 bg-warning/[0.07] px-4 py-3 text-xs text-fg-muted">
               {t("mfa.adminLocked")}
             </p>
           ) : (
@@ -198,6 +205,7 @@ export default function MfaCard() {
         </div>
       )}
 
+      {error && <p className="mt-3 text-xs text-danger">{t(error.key, error.vars)}</p>}
     </Card>
   );
 }

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { CheckCircle2 } from "lucide-react";
 import type { Route } from "./+types/reset-password";
@@ -16,11 +17,20 @@ export function meta({ matches }: Route.MetaArgs) {
 /**
  * Sıfırlama bağlantısının açtığı ekran.
  *
+ * Jeton sorgu dizesinde geliyor; bileşen onu yalnızca bellekte tutuyor ve
+ * ilk çizimde URL/geçmiş girdisinden siliyor. Böylece daha sonra yüklenen
+ * üçüncü taraf ölçümü Back/Forward sırasında jetonu göremez.
  */
 export default function ResetPassword() {
   const { t } = usePreferences();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [token] = useState(() => searchParams.get("token") ?? "");
+
+  useLayoutEffect(() => {
+    if (!token || !window.location.search) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, [token]);
 
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
@@ -57,12 +67,14 @@ export default function ResetPassword() {
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
+          <span>{t("auth.forgotTitleB")}</span>
         </>
       }
       subtitle={t("rs.lead")}
       footer={
         <>
           {t("auth.rememberedPassword")}{" "}
+          <Link viewTransition to="/login" className="text-accent hover:text-accent transition-colors">
             {t("auth.doLogin")}
           </Link>
         </>
@@ -77,7 +89,9 @@ export default function ResetPassword() {
     return shell(
       <div className="rounded-2xl border border-line bg-elev p-6">
         <p className="text-sm leading-relaxed text-fg-muted">{t("rs.missingToken")}</p>
+        <Link viewTransition
           to="/forgot-password"
+          className="mt-4 inline-block text-sm text-accent transition-colors hover:text-accent"
         >
           {t("rs.requestNew")}
         </Link>
@@ -89,7 +103,9 @@ export default function ResetPassword() {
     return shell(
       <p
         role="status"
+        className="flex items-center gap-2.5 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-fg"
       >
+        <CheckCircle2 size={16} className="shrink-0 text-accent" />
         {t("rs.done")}
       </p>,
     );
@@ -129,6 +145,7 @@ export default function ResetPassword() {
       />
 
       {formError && (
+        <p role="alert" className="text-xs text-danger">
           {t(formError.key, formError.vars)}
         </p>
       )}

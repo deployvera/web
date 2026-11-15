@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
+import { internalMode } from "../lib/internal-mode";
+import { isInternalBlockedPath } from "../lib/internal-access";
 
 export const PANEL_TOUR_EVENT = "deployvera:start-panel-tour";
 
@@ -17,6 +19,7 @@ type TourStep = {
   body: TranslationKey;
 };
 
+const ALL_TOUR_STEPS: TourStep[] = [
   { route: "/clientarea", target: "dashboard", title: "panel.dashboard", body: "tour.dashboardPageBody" },
   { route: "/clientarea", target: "health", title: "tour.healthTitle", body: "tour.healthBody" },
   { route: "/clientarea", target: "summary", title: "tour.summaryTitle", body: "tour.summaryBody" },
@@ -37,6 +40,9 @@ type TourStep = {
   { route: "/clientarea/settings", target: "settings-security", title: "tour.settingsSecurityTitle", body: "tour.settingsSecurityBody" },
   { route: "/clientarea/settings", target: "settings-notifications", title: "tour.settingsNotificationsTitle", body: "tour.settingsNotificationsBody" },
 ];
+
+const TOUR_STEPS = internalMode
+  : ALL_TOUR_STEPS;
 
 /** Layout seviyesinde yaşar; rota değişirken kapanmadan bütün paneli tanıtır. */
 export default function PanelTour() {
@@ -148,32 +154,41 @@ export default function PanelTour() {
       {target ? (
         <div
           aria-hidden="true"
+          className="pointer-events-none fixed rounded-xl border-2 border-accent bg-transparent shadow-[0_0_0_9999px_rgba(0,0,0,0.64)] transition-all duration-200"
           style={target}
         />
       ) : (
+        <div aria-hidden="true" className="fixed inset-0 bg-black/65" />
       )}
       <section
+        className="panel-modal-surface fixed rounded-2xl border border-panel-border bg-panel-card p-5 text-fg shadow-2xl"
         style={{ top: tooltipTop, left: tooltipLeft, width: tooltipWidth }}
       >
         <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-accent">{progress}</span>
+          <button type="button" onClick={close} aria-label={t("tour.skip")} className="rounded-full p-1 text-panel-muted hover:bg-panel-hover hover:text-fg">
             <X size={17} />
           </button>
         </div>
         <h2 className="mt-4 text-lg font-semibold">{t(current.title)}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-panel-muted">{t(current.body)}</p>
         <div className="mt-5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setStep((value) => Math.max(0, value - 1))}
             disabled={step === 0}
+            className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-xs font-medium text-panel-muted hover:bg-panel-hover disabled:pointer-events-none disabled:opacity-35"
           >
             <ArrowLeft size={14} /> {t("tour.back")}
           </button>
           <div className="flex items-center gap-2">
+            <button type="button" onClick={close} className="rounded-full px-3 py-2 text-xs font-medium text-panel-muted hover:bg-panel-hover hover:text-fg">
               {t("tour.skip")}
             </button>
             <button
               type="button"
               onClick={() => step === TOUR_STEPS.length - 1 ? close() : setStep((value) => value + 1)}
+              className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-brand-ink hover:bg-brand-dark"
             >
               {step === TOUR_STEPS.length - 1 ? <>{t("tour.finish")} <Check size={14} /></> : <>{t("tour.next")} <ArrowRight size={14} /></>}
             </button>

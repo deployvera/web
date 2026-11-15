@@ -38,18 +38,22 @@ export default function ForgotPassword() {
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
+          <span>{t("auth.forgotTitleB")}</span>
         </>
       }
       subtitle={t("auth.forgotSubtitle")}
       footer={
         <>
           {t("auth.rememberedPassword")}{" "}
+          <Link viewTransition to="/login" className="text-accent hover:text-accent transition-colors">
             {t("auth.doLogin")}
           </Link>
         </>
       }
     >
       {sent ? (
+        <div className="rounded-2xl border border-accent/30 bg-accent/10 p-6">
+          <MailCheck size={22} className="text-accent" />
           <p className="mt-3 text-sm text-fg leading-relaxed">{t("auth.resetSent", { email })}</p>
           <button
             type="button"

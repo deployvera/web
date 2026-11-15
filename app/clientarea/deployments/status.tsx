@@ -1,3 +1,6 @@
+import { api } from "../../api/client";
+import { useApi, usePolling } from "../../api/use-api";
+import { BuildFailureNotice } from "./build-failure";
 import type { DeploymentStatus } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
@@ -8,6 +11,10 @@ import type { TranslationKey } from "../../i18n/translations";
  * bekleyen sarı, hata kırmızı, durdurulmuş nötr.
  */
 const TONES: Record<DeploymentStatus, string> = {
+  LIVE: "green",
+  QUEUED: "amber",
+  FAILED: "red",
+  STOPPED: "neutral",
 };
 
 const LABELS: Record<DeploymentStatus, TranslationKey> = {
@@ -23,12 +30,37 @@ const LABELS: Record<DeploymentStatus, TranslationKey> = {
 export const isTransitional = (status: DeploymentStatus) =>
   status === "QUEUED" || status === "BUILDING" || status === "STARTING";
 
+  const { t, pick } = usePreferences();
 
   return (
     <span
+      title={label}
+      className="status-pill"
     >
       {/* Geçiş halindeyken nokta yanıp söner: bir şeyin sürdüğü belli olsun. */}
       )}
+      <span className="min-w-0 whitespace-normal">{compact && lastError === "runtime_crash_loop" ? pick({ tr: "Başlatma hatası", en: "Startup failure", de: "Startfehler", fr: "Échec au démarrage", zh: "启动失败" }) : label}</span>
     </span>
   );
+}
+
+
+export function RuntimeNotice({ lastError, compact = false, deploymentId }: { lastError?: string | null; compact?: boolean; deploymentId?:string }) {
+  const { t, pick } = usePreferences();
+  if (lastError !== "runtime_crash_loop" && lastError !== "runtime_unhealthy") return null;
+  return (
+    <div role="status" className="mt-3 rounded-xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
+      <p className="font-medium">{t(lastError === "runtime_crash_loop" ? "dp.crashLoop" : "dp.runtimeUnhealthy")}</p>
+      {!compact && <p className="mt-1 text-xs leading-relaxed">{t("dp.runtimeFailureHint")}</p>}
+      {!compact && <>
+        <p className="mt-2 text-xs leading-relaxed">{pick({ tr: "Uygulama başlarken çıkıyor. Eksik ortam değişkenleri, başlangıç komutu veya erişilemeyen veritabanı olası nedenlerdir; kesin neden çalışma logundaki ilk hatadır. Değişkenleri düzelttikten sonra yeniden dağıtın. Gizli değerleri destek mesajlarında paylaşmayın.", en: "The application exits during startup. Missing environment variables, the start command or an unreachable database are possible causes; the first runtime error identifies the cause. Redeploy after correcting variables. Never share secret values in support messages.", de: "Die Anwendung beendet sich beim Start. Prüfen Sie Umgebungsvariablen, Startbefehl und Datenbank anhand des ersten Laufzeitfehlers. Danach neu bereitstellen; keine geheimen Werte weitergeben.", fr: "L’application quitte au démarrage. Vérifiez variables, commande et base de données selon la première erreur des logs, puis redéployez. Ne partagez pas les secrets.", zh: "应用在启动时退出。请根据首条运行日志错误检查环境变量、启动命令及数据库，然后重新部署。不要分享密钥。" })}</p>
+        <p className="mt-2 select-text font-mono text-xs">{lastError === "runtime_crash_loop" ? "RUNTIME_CRASH_LOOP" : "RUNTIME_UNHEALTHY"}</p>
+        <a href="#environment" className="mt-2 inline-block text-xs underline">{pick({ tr: "Ortam değişkenlerini kontrol et", en: "Check environment variables", de: "Umgebungsvariablen prüfen", fr: "Vérifier les variables", zh: "检查环境变量" })}</a>
+      </>}
+    </div>
+  );
+}
+
+ const state=useApi(()=>api.runtimeDiagnosis(deploymentId).then(r=>r.diagnosis),[deploymentId]);
+ usePolling(()=>void state.refresh(),60000);
 }

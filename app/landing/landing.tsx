@@ -1,8 +1,12 @@
+import { brandAssets } from "../components/brand-assets";
 import { useEffect } from "react";
 import SiteNav from "../components/site-nav";
 import SiteFooter from "../components/site-footer";
+import NovaHome from "./nova/nova-home";
+import "./nova/nova.css";
 import StructuredData from "../components/structured-data";
 
+export function meta({ matches, location }: MetaArgs) {
   // `location.pathname`, `/tr` ve `/en` takma adlarında paylaşım kartının
   // (`og:url`) gerçek adresi göstermesi için kullanılıyor.
 }
@@ -31,6 +35,7 @@ export default function Landing() {
     // bölümün yüksekliği değişebilir; ResizeObserver bu sırada hash hedefini
     // tekrar sabit menünün altına taşır. Kullanıcı kendisi kaydırmaya başlarsa
     // kontrolü hemen ona bırakırız.
+    frame = requestAnimationFrame(() => align("auto"));
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -62,6 +67,7 @@ export default function Landing() {
 
   return (
     <div
+      className="nova-landing min-h-screen"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       <SiteNav variant="overlay" />
@@ -71,6 +77,7 @@ export default function Landing() {
           { "@type": "WebSite", "@id": "https://deployvera.com/#website", url: "https://deployvera.com/", name: "DeployVera", publisher: { "@id": "https://deployvera.com/#organization" }, inLanguage: ["tr", "en", "zh", "de", "fr"] },
         ],
       }} />
+      <NovaHome />
       <SiteFooter />
     </div>
   );

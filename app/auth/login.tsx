@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useRouteLoaderData, useSearchParams } from "react-router";
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import type { Route } from "./+types/login";
 import { langFromMatches, metaFor } from "../i18n/meta";
@@ -5,6 +7,7 @@ import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import {
   api,
+  ensureAccessToken,
   HostingApiError,
   isMfaChallenge,
   isPasswordChangeRequired,
@@ -15,6 +18,7 @@ import { apiMessage, type ApiMessage } from "../api/errors";
 import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
+import { trackJourney } from "../marketing/analytics";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -30,6 +34,20 @@ export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = authDestination(searchParams);
+  const root = useRouteLoaderData<{ publication: { panel: boolean } }>("root");
+  const [sessionChecking, setSessionChecking] = useState(root?.publication.panel ?? false);
+
+  // The API cookie stays host-only; recover an existing session after moving to the panel host.
+  useEffect(() => {
+    if (!root?.publication.panel) return;
+    let active = true;
+    void ensureAccessToken().then((ok) => {
+      if (!active) return;
+      if (ok) navigate(next, { replace: true });
+      setSessionChecking(false);
+    });
+    return () => { active = false; };
+  }, [root?.publication.panel, navigate, next]);
 
   // Doğrulama ekranından dönüldüğünde e-posta hazır gelir.
   const [email, setEmail] = useState(searchParams.get("email") ?? "");
@@ -68,6 +86,7 @@ export default function Login() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sessionChecking) return;
 
     const nextErrors: typeof errors = {};
     if (password.length < 6) nextErrors.password = t("auth.passwordErrorShort");
@@ -76,6 +95,7 @@ export default function Login() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setPending(true);
+    trackJourney("sign_in", "attempted");
 
     try {
       const response = await api.login(email, password, remember);
@@ -101,8 +121,10 @@ export default function Login() {
         response.expiresInSeconds,
         response.remembered ?? remember,
       );
+      trackJourney("sign_in", "completed");
       navigate(next);
     } catch (caught) {
+      trackJourney("sign_in", "failed");
       // Hesap doğrulanmamışsa hata göstermek yerine akışı tamamlatıyoruz.
       if (caught instanceof HostingApiError && caught.code === "PENDING_VERIFICATION") {
         return;
@@ -176,13 +198,16 @@ export default function Login() {
       title={
         <>
           {t("auth.loginTitleA")}{" "}
+          <span>{t("auth.loginTitleB")}</span>
         </>
       }
       subtitle={
       }
       footer={
           {t("auth.noAccount")}{" "}
+          <Link viewTransition
             to={withNext("/register", next)}
+            className="text-accent hover:text-accent transition-colors"
           >
             {t("auth.createAccount")}
           </Link>
@@ -202,7 +227,9 @@ export default function Login() {
         {reasonKey && (
           <p
             role="status"
+            className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs text-fg"
           >
+            <ShieldAlert size={15} className="mt-px shrink-0 text-warning" />
             {t(reasonKey)}
           </p>
         )}
@@ -210,7 +237,9 @@ export default function Login() {
         {justVerified && (
           <p
             role="status"
+            className="flex items-center gap-2.5 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-xs text-fg"
           >
+            <CheckCircle2 size={15} className="shrink-0 text-accent" />
             {t("otp.verifiedLogin")}
           </p>
         )}
@@ -245,6 +274,7 @@ export default function Login() {
               />
               {t("auth.remember")}
             </label>
+            <Link viewTransition
               to="/forgot-password"
               className="text-xs text-fg-muted hover:text-fg transition-colors"
             >
@@ -254,10 +284,12 @@ export default function Login() {
         </div>
 
         {formError && (
+          <p role="alert" className="text-xs text-danger">
             {t(formError.key, formError.vars)}
           </p>
         )}
 
+        <SubmitButton pending={pending || sessionChecking}>{t("auth.loginButton")}</SubmitButton>
       </form>
       )}
     </AuthShell>
