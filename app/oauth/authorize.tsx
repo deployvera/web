@@ -4,6 +4,7 @@ import { api, databaseReauthIntent, HostingApiError } from "../api/client";
 import { usePreferences } from "../i18n/context";
 import { DatabaseReauthDialog } from "../clientarea/databases/database-reauth";
 import {
+  DEFAULT_GRANT_DAYS, GRANT_DAY_OPTIONS, buildGrantScopes, consentBody, denyBody, initialScopeChoice, offeredScopes,
 } from "./oauth";
 
 export function meta() {
@@ -25,6 +26,7 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
 }
 
   const initial = useMemo(() => initialScopeChoice(query.get("scope")), [query]);
+  const offered = useMemo(() => offeredScopes(query.get("scope")), [query]);
   const [deploy, setDeploy] = useState(initial.deploy);
   const [env, setEnv] = useState(initial.env);
   const [days, setDays] = useState<number>(DEFAULT_GRANT_DAYS);
@@ -67,8 +69,11 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
             <span>{copy.scope_read}<span className="block text-xs text-panel-muted">{copy.scopeReadHelp}</span></span>
           </label>
           <label className="flex items-start gap-2.5 text-sm text-fg">
+            <input type="checkbox" checked={deploy && offered.deploy} disabled={!offered.deploy} onChange={(event) => setDeploy(event.target.checked)} className="mt-0.5" />
           </label>
           <label className="flex items-start gap-2.5 text-sm text-fg">
+            <input type="checkbox" checked={env && offered.env} disabled={!offered.env} onChange={(event) => setEnv(event.target.checked)} className="mt-0.5" />
+            <span>{copy.scope_env}<span className="block text-xs text-panel-muted">{offered.env ? copy.scopeEnvHelp : copy.scopeNotRequested}</span></span>
           </label>
         </div>
       </fieldset>
@@ -93,6 +98,7 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
           onClose={() => setReauth(false)}
           onAuthorized={async (grant) => {
             try {
+              const result = await api.oauthApprove(consentBody(query, { scopes: buildGrantScopes({ deploy: deploy && offered.deploy, env: env && offered.env }), days, requireDeployApproval: requireApproval }), grant);
               go(result.redirectTo);
             } catch (caught) {
               fail(caught);

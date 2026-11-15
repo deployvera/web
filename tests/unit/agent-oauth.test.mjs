@@ -32,6 +32,11 @@ test("scope mapping always keeps read and follows API order", () => {
   assert.deepEqual(o.initialScopeChoice(null), { deploy: true, env: false });
   assert.deepEqual(o.initialScopeChoice("read"), { deploy: false, env: false });
   assert.deepEqual(o.initialScopeChoice("read deploy env"), { deploy: true, env: true });
+  // İstemcinin istemediği yetki seçilemez (API fazlasını INVALID_SCOPE ile reddeder).
+  assert.deepEqual(o.offeredScopes("read deploy"), { deploy: true, env: false });
+  assert.deepEqual(o.offeredScopes("read"), { deploy: false, env: false });
+  assert.deepEqual(o.offeredScopes("read deploy env"), { deploy: true, env: true });
+  assert.deepEqual(o.offeredScopes(null), { deploy: true, env: true });
 });
 
 test("consent body keeps original params and sends the chosen scopes array", () => {

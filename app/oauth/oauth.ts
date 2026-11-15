@@ -17,6 +17,13 @@ export function requestedScopes(scope: string | null | undefined): string[] {
   return OAUTH_SCOPES.filter((item) => asked.has(item));
 }
 
+/** Hangi isteğe bağlı yetkilerin seçilebilir olduğu: istek `scope` göndermediyse ikisi de; gönderdiyse yalnız istenenler (API fazlasını reddeder). */
+export function offeredScopes(scope: string | null | undefined): { deploy: boolean; env: boolean } {
+  const asked = requestedScopes(scope);
+  if (asked.length === 0) return { deploy: true, env: true };
+  return { deploy: asked.includes("deploy"), env: asked.includes("env") };
+}
+
 /** İlk onay kutusu durumu: istek `scope` göndermediyse varsayılan (okuma + dağıtım). */
 export function initialScopeChoice(scope: string | null | undefined): { deploy: boolean; env: boolean } {
   const asked = requestedScopes(scope);
