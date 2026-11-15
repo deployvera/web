@@ -26,6 +26,7 @@ import type { LegalAcceptanceInput } from "../legal/consent";
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
 import { adminSecurity, type ReauthIntent } from "./admin-security";
+import { applyAccountReauthGrant, type AccountReauthGrant } from "./account-reauth-grant";
 import { publishDeploymentUpdates } from "./deployment-updates";
 import {
   adoptSession,
@@ -1970,7 +1971,13 @@ export const api = {
    * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
    * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
    */
+      await request<AccountReauthGrant>("/account/reauth", {
+        // Admin hesabında aynı şifre + TOTP yönetim kilidini de açar; sunucu
+        // rolü kendisi doğrular, müşteri hesabında alan yok sayılır.
+        body: { password, code: code || undefined, ...intent, unlockAdmin: true },
         auth: true,
+      }),
+      adminSecurity.setUnlock,
 
   openDatabaseSession: (connectionId: string, accountReauthToken: string) =>
     request<{ url: string; expiresInSeconds: number }>(
