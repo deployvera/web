@@ -1,9 +1,25 @@
 /**
+ * Ajan OAuth onay ekranı (`/oauth/authorize`, sorgu dizisi korunur) ve işlem
+ * onay sayfası (`/approve/apr_…`): giriş sonrası dönülebilecek, panel dışındaki
+ * tek iki iç yol. Başka hiçbir şey kabul edilmez.
+ */
+const AGENT_PATH = /^\/(?:oauth\/authorize|approve\/apr_[A-Za-z0-9_-]{1,80})$/;
+
+/**
  * Kimlik doğrulama sonrasında dönülecek yolu sınırlar. Dış URL veya yönetim
  * rotası kabul edilmez; böylece `next` açık yönlendirmeye dönüşmez.
  */
 export function safeClientPath(value: string | null | undefined): string {
+  if (!value || value.includes("\\") || /[\u0000-\u001f]/.test(value)) return "/clientarea";
+  if (!/^\/(?:clientarea|oauth\/authorize|approve\/)(?:[/?#]|$|apr_)/.test(value)) return "/clientarea";
   const url = new URL(value, "https://deployvera.com");
+  if (url.origin !== "https://deployvera.com") return "/clientarea";
+  if (/^\/clientarea(?:\/|$)/.test(url.pathname)) return `${url.pathname}${url.search}${url.hash}`;
+  // Ajan yolları ham değerle de birebir eşleşmeli (kodlanmış `..` vb. sızmasın).
+  if (AGENT_PATH.test(url.pathname) && value.split(/[?#]/, 1)[0] === url.pathname) {
+    return `${url.pathname}${url.search}${url.hash}`;
+  }
+  return "/clientarea";
 }
 
 export function withNext(path: string, next: string): string {

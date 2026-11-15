@@ -83,6 +83,7 @@ export function loader({ request }: Route.LoaderArgs) {
   // Oturumsuz müşteri alanını istemcide boş bir kabuk çizdikten sonra değil,
   // doğrudan sunucu yanıtında girişe gönder. Böylece yenilemede görülen boş
   // ekran / "oturum kontrol ediliyor" parlaması ortadan kalkar.
+  if ((pathname.startsWith("/clientarea") || pathname === "/oauth/authorize" || pathname.startsWith("/approve/")) && !sessionUser) {
     const next = `${pathname}${url.search}`;
     throw redirect(`/login?next=${encodeURIComponent(next)}`);
   }

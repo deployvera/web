@@ -1,0 +1,222 @@
+/** Ajan OAuth girişi ve riskli işlem onayı: saf yardımcılar ve beş dilli metinler. */
+
+export type OAuthLang = "tr" | "en" | "de" | "fr" | "zh";
+export type OAuthCopy = Record<string, string>;
+export const OAUTH_SCOPES = ["read", "deploy", "env"] as const;
+export const GRANT_DAY_OPTIONS = [30, 90] as const;
+export const DEFAULT_GRANT_DAYS = 30;
+
+/** Yetki seçiminden API sırasıyla ve her zaman `read` içeren liste üretir. */
+export function buildGrantScopes(choice: { deploy: boolean; env: boolean }): string[] {
+  return OAUTH_SCOPES.filter((scope) => scope === "read" || (scope === "deploy" && choice.deploy) || (scope === "env" && choice.env));
+}
+
+/** İstemcinin istediği `scope` değerinden geçerli yetkileri çıkarır (bilinmeyenler atılır). */
+export function requestedScopes(scope: string | null | undefined): string[] {
+  const asked = new Set((scope ?? "").split(/[\s,]+/).filter(Boolean));
+  return OAUTH_SCOPES.filter((item) => asked.has(item));
+}
+
+/** İlk onay kutusu durumu: istek `scope` göndermediyse varsayılan (okuma + dağıtım). */
+export function initialScopeChoice(scope: string | null | undefined): { deploy: boolean; env: boolean } {
+  const asked = requestedScopes(scope);
+  if (asked.length === 0) return { deploy: true, env: false };
+  return { deploy: asked.includes("deploy"), env: asked.includes("env") };
+}
+
+/** Onay isteğinin gövdesi: özgün sorgu parametreleri + seçilen yetkiler (`scopes`), süre ve dağıtım onayı. */
+export function consentBody(
+  query: URLSearchParams,
+  choice: { scopes: string[]; days: number; requireDeployApproval: boolean },
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  for (const [key, value] of query.entries()) body[key] = value;
+  // `scope` özgün istek olarak kalır (API istenen kümeyi buradan doğrular); seçim `scopes` dizisindedir.
+  body.scopes = choice.scopes;
+  body.expiresInDays = choice.days;
+  body.requireDeployApproval = choice.requireDeployApproval;
+  return body;
+}
+
+/** Reddet isteği yalnızca özgün sorgu parametrelerini taşır. */
+export function denyBody(query: URLSearchParams): Record<string, unknown> {
+  return Object.fromEntries(query.entries());
+}
+
+/** API'nin döndürdüğü yönlendirme: yalnız https, loopback http ve özel şemalar; betik/veri şemaları asla. */
+export function safeRedirectTarget(value: unknown): string | null {
+  if (typeof value !== "string" || value.length === 0 || value.length > 4096) return null;
+  let url: URL;
+  try { url = new URL(value); } catch { return null; }
+  if (["javascript:", "data:", "file:", "blob:", "vbscript:", "about:"].includes(url.protocol)) return null;
+  if (url.protocol === "http:" && !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)) return null;
+  return url.href;
+}
+
+export function redirectHostOf(client: { host_of_redirect?: string; redirectHost?: string } | undefined | null): string {
+  return client?.host_of_redirect ?? client?.redirectHost ?? "";
+}
+
+/** Önizleme ve onay hata kodlarını metin anahtarına çevirir. */
+export function oauthErrorKey(code: string | undefined | null, httpStatus?: number): string {
+  switch (code) {
+    case "ADMIN_MFA_REQUIRED": return "err_ADMIN_MFA_REQUIRED";
+    case "INVALID_CLIENT":
+    case "CLIENT_NOT_FOUND":
+    case "CLIENT_METADATA_INVALID": return "err_INVALID_CLIENT";
+    case "INVALID_REDIRECT_URI":
+    case "REDIRECT_URI_MISMATCH": return "err_INVALID_REDIRECT";
+    case "INVALID_SCOPE": return "err_INVALID_SCOPE";
+    case "INVALID_RESOURCE":
+    case "INVALID_TARGET": return "err_INVALID_RESOURCE";
+    case "INVALID_REQUEST":
+    case "INVALID_CODE_CHALLENGE":
+    case "UNSUPPORTED_RESPONSE_TYPE": return "err_INVALID_REQUEST";
+    case "REAUTH_INVALID":
+    case "INVALID_CREDENTIALS": return "err_REAUTH";
+    case "RATE_LIMITED":
+    case "TOO_MANY_ATTEMPTS": return "err_RATE_LIMITED";
+    case "GRANT_LIMIT": return "err_GRANT_LIMIT";
+    case "APPROVAL_NOT_PENDING": return "err_NOT_PENDING";
+    case "NETWORK": return "err_NETWORK";
+    default: return httpStatus === 404 ? "err_DISABLED" : "err_generic";
+  }
+}
+
+/** Kalan süre `mm:ss`; süre dolduysa `00:00`. */
+export function formatCountdown(msRemaining: number): string {
+  const total = Math.max(0, Math.ceil((Number.isFinite(msRemaining) ? msRemaining : 0) / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+export type ApprovalState = "pending" | "approved" | "denied" | "expired" | "used";
+
+/** API durumunu ve süreyi tek bir görünür duruma indirger; bilinmeyen durum beklemede sayılmaz. */
+export function approvalState(status: string | undefined, expiresAt: string | undefined, now: number): ApprovalState {
+  switch ((status ?? "").toLowerCase()) {
+    case "approved": return expiresAt && Date.parse(expiresAt) <= now ? "expired" : "approved";
+    case "denied": return "denied";
+    case "used": return "used";
+    case "expired": return "expired";
+    case "pending":
+      return expiresAt && Date.parse(expiresAt) <= now ? "expired" : "pending";
+    default: return "expired";
+  }
+}
+
+
+export function actionKind(kind: string | undefined): ActionKind {
+  const k = (kind ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  if (k.includes("rollback")) return "rollback";
+  if (k.includes("env")) return "envDelete";
+  if (k.includes("commit")) return "commitDeploy";
+  if (k.includes("deploy")) return "deploy";
+  return "other";
+}
+
+/** Eylem türünün kısa başlığı (5 dilde yerelleştirilmiş). */
+export function actionLabel(action: { kind?: string } | undefined, copy: OAuthCopy): string {
+  switch (actionKind(action?.kind)) {
+    case "rollback": return copy.act_rollback;
+    case "envDelete": return copy.act_envDelete;
+    case "commitDeploy": return copy.act_commitDeploy;
+    case "deploy": return copy.act_deploy;
+    default: return action?.kind || copy.act_other;
+  }
+}
+
+/** Eylemi tek okunur cümleye çevirir: API'nin `detail` cümlesi varsa o, yoksa tür başlığı. */
+export function describeAction(action: { kind?: string; detail?: string } | undefined, copy: OAuthCopy): string {
+  const detail = (action?.detail ?? "").trim();
+  return detail || actionLabel(action, copy);
+}
+
+export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
+  tr: {
+    pageTitle: "Ajan erişimi — DeployVera", wants: "DeployVera hesabınıza erişmek istiyor", redirectsTo: "Yönlendirilecek adres", unverified: "Doğrulanmamış uygulama",
+    unverifiedNote: "Bu uygulamanın kimliği DeployVera tarafından doğrulanmadı. Yalnız tanıdığınız bir uygulamaya izin verin.",
+    durationLabel: "Bağlantı süresi", days: "gün", requireApproval: "Her dağıtımda onay iste", requireApprovalHelp: "Açıkken her dağıtım için sizden ayrıca onay istenir.",
+    allow: "İzin ver", deny: "Reddet", working: "İşleniyor…", loading: "İstek doğrulanıyor…", redirecting: "Uygulamaya yönlendiriliyorsunuz…",
+    errTitle: "Yetkilendirme isteği işlenemedi", mfaLink: "İki adımlı doğrulamaya git", backToPanel: "Panele dön",
+    err_ADMIN_MFA_REQUIRED: "Yönetici hesabında ajan erişimi için önce iki adımlı doğrulamayı açın.",
+    err_INVALID_CLIENT: "Uygulama tanınmadı veya bilgileri doğrulanamadı.", err_INVALID_REDIRECT: "Yönlendirme adresi bu uygulama için kayıtlı değil.",
+    err_INVALID_SCOPE: "İstenen yetkiler geçersiz.", err_INVALID_RESOURCE: "İstenen kaynak geçersiz.", err_INVALID_REQUEST: "Yetkilendirme isteği eksik veya hatalı.",
+    err_REAUTH: "Doğrulama başarısız. Lütfen tekrar deneyin.", err_RATE_LIMITED: "Çok fazla deneme yapıldı. Lütfen biraz bekleyin.", err_NETWORK: "Sunucuya ulaşılamadı. Bağlantınızı denetleyin.",
+    err_GRANT_LIMIT: "Etkin bağlantı sınırına ulaşıldı. Önce kullanılmayan bir bağlantıyı kesin.", err_NOT_PENDING: "Bu istek artık beklemede değil; sayfayı yenileyin.",
+    err_DISABLED: "Ajan ile giriş bu ortamda etkin değil.", err_generic: "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+    apprTitle: "Ajan işlemi onayı", apprIntro: "Bir ajan aşağıdaki işlemi yapmak istiyor.", project: "Proje", action: "İşlem", requestedBy: "İsteyen", requestedAt: "İstek zamanı", expiresIn: "Kalan süre",
+    approve: "Onayla", approvedTitle: "Onaylandı", approvedText: "Ajan işlemi şimdi tamamlayabilir, bu sekmeyi kapatabilirsiniz.",
+    deniedTitle: "Reddedildi", deniedText: "Bu işlem reddedildi; ajan işlemi yapamaz.", expiredTitle: "Süresi doldu", expiredText: "Bu onay isteğinin süresi doldu. Gerekirse ajandan işlemi yeniden başlatmasını isteyin.",
+    unknownApp: "Bilinmeyen ajan", loadFailed: "Onay isteği yüklenemedi.",
+  },
+  en: {
+    pageTitle: "Agent access — DeployVera", wants: "wants to access your DeployVera account", redirectsTo: "Redirects to", unverified: "Unverified app",
+    unverifiedNote: "DeployVera has not verified this app's identity. Only allow an app you recognise.",
+    durationLabel: "Connection duration", days: "days", requireApproval: "Ask for approval on every deploy", requireApprovalHelp: "When on, each deployment needs your separate approval.",
+    allow: "Allow", deny: "Deny", working: "Working…", loading: "Checking the request…", redirecting: "Redirecting you to the app…",
+    errTitle: "The authorization request could not be processed", mfaLink: "Go to two-factor setup", backToPanel: "Back to the panel",
+    err_ADMIN_MFA_REQUIRED: "For agent access on an administrator account, first turn on two-factor authentication.",
+    err_INVALID_CLIENT: "The app is not recognised or its details could not be verified.", err_INVALID_REDIRECT: "The redirect address is not registered for this app.",
+    err_INVALID_SCOPE: "The requested permissions are invalid.", err_INVALID_RESOURCE: "The requested resource is invalid.", err_INVALID_REQUEST: "The authorization request is incomplete or malformed.",
+    err_REAUTH: "Verification failed. Please try again.", err_RATE_LIMITED: "Too many attempts. Please wait a moment.", err_NETWORK: "Could not reach the server. Check your connection.",
+    err_GRANT_LIMIT: "The active connection limit was reached. Disconnect an unused app first.", err_NOT_PENDING: "This request is no longer pending; reload the page.",
+    err_DISABLED: "Agent sign-in is not enabled in this environment.", err_generic: "The action could not be completed. Please try again.",
+    apprTitle: "Agent action approval", apprIntro: "An agent wants to perform the action below.", project: "Project", action: "Action", requestedBy: "Requested by", requestedAt: "Requested", expiresIn: "Time left",
+    approve: "Approve", approvedTitle: "Approved", approvedText: "The agent can now finish the action; you can close this tab.",
+    deniedTitle: "Denied", deniedText: "This action was denied; the agent cannot perform it.", expiredTitle: "Expired", expiredText: "This approval request has expired. If needed, ask the agent to start the action again.",
+    unknownApp: "Unknown agent", loadFailed: "The approval request could not be loaded.",
+  },
+  de: {
+    pageTitle: "Agent-Zugriff — DeployVera", wants: "möchte auf Ihr DeployVera-Konto zugreifen", redirectsTo: "Weiterleitung an", unverified: "Nicht verifizierte App",
+    unverifiedNote: "DeployVera hat die Identität dieser App nicht verifiziert. Erlauben Sie nur Apps, die Sie kennen.",
+    durationLabel: "Verbindungsdauer", days: "Tage", requireApproval: "Bei jeder Bereitstellung Freigabe verlangen", requireApprovalHelp: "Wenn aktiv, benötigt jede Bereitstellung Ihre gesonderte Freigabe.",
+    allow: "Erlauben", deny: "Ablehnen", working: "Wird verarbeitet…", loading: "Anfrage wird geprüft…", redirecting: "Sie werden zur App weitergeleitet…",
+    errTitle: "Die Autorisierungsanfrage konnte nicht verarbeitet werden", mfaLink: "Zur Zwei-Faktor-Einrichtung", backToPanel: "Zurück zum Panel",
+    err_ADMIN_MFA_REQUIRED: "Für Agent-Zugriff mit einem Administratorkonto aktivieren Sie zuerst die Zwei-Faktor-Authentifizierung.",
+    err_INVALID_CLIENT: "Die App ist unbekannt oder ihre Angaben konnten nicht verifiziert werden.", err_INVALID_REDIRECT: "Die Weiterleitungsadresse ist für diese App nicht registriert.",
+    err_INVALID_SCOPE: "Die angeforderten Berechtigungen sind ungültig.", err_INVALID_RESOURCE: "Die angeforderte Ressource ist ungültig.", err_INVALID_REQUEST: "Die Autorisierungsanfrage ist unvollständig oder fehlerhaft.",
+    err_REAUTH: "Bestätigung fehlgeschlagen. Bitte erneut versuchen.", err_RATE_LIMITED: "Zu viele Versuche. Bitte kurz warten.", err_NETWORK: "Server nicht erreichbar. Prüfen Sie Ihre Verbindung.",
+    err_GRANT_LIMIT: "Das Limit aktiver Verbindungen ist erreicht. Trennen Sie zuerst eine ungenutzte App.", err_NOT_PENDING: "Diese Anfrage ist nicht mehr ausstehend; laden Sie die Seite neu.",
+    err_DISABLED: "Die Agent-Anmeldung ist in dieser Umgebung nicht aktiviert.", err_generic: "Die Aktion konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
+    apprTitle: "Freigabe einer Agent-Aktion", apprIntro: "Ein Agent möchte die folgende Aktion ausführen.", project: "Projekt", action: "Aktion", requestedBy: "Angefragt von", requestedAt: "Angefragt", expiresIn: "Verbleibende Zeit",
+    approve: "Freigeben", approvedTitle: "Freigegeben", approvedText: "Der Agent kann die Aktion jetzt abschließen; Sie können diesen Tab schließen.",
+    deniedTitle: "Abgelehnt", deniedText: "Diese Aktion wurde abgelehnt; der Agent kann sie nicht ausführen.", expiredTitle: "Abgelaufen", expiredText: "Diese Freigabeanfrage ist abgelaufen. Bitten Sie den Agenten bei Bedarf, die Aktion erneut zu starten.",
+    unknownApp: "Unbekannter Agent", loadFailed: "Die Freigabeanfrage konnte nicht geladen werden.",
+  },
+  fr: {
+    pageTitle: "Accès agent — DeployVera", wants: "souhaite accéder à votre compte DeployVera", redirectsTo: "Redirige vers", unverified: "Application non vérifiée",
+    unverifiedNote: "DeployVera n’a pas vérifié l’identité de cette application. N’autorisez qu’une application que vous connaissez.",
+    durationLabel: "Durée de la connexion", days: "jours", requireApproval: "Demander une approbation à chaque déploiement", requireApprovalHelp: "Si activé, chaque déploiement nécessite votre approbation distincte.",
+    allow: "Autoriser", deny: "Refuser", working: "Traitement…", loading: "Vérification de la demande…", redirecting: "Redirection vers l’application…",
+    errTitle: "La demande d’autorisation n’a pas pu être traitée", mfaLink: "Aller à la configuration 2FA", backToPanel: "Retour au panneau",
+    err_ADMIN_MFA_REQUIRED: "Pour un accès agent avec un compte administrateur, activez d’abord l’authentification à deux facteurs.",
+    err_INVALID_CLIENT: "L’application est inconnue ou ses informations n’ont pas pu être vérifiées.", err_INVALID_REDIRECT: "L’adresse de redirection n’est pas enregistrée pour cette application.",
+    err_INVALID_SCOPE: "Les autorisations demandées sont invalides.", err_INVALID_RESOURCE: "La ressource demandée est invalide.", err_INVALID_REQUEST: "La demande d’autorisation est incomplète ou mal formée.",
+    err_REAUTH: "Échec de la vérification. Veuillez réessayer.", err_RATE_LIMITED: "Trop de tentatives. Veuillez patienter un instant.", err_NETWORK: "Serveur injoignable. Vérifiez votre connexion.",
+    err_GRANT_LIMIT: "La limite de connexions actives est atteinte. Déconnectez d’abord une application inutilisée.", err_NOT_PENDING: "Cette demande n’est plus en attente ; rechargez la page.",
+    err_DISABLED: "La connexion par agent n’est pas activée dans cet environnement.", err_generic: "L’action n’a pas pu aboutir. Veuillez réessayer.",
+    apprTitle: "Approbation d’une action d’agent", apprIntro: "Un agent souhaite effectuer l’action ci-dessous.", project: "Projet", action: "Action", requestedBy: "Demandé par", requestedAt: "Demandé", expiresIn: "Temps restant",
+    approve: "Approuver", approvedTitle: "Approuvé", approvedText: "L’agent peut maintenant terminer l’action ; vous pouvez fermer cet onglet.",
+    deniedTitle: "Refusé", deniedText: "Cette action a été refusée ; l’agent ne peut pas l’effectuer.", expiredTitle: "Expiré", expiredText: "Cette demande d’approbation a expiré. Si besoin, demandez à l’agent de relancer l’action.",
+    unknownApp: "Agent inconnu", loadFailed: "La demande d’approbation n’a pas pu être chargée.",
+  },
+  zh: {
+    pageTitle: "代理访问 — DeployVera", wants: "请求访问您的 DeployVera 账户", redirectsTo: "将跳转至", unverified: "未验证的应用",
+    unverifiedNote: "DeployVera 未验证此应用的身份。请仅授权您认识的应用。",
+    durationLabel: "连接时长", days: "天", requireApproval: "每次部署都需要确认", requireApprovalHelp: "开启后，每次部署都需要您单独确认。",
+    allow: "允许", deny: "拒绝", working: "处理中…", loading: "正在验证请求…", redirecting: "正在跳转回应用…",
+    errTitle: "无法处理授权请求", mfaLink: "前往双重验证设置", backToPanel: "返回控制面板",
+    err_ADMIN_MFA_REQUIRED: "要在管理员账户上使用代理访问，请先启用双重验证。",
+    err_INVALID_CLIENT: "无法识别该应用，或无法验证其信息。", err_INVALID_REDIRECT: "该跳转地址未为此应用注册。",
+    err_INVALID_SCOPE: "请求的权限无效。", err_INVALID_RESOURCE: "请求的资源无效。", err_INVALID_REQUEST: "授权请求不完整或格式有误。",
+    err_REAUTH: "验证失败，请重试。", err_RATE_LIMITED: "尝试次数过多，请稍候。", err_NETWORK: "无法连接服务器，请检查网络。",
+    err_GRANT_LIMIT: "已达到有效连接数上限，请先断开不用的应用。", err_NOT_PENDING: "此请求已不再待处理，请刷新页面。",
+    err_DISABLED: "此环境未启用代理登录。", err_generic: "操作未能完成，请重试。",
+    apprTitle: "代理操作确认", apprIntro: "有代理请求执行以下操作。", project: "项目", action: "操作", requestedBy: "请求方", requestedAt: "请求时间", expiresIn: "剩余时间",
+    approve: "确认", approvedTitle: "已确认", approvedText: "代理现在可以完成该操作，您可以关闭此标签页。",
+    deniedTitle: "已拒绝", deniedText: "该操作已被拒绝，代理无法执行。", expiredTitle: "已过期", expiredText: "此确认请求已过期。如有需要，请让代理重新发起该操作。",
+    unknownApp: "未知代理", loadFailed: "无法加载确认请求。",
+  },
+};

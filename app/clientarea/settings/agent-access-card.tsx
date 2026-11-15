@@ -1,4 +1,6 @@
 import { Bot, Check, Copy, Plus } from "lucide-react";
+import { Link } from "react-router";
+import { api, databaseReauthIntent, HostingApiError, type AccessToken, type AgentApproval, type OAuthGrant } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { Modal } from "../../components/confirmation-dialog";
 import { DateText, TimeAgo } from "../../components/datetime";
@@ -60,12 +62,15 @@ function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; o
   );
 }
 
+type Draft = { name: string; deploy: boolean; env: boolean; days: number; requireApproval: boolean };
+const emptyDraft: Draft = { name: "", deploy: true, env: false, days: 90, requireApproval: false };
 
 function CreateForm({ copy, initial, initialError, onSubmit, onCancel }: { copy: AgentCopy; initial: Draft; initialError: string | null; onSubmit: (draft: Draft) => void; onCancel: () => void }) {
   const [name, setName] = useState(initial.name);
   const [deploy, setDeploy] = useState(initial.deploy);
   const [env, setEnv] = useState(initial.env);
   const [days, setDays] = useState<number>(initial.days);
+  const [requireApproval, setRequireApproval] = useState(initial.requireApproval);
   const [error, setError] = useState<string | null>(initialError);
   const id = useId();
 
@@ -73,6 +78,7 @@ function CreateForm({ copy, initial, initialError, onSubmit, onCancel }: { copy:
     event.preventDefault();
     if (!validTokenName(name)) { setError(agentErrorMessage("INVALID_NAME", copy)); return; }
     setError(null);
+    onSubmit({ name: name.trim(), deploy, env, days, requireApproval });
   };
 
   return (
@@ -103,12 +109,86 @@ function CreateForm({ copy, initial, initialError, onSubmit, onCancel }: { copy:
           {EXPIRY_OPTIONS.map((value) => <option key={value} value={value}>{value} {copy.days}</option>)}
         </select>
       </div>
+      <label className="flex items-start gap-2.5 text-sm text-fg">
+        <input type="checkbox" checked={requireApproval} onChange={(event) => setRequireApproval(event.target.checked)} className="mt-0.5" />
+        <span>{copy.requireApproval}</span>
+      </label>
       {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted hover:bg-panel-hover">{copy.cancel}</button>
         <button type="submit" className="nv-btn nv-btn-primary">{copy.create}</button>
       </div>
     </form>
+  );
+}
+
+function PendingApprovals({ copy }: { copy: AgentCopy }) {
+  const state = useApi(() => api.pendingApprovals(), []);
+  const items: AgentApproval[] = state.data?.approvals ?? [];
+  if (state.loading || state.error || items.length === 0) return null;
+  return (
+    <section className="mt-5 border-t border-panel-border pt-4" aria-label={copy.pendingTitle}>
+      <h3 className="text-xs font-semibold text-fg">{copy.pendingTitle}</h3>
+      <ul className="mt-2 divide-y divide-panel-border">
+        {items.map((item) => (
+          <li key={item.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+            <div className="min-w-0">
+              <p className="break-words text-sm text-fg">{item.action?.projectName ?? copy.pendingAgent}</p>
+              {item.action?.detail && <p className="mt-0.5 break-all font-mono text-panel-muted">{item.action.detail}</p>}
+              {item.createdAt && <p className="mt-0.5 text-panel-muted"><TimeAgo value={item.createdAt} /></p>}
+            </div>
+            <Link to={`/approve/${encodeURIComponent(item.id)}`} className="shrink-0 rounded-full border border-panel-border px-3 py-2 text-xs text-fg hover:bg-panel-hover">{copy.pendingReview}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ConnectedApps({ copy }: { copy: AgentCopy }) {
+  const state = useApi(() => api.oauthGrants(), []);
+  const [target, setTarget] = useState<OAuthGrant | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // 404 (özellik kapalı) ya da yükleniyor: alt bölüm hiç çizilmez.
+  if (state.loading || state.error || state.data == null) return null;
+  if (grants.length === 0) return null;
+  const disconnect = async () => {
+    if (!target) return;
+    setBusy(true); setFailed(false);
+    try { await api.revokeOAuthGrant(target.id); setTarget(null); void state.reload(); } catch { setFailed(true); } finally { setBusy(false); }
+  };
+  return (
+    <section className="mt-5 border-t border-panel-border pt-4" aria-label={copy.appsTitle}>
+      <h3 className="text-xs font-semibold text-fg">{copy.appsTitle}</h3>
+      {grants.length > 0 && (
+        <ul className="mt-2 divide-y divide-panel-border">
+          {grants.map((grant) => (
+            <li key={grant.id} className="flex items-start justify-between gap-3 py-4">
+              <div className="min-w-0 text-xs">
+                <p className="break-words text-sm font-medium text-fg">{grant.clientName}</p>
+                <p className="mt-1 text-panel-muted">{grant.scopes.map((scope) => scopeLabel(scope, copy)).join(" · ")}{grant.requireDeployApproval && <span className="ml-2 rounded-full border border-panel-border px-2 py-0.5 text-[10px] text-fg">{copy.approvalMarker}</span>}</p>
+                <p className="mt-1 text-panel-muted">
+                  {copy.created}: <DateText value={grant.createdAt} /> · {copy.lastUsed}: {grant.lastUsedAt ? <TimeAgo value={grant.lastUsedAt} /> : copy.never} · {copy.expires}: <DateText value={grant.expiresAt} />
+                </p>
+              </div>
+              <button type="button" onClick={() => { setFailed(false); setTarget(grant); }} className="shrink-0 rounded-full border border-panel-border px-3 py-2 text-xs text-fg-muted hover:border-danger/40 hover:text-danger">{copy.disconnect}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {target && (
+        <Modal title={copy.disconnectTitle} onClose={() => setTarget(null)}>
+          <p className="text-sm font-medium text-fg">{target.clientName}</p>
+          <p className="mt-2 text-sm text-panel-muted">{copy.disconnectConfirm}</p>
+          {failed && <p role="alert" className="mt-3 text-xs text-danger">{copy.disconnectFailed}</p>}
+          <div className="mt-5 flex justify-end gap-2">
+            <button type="button" data-dialog-focus onClick={() => setTarget(null)} className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted hover:bg-panel-hover">{copy.cancel}</button>
+            <button type="button" disabled={busy} onClick={() => void disconnect()} className="rounded-full border border-danger/40 px-4 py-2 text-xs text-danger hover:bg-danger/10 disabled:opacity-50">{copy.disconnect}</button>
+          </div>
+        </Modal>
+      )}
+    </section>
   );
 }
 
@@ -153,6 +233,7 @@ export default function AgentAccessCard() {
         {tokens.length > 0 && !mfaRequired && <button type="button" onClick={openCreate} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3 py-2 text-xs text-fg hover:bg-panel-hover"><Plus size={13} aria-hidden="true" />{copy.create}</button>}
       </div>
       <p className="mt-2 text-xs leading-relaxed text-panel-muted">{copy.intro}</p>
+      <p className="mt-1.5 text-xs leading-relaxed text-panel-muted">{copy.alwaysApprovalNote}</p>
       {mfaRequired && <p className="mt-4 text-xs text-panel-muted">{copy.mfaRequired} <a href="#two-factor" className="text-accent underline">{copy.mfaLink}</a></p>}
       {tokens.length === 0 ? (
         mfaRequired ? null : <div className="mt-4">
@@ -166,6 +247,7 @@ export default function AgentAccessCard() {
               <div className="min-w-0 text-xs">
                 <p className="break-words text-sm font-medium text-fg">{token.name}</p>
                 <p className="mt-1 font-mono text-panel-muted">{token.tokenPrefix}…</p>
+                <p className="mt-1 text-panel-muted">{token.scopes.map((scope) => scopeLabel(scope, copy)).join(" · ")}{token.requireDeployApproval && <span className="ml-2 rounded-full border border-panel-border px-2 py-0.5 text-[10px] text-fg">{copy.approvalMarker}</span>}</p>
                 <p className="mt-1 text-panel-muted">
                   {copy.lastUsed}: {token.lastUsedAt ? <TimeAgo value={token.lastUsedAt} /> : copy.never} · {copy.expires}: <DateText value={token.expiresAt} />
                 </p>
@@ -175,6 +257,9 @@ export default function AgentAccessCard() {
           ))}
         </ul>
       )}
+
+      <PendingApprovals copy={copy} />
+      <ConnectedApps copy={copy} />
 
       {dialog === "create" && (
         <Modal title={revealed ? copy.revealTitle : copy.createTitle} onClose={revealed ? closeCreate : () => setDialog(null)}>
@@ -190,6 +275,7 @@ export default function AgentAccessCard() {
           onClose={() => { setReauth(false); setDialog((current) => current ?? "create"); }}
           onAuthorized={async (grant) => {
             try {
+              const result = await api.createAccessToken({ name: draft.name, scopes: normalizeScopes([draft.deploy && "deploy", draft.env && "env"].filter(Boolean) as string[]), expiresInDays: draft.days, ...(draft.requireApproval ? { requireDeployApproval: true } : {}) }, grant);
               setDraftError(null);
               setRevealed(result.token);
             } catch (caught) {

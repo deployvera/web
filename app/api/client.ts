@@ -121,6 +121,35 @@ export type AccessToken = {
   createdAt: string;
   expiresAt: string;
   lastUsedAt: string | null;
+  /** Her dağıtımda onay iste (eski API'de alan yok). */
+  requireDeployApproval?: boolean;
+};
+
+export type OAuthGrant = {
+  id: string;
+  clientName: string;
+  scopes: string[];
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string;
+  requireDeployApproval?: boolean;
+};
+
+/** GET /oauth/authorize/preview yanıtı (sözleşme v2). */
+export type OAuthPreview = {
+  scopes?: string[];
+  resourceName?: string;
+};
+
+export type AgentApproval = {
+  id: string;
+  status: string;
+  createdAt?: string;
+  expiresAt?: string;
+  /** İsteyen jeton: "pat" | "oauth" ve etiketi (PAT adı / bağlı uygulama adı). */
+  tokenKind?: string;
+  tokenLabel?: string;
+  decidedAt?: string | null;
 };
 
 export class HostingApiError extends Error {
@@ -511,9 +540,17 @@ async function rawRequest<T>(
 
     throw new HostingApiError({
       httpStatus: response.status,
+      // OAuth uçları RFC 6749 biçiminde ham `error`/`error_description` döndürür (küçük harf);
+      // diğer uçlar `code` kullanır. İkisi de büyük harfli tek kod alanına indirgenir.
+      code: typeof payload.code === "string"
+        ? payload.code
+        : typeof payload.error === "string" ? payload.error.toUpperCase() : undefined,
       message:
         typeof payload.status === "string"
           ? payload.status
+          : typeof payload.error_description === "string"
+            ? payload.error_description
+            : `HTTP ${response.status}`,
       attemptsLeft: numberOrUndefined(payload.attemptsLeft),
       retryAfterSeconds: numberOrUndefined(payload.retryAfterSeconds),
       minLength: numberOrUndefined(payload.minLength),
@@ -1702,6 +1739,8 @@ export type { DatabaseSessionTool, ManagedTool } from "./database-tools";
 
 export const databaseReauthIntent = {
   accessTokenCreate: () => intent("POST", "/me/access-tokens"),
+  oauthApprove: () => intent("POST", "/oauth/authorize/approve"),
+  approvalApprove: (id: string) => intent("POST", `/approvals/${encodeURIComponent(id)}/approve`),
   profileIdentityUpdate: () => intent("PATCH", "/me"),
   githubDisconnect: () => intent("DELETE", "/github"),
   gitlabDisconnect: () => intent("DELETE", "/gitlab"),
@@ -1892,6 +1931,7 @@ export const api = {
     }
   },
 
+  createAccessToken: (input: { name: string; scopes: string[]; expiresInDays: number; requireDeployApproval?: boolean }, accountReauthToken: string) =>
     request<{ token: string; accessToken: AccessToken }>("/me/access-tokens", {
       method: "POST",
       body: input,
@@ -1901,6 +1941,39 @@ export const api = {
 
   revokeAccessToken: (id: string) =>
     request<void>(`/me/access-tokens/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+
+  // --- ajan OAuth girişi ve riskli işlem onayı (404: özellik kapalı) ---
+
+  oauthGrants: async (): Promise<{ grants: OAuthGrant[] } | null> => {
+    try {
+      return await request<{ grants: OAuthGrant[] }>("/me/oauth-grants", { auth: true });
+    } catch (error) {
+      if (error instanceof HostingApiError && error.httpStatus === 404) return null;
+      throw error;
+    }
+  },
+  revokeOAuthGrant: (id: string) =>
+    request<void>(`/me/oauth-grants/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  oauthPreview: (query: string) =>
+    request<OAuthPreview>(`/oauth/authorize/preview?${query}`, { auth: true }),
+  oauthApprove: (body: Record<string, unknown>, accountReauthToken: string) =>
+    request<{ redirectTo: string }>("/oauth/authorize/approve", { method: "POST", auth: true, body, accountReauthToken }),
+  oauthDeny: (body: Record<string, unknown>) =>
+    request<{ redirectTo: string }>("/oauth/authorize/deny", { method: "POST", auth: true, body }),
+  approval: async (id: string): Promise<AgentApproval> =>
+    (await request<{ approval: AgentApproval }>(`/approvals/${encodeURIComponent(id)}`, { auth: true })).approval,
+  approveApproval: (id: string, accountReauthToken: string) =>
+    request<{ status?: string }>(`/approvals/${encodeURIComponent(id)}/approve`, { method: "POST", auth: true, body: {}, accountReauthToken }),
+  denyApproval: (id: string) =>
+    request<{ status?: string }>(`/approvals/${encodeURIComponent(id)}/deny`, { method: "POST", auth: true, body: {} }),
+  pendingApprovals: async (): Promise<{ approvals: AgentApproval[] } | null> => {
+    try {
+      return await request<{ approvals: AgentApproval[] }>("/me/approvals?status=pending", { auth: true });
+    } catch (error) {
+      if (error instanceof HostingApiError && error.httpStatus === 404) return null;
+      throw error;
+    }
+  },
 
   // --- katalog ve hizmetler ---
 

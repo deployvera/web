@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { publicationFor } from "../../app/publication/publication.server.ts";
+import * as o from "../../app/oauth/oauth.ts";
+
+test("return paths: only /clientarea, /oauth/authorize and /approve/apr_* survive", () => {
+  const authorize = "/oauth/authorize?response_type=code&client_id=https%3A%2F%2Fapp.example%2Fc.json&redirect_uri=cursor%3A%2F%2Fcb&state=a%2Bb&scope=read+deploy&code_challenge=x&code_challenge_method=S256&resource=https%3A%2F%2Fmcp.deployvera.com%2Fmcp";
+  assert.equal(safeClientPath(authorize), authorize);
+  assert.equal(safeClientPath("/approve/apr_AbC-123_x"), "/approve/apr_AbC-123_x");
+  assert.equal(safeClientPath("/clientarea/settings#two-factor"), "/clientarea/settings#two-factor");
+  for (const bad of [
+    "/oauth/authorizeX", "/oauth/authorize/../login", "/oauth/%61uthorize", "/oauth/authorize\\x", "//evil.com/oauth/authorize",
+    "https://evil.com/approve/apr_1", "/approve/", "/approve/abc", "/approve/apr_", "/approve/apr_x/extra", "/approve/apr_x/../../login",
+    "/approve/apr_%2e%2e", "/oauth/token", "/login", "", null, undefined, "/oauth/authorize\n",
+  ]) assert.equal(safeClientPath(bad), "/clientarea", String(bad));
+});
+
+test("agent routes are noindex account pages", () => {
+  for (const path of ["/oauth/authorize", "/approve/apr_123"]) {
+    const p = publicationFor(new URL(`https://deployvera.com${path}?a=1`));
+    assert.equal(p.noindex, true);
+    assert.equal(p.panel, true);
+  }
+  assert.equal(publicationFor(new URL("https://deployvera.com/oauth")).noindex, false);
+});
+
+test("scope mapping always keeps read and follows API order", () => {
+  assert.deepEqual(o.buildGrantScopes({ deploy: false, env: false }), ["read"]);
+  assert.deepEqual(o.buildGrantScopes({ deploy: true, env: false }), ["read", "deploy"]);
+  assert.deepEqual(o.buildGrantScopes({ deploy: true, env: true }), ["read", "deploy", "env"]);
+  assert.deepEqual(o.requestedScopes("env bogus read"), ["read", "env"]);
+  assert.deepEqual(o.initialScopeChoice(null), { deploy: true, env: false });
+  assert.deepEqual(o.initialScopeChoice("read"), { deploy: false, env: false });
+  assert.deepEqual(o.initialScopeChoice("read deploy env"), { deploy: true, env: true });
+});
+
+test("consent body keeps original params and sends the chosen scopes array", () => {
+  const q = new URLSearchParams("client_id=c&scope=read+env&state=s");
+  const body = o.consentBody(q, { scopes: ["read", "deploy"], days: 30, requireDeployApproval: true });
+  assert.deepEqual(body, { client_id: "c", scope: "read env", state: "s", scopes: ["read", "deploy"], expiresInDays: 30, requireDeployApproval: true });
+  assert.deepEqual(o.denyBody(q), { client_id: "c", scope: "read env", state: "s" });
+});
+
+test("redirect target refuses script, data and remote plain http", () => {
+  assert.equal(o.safeRedirectTarget("https://app.example/cb?code=1"), "https://app.example/cb?code=1");
+  assert.equal(o.safeRedirectTarget("cursor://anysphere/cb?code=1"), "cursor://anysphere/cb?code=1");
+  assert.equal(o.safeRedirectTarget("http://127.0.0.1:8080/cb?code=1"), "http://127.0.0.1:8080/cb?code=1");
+  for (const bad of ["javascript:alert(1)", "data:text/html,x", "http://evil.com/cb", "file:///etc/passwd", "", "not a url", null, 5]) assert.equal(o.safeRedirectTarget(bad), null, String(bad));
+});
+
+test("error codes map to copy keys that exist in every locale", () => {
+  const codes = ["ADMIN_MFA_REQUIRED", "INVALID_CLIENT", "INVALID_REDIRECT_URI", "INVALID_SCOPE", "INVALID_RESOURCE", "INVALID_TARGET", "GRANT_LIMIT", "APPROVAL_NOT_PENDING", "INVALID_REQUEST", "REAUTH_INVALID", "RATE_LIMITED", "NETWORK", "WHATEVER"];
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    assert.deepEqual(Object.keys(o.oauthCopy[lang]).sort(), Object.keys(o.oauthCopy.tr).sort(), lang);
+    for (const code of codes) assert.ok(o.oauthCopy[lang][o.oauthErrorKey(code)], `${lang}/${code}`);
+    assert.ok(o.oauthCopy[lang][o.oauthErrorKey(undefined, 404)]);
+  }
+  assert.equal(o.oauthErrorKey("ADMIN_MFA_REQUIRED"), "err_ADMIN_MFA_REQUIRED");
+  assert.equal(o.oauthErrorKey(undefined, 404), "err_DISABLED");
+  assert.equal(o.oauthErrorKey("WHATEVER", 500), "err_generic");
+});
+
+test("countdown is mm:ss and never negative", () => {
+  assert.equal(o.formatCountdown(600000), "10:00");
+  assert.equal(o.formatCountdown(61000), "01:01");
+  assert.equal(o.formatCountdown(59001), "01:00");
+  assert.equal(o.formatCountdown(0), "00:00");
+  assert.equal(o.formatCountdown(-5000), "00:00");
+  assert.equal(o.formatCountdown(Number.NaN), "00:00");
+});
+
+test("approval state folds status and expiry", () => {
+  const now = Date.parse("2026-11-15T10:00:00Z");
+  const future = "2026-11-15T10:05:00Z";
+  const past = "2026-11-15T09:59:00Z";
+  assert.equal(o.approvalState("pending", future, now), "pending");
+  assert.equal(o.approvalState("pending", past, now), "expired");
+  assert.equal(o.approvalState("approved", future, now), "approved");
+  assert.equal(o.approvalState("denied", past, now), "denied");
+  assert.equal(o.approvalState("used", future, now), "used");
+  assert.equal(o.approvalState("expired", future, now), "expired");
+  assert.equal(o.approvalState("mystery", future, now), "expired");
+});
+
+test("action descriptions", () => {
+  const c = o.oauthCopy.tr;
+  assert.equal(o.actionKind("env_delete"), "envDelete");
+  assert.equal(o.actionKind("rollback"), "rollback");
+  assert.equal(o.actionKind("commit-deploy"), "commitDeploy");
+  assert.equal(o.actionKind("deploy"), "deploy");
+  assert.equal(o.describeAction({ kind: "env_delete", detail: "DATABASE_URL değişkeni silinecek" }, c), "DATABASE_URL değişkeni silinecek");
+  assert.equal(o.describeAction({ kind: "env_delete" }, c), "Ortam değişkeni silinecek");
+  assert.equal(o.actionLabel({ kind: "rollback", detail: "x" }, c), "Önceki sürüme geri dönülecek");
+  assert.equal(o.describeAction({ kind: "rollback", detail: "Build 5e9c480c sürümüne geri dönülecek" }, c), "Build 5e9c480c sürümüne geri dönülecek");
+  assert.equal(o.describeAction({ kind: "zzz" }, c), "zzz");
+  assert.equal(o.describeAction(undefined, c), c.act_other);
+});

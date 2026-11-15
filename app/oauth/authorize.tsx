@@ -1,0 +1,122 @@
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { api, databaseReauthIntent, HostingApiError } from "../api/client";
+import { usePreferences } from "../i18n/context";
+import { DatabaseReauthDialog } from "../clientarea/databases/database-reauth";
+import {
+} from "./oauth";
+
+export function meta() {
+}
+
+const selectClass =
+  "w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none transition-colors focus:border-accent/60";
+
+function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; status?: number }) {
+  const key = oauthErrorKey(code, status);
+  return (
+    <div role="alert" className="space-y-3">
+      <div className="flex items-center gap-2.5"><ShieldAlert size={17} className="text-danger" aria-hidden="true" /><h1 className="text-sm font-semibold text-fg">{copy.errTitle}</h1></div>
+      <p className="text-sm text-panel-muted">{copy[key] ?? copy.err_generic}</p>
+      {code === "ADMIN_MFA_REQUIRED" && <p className="text-xs"><Link to="/clientarea/settings#two-factor" className="text-accent underline">{copy.mfaLink}</Link></p>}
+      <p className="text-xs"><Link to="/clientarea" className="text-fg-muted underline">{copy.backToPanel}</Link></p>
+    </div>
+  );
+}
+
+  const initial = useMemo(() => initialScopeChoice(query.get("scope")), [query]);
+  const [deploy, setDeploy] = useState(initial.deploy);
+  const [env, setEnv] = useState(initial.env);
+  const [days, setDays] = useState<number>(DEFAULT_GRANT_DAYS);
+  const [requireApproval, setRequireApproval] = useState(false);
+  const [reauth, setReauth] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<{ code?: string; status?: number } | null>(null);
+
+  const go = (redirectTo: unknown) => {
+    const target = safeRedirectTarget(redirectTo);
+    if (!target) { setError({ code: "INVALID_REDIRECT_URI" }); return; }
+    setDone(true);
+    window.location.assign(target);
+  };
+  const fail = (caught: unknown) => {
+    setError(caught instanceof HostingApiError ? { code: caught.code, status: caught.httpStatus } : {});
+  };
+  const deny = async () => {
+    setBusy(true); setError(null);
+    try { go((await api.oauthDeny(denyBody(query))).redirectTo); } catch (caught) { fail(caught); } finally { setBusy(false); }
+  };
+
+  if (done) return <p role="status" className="text-sm text-panel-muted">{copy.redirecting}</p>;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-start gap-3">
+        <Bot size={20} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+      </div>
+      <div className="rounded-xl border border-panel-border bg-panel-bg px-3.5 py-3 text-xs">
+        <p className="text-panel-muted">{copy.redirectsTo}</p>
+        <p className="mt-1 break-all font-mono text-fg">{host}</p>
+      </div>
+      <fieldset>
+        <legend className="text-xs font-medium text-panel-muted">{copy.scopesLabel}</legend>
+        <div className="mt-2 space-y-3">
+          <label className="flex items-start gap-2.5 text-sm text-fg">
+            <input type="checkbox" checked disabled className="mt-0.5" />
+            <span>{copy.scope_read}<span className="block text-xs text-panel-muted">{copy.scopeReadHelp}</span></span>
+          </label>
+          <label className="flex items-start gap-2.5 text-sm text-fg">
+          </label>
+          <label className="flex items-start gap-2.5 text-sm text-fg">
+          </label>
+        </div>
+      </fieldset>
+      <div>
+        <label htmlFor="oauth-days" className="block text-xs font-medium text-panel-muted">{copy.durationLabel}</label>
+        <select id="oauth-days" value={days} onChange={(event) => setDays(Number(event.target.value))} className={`${selectClass} mt-1.5`}>
+          {GRANT_DAY_OPTIONS.map((value) => <option key={value} value={value}>{value} {copy.days}</option>)}
+        </select>
+      </div>
+      <label className="flex items-start gap-2.5 text-sm text-fg">
+        <input type="checkbox" checked={requireApproval} onChange={(event) => setRequireApproval(event.target.checked)} className="mt-0.5" />
+        <span>{copy.requireApproval}<span className="block text-xs text-panel-muted">{copy.requireApprovalHelp}</span></span>
+      </label>
+      {error && <ErrorView copy={copy} code={error.code} status={error.status} />}
+      <div className="flex justify-end gap-2">
+        <button type="button" disabled={busy} onClick={() => void deny()} className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted hover:bg-panel-hover disabled:opacity-50">{copy.deny}</button>
+      </div>
+      {reauth && (
+        <DatabaseReauthDialog
+          intent={databaseReauthIntent.oauthApprove()}
+          purpose="security"
+          onClose={() => setReauth(false)}
+          onAuthorized={async (grant) => {
+            try {
+              go(result.redirectTo);
+            } catch (caught) {
+              fail(caught);
+            }
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+export default function OAuthAuthorize() {
+  const { lang } = usePreferences();
+  const [params] = useSearchParams();
+  const query = useMemo(() => new URLSearchParams(params.toString()), [params]);
+  return (
+    <AgentPageShell>
+      <Preview copy={copy} query={query} />
+    </AgentPageShell>
+  );
+}
+
+function Preview({ copy, query }: { copy: OAuthCopy; query: URLSearchParams }) {
+  const state = useLoad(() => api.oauthPreview(query.toString()), query.toString());
+  if (state.loading) return <p role="status" className="text-sm text-panel-muted">{copy.loading}</p>;
+  if (state.error) return <ErrorView copy={copy} code={state.error.code} status={state.error.status} />;
+}

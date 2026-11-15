@@ -40,6 +40,10 @@
   route("newsletter/confirm", "marketing/newsletter-confirm.tsx"),
   route("reset-password", "auth/reset-password.tsx"),
 
+  // Ajan OAuth girişi ve riskli işlem onayı (oturum gerekir, noindex)
+  route("oauth/authorize", "oauth/authorize.tsx"),
+  route("approve/:id", "oauth/approve.tsx"),
+
   // Oturum gerektirmeyen ürün vitrinleri. Fiyat ve limitler canlı API'den.
   route(":product", "catalog/product-catalog.tsx"),
 

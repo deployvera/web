@@ -16,6 +16,7 @@ export function publicationFor(
   ].includes(url.hostname);
   const pathname = url.pathname.replace(/\.data$/, "") || "/";
   const account =
+    /^(?:\/(?:login|register|verify-otp|forgot-password|reset-password|client-panel|newsletter\/confirm|oauth\/authorize)$|\/approve\/[^/]+$|\/(?:clientarea|tiramisu)(?:\/|$))/.test(
       pathname,
     );
   const operational = [
