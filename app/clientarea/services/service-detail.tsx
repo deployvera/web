@@ -3,6 +3,7 @@ import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, databaseReauthIntent, type ApiDeployment, type ApiService } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
@@ -43,6 +44,7 @@ export function meta({ matches }: Route.MetaArgs) {
   };
 
   return (
+      {editing && (
           <div className="flex gap-2">
           </div>
         </form>
@@ -97,7 +99,7 @@ export default function ServiceDetail() {
 
               />
 
-
+                  )}
 
 
                     </div>
