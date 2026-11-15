@@ -1,0 +1,120 @@
+/** Yapay zekâ ajanı erişim anahtarları: saf yardımcılar ve beş dilli metinler. */
+
+export type AgentScope = "read" | "deploy" | "env";
+export type AgentLang = "tr" | "en" | "de" | "fr" | "zh";
+export const AGENT_SCOPES: AgentScope[] = ["read", "deploy", "env"];
+export const EXPIRY_OPTIONS = [30, 90, 365] as const;
+export const TOKEN_NAME_MAX = 60;
+
+export type AgentCopy = Record<string, string>;
+
+export const agentCopy: Record<AgentLang, AgentCopy> = {
+  tr: {
+    mfaLink: "İki adımlı doğrulamaya git", mfaRequired: "Yönetici hesabında ajan anahtarı oluşturmak için önce iki adımlı doğrulamayı açın.", err_ADMIN_MFA_REQUIRED: "Yönetici hesabında ajan anahtarı oluşturmak için önce iki adımlı doğrulamayı açın.", err_RATE_LIMITED: "Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.",
+    title: "Yapay zekâ ajanı erişimi",
+    create: "Anahtar oluştur", empty: "Henüz bir ajan anahtarınız yok.",
+    name: "Ad", prefix: "Anahtar", scopes: "Yetkiler", lastUsed: "Son kullanım", expires: "Bitiş", never: "Hiç kullanılmadı",
+    revoke: "İptal et", revokeConfirm: "Bu anahtarı kullanan ajanlar hemen erişimi kaybeder.", revokeTitle: "Anahtarı iptal et", cancel: "Vazgeç",
+    createTitle: "Yeni ajan anahtarı", nameLabel: "Anahtar adı", namePlaceholder: "Örn. Dizüstü Claude Code",
+    scopesLabel: "Yetkiler", expiryLabel: "Geçerlilik süresi", days: "gün",
+    scope_read: "Okuma", scope_deploy: "Dağıtım", scope_env: "Ortam değişkenleri",
+    scopeEnvHelp: "Ajan ortam değişkeni yazabilir; değerleri hiçbir zaman geri okuyamaz.",
+    revealTitle: "Anahtarınız hazır", revealWarning: "Bu anahtar yalnız bir kez gösterilir.", tokenLabel: "Erişim anahtarı",
+    err_INVALID_NAME: "Ad 1 ile 60 karakter arasında olmalıdır.", err_INVALID_SCOPES: "Geçersiz yetki seçimi.", err_INVALID_EXPIRY: "Geçersiz geçerlilik süresi.",
+    err_TOKEN_LIMIT: "En fazla 10 etkin anahtar olabilir.", err_generic: "İşlem tamamlanamadı. Lütfen tekrar deneyin.", revokeFailed: "Anahtar iptal edilemedi. Lütfen tekrar deneyin.",
+  },
+  en: {
+    mfaLink: "Go to two-factor setup", mfaRequired: "To create an agent key on an administrator account, first turn on two-factor authentication.", err_ADMIN_MFA_REQUIRED: "To create an agent key on an administrator account, first turn on two-factor authentication.", err_RATE_LIMITED: "Too many attempts. Please wait a moment and try again.",
+    title: "AI agent access",
+    create: "Create key", empty: "You have no agent keys yet.",
+    name: "Name", prefix: "Key", scopes: "Permissions", lastUsed: "Last used", expires: "Expires", never: "Never used",
+    revoke: "Revoke", revokeConfirm: "Agents using this key lose access immediately.", revokeTitle: "Revoke key", cancel: "Cancel",
+    createTitle: "New agent key", nameLabel: "Key name", namePlaceholder: "e.g. Laptop Claude Code",
+    scopesLabel: "Permissions", expiryLabel: "Valid for", days: "days",
+    scope_read: "Read", scope_deploy: "Deploy", scope_env: "Environment variables",
+    scopeEnvHelp: "The agent can write environment variables but can never read their values back.",
+    revealTitle: "Your key is ready", revealWarning: "This key is shown only once.", tokenLabel: "Access key",
+    err_INVALID_NAME: "The name must be 1 to 60 characters.", err_INVALID_SCOPES: "Invalid permission selection.", err_INVALID_EXPIRY: "Invalid validity period.",
+    err_TOKEN_LIMIT: "You can have at most 10 active keys.", err_generic: "The action could not be completed. Please try again.", revokeFailed: "The key could not be revoked. Please try again.",
+  },
+  de: {
+    mfaLink: "Zur Zwei-Faktor-Einrichtung", mfaRequired: "Um mit einem Administratorkonto einen Agent-Schlüssel zu erstellen, aktivieren Sie zuerst die Zwei-Faktor-Authentifizierung.", err_ADMIN_MFA_REQUIRED: "Um mit einem Administratorkonto einen Agent-Schlüssel zu erstellen, aktivieren Sie zuerst die Zwei-Faktor-Authentifizierung.", err_RATE_LIMITED: "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
+    title: "KI-Agent-Zugriff",
+    create: "Schlüssel erstellen", empty: "Sie haben noch keine Agent-Schlüssel.",
+    name: "Name", prefix: "Schlüssel", scopes: "Berechtigungen", lastUsed: "Zuletzt verwendet", expires: "Läuft ab", never: "Nie verwendet",
+    revoke: "Widerrufen", revokeConfirm: "Agenten, die diesen Schlüssel verwenden, verlieren sofort den Zugriff.", revokeTitle: "Schlüssel widerrufen", cancel: "Abbrechen",
+    createTitle: "Neuer Agent-Schlüssel", nameLabel: "Schlüsselname", namePlaceholder: "z. B. Laptop Claude Code",
+    scopesLabel: "Berechtigungen", expiryLabel: "Gültigkeit", days: "Tage",
+    scope_read: "Lesen", scope_deploy: "Bereitstellen", scope_env: "Umgebungsvariablen",
+    scopeEnvHelp: "Der Agent kann Umgebungsvariablen schreiben, die Werte aber nie wieder auslesen.",
+    revealTitle: "Ihr Schlüssel ist bereit", revealWarning: "Dieser Schlüssel wird nur einmal angezeigt.", tokenLabel: "Zugriffsschlüssel",
+    err_INVALID_NAME: "Der Name muss 1 bis 60 Zeichen lang sein.", err_INVALID_SCOPES: "Ungültige Berechtigungsauswahl.", err_INVALID_EXPIRY: "Ungültige Gültigkeitsdauer.",
+    err_TOKEN_LIMIT: "Es sind höchstens 10 aktive Schlüssel möglich.", err_generic: "Die Aktion konnte nicht abgeschlossen werden. Bitte erneut versuchen.", revokeFailed: "Der Schlüssel konnte nicht widerrufen werden. Bitte erneut versuchen.",
+  },
+  fr: {
+    mfaLink: "Aller à la configuration 2FA", mfaRequired: "Pour créer une clé d’agent avec un compte administrateur, activez d’abord l’authentification à deux facteurs.", err_ADMIN_MFA_REQUIRED: "Pour créer une clé d’agent avec un compte administrateur, activez d’abord l’authentification à deux facteurs.", err_RATE_LIMITED: "Trop de tentatives. Veuillez patienter un instant puis réessayer.",
+    title: "Accès des agents IA",
+    create: "Créer une clé", empty: "Vous n’avez pas encore de clé d’agent.",
+    name: "Nom", prefix: "Clé", scopes: "Autorisations", lastUsed: "Dernière utilisation", expires: "Expire le", never: "Jamais utilisée",
+    revoke: "Révoquer", revokeConfirm: "Les agents qui utilisent cette clé perdent immédiatement l’accès.", revokeTitle: "Révoquer la clé", cancel: "Annuler",
+    createTitle: "Nouvelle clé d’agent", nameLabel: "Nom de la clé", namePlaceholder: "p. ex. Claude Code portable",
+    scopesLabel: "Autorisations", expiryLabel: "Durée de validité", days: "jours",
+    scope_read: "Lecture", scope_deploy: "Déploiement", scope_env: "Variables d’environnement",
+    scopeEnvHelp: "L’agent peut écrire des variables d’environnement, mais ne peut jamais relire leurs valeurs.",
+    revealTitle: "Votre clé est prête", revealWarning: "Cette clé n’est affichée qu’une seule fois.", tokenLabel: "Clé d’accès",
+    err_INVALID_NAME: "Le nom doit comporter de 1 à 60 caractères.", err_INVALID_SCOPES: "Sélection d’autorisations invalide.", err_INVALID_EXPIRY: "Durée de validité invalide.",
+    err_TOKEN_LIMIT: "Vous pouvez avoir au maximum 10 clés actives.", err_generic: "L’action n’a pas pu aboutir. Veuillez réessayer.", revokeFailed: "La clé n’a pas pu être révoquée. Veuillez réessayer.",
+  },
+  zh: {
+    mfaLink: "前往双重验证设置", mfaRequired: "要在管理员账户上创建代理密钥，请先启用双重验证。", err_ADMIN_MFA_REQUIRED: "要在管理员账户上创建代理密钥，请先启用双重验证。", err_RATE_LIMITED: "尝试次数过多，请稍等片刻后重试。",
+    title: "AI 代理访问",
+    create: "创建密钥", empty: "您还没有代理密钥。",
+    name: "名称", prefix: "密钥", scopes: "权限", lastUsed: "最近使用", expires: "到期", never: "从未使用",
+    revoke: "撤销", revokeConfirm: "使用此密钥的代理将立即失去访问权限。", revokeTitle: "撤销密钥", cancel: "取消",
+    createTitle: "新建代理密钥", nameLabel: "密钥名称", namePlaceholder: "例如：笔记本 Claude Code",
+    scopesLabel: "权限", expiryLabel: "有效期", days: "天",
+    scope_read: "读取", scope_deploy: "部署", scope_env: "环境变量",
+    scopeEnvHelp: "代理可以写入环境变量，但永远无法读回其值。",
+    revealTitle: "您的密钥已生成", revealWarning: "此密钥仅显示一次。", tokenLabel: "访问密钥",
+    err_INVALID_NAME: "名称长度须为 1 至 60 个字符。", err_INVALID_SCOPES: "权限选择无效。", err_INVALID_EXPIRY: "有效期无效。",
+    err_TOKEN_LIMIT: "最多只能有 10 个有效密钥。", err_generic: "操作未能完成，请重试。", revokeFailed: "密钥撤销失败，请重试。",
+  },
+};
+
+export function scopeLabel(scope: string, copy: AgentCopy): string {
+  switch (scope) {
+    case "read": return copy.scope_read;
+    case "deploy": return copy.scope_deploy;
+    case "env": return copy.scope_env;
+    default: return scope;
+  }
+}
+
+/** Seçilen yetkileri API sırasıyla ve her zaman `read` içerecek biçimde döndürür. */
+export function normalizeScopes(selected: Iterable<string>): AgentScope[] {
+  const set = new Set(selected);
+  set.add("read");
+  return AGENT_SCOPES.filter((scope) => set.has(scope));
+}
+
+export function agentErrorMessage(code: string | undefined, copy: AgentCopy): string {
+  switch (code) {
+    case "INVALID_NAME": return copy.err_INVALID_NAME;
+    case "INVALID_SCOPES": return copy.err_INVALID_SCOPES;
+    case "INVALID_EXPIRY": return copy.err_INVALID_EXPIRY;
+    case "TOKEN_LIMIT": return copy.err_TOKEN_LIMIT;
+    case "ADMIN_MFA_REQUIRED": return copy.err_ADMIN_MFA_REQUIRED;
+    case "RATE_LIMITED":
+    case "TOO_MANY_ATTEMPTS": return copy.err_RATE_LIMITED;
+    default: return copy.err_generic;
+  }
+}
+
+}
+
+}
+
+export function validTokenName(name: string): boolean {
+  const trimmed = name.trim();
+  return trimmed.length >= 1 && trimmed.length <= TOKEN_NAME_MAX;
+}

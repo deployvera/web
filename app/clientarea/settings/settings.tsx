@@ -5,6 +5,7 @@ import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { AsyncSection, Card, PageHeader } from "../ui";
 import MfaCard from "./mfa-card";
 import PasswordCard from "./password-card";
+import AgentAccessCard from "./agent-access-card";
 import SessionsCard from "./sessions-card";
 import { usePreferences } from "../../i18n/context";
 import { useState } from "react";
@@ -112,6 +113,7 @@ export default function Settings() {
         <MfaCard />
         <PasswordCard />
         <SessionsCard />
+        <AgentAccessCard />
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">

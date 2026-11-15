@@ -1,0 +1,209 @@
+import { Bot, Check, Copy, Plus } from "lucide-react";
+import { useApi } from "../../api/use-api";
+import { Modal } from "../../components/confirmation-dialog";
+import { DateText, TimeAgo } from "../../components/datetime";
+import { usePreferences } from "../../i18n/context";
+import { Card } from "../ui";
+import { DatabaseReauthDialog } from "../databases/database-reauth";
+import {
+} from "./agent-access";
+
+const inputClass =
+  "w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60";
+
+function CopyButton({ value, copy, label }: { value: string; copy: AgentCopy; label?: string }) {
+  const [done, setDone] = useState(false);
+  const run = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setDone(true);
+      setTimeout(() => setDone(false), 2000);
+    } catch { /* pano erişimi yok: metin yine de seçilebilir */ }
+  };
+  return (
+    <button type="button" onClick={() => void run()} aria-label={label} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-panel-border px-3 py-2 text-xs text-fg-muted hover:bg-panel-hover hover:text-fg">
+      {done ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+      <span aria-live="polite">{done ? copy.copied : copy.copy}</span>
+    </button>
+  );
+}
+
+function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; onDone: () => void }) {
+  const tabId = useId();
+  return (
+    <div className="space-y-5">
+      <p role="alert" className="rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-xs text-fg">{copy.revealWarning}</p>
+      <div>
+        <label htmlFor={`${tabId}-token`} className="block text-xs font-medium text-panel-muted">{copy.tokenLabel}</label>
+        <div className="mt-1.5 flex items-center gap-2">
+          <input id={`${tabId}-token`} readOnly value={token} onFocus={(event) => event.currentTarget.select()} data-dialog-focus className={`${inputClass} font-mono text-xs`} />
+          <CopyButton value={token} copy={copy} label={`${copy.copy}: ${copy.tokenLabel}`} />
+        </div>
+      </div>
+      <div>
+        <p className="text-xs font-medium text-panel-muted">{copy.setup}</p>
+        <div role="tablist" className="mt-1.5 flex gap-1">
+            <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-selected={tab === id} aria-controls={`${tabId}-panel`} onClick={() => setTab(id)} className={`rounded-full border px-3 py-1.5 text-xs ${tab === id ? "border-accent/50 bg-panel-hover text-fg" : "border-panel-border text-fg-muted hover:bg-panel-hover"}`}>
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${tab}`} className="mt-2 flex items-start gap-2">
+        </div>
+      </div>
+      <div className="flex justify-end"><button type="button" onClick={onDone} className="nv-btn nv-btn-primary">{copy.done}</button></div>
+    </div>
+  );
+}
+
+
+function CreateForm({ copy, initial, initialError, onSubmit, onCancel }: { copy: AgentCopy; initial: Draft; initialError: string | null; onSubmit: (draft: Draft) => void; onCancel: () => void }) {
+  const [name, setName] = useState(initial.name);
+  const [deploy, setDeploy] = useState(initial.deploy);
+  const [env, setEnv] = useState(initial.env);
+  const [days, setDays] = useState<number>(initial.days);
+  const [error, setError] = useState<string | null>(initialError);
+  const id = useId();
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!validTokenName(name)) { setError(agentErrorMessage("INVALID_NAME", copy)); return; }
+    setError(null);
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      <div>
+        <label htmlFor={`${id}-name`} className="block text-xs font-medium text-panel-muted">{copy.nameLabel}</label>
+        <input id={`${id}-name`} data-dialog-focus required maxLength={TOKEN_NAME_MAX} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} placeholder={copy.namePlaceholder} className={`${inputClass} mt-1.5`} />
+      </div>
+      <fieldset>
+        <legend className="text-xs font-medium text-panel-muted">{copy.scopesLabel}</legend>
+        <div className="mt-2 space-y-3">
+          <label className="flex items-start gap-2.5 text-sm text-fg">
+            <input type="checkbox" checked disabled className="mt-0.5" />
+            <span>{copy.scope_read}<span className="block text-xs text-panel-muted">{copy.scopeReadHelp}</span></span>
+          </label>
+          <label className="flex items-start gap-2.5 text-sm text-fg">
+            <input type="checkbox" checked={deploy} onChange={(event) => setDeploy(event.target.checked)} className="mt-0.5" />
+          </label>
+          <label className="flex items-start gap-2.5 text-sm text-fg">
+            <input type="checkbox" checked={env} onChange={(event) => setEnv(event.target.checked)} className="mt-0.5" />
+            <span>{copy.scope_env}<span className="block text-xs text-panel-muted">{copy.scopeEnvHelp}</span></span>
+          </label>
+        </div>
+      </fieldset>
+      <div>
+        <label htmlFor={`${id}-expiry`} className="block text-xs font-medium text-panel-muted">{copy.expiryLabel}</label>
+        <select id={`${id}-expiry`} value={days} onChange={(event) => setDays(Number(event.target.value))} className={`${inputClass} mt-1.5`}>
+          {EXPIRY_OPTIONS.map((value) => <option key={value} value={value}>{value} {copy.days}</option>)}
+        </select>
+      </div>
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted hover:bg-panel-hover">{copy.cancel}</button>
+        <button type="submit" className="nv-btn nv-btn-primary">{copy.create}</button>
+      </div>
+    </form>
+  );
+}
+
+export default function AgentAccessCard() {
+  const { lang } = usePreferences();
+  const copy = agentCopy[lang];
+  const state = useApi(() => api.accessTokens(), []);
+  const [dialog, setDialog] = useState<"create" | null>(null);
+  const [revealed, setRevealed] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const [reauth, setReauth] = useState(false);
+  const [revoking, setRevoking] = useState<AccessToken | null>(null);
+  const [revokeError, setRevokeError] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  // Özellik kapalı (404) ya da ilk yükleme: bölüm hiç çizilmez.
+  if (state.loading || state.error || state.data == null) return null;
+  const mfaRequired = state.data.mfaRequired === true;
+
+  const openCreate = () => { setDraft(emptyDraft); setDraftError(null); setDialog("create"); };
+  const closeCreate = () => { setDialog(null); setRevealed(null); setDraft(emptyDraft); void state.reload(); };
+  const revoke = async () => {
+    if (!revoking) return;
+    setBusy(true);
+    setRevokeError(false);
+    try {
+      await api.revokeAccessToken(revoking.id);
+      setRevoking(null);
+      void state.reload();
+    } catch {
+      setRevokeError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5"><Bot size={17} className="text-accent" aria-hidden="true" /><h2 className="text-sm font-semibold text-fg">{copy.title}</h2></div>
+        {tokens.length > 0 && !mfaRequired && <button type="button" onClick={openCreate} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3 py-2 text-xs text-fg hover:bg-panel-hover"><Plus size={13} aria-hidden="true" />{copy.create}</button>}
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-panel-muted">{copy.intro}</p>
+      {mfaRequired && <p className="mt-4 text-xs text-panel-muted">{copy.mfaRequired} <a href="#two-factor" className="text-accent underline">{copy.mfaLink}</a></p>}
+      {tokens.length === 0 ? (
+        mfaRequired ? null : <div className="mt-4">
+          <p className="text-xs text-panel-muted">{copy.empty}</p>
+          <button type="button" onClick={openCreate} className="nv-btn nv-btn-primary mt-3 inline-flex items-center gap-2"><Plus size={14} aria-hidden="true" />{copy.create}</button>
+        </div>
+      ) : (
+        <ul className="mt-4 divide-y divide-panel-border">
+          {tokens.map((token) => (
+            <li key={token.id} className="flex items-start justify-between gap-3 py-4">
+              <div className="min-w-0 text-xs">
+                <p className="break-words text-sm font-medium text-fg">{token.name}</p>
+                <p className="mt-1 font-mono text-panel-muted">{token.tokenPrefix}…</p>
+                <p className="mt-1 text-panel-muted">
+                  {copy.lastUsed}: {token.lastUsedAt ? <TimeAgo value={token.lastUsedAt} /> : copy.never} · {copy.expires}: <DateText value={token.expiresAt} />
+                </p>
+              </div>
+              <button type="button" onClick={() => { setRevokeError(false); setRevoking(token); }} className="shrink-0 rounded-full border border-panel-border px-3 py-2 text-xs text-fg-muted hover:border-danger/40 hover:text-danger">{copy.revoke}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {dialog === "create" && (
+        <Modal title={revealed ? copy.revealTitle : copy.createTitle} onClose={revealed ? closeCreate : () => setDialog(null)}>
+          {revealed
+            ? <RevealView token={revealed} copy={copy} onDone={closeCreate} />
+            : <CreateForm copy={copy} initial={draft} initialError={draftError} onSubmit={(value) => { setDraft(value); setDialog(null); setReauth(true); }} onCancel={() => setDialog(null)} />}
+        </Modal>
+      )}
+      {reauth && (
+        <DatabaseReauthDialog
+          intent={databaseReauthIntent.accessTokenCreate()}
+          purpose="security"
+          onClose={() => { setReauth(false); setDialog((current) => current ?? "create"); }}
+          onAuthorized={async (grant) => {
+            try {
+              setDraftError(null);
+              setRevealed(result.token);
+            } catch (caught) {
+              setDraftError(agentErrorMessage(caught instanceof HostingApiError ? caught.code : undefined, copy));
+            }
+          }}
+        />
+      )}
+      {revoking && (
+        <Modal title={copy.revokeTitle} onClose={() => setRevoking(null)}>
+          <p className="text-sm text-fg"><span className="font-medium">{revoking.name}</span> · <span className="font-mono text-xs">{revoking.tokenPrefix}…</span></p>
+          <p className="mt-2 text-sm text-panel-muted">{copy.revokeConfirm}</p>
+          {revokeError && <p role="alert" className="mt-3 text-xs text-danger">{copy.revokeFailed}</p>}
+          <div className="mt-5 flex justify-end gap-2">
+            <button type="button" data-dialog-focus onClick={() => setRevoking(null)} className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted hover:bg-panel-hover">{copy.cancel}</button>
+            <button type="button" disabled={busy} onClick={() => void revoke()} className="rounded-full border border-danger/40 px-4 py-2 text-xs text-danger hover:bg-danger/10 disabled:opacity-50">{copy.revoke}</button>
+          </div>
+        </Modal>
+      )}
+    </Card>
+  );
+}

@@ -112,6 +112,16 @@ export type ApiError = {
   conflicts?: DnsConflict[];
 };
 
+export type AccessToken = {
+  id: string;
+  name: string;
+  tokenPrefix: string;
+  scopes: string[];
+  createdAt: string;
+  expiresAt: string;
+  lastUsedAt: string | null;
+};
+
 export class HostingApiError extends Error {
   httpStatus: number;
   code?: string;
@@ -1688,6 +1698,7 @@ export const adminActionIntent = {
 };
 
 export const databaseReauthIntent = {
+  accessTokenCreate: () => intent("POST", "/me/access-tokens"),
   profileIdentityUpdate: () => intent("PATCH", "/me"),
   githubDisconnect: () => intent("DELETE", "/github"),
   gitlabDisconnect: () => intent("DELETE", "/gitlab"),
@@ -1863,6 +1874,27 @@ export const api = {
       method: "DELETE",
       auth: true,
     }),
+
+  // --- yapay zekâ ajanı erişim anahtarları (404: özellik kapalı) ---
+
+  accessTokens: async (): Promise<{ tokens: AccessToken[]; mfaRequired?: boolean } | null> => {
+    try {
+      return await request<{ tokens: AccessToken[]; mfaRequired?: boolean }>("/me/access-tokens", { auth: true });
+    } catch (error) {
+      if (error instanceof HostingApiError && error.httpStatus === 404) return null;
+      throw error;
+    }
+  },
+
+    request<{ token: string; accessToken: AccessToken }>("/me/access-tokens", {
+      method: "POST",
+      body: input,
+      auth: true,
+      accountReauthToken,
+    }),
+
+  revokeAccessToken: (id: string) =>
+    request<void>(`/me/access-tokens/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
 
   // --- katalog ve hizmetler ---
 

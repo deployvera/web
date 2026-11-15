@@ -82,6 +82,7 @@ export default function MfaCard() {
   const enabled = state.data?.enabled ?? false;
 
   return (
+    <Card id="two-factor" data-tour="settings-security" className="p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium text-fg">
           {enabled ? (
