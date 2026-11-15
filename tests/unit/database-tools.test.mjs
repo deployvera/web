@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { managedDatabaseTools, managedEngineLabel, managedToolSessionBody, managedToolSessionPath } from '../../app/api/database-tools.ts';
 
 test('MySQL offers phpMyAdmin and Adminer; phpMyAdmin is never offered for other engines', () => {
   assert.deepEqual(managedDatabaseTools('MYSQL'), ['phpmyadmin', 'adminer']);
@@ -26,4 +27,19 @@ test('reauth intents and session requests use the same path, so the scoped grant
   assert.match(client, /managedRedisSession: \(id: string\) => intent\("POST", managedToolSessionPath\(id, "redis"\)\)/);
   assert.match(client, /openManagedDatabaseSession:[\s\S]*?managedToolSessionPath\(databaseId, tool\),\s*\{ method: "POST"[^}]*body: managedToolSessionBody\(tool\) \}/);
   assert.match(client, /openManagedRedisSession:[\s\S]*?managedToolSessionPath\(databaseId, "redis"\)/);
+});
+
+test('engine labels cover every managed engine and fall back to the raw value', () => {
+  assert.equal(managedEngineLabel('POSTGRESQL'), 'PostgreSQL');
+  assert.equal(managedEngineLabel('MYSQL'), 'MySQL');
+  assert.equal(managedEngineLabel('MONGODB'), 'MongoDB');
+  assert.equal(managedEngineLabel('REDIS'), 'Redis');
+  assert.equal(managedEngineLabel('OTHER'), 'OTHER');
+});
+
+test('database page and service detail share one tool launcher instead of duplicating the flow', () => {
+    const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.match(source, /useDatabaseToolLauncher/);
+    assert.doesNotMatch(source, /openManagedDatabaseSession|openManagedMongoSession|openManagedRedisSession/);
+  }
 });

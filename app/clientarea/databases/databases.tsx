@@ -18,12 +18,14 @@ import {
   Trash2,
 } from "lucide-react";
 import type { Route } from "./+types/databases";
+import { api, databaseReauthIntent, type ApiManagedDatabase } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Card, MetricCard, PageHeader, SectionSkeleton } from "../ui";
+import { ManagedToolButtons, useDatabaseToolLauncher } from "./managed-tool-actions";
 
 
 
@@ -50,6 +52,7 @@ export default function Databases() {
   const [engine, setEngine] = useState<"POSTGRESQL" | "MONGODB" | "MYSQL" | "REDIS">("POSTGRESQL");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [busy, setBusy] = useState<string | null>(null);
+  const { opening, openingTool, open: openUrl, requestReauth, dialog: reauthDialog } = useDatabaseToolLauncher();
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<ApiMessage | null>(null);
 
@@ -93,6 +96,7 @@ export default function Databases() {
   };
 
   const copy = (id: string) => {
+    requestReauth({
       intent: databaseReauthIntent.managedConnection(id),
       onAuthorized: async (token) => {
         setBusy(`${id}:copy`);
@@ -167,6 +171,7 @@ export default function Databases() {
             const statusClass = running ? "bg-success/10 text-success" : database.status === "FAILED" ? "bg-danger/10 text-danger" : pending ? "bg-warning/10 text-warning" : "bg-elev text-panel-muted";
               <div className="flex items-start gap-3"><span className="rounded-xl bg-accent/10 p-2 text-accent"><Database size={18} /></span><div className="min-w-0 flex-1"><h2 className="truncate text-sm font-semibold text-fg">{database.name}</h2><p className="mt-1 text-xs text-panel-muted">{database.engine === "POSTGRESQL" ? "PostgreSQL" : database.engine === "MYSQL" ? "MySQL" : database.engine === "REDIS" ? "Redis" : "MongoDB"} · {database.database_name}</p><p className="mt-1 truncate text-xs text-panel-muted">{serviceNames.get(database.service_id) || database.service_label || t("db.unknownService")}</p></div><span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${statusClass}`}>{t(`svc.databaseStatus.${database.status}` as "svc.databaseStatus.RUNNING")}</span></div>
               <DatabaseConnectionHelp engine={database.engine} copied={copied===database.id} disabled={!running||busy!==null} onCopy={()=>void copy(database.id)}/>
+                <ManagedToolButtons id={database.id} engine={database.engine} disabled={!running || !serviceActive} opening={opening} openingTool={openingTool} onOpen={openUrl} iconSize={13} className="nv-btn nv-btn-ghost panel-btn-sm inline-flex items-center gap-1.5 disabled:opacity-40" />
                 {running ? <button type="button" disabled={busy !== null} onClick={() => void control(database.id, "stop")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Square size={13} />{t("svc.stopDatabase")}</button> : <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "start")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Play size={13} />{t("svc.startDatabase")}</button>}
                 <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "restart")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><RefreshCw size={13} />{t("svc.restartDatabase")}</button>
                 <button type="button" disabled={busy !== null} onClick={() => void remove(database.id)} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-danger/25 px-3.5 py-2 text-xs text-danger disabled:opacity-40"><Trash2 size={13} />{t("svc.deleteDatabase")}</button>
@@ -182,6 +187,7 @@ export default function Databases() {
       </section>
 
       {state.data && state.data.external.length > 0 && <section><h2 className="text-sm font-semibold text-fg">{t("svc.externalDatabases")}</h2><div className="mt-3 space-y-3">{state.data.external.map((connection) => <Card key={connection.id} className="flex items-center gap-3 p-4"><Database size={17} className="text-panel-muted" /><div className="min-w-0 flex-1"><p className="truncate text-sm text-fg">{connection.label || connection.database_name}</p><p className="text-xs text-panel-muted">{connection.engine === "pgsql" ? "PostgreSQL" : "MySQL"} · {serviceNames.get(connection.service_id || "") || t("db.unknownService")}</p></div><button type="button" disabled={opening === connection.id} onClick={() => void openUrl(connection.id, false)} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-4 py-2 text-xs text-fg"><ExternalLink size={13} />{opening === connection.id ? t("auth.pending") : t("svc.manageDatabase")}</button></Card>)}</div></section>}
+      {reauthDialog}
     </div>
   );
 }

@@ -29,3 +29,14 @@ export function managedToolSessionPath(databaseId: string, tool: ManagedTool): s
 export function managedToolSessionBody(tool: ManagedTool): { tool: DatabaseSessionTool } | undefined {
   return tool === "adminer" || tool === "phpmyadmin" ? { tool } : undefined;
 }
+
+const ENGINE_LABELS: Record<string, string> = {
+  POSTGRESQL: "PostgreSQL",
+  MYSQL: "MySQL",
+  MONGODB: "MongoDB",
+  REDIS: "Redis",
+};
+
+export function managedEngineLabel(engine: string): string {
+  return ENGINE_LABELS[engine] ?? engine;
+}
