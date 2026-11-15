@@ -7,6 +7,15 @@ const source = readFileSync(new URL("../../app/clientarea/settings/agent-access.
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const m = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
+test("snippets use the remote MCP endpoint exactly", () => {
+  assert.equal(m.cursorSnippet("dvp_X"), JSON.stringify({ mcpServers: { deployvera: { url: "https://mcp.deployvera.com/mcp", headers: { Authorization: "Bearer dvp_X" } } } }, null, 2));
+  assert.equal(m.codexSnippet("dvp_X"), 'export DEPLOYVERA_TOKEN="dvp_X"\n\n# ~/.codex/config.toml\n[mcp_servers.deployvera]\nurl = "https://mcp.deployvera.com/mcp"\nbearer_token_env_var = "DEPLOYVERA_TOKEN"');
+  for (const fn of ["claudeCodeSnippet", "cursorSnippet", "codexSnippet"]) assert.ok(!m[fn]("t").includes("@deployvera/mcp"));
+});
+
+test("remote note exists in every locale", () => {
+  assert.equal(m.agentCopy.tr.remoteNote, "Uzak sunucu: kurulum gerekmez, anahtar yalnız bu bağlantı başlığında kullanılır.");
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) assert.ok(m.agentCopy[lang].remoteNote.length > 10);
 });
 
 test("scopes always include read, in API order", () => {

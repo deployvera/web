@@ -29,7 +29,9 @@ function CopyButton({ value, copy, label }: { value: string; copy: AgentCopy; la
 }
 
 function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; onDone: () => void }) {
+  const [tab, setTab] = useState<"claude" | "cursor" | "codex">("claude");
   const tabId = useId();
+  const tabLabel = tab === "claude" ? "Claude Code" : tab === "cursor" ? "Cursor" : "Codex";
   return (
     <div className="space-y-5">
       <p role="alert" className="rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-xs text-fg">{copy.revealWarning}</p>
@@ -43,12 +45,15 @@ function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; o
       <div>
         <p className="text-xs font-medium text-panel-muted">{copy.setup}</p>
         <div role="tablist" className="mt-1.5 flex gap-1">
+          {(["claude", "cursor", "codex"] as const).map((id) => (
             <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-selected={tab === id} aria-controls={`${tabId}-panel`} onClick={() => setTab(id)} className={`rounded-full border px-3 py-1.5 text-xs ${tab === id ? "border-accent/50 bg-panel-hover text-fg" : "border-panel-border text-fg-muted hover:bg-panel-hover"}`}>
+              {id === "claude" ? "Claude Code" : id === "cursor" ? "Cursor" : "Codex"}
             </button>
           ))}
         </div>
         <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${tab}`} className="mt-2 flex items-start gap-2">
         </div>
+        <p className="mt-2 text-xs text-panel-muted">{copy.remoteNote}</p>
       </div>
       <div className="flex justify-end"><button type="button" onClick={onDone} className="nv-btn nv-btn-primary">{copy.done}</button></div>
     </div>

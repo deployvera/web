@@ -20,6 +20,7 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     scope_read: "Okuma", scope_deploy: "Dağıtım", scope_env: "Ortam değişkenleri",
     scopeEnvHelp: "Ajan ortam değişkeni yazabilir; değerleri hiçbir zaman geri okuyamaz.",
     revealTitle: "Anahtarınız hazır", revealWarning: "Bu anahtar yalnız bir kez gösterilir.", tokenLabel: "Erişim anahtarı",
+    copy: "Kopyala", copied: "Kopyalandı", done: "Tamam", setup: "Kurulum", close: "Kapat", remoteNote: "Uzak sunucu: kurulum gerekmez, anahtar yalnız bu bağlantı başlığında kullanılır.",
     err_INVALID_NAME: "Ad 1 ile 60 karakter arasında olmalıdır.", err_INVALID_SCOPES: "Geçersiz yetki seçimi.", err_INVALID_EXPIRY: "Geçersiz geçerlilik süresi.",
     err_TOKEN_LIMIT: "En fazla 10 etkin anahtar olabilir.", err_generic: "İşlem tamamlanamadı. Lütfen tekrar deneyin.", revokeFailed: "Anahtar iptal edilemedi. Lütfen tekrar deneyin.",
   },
@@ -34,6 +35,7 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     scope_read: "Read", scope_deploy: "Deploy", scope_env: "Environment variables",
     scopeEnvHelp: "The agent can write environment variables but can never read their values back.",
     revealTitle: "Your key is ready", revealWarning: "This key is shown only once.", tokenLabel: "Access key",
+    copy: "Copy", copied: "Copied", done: "Done", setup: "Setup", close: "Close", remoteNote: "Remote server: nothing to install, the key is used only in this connection header.",
     err_INVALID_NAME: "The name must be 1 to 60 characters.", err_INVALID_SCOPES: "Invalid permission selection.", err_INVALID_EXPIRY: "Invalid validity period.",
     err_TOKEN_LIMIT: "You can have at most 10 active keys.", err_generic: "The action could not be completed. Please try again.", revokeFailed: "The key could not be revoked. Please try again.",
   },
@@ -48,6 +50,7 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     scope_read: "Lesen", scope_deploy: "Bereitstellen", scope_env: "Umgebungsvariablen",
     scopeEnvHelp: "Der Agent kann Umgebungsvariablen schreiben, die Werte aber nie wieder auslesen.",
     revealTitle: "Ihr Schlüssel ist bereit", revealWarning: "Dieser Schlüssel wird nur einmal angezeigt.", tokenLabel: "Zugriffsschlüssel",
+    copy: "Kopieren", copied: "Kopiert", done: "Fertig", setup: "Einrichtung", close: "Schließen", remoteNote: "Remote-Server: keine Installation nötig, der Schlüssel wird nur in diesem Verbindungs-Header verwendet.",
     err_INVALID_NAME: "Der Name muss 1 bis 60 Zeichen lang sein.", err_INVALID_SCOPES: "Ungültige Berechtigungsauswahl.", err_INVALID_EXPIRY: "Ungültige Gültigkeitsdauer.",
     err_TOKEN_LIMIT: "Es sind höchstens 10 aktive Schlüssel möglich.", err_generic: "Die Aktion konnte nicht abgeschlossen werden. Bitte erneut versuchen.", revokeFailed: "Der Schlüssel konnte nicht widerrufen werden. Bitte erneut versuchen.",
   },
@@ -62,6 +65,7 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     scope_read: "Lecture", scope_deploy: "Déploiement", scope_env: "Variables d’environnement",
     scopeEnvHelp: "L’agent peut écrire des variables d’environnement, mais ne peut jamais relire leurs valeurs.",
     revealTitle: "Votre clé est prête", revealWarning: "Cette clé n’est affichée qu’une seule fois.", tokenLabel: "Clé d’accès",
+    copy: "Copier", copied: "Copié", done: "Terminé", setup: "Installation", close: "Fermer", remoteNote: "Serveur distant : aucune installation requise, la clé n’est utilisée que dans cet en-tête de connexion.",
     err_INVALID_NAME: "Le nom doit comporter de 1 à 60 caractères.", err_INVALID_SCOPES: "Sélection d’autorisations invalide.", err_INVALID_EXPIRY: "Durée de validité invalide.",
     err_TOKEN_LIMIT: "Vous pouvez avoir au maximum 10 clés actives.", err_generic: "L’action n’a pas pu aboutir. Veuillez réessayer.", revokeFailed: "La clé n’a pas pu être révoquée. Veuillez réessayer.",
   },
@@ -76,6 +80,7 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     scope_read: "读取", scope_deploy: "部署", scope_env: "环境变量",
     scopeEnvHelp: "代理可以写入环境变量，但永远无法读回其值。",
     revealTitle: "您的密钥已生成", revealWarning: "此密钥仅显示一次。", tokenLabel: "访问密钥",
+    copy: "复制", copied: "已复制", done: "完成", setup: "设置", close: "关闭", remoteNote: "远程服务器：无需安装，密钥仅用于此连接请求头。",
     err_INVALID_NAME: "名称长度须为 1 至 60 个字符。", err_INVALID_SCOPES: "权限选择无效。", err_INVALID_EXPIRY: "有效期无效。",
     err_TOKEN_LIMIT: "最多只能有 10 个有效密钥。", err_generic: "操作未能完成，请重试。", revokeFailed: "密钥撤销失败，请重试。",
   },
@@ -110,8 +115,13 @@ export function agentErrorMessage(code: string | undefined, copy: AgentCopy): st
   }
 }
 
+export const MCP_URL = "https://mcp.deployvera.com/mcp";
+
 }
 
+}
+
+/** Codex: belirteç ortam değişkeninden okunur (bearer_token_env_var); resmi Codex MCP belgesindeki sözdizimi. */
 }
 
 export function validTokenName(name: string): boolean {
