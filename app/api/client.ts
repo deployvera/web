@@ -1,3 +1,4 @@
+import { managedToolSessionBody, managedToolSessionPath, type DatabaseSessionTool } from "./database-tools";
 import type { BillingCurrency } from "../data/currency";
 import { parseComposeIssues, type ComposeIssueDto } from "../clientarea/deployments/new/compose-issues";
 import type { LegalAcceptanceInput } from "../legal/consent";
@@ -1697,6 +1698,8 @@ export const adminActionIntent = {
   domainRetry: (id: string) => intent("POST", `/admin/domain-registrations/${encodeURIComponent(id)}/retry`),
 };
 
+export type { DatabaseSessionTool, ManagedTool } from "./database-tools";
+
 export const databaseReauthIntent = {
   accessTokenCreate: () => intent("POST", "/me/access-tokens"),
   profileIdentityUpdate: () => intent("PATCH", "/me"),
@@ -1717,7 +1720,10 @@ export const databaseReauthIntent = {
   externalSession: (id: string) => intent("POST", `/database-connections/${id}/session`),
   managedLogs: (id: string) => intent("GET", `/managed-databases/${id}/logs`),
   managedConnection: (id: string) => intent("GET", `/managed-databases/${id}/connection`),
+  managedSession: (id: string) => intent("POST", managedToolSessionPath(id, "adminer")),
   managedCompass: (id: string) => intent("POST", `/managed-databases/${id}/compass`),
+  managedMongoSession: (id: string) => intent("POST", managedToolSessionPath(id, "mongo")),
+  managedRedisSession: (id: string) => intent("POST", managedToolSessionPath(id, "redis")),
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 
@@ -2049,7 +2055,15 @@ export const api = {
       { auth: true, unlock: true, accountReauthToken },
     ),
 
+  /** PostgreSQL/MySQL tarayıcı aracı; phpMyAdmin yalnız MySQL için. Yanıtta yalnız URL döner. */
+  openManagedDatabaseSession: (databaseId: string, accountReauthToken: string, tool: DatabaseSessionTool = "adminer") =>
     request<{ url: string; expiresInSeconds: number }>(
+      managedToolSessionPath(databaseId, tool),
+      { method: "POST", auth: true, unlock: true, accountReauthToken, body: managedToolSessionBody(tool) },
+    ),
+  openManagedRedisSession: (databaseId: string, accountReauthToken: string) =>
+    request<{ url: string; expiresInSeconds: number }>(
+      managedToolSessionPath(databaseId, "redis"),
       { method: "POST", auth: true, unlock: true, accountReauthToken },
     ),
   compassStatus: (id: string) => request<{ active: boolean; expiresAt: string | null }>(`/managed-databases/${id}/compass`, { auth: true, unlock: true }),
