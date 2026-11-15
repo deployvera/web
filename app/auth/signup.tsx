@@ -79,9 +79,9 @@ export default function Signup() {
 
   const intendedNext = authDestination(searchParams, planId);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
 
+    }
+    }
     setErrors(nextErrors);
     setFormError(null);
 
@@ -157,12 +157,11 @@ export default function Signup() {
                 </label>
           </div>}
 
+          <Field
           />
 
           <Field
           />
-        </div>}
-
         </div>}
 
 
