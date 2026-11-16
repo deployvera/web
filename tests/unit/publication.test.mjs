@@ -71,3 +71,10 @@ test("health and infrastructure requests are not redirected", () => {
       null,
     );
 });
+
+test("dev and preview app hosts are always noindex, the main site and legacy hosts are not affected", () => {
+  assert.equal(publicationFor(new URL("https://web-dev-123456.apps.deployvera.com/tr")).noindex, true);
+  assert.equal(publicationFor(new URL("https://web-dev-123456.apps.deployvera.com/robots.txt")).noindex, true);
+  assert.equal(publicationFor(new URL("https://deployvera.com/tr")).noindex, false);
+  assert.equal(publicationFor(new URL("https://landing.apps.deployvera.com/")).noindex, false);
+});
