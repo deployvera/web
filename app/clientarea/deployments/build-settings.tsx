@@ -66,6 +66,12 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
       <p className="text-xs leading-relaxed text-panel-muted">{pick({tr:"Servisler, Python/Node.js/PHP sürümleri ve başlangıç komutları depodaki Compose ve Dockerfile dosyalarından uygulanır. Değişiklikleri depoya kaydedip yeniden dağıtın.",en:"Services, Python/Node.js/PHP versions and start commands come from the repository's Compose and Dockerfile files. Commit changes to the repository and redeploy.",de:"Dienste, Laufzeitversionen und Startbefehle stammen aus Compose und Dockerfile im Repository. Änderungen committen und erneut bereitstellen.",fr:"Les services, versions et commandes proviennent des fichiers Compose et Dockerfile du dépôt. Enregistrez les modifications puis redéployez.",zh:"服务、运行时版本和启动命令由仓库中的 Compose 和 Dockerfile 文件决定。提交修改后重新部署。"})}</p>
     </div>}
     {settings && settings.buildPack !== "dockercompose" && <form className="mt-5 space-y-5" onSubmit={event => { event.preventDefault(); void save(false); }}>
+      {["nixpacks", "railpack", "dockerfile"].includes(settings.buildPack) && <div className="grid gap-1.5">
+        <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.method")}<select aria-label={t("bs.method")} className={inputClass} disabled={blocked} value={settings.buildPack === "dockerfile" ? "dockerfile" : settings.buildPack}
+          onChange={e => { const buildPack = e.target.value; setSettings(settings.isStatic && buildPack === "dockerfile" ? { ...withStaticMode(settings, false), buildPack, nodeVersion: "keep", phpVersion: "keep", pythonVersion: "keep" } : { ...settings, buildPack, ...(buildPack === "dockerfile" ? { nodeVersion: "keep", phpVersion: "keep", pythonVersion: "keep" } : {}) }); }}>
+        </select></label>
+        <p className="text-xs leading-relaxed text-panel-muted">{t("bs.methodHint")}</p>
+      </div>}
           <option value="auto">{t("bs.auto")}</option><option value="20">Node.js 20</option><option value="22">Node.js 22</option>{settings.nodeVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
         <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.php")}<select aria-label={t("bs.php")} className={inputClass} disabled={blocked || settings.buildPack !== "nixpacks" || settings.isStatic} value={settings.phpVersion} onChange={e => setSettings({...settings,phpVersion:e.target.value})}>
