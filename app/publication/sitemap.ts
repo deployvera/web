@@ -10,6 +10,11 @@ const liveSitemap = renderSitemap(
     verifiedAt: VERIFIED_AT,
     legal: LEGAL_DOCUMENTS,
     vercel: { modified: VERCEL_PAGE_MODIFIED, alternates: VERCEL_ALTERNATES },
+    guides: [
+      { modified: MIGRATION_PAGES_MODIFIED, alternates: NETLIFY_ALTERNATES },
+      { modified: MIGRATION_PAGES_MODIFIED, alternates: SUPABASE_ALTERNATES },
+      { modified: MIGRATION_PAGES_MODIFIED, alternates: CLAUDE_CODE_ALTERNATES },
+    ],
   }),
 );
 

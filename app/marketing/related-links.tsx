@@ -4,6 +4,10 @@ const RELATED = {
   tr: {
     heading: "İlgili sayfalar",
     links: [
+      { to: "/tr/vercel-alternatifi", label: "Vercel alternatifi", hint: "Netlify, Render, Railway, Fly.io, Coolify ve DeployVera: hangisi ne zaman?" },
+      { to: "/tr/netlify-alternatifi", label: "Netlify alternatifi", hint: "Netlify ne zaman daha uygun, netlify.toml nasıl taşınır" },
+      { to: "/tr/supabase-gecis", label: "Supabase’den geçiş", hint: "Uygulamayı ve Postgres verisini taşıma; Auth ve Storage’ın durumu" },
+      { to: "/tr/claude-code-ile-deploy", label: "Claude Code ile deploy", hint: "MCP sunucusu: AI ajanından yayın, onaylı geri alma" },
       { to: "/docs/tr/overview", label: "Teknik dokümantasyon", hint: "Kapsam, veritabanları, kalıcılık ve yedek sınırları" },
       { to: "/tools/compose-check", label: "Compose uyumluluk denetimi", hint: "Ücretsiz, tarayıcıda çalışır; hiçbir şey yüklenmez" },
     ],
@@ -11,6 +15,10 @@ const RELATED = {
   en: {
     heading: "Related",
     links: [
+      { to: "/vercel-alternative", label: "Vercel alternative", hint: "Netlify, Render, Railway, Fly.io, Coolify and DeployVera: which, when?" },
+      { to: "/netlify-alternative", label: "Netlify alternative", hint: "When Netlify fits, and how to move netlify.toml" },
+      { to: "/supabase-migration", label: "Moving from Supabase", hint: "Move the app and Postgres data; what happens to Auth and Storage" },
+      { to: "/deploy-from-claude-code", label: "Deploy from Claude Code", hint: "MCP server: deploy from an AI agent, rollback with approval" },
       { to: "/docs/en/overview", label: "Technical documentation", hint: "Scope, databases, persistence and backup limits" },
       { to: "/tools/compose-check", label: "Compose compatibility check", hint: "Free, runs in your browser; nothing is uploaded" },
     ],
@@ -23,6 +31,7 @@ export default function RelatedLinks({ lang }: { lang: "tr" | "en" }) {
   return (
     <nav aria-label={copy.heading} className="mt-16">
       <h2 className="text-2xl font-semibold tracking-[-0.03em] text-fg sm:text-3xl">{copy.heading}</h2>
+      <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {copy.links.map((link) => (
           <li key={link.to}>
             <Link viewTransition to={link.to} className="block h-full rounded-2xl border border-line bg-surface p-5 hover:border-accent/50">

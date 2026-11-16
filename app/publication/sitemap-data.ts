@@ -20,6 +20,8 @@ export type SitemapSources = {
   verifiedAt: string;
   legal: ReadonlyArray<{ slug: string; updated: string }>;
   vercel: { modified: string; alternates: ReadonlyArray<Alternate> };
+  /** Netlify and Supabase guides (tr + en pairs). */
+  guides?: ReadonlyArray<{ modified: string; alternates: ReadonlyArray<Alternate> }>;
 };
 
 const TURKISH_MONTHS = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
@@ -51,6 +53,11 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     ...sources.vercel.alternates
       .filter((alternate) => alternate.hrefLang !== "x-default")
       .map(({ path }) => ({ path, lastmod: sources.vercel.modified, alternates: sources.vercel.alternates })),
+    ...(sources.guides ?? []).flatMap((guide) =>
+      guide.alternates
+        .filter((alternate) => alternate.hrefLang !== "x-default")
+        .map(({ path }) => ({ path, lastmod: guide.modified, alternates: guide.alternates })),
+    ),
     { path: "/docker" },
     { path: "/about" },
     { path: "/contact" },

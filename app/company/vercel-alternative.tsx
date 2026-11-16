@@ -7,10 +7,14 @@ import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 import { comparedTo } from "../docs/comparisons";
 import { VERCEL_PAGE_MODIFIED, vercelAlternateTags } from "./vercel-alternates";
+import { listCopy, MCP_REPO_URL } from "./vercel-list";
+import { alternativeSources } from "../docs/comparisons";
 
 const content = {
   tr: {
+    description: "Vercel alternatifleri: Netlify, Render, Railway, Fly.io, Coolify ve DeployVera hangi projeye uygun? Kaynaklı karşılaştırma, TL paketler, Docker ve AI ile yayın.",
     eyebrow: "DeployVera PaaS · Vercel alternatifi",
+    heading: "Vercel alternatifi arayanlar için: hangi platform ne zaman?",
     pricing: "Paketleri incele",
     startFree: "Ücretsiz hesap oluştur",
     fitHeading: "Yönetilen Docker ne zaman uygun?",
@@ -31,7 +35,9 @@ const content = {
     ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
+    description: "Vercel alternatives compared: Netlify, Render, Railway, Fly.io, Coolify and DeployVera. Sourced facts, TRY plans, Docker and deploys from AI agents.",
     eyebrow: "DeployVera PaaS · Vercel alternative",
+    heading: "Vercel alternative: which platform fits, and when?",
     pricing: "See DeployVera pricing",
     startFree: "Create a free account",
     fitHeading: "When is managed Docker a good fit?",
@@ -162,6 +168,7 @@ export function VercelAlternativePage() {
   const { pathname } = useLocation();
   const copy = content[lang];
   const baseFaq = faqByLanguage[lang];
+  const faq = decision ? { ...baseFaq, items: [...baseFaq.items, ...list.faq, ...decision.faq] } : baseFaq;
   const migration = migrationByLanguage[lang];
   return (
     <PageShell>
@@ -195,6 +202,37 @@ export function VercelAlternativePage() {
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{copy.fitHeading}</h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">{copy.fit.map((item) => <div key={item} className="flex gap-3 rounded-2xl border border-line bg-surface p-5 text-sm leading-6 text-fg-muted"><Check className="mt-0.5 shrink-0 text-accent" size={18} />{item}</div>)}</div>
           </section>
+          {decision && (
+              <h2 id="vercel-list-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{list.heading}</h2>
+              <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{list.lead}</p>
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+                {list.items.map(([name, text]) => <li key={name} className="rounded-2xl border border-line bg-surface p-5"><h3 className="text-base font-medium text-fg">{name}</h3><p className="mt-2 text-sm leading-6 text-fg-muted">{text}</p></li>)}
+              </ul>
+              <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
+                <table className="w-full min-w-[720px] border-collapse text-left">
+                  <caption className="sr-only">{list.tableCaption}</caption>
+                  <thead className="bg-elev"><tr>{list.columns.map((column) => <th key={column} scope="col" className="p-4 text-sm font-medium text-fg">{column}</th>)}</tr></thead>
+                  <tbody>{list.rows.map((row) => <tr key={row.name} className="border-t border-line"><th scope="row" className="p-4 text-sm font-medium text-fg">{row.name}</th><td className="p-4 text-sm leading-6 text-fg-muted">{row.model} <a href={row.source} className="underline hover:text-accent">[{new URL(row.source).hostname}]</a></td><td className="p-4 text-sm leading-6 text-fg-muted">{row.bestWhen}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <p className="mt-4 text-sm leading-6 text-fg-subtle">{list.note} ({list.retrievedWord} {alternativeSources.netlifyPricing.retrievedAt})</p>
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+                <Link viewTransition to={guidePaths.netlify} className="text-sm font-semibold text-accent underline underline-offset-4">{list.links.netlify}</Link>
+                <Link viewTransition to={guidePaths.supabase} className="text-sm font-semibold text-accent underline underline-offset-4">{list.links.supabase}</Link>
+              </div>
+            </section>
+          )}
+          {decision && (
+              <h2 id="vercel-agent-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{list.agentHeading}</h2>
+              <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{list.agentIntro}</p>
+              <ul className="mt-6 list-disc space-y-2 pl-5 text-sm leading-6 text-fg-muted">{list.agentItems.map((item) => <li key={item}>{item}</li>)}</ul>
+              <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
+                <a href={MCP_REPO_URL} className="text-sm font-semibold text-accent underline underline-offset-4">{list.repoLabel}</a>
+                <Link viewTransition to={guidePaths.agent} className="text-sm font-semibold text-accent underline underline-offset-4">{list.links.agent}</Link>
+                <Link viewTransition to={`/docs/${docsLang}/mcp`} className="text-sm font-semibold text-accent underline underline-offset-4">{docsLang === "tr" ? "MCP teknik makalesi" : "MCP technical article"}</Link>
+              </div>
+            </section>
+          )}
           <section className="mt-24">
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{copy.comparisonHeading}</h2>
             <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{copy.comparisonLead}</p>
@@ -261,7 +299,10 @@ export function VercelAlternativePage() {
               ))}
             </div>
           </section>
+          <section className="mt-24 rounded-3xl border border-accent/35 bg-accent/[0.05] px-6 py-12 text-center text-fg sm:px-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-fg-subtle">{copy.motto}</p>
             <h2 className="mx-auto mt-4 max-w-2xl text-3xl tracking-[-0.04em] sm:text-5xl">{copy.ctaHeading}</h2>
+            <p className="mx-auto mt-5 max-w-xl leading-7 text-fg-muted">{copy.ctaBody}</p>
           </section>
         </div>
       </article>

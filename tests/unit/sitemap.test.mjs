@@ -18,6 +18,11 @@ const sources = {
   verifiedAt: VERIFIED_AT,
   legal: LEGAL_DOCUMENTS,
   vercel,
+  guides: [
+    { modified: "2026-11-16", alternates: [{ hrefLang: "tr", path: "/tr/netlify-alternatifi" }, { hrefLang: "en", path: "/netlify-alternative" }, { hrefLang: "x-default", path: "/netlify-alternative" }] },
+    { modified: "2026-11-16", alternates: [{ hrefLang: "tr", path: "/tr/supabase-gecis" }, { hrefLang: "en", path: "/supabase-migration" }, { hrefLang: "x-default", path: "/supabase-migration" }] },
+    { modified: "2026-11-16", alternates: [{ hrefLang: "tr", path: "/tr/claude-code-ile-deploy" }, { hrefLang: "en", path: "/deploy-from-claude-code" }, { hrefLang: "x-default", path: "/deploy-from-claude-code" }] },
+  ],
 };
 const xml = renderSitemap(sitemapEntries(sources));
 const urlBlock = (path) => xml.split("<url>").find((block) => block.includes(`<loc>https://deployvera.com${path}</loc>`));
@@ -68,4 +73,27 @@ test("changefreq and priority are not emitted and the document is well formed", 
   assert.doesNotMatch(xml, /changefreq|priority/);
   assert.equal((xml.match(/<url>/g) ?? []).length, (xml.match(/<\/url>/g) ?? []).length);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+});
+
+test("Netlify, Supabase and Claude Code guides are listed as tr/en pairs with reciprocal hreflang and x-default", () => {
+  for (const [tr, en] of [["/tr/netlify-alternatifi", "/netlify-alternative"], ["/tr/supabase-gecis", "/supabase-migration"], ["/tr/claude-code-ile-deploy", "/deploy-from-claude-code"]]) {
+    for (const path of [tr, en]) {
+      const block = urlBlock(path);
+      assert.ok(block, `${path} missing`);
+      assert.match(block, /<lastmod>2026-11-16<\/lastmod>/);
+      assert.ok(block.includes(`hreflang="tr" href="https://deployvera.com${tr}"`));
+      assert.ok(block.includes(`hreflang="en" href="https://deployvera.com${en}"`));
+      assert.ok(block.includes(`hreflang="x-default" href="https://deployvera.com${en}"`));
+      assert.doesNotMatch(block, /hreflang="(de|fr|zh)"/);
+    }
+  }
+});
+
+test("the MCP docs article is listed for both languages with reciprocal hreflang", () => {
+  for (const lang of ["tr", "en"]) {
+    const block = urlBlock(`/docs/${lang}/mcp`);
+    assert.ok(block, `/docs/${lang}/mcp missing`);
+    assert.ok(block.includes('hreflang="tr" href="https://deployvera.com/docs/tr/mcp"'));
+    assert.ok(block.includes('hreflang="en" href="https://deployvera.com/docs/en/mcp"'));
+  }
 });

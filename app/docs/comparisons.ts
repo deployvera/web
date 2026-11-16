@@ -47,3 +47,21 @@ export function fitMarkdown(): string {
     .join("\n\n");
   return `## When DeployVera fits and when another platform fits\n\nDeployVera is best suited to:\n\n${list(bestFor)}\n\nDeployVera is not the best fit for:\n\n${list(notBestFor)}\n\n${compared}`;
 }
+
+/**
+ * Dated vendor sources behind the Vercel alternatives list and the Netlify and
+ * Supabase migration pages. Every statement on those pages that names a
+ * vendor must trace back to one of these entries.
+ */
+export const ALTERNATIVES_RETRIEVED_AT = "2026-11-16";
+
+export const alternativeSources = {
+  netlifyPricing: { url: "https://www.netlify.com/pricing/", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  netlifyToml: { url: "https://docs.netlify.com/build/configure-builds/file-based-configuration/", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  renderFree: { url: "https://render.com/docs/free", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  railwayPricing: { url: "https://railway.com/pricing", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  flyPricing: { url: "https://docs.fly.io/about/pricing", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  coolify: { url: "https://github.com/coollabsio/coolify", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  supabaseRestore: { url: "https://supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  deployveraMcp: { url: "https://github.com/deployvera/deployvera-mcp", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+} as const satisfies Record<string, ComparisonSource>;
