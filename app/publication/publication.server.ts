@@ -39,6 +39,9 @@ export function publicationFor(
     legacy && !operational
       ? `${MAIN_ORIGIN}${path}${query.size ? `?${query}` : ""}`
       : null;
+  // Dev ve önizleme dağıtımları (ör. deployvera-web-dev-xxxxxx.apps.deployvera.com) hiçbir koşulda
+  // dizine girmemeli; ana site ve eski yönlendirme sunucuları bu kuralın dışındadır.
+  const nonProductionApp = url.hostname.endsWith(".apps.deployvera.com") && !legacy;
   return {
     comingSoon: false,
     panel: account,
