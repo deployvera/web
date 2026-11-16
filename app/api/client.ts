@@ -2977,6 +2977,9 @@ export const api = {
       { method: "POST", auth: true, unlock: true },
     ),
 
+  deploymentSecurity: (id: string) =>
+    request<{ status: "ok"; security: ApiDeploymentSecurity }>(`/deployments/${id}/security`, { auth: true, unlock: true }),
+
   deploymentCommitStatus: (id: string, refresh = false) => request<ApiCommitStatus>(`/deployments/${id}/commit-status${refresh ? "?refresh=1" : ""}`, {auth:true, unlock:true}),
 
   repositoryCommits: (id: string) =>
@@ -3059,3 +3062,14 @@ export function currentMailLanguage(): "tr" | "en" | "zh" | "de" | "fr" {
   const value = raw ? decodeURIComponent(raw) : "";
   return value === "en" || value === "zh" || value === "de" || value === "fr" ? value : "tr";
 }
+
+export type ApiSecuritySeverity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "UNKNOWN";
+export type ApiSecurityCounts = { critical?: number; high?: number; medium?: number; low?: number; unknown?: number };
+export type ApiSecurityFinding = { pkg: string; installed: string; fixed: string; cve: string; severity: ApiSecuritySeverity | string };
+export type ApiDeploymentSecurity = {
+  latest: {
+    image_tag?: string; commit?: string | null; scanned_at: string; scanner?: string; scanner_version?: string;
+    counts: ApiSecurityCounts; fixable_count?: number; top_findings?: ApiSecurityFinding[];
+  } | null;
+  history?: Array<{ commit?: string | null; scanned_at: string; counts: ApiSecurityCounts }>;
+};
