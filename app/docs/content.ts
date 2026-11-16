@@ -75,6 +75,11 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Canlı sürümü doğrula",
           "body": [
           ]
+        },
+        {
+          "id": "node-version",
+          "body": [
+          ],
         }
       ]
     },
@@ -556,6 +561,11 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Verify the live revision",
           "body": [
           ]
+        },
+        {
+          "id": "node-version",
+          "body": [
+          ],
         }
       ]
     },
