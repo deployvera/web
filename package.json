@@ -5,6 +5,7 @@
   "scripts": {
     "brand:icons": "node scripts/export-brand-icons.mjs",
     "brand:images": "node scripts/export-brand-images.mjs",
+    "brand:blog-covers": "node scripts/export-blog-covers.mjs",
     "build": "react-router build",
     "dev": "react-router dev",
     "test:e2e": "playwright test",

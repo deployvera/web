@@ -50,6 +50,10 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
 
   { rel:"icon",href:brandAssets.svg,type:"image/svg+xml" },
   { rel:"icon",href:brandAssets.png32,type:"image/png",sizes:"32x32" },
+  // Google Search favicons must be a multiple of 48px; offer 48/96/192 so it picks the current mark.
+  { rel:"icon",href:brandAssets.png48,type:"image/png",sizes:"48x48" },
+  { rel:"icon",href:brandAssets.png96,type:"image/png",sizes:"96x96" },
+  { rel:"icon",href:brandAssets.png192,type:"image/png",sizes:"192x192" },
   { rel:"shortcut icon",href:brandAssets.ico,type:"image/x-icon" },
   { rel:"apple-touch-icon",href:brandAssets.apple,sizes:"180x180" },
   { rel:"mask-icon",href:brandAssets.mask,color:"#06080b" },
