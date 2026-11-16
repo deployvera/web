@@ -74,12 +74,144 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "verify",
           "title": "Canlı sürümü doğrula",
           "body": [
+            "Yayında durumu ile commit güncelliği farklı bilgiler verir. Çalışan sürümün SHA değerini, bağlı dalın son commit’iyle karşılaştırın. Başarısız veya iptal edilmiş bir deneme, önceki çalışan sürümün yeni commit olduğu anlamına gelmez. Build başarısız olursa nedenler ve çözümler için /docs/tr/build-errors makalesine bakın."
           ]
         },
         {
           "id": "node-version",
           "body": [
+        }
+      ]
+    },
+    {
+      "slug": "build-errors",
+      "title": "Build hataları ve çözümleri",
+      "summary": "Sık görülen build hataları: günlükte nasıl görünür, neden olur, DeployVera'da nasıl çözülür ve nasıl doğrulanır.",
+      "sections": [
+        {
+          "id": "intro",
+          "title": "Nasıl okunur",
+          "body": [
+            "Build başarısız olduğunda panelde derleme günlüğünü açın ve ilk gerçek hata satırını bulun; sondaki `exit code: 1` yalnızca özettir. Aşağıdaki başlıklar en sık karşılaşılandan başlar. Günlük örnekleri genel biçimdir, kendi günlüğünüzde adlar farklı olacaktır."
+          ]
+        },
+        {
+          "id": "compile",
+          "title": "Derleme hatası (compile, özellikle Next.js)",
+          "body": [
+            "Günlükte görünümü: `Type error: ...`, `Failed to compile.` veya `process \"npm run build\" did not complete successfully: exit code: 1`.",
+            "Nedeni: `next build` TypeScript ve ESLint hatalarında durur; yerel `npm run dev` bunları göstermeyebilir. Ayrıca Linux'ta büyük/küçük harfe duyarlı import yolları (`./UserCard` ile `./usercard`) ve package.json'da olmayan paketler derlemeyi bozar."
           ],
+          "items": [
+            "Yerelde temiz bir klonda `npm ci && npm run build` çalıştırın ve çıkan hataları düzeltin; tipleri `any` ile susturmayın.",
+            "`Module not found` için import yolunun harflerini dosya adıyla eşleştirin ve paketi `npm install <paket>` ile ekleyin.",
+            "Derleme anında gereken değişkenleri (ör. `NEXT_PUBLIC_*`) Ortam değişkenleri bölümüne ekleyin; bu değerler derlemede gömülür, değiştirince yeniden derleyin.",
+            "Değişikliği push edip yeniden dağıtın.",
+            "Doğrulama: yerelde `npm run build` 0 koduyla biter ve panelde yeni build 'Yayında' olur."
+          ]
+        },
+        {
+          "id": "nextjs-tip",
+          "title": "İpucu: Next.js",
+          "body": [
+          ],
+          "code": "// next.config.ts\nexport default { output: 'standalone' };\n\n// Ortam değişkenleri\n// PORT=3000\n// HOSTNAME=0.0.0.0"
+        },
+        {
+          "id": "node-version",
+          "title": "Node.js sürüm uyumsuzluğu",
+          "body": [
+            "Günlükte görünümü: `Unsupported engine`, `EBADENGINE` veya `Node.js v22.11.0 is not supported`.",
+          ],
+          "items": [
+            "Doğrulama: yeniden dağıtımda engine hatası görünmez."
+          ]
+        },
+        {
+          "id": "database",
+          "title": "Veritabanına bağlanılamıyor",
+          "body": [
+            "Günlükte görünümü: `P1001: Can't reach database server`, `ECONNREFUSED` veya başlangıçta `prisma migrate deploy` hatası.",
+            "Nedeni: `DATABASE_URL` tanımlı değil ya da yanlış; veritabanı aynı hizmette oluşturulmamış."
+          ],
+          "items": [
+            "Hizmete yönetilen bir veritabanı ekleyin; aynı hizmetteki uygulama ve veritabanı özel ağda erişir.",
+            "Bağlantı adresini Ortam değişkenleri bölümüne `DATABASE_URL` olarak ekleyin.",
+            "Migration'ı başlangıç komutunda çalıştırıyorsanız hata kalıcıysa komutu ayırın.",
+            "Doğrulama: başlangıç günlüğünde migration tamamlanır ve konteyner sağlıklı olur."
+          ]
+        },
+        {
+          "id": "port",
+          "title": "Konteyner sağlıklı değil (port)",
+          "body": [
+            "Günlükte görünümü: `New container is not healthy, rolling back to the old container` veya `EADDRINUSE`.",
+            "Nedeni: uygulama `0.0.0.0:$PORT` üzerinde dinlemiyor; yalnız `localhost` veya sabit bir port kullanıyor, ya da panelde Port alanı yanlış."
+          ],
+          "items": [
+            "Uygulamayı `process.env.PORT` değerinde ve `0.0.0.0` adresinde dinleyecek şekilde değiştirin.",
+            "Panelde Port alanını uygulamanın portuyla eşleştirin.",
+            "Doğrulama: yeni sürüm sağlıklı olur ve eski sürüme geri dönülmez."
+          ]
+        },
+        {
+          "id": "configuration",
+          "title": "Yapılandırma hatası (Dockerfile, dal, ortam değişkeni)",
+          "body": [
+            "Günlükte görünümü: `failed to compute cache key: \"/dosya\": not found`, `Remote branch ... not found` veya `Missing required environment variable`.",
+            "Nedeni: Dockerfile'daki `COPY` depoda olmayan bir dosyaya bakıyor, seçili dal yok ya da zorunlu değişken tanımsız."
+          ],
+          "items": [
+            "`COPY` yollarını depo köküne göre kontrol edin; dosyanın commit edildiğini ve `.dockerignore`'da olmadığını doğrulayın.",
+            "Derleme ve çalışma ayarlarında dalı gerçek dal adıyla eşleştirin.",
+            "Günlükte adı geçen değişkenleri Ortam değişkenleri bölümüne ekleyin.",
+            "Doğrulama: ilgili hata satırı günlükten kalkar."
+          ]
+        },
+        {
+          "id": "missing-start",
+          "title": "Başlatma komutu yok / süreç hemen çıkıyor",
+          "body": [
+            "Günlükte görünümü: `Missing script: \"start\"`, `No start command could be found` veya `exit code=0` ile yeniden başlayan konteyner.",
+            "Nedeni: package.json'da `start` betiği yok, Dockerfile'da `CMD` yok ya da komut çalışıp hemen bitiyor."
+          ],
+          "items": [
+            "package.json'a sunucuyu sürekli çalıştıran bir `start` betiği ekleyin.",
+            "Dockerfile kullanıyorsanız sona `CMD [...]` ekleyin.",
+            "Derleme ve çalışma ayarlarındaki başlatma komutunun boş veya yanlış olmadığını kontrol edin.",
+            "Doğrulama: konteyner çalışır durumda kalır ve günlükte sunucunun dinlediği satır görünür."
+          ]
+        },
+        {
+          "id": "source-access",
+          "title": "Depoya erişilemiyor",
+          "body": [
+            "Günlükte görünümü: `Authentication failed`, `Repository not found` veya `Permission denied (publickey)`.",
+            "Nedeni: Git bağlantısının yetkisi kalktı, depo silindi veya özel yapıldı."
+          ],
+          "items": [
+            "Git hesabını panelde yeniden yetkilendirin.",
+            "Depo adını ve dalı kontrol edin; özel depoda hesabın okuma yetkisi olmalıdır.",
+            "Doğrulama: günlüğün ilk adımında depo hatasız çekilir."
+          ]
+        },
+        {
+          "id": "other",
+          "title": "Diğer yaygın hatalar",
+          "body": [],
+          "items": [
+            "Yerel (native) bağımlılık: `apt-get install ... did not complete successfully`. Paket adını doğrulayın, karmaşık sistem bağımlılıkları için Dockerfile yöntemini kullanın.",
+            "DNS: `getaddrinfo EAI_AGAIN/ENOTFOUND <ana bilgisayar>`. Ana bilgisayar adını ve ortam değişkenlerindeki adresleri kontrol edin.",
+            "Yazma izni: `EACCES` veya `EROFS` (ör. `/data`). Dizini uygulama kullanıcısına verin; kalıcı olması gereken dosyalar için volume bağlayın, geçici dosyalar için `/tmp` kullanın."
+          ]
+        },
+        {
+          "id": "platform",
+          "title": "Platform kaynaklı hatalar",
+          "body": [
+            "Bazı hatalar sizin kodunuzdan değil platformdan gelir: iç Git proxy'sinden 504 veya Git ana bilgisayarına bağlanılamaması ve `fatal: early EOF` gibi geçici aktarım kopmaları.",
+            "Ne yapılır: birkaç dakika bekleyip yeniden dağıtın; kodda veya ayarlarda değişiklik yapmayın. Tekrar ederse destek bileti açın ve build kimliğini ekleyin."
+          ]
         }
       ]
     },
@@ -560,12 +692,144 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "verify",
           "title": "Verify the live revision",
           "body": [
+            "Runtime state and commit freshness are separate. Compare the live SHA with the head of the connected branch. A failed or cancelled build does not make the previous running version a deployment of the new commit. If a build fails, see /docs/en/build-errors for causes and fixes."
           ]
         },
         {
           "id": "node-version",
           "body": [
+        }
+      ]
+    },
+    {
+      "slug": "build-errors",
+      "title": "Build errors and fixes",
+      "summary": "Common build failures: how they look in the log, why they happen, how to fix them in DeployVera and how to verify.",
+      "sections": [
+        {
+          "id": "intro",
+          "title": "How to read this",
+          "body": [
+            "When a build fails, open the build log in the panel and find the first real error line; the trailing `exit code: 1` is only a summary. The sections below start with the most common failures. Log lines are generic examples; names in your own log will differ."
+          ]
+        },
+        {
+          "id": "compile",
+          "title": "Compile errors (especially Next.js)",
+          "body": [
+            "In the log: `Type error: ...`, `Failed to compile.` or `process \"npm run build\" did not complete successfully: exit code: 1`.",
+            "Why it happens: `next build` stops on TypeScript and ESLint errors that the local `npm run dev` may not show. Case-sensitive import paths on Linux (`./UserCard` vs `./usercard`) and packages missing from package.json also break the build."
           ],
+          "items": [
+            "Run `npm ci && npm run build` in a clean local clone and fix the errors; do not silence types with `any`.",
+            "For `Module not found`, match the import casing to the file name and add the package with `npm install <package>`.",
+            "Add variables needed at build time (for example `NEXT_PUBLIC_*`) under Environment variables; they are inlined at build, so rebuild after changing them.",
+            "Push the change and redeploy.",
+            "Verify: `npm run build` exits 0 locally and the new build reaches 'Live' in the panel."
+          ]
+        },
+        {
+          "id": "nextjs-tip",
+          "title": "Tip: Next.js",
+          "body": [
+          ],
+          "code": "// next.config.ts\nexport default { output: 'standalone' };\n\n// Environment variables\n// PORT=3000\n// HOSTNAME=0.0.0.0"
+        },
+        {
+          "id": "node-version",
+          "title": "Node.js version mismatch",
+          "body": [
+            "In the log: `Unsupported engine`, `EBADENGINE` or `Node.js v22.11.0 is not supported`.",
+          ],
+          "items": [
+            "Verify: the engine error no longer appears on redeploy."
+          ]
+        },
+        {
+          "id": "database",
+          "title": "Database unreachable",
+          "body": [
+            "In the log: `P1001: Can't reach database server`, `ECONNREFUSED` or a `prisma migrate deploy` error at start.",
+            "Why it happens: `DATABASE_URL` is missing or wrong, or the database was not created in the same service."
+          ],
+          "items": [
+            "Add a managed database to the service; applications and databases in one service reach each other over a private network.",
+            "Add the connection string as `DATABASE_URL` under Environment variables.",
+            "If you run migrations in the start command and the error persists, split them out of it.",
+            "Verify: the start log shows the migration completing and the container becomes healthy."
+          ]
+        },
+        {
+          "id": "port",
+          "title": "Container not healthy (port)",
+          "body": [
+            "In the log: `New container is not healthy, rolling back to the old container` or `EADDRINUSE`.",
+            "Why it happens: the app is not listening on `0.0.0.0:$PORT`; it listens on `localhost` only, uses a hard-coded port, or the Port field in the panel is wrong."
+          ],
+          "items": [
+            "Make the app listen on `process.env.PORT` and `0.0.0.0`.",
+            "Match the Port field in the panel with the app's port.",
+            "Verify: the new version becomes healthy and is not rolled back."
+          ]
+        },
+        {
+          "id": "configuration",
+          "title": "Configuration error (Dockerfile, branch, environment variables)",
+          "body": [
+            "In the log: `failed to compute cache key: \"/file\": not found`, `Remote branch ... not found` or `Missing required environment variable`.",
+            "Why it happens: a `COPY` in the Dockerfile points at a file that is not in the repository, the selected branch does not exist, or a required variable is unset."
+          ],
+          "items": [
+            "Check `COPY` paths against the repository root; confirm the file is committed and not in `.dockerignore`.",
+            "Match the branch under Build and runtime settings with a real branch name.",
+            "Add the variables named in the log under Environment variables.",
+            "Verify: the error line is gone from the log."
+          ]
+        },
+        {
+          "id": "missing-start",
+          "title": "Missing start command / process exits right away",
+          "body": [
+            "In the log: `Missing script: \"start\"`, `No start command could be found` or a container restarting with `exit code=0`.",
+            "Why it happens: package.json has no `start` script, the Dockerfile has no `CMD`, or the command runs and exits immediately."
+          ],
+          "items": [
+            "Add a `start` script to package.json that keeps the server running.",
+            "If you use a Dockerfile, add a final `CMD [...]`.",
+            "Check the start command under Build and runtime settings is not empty or wrong.",
+            "Verify: the container stays running and the log shows the server listening."
+          ]
+        },
+        {
+          "id": "source-access",
+          "title": "Repository access failed",
+          "body": [
+            "In the log: `Authentication failed`, `Repository not found` or `Permission denied (publickey)`.",
+            "Why it happens: the Git connection was revoked, or the repository was deleted or made private."
+          ],
+          "items": [
+            "Re-authorize the Git account in the panel.",
+            "Check the repository name and branch; for a private repository the account needs read access.",
+            "Verify: the repository is fetched without errors in the first log step."
+          ]
+        },
+        {
+          "id": "other",
+          "title": "Other common errors",
+          "body": [],
+          "items": [
+            "Native dependency: `apt-get install ... did not complete successfully`. Verify the package name; use the Dockerfile method for complex system dependencies.",
+            "DNS: `getaddrinfo EAI_AGAIN/ENOTFOUND <host>`. Check the host name and the addresses in your environment variables.",
+            "Write permission: `EACCES` or `EROFS` (for example `/data`). Give the directory to the app user; attach a volume for files that must persist and use `/tmp` for temporary files."
+          ]
+        },
+        {
+          "id": "platform",
+          "title": "Platform-side errors",
+          "body": [
+            "Some failures come from the platform, not your code: a 504 from the internal Git proxy or being unable to reach the Git host, and transient transfer drops such as `fatal: early EOF`.",
+            "What to do: wait a few minutes and redeploy; do not change code or settings. If it repeats, open a support ticket and include the build ID."
+          ]
         }
       ]
     },
