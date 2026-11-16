@@ -48,6 +48,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "prepare",
           "title": "Depoyu hazırla",
           "body": [
+            "GitHub veya GitLab bağlantısı ya da herkese açık bir HTTPS deposu kullanın. Gitea yalnızca bağlayıcısı DeployVera tarafından etkinleştirilmiş hesaplarda görünür; genel self-servis akışın parçası değildir.",
             "Derlenecek dalı, Dockerfile veya otomatik derleme yöntemini ve uygulamanın dinlediği portu belirleyin. Sunucu `0.0.0.0` üzerinde dinlemelidir; yalnız `localhost` üzerinde dinleyen süreç proxy tarafından erişilemez."
           ]
         },
@@ -336,6 +337,117 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       ]
     },
     {
+      "slug": "mcp",
+      "title": "AI ajanlarından yayın (MCP)",
+      "summary": "Barındırılan DeployVera MCP sunucusunu Claude Code, Cursor, VS Code veya Codex’ten kullanma: kurulum, giriş, yetkiler, onaylar ve sınırlar.",
+      "sections": [
+        {
+          "id": "what",
+          "title": "Nedir",
+          "body": [
+            "DeployVera, https://mcp.deployvera.com/mcp adresinde barındırılan bir MCP (Model Context Protocol) sunucusu çalıştırır (Streamable HTTP). Claude Code, Cursor, VS Code veya Codex içindeki bir AI ajanı bu sunucuya bağlandığında oturum açılan hesabın projelerini listeleyebilir, dağıtım başlatabilir, build’in bitmesini bekleyebilir, build ve çalışma loglarını okuyabilir, başarısız bir build’i açıklayabilir, geri alma yapabilir ve ortam değişkenlerini yönetebilir.",
+          ]
+        },
+        {
+          "id": "claude-code",
+          "title": "Kurulum: Claude Code",
+          "body": [
+            "Terminalde bir kez çalıştırılır. İlk araç çağrısında giriş için tarayıcı penceresi açılır (OAuth)."
+          ],
+          "code": "claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp"
+        },
+        {
+          "id": "cursor",
+          "title": "Kurulum: Cursor",
+          "body": [
+            "Tek tıkla kurulum: https://cursor.com/install-mcp?name=deployvera&config=eyJ1cmwiOiJodHRwczovL21jcC5kZXBsb3l2ZXJhLmNvbS9tY3AifQ%3D%3D",
+            "Elle eklemek için `~/.cursor/mcp.json` dosyasına şu eklenir:"
+          ],
+          "code": "{\n  \"mcpServers\": {\n    \"deployvera\": {\n      \"url\": \"https://mcp.deployvera.com/mcp\"\n    }\n  }\n}"
+        },
+        {
+          "id": "vscode",
+          "title": "Kurulum: VS Code",
+          "body": [
+            "VS Code MCP yapılandırmasına (`mcp.json`) sunucu eklenir:"
+          ],
+          "code": "{\n  \"servers\": {\n    \"deployvera\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.deployvera.com/mcp\"\n    }\n  }\n}"
+        },
+        {
+          "id": "codex",
+          "title": "Kurulum: Codex",
+          "body": [
+            "Sunucu `~/.codex/config.toml` dosyasına eklenir; kişisel token (sonraki bölüme bakın) aşağıdaki adla ortam değişkeni olarak tanımlanır:"
+          ],
+          "code": "[mcp_servers.deployvera]\nurl = \"https://mcp.deployvera.com/mcp\"\nbearer_token_env_var = \"DEPLOYVERA_TOKEN\""
+        },
+        {
+          "id": "stdio",
+          "title": "Kurulum: stdio istemcisi",
+          "body": [
+            "Yalnızca yerel süreç başlatabilen istemciler barındırılan adres yerine npm paketini kullanabilir. Beklediği token değişkeni depo README dosyasında anlatılır."
+          ],
+          "code": "npx -y deployvera-mcp"
+        },
+        {
+          "id": "auth",
+          "title": "Giriş: tarayıcıdan OAuth veya kişisel token",
+          "body": [
+            "Varsayılan yol tarayıcıdan OAuth’tur: istemci DeployVera giriş ve izin ekranını açar, hesap sahibi hangi yetkilerin verileceğini seçer. Bağlı uygulamalar panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünden kaldırılabilir.",
+            "Tarayıcı akışı olmayan istemciler için alternatif kişisel tokendır. Panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünde oluşturulur, `dvp_` ile başlar, yalnız bir kez gösterilir; bir adı, seçilmiş yetkileri ve geçerlilik süresi (30, 90 veya 365 gün) vardır ve her an iptal edilebilir; iptal edilen erişim hemen sona erer. Bir hesapta en fazla 10 etkin token bulunabilir. `Authorization: Bearer dvp_...` başlığıyla gönderilir. Parola gibi korunmalı ve bir depoya eklenmemelidir."
+          ]
+        },
+        {
+          "id": "scopes",
+          "title": "Yetkiler (scope)",
+          "body": [
+            "Her token ve her OAuth girişi üç yetkiden bir alt küme taşır."
+          ],
+          "items": [
+            "`env`: ortam değişkeni yazma ve silme. Ajan bir değer yazabilir ama değeri hiçbir zaman geri okuyamaz."
+          ]
+        },
+        {
+          "id": "approvals",
+          "title": "Tarayıcıda onay",
+          "body": [
+            "Bir token veya giriş, her dağıtım için de onay isteyecek şekilde ayarlanabilir. Bu seçenek Ayarlar > Yapay zekâ ajanı erişimi bölümünde token veya giriş başına belirlenir."
+          ]
+        },
+        {
+          "id": "tools",
+          "title": "Araçlar",
+          "body": [
+          ],
+          "items": [
+            "`list_projects`, `get_project`: projeler ve güncel durumları.",
+            "`deploy`: bağlı bir projenin dağıtımını başlatır. `deploy` yetkisi gerekir.",
+            "`get_build`: build durumu; `wait_seconds` (0 ile 120) çağrının build bitene kadar beklemesini sağlar.",
+            "`get_build_logs`: build veya çalışma logları.",
+            "`explain_build_failure`: build’in neden başarısız olduğunun kısa açıklaması.",
+            "`cancel_build`: çalışan build’i durdurur.",
+            "`rollback`: önceki sürüme döner. Her zaman onay ister.",
+            "`list_env_vars`: yalnız adlar, değerler asla.",
+            "`set_env_vars`: değişken yazar. `env` yetkisi gerekir.",
+            "`delete_env_var`: değişkeni siler. Her zaman onay ister.",
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Güvenlik sınırları",
+          "body": [
+            "Bununla birlikte bağlı bir ajan, verilen yetkiler içinde dağıtım başlatabilir. Yalnızca gereken yetkilerin verilmesi, kısa geçerlilik süresi seçilmesi, canlı projeler için her dağıtımda onayın açılması ve kullanılmayan tokenların iptal edilmesi önerilir."
+          ]
+        },
+        {
+          "id": "workflow",
+          "title": "Tipik akış",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
       "slug": "ai-reference",
       "title": "AI asistanları için referans",
       "sections": [
@@ -362,6 +474,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "API kapsamı",
           "body": [
             "Herkese açık ürün kataloğu GET https://api.deployvera.com/api/plans üzerinden okunabilir. Uygulama/API barındırma, DeployVera yönetim API’sine sınırsız erişim sağlamak anlamına gelmez.",
+            "Müşteri kaynakları oturum ve sahiplik denetimi ister. Yayımlanmamış endpoint varsaymayın. AI ajanları için barındırılan MCP sunucusu mcp.deployvera.com/mcp adresindedir (https://github.com/deployvera/deployvera-mcp); riskli işlemler tarayıcıdan onay ister; kurulum ve yetkiler /docs/tr/mcp makalesindedir. Yönetici yetkileri müşteri yetkileriyle aynı değildir."
           ]
         },
         {
@@ -416,6 +529,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "prepare",
           "title": "Prepare the repository",
           "body": [
+            "Connect GitHub or GitLab, or use a public HTTPS repository. Gitea is visible only for accounts whose connector DeployVera has enabled; it is not part of the general self-service flow.",
             "Choose the branch, Dockerfile or automatic build method, and listening port. Bind the HTTP server to `0.0.0.0`; a process listening only on localhost cannot be reached by the application proxy."
           ]
         },
@@ -705,6 +819,117 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       ]
     },
     {
+      "slug": "mcp",
+      "title": "Deploy from AI agents (MCP)",
+      "summary": "Use the hosted DeployVera MCP server from Claude Code, Cursor, VS Code or Codex: install, sign-in, permissions, approvals and limits.",
+      "sections": [
+        {
+          "id": "what",
+          "title": "What it is",
+          "body": [
+            "DeployVera runs a hosted MCP (Model Context Protocol) server at https://mcp.deployvera.com/mcp (Streamable HTTP). An AI agent in Claude Code, Cursor, VS Code or Codex that is connected to it can list the projects of the signed-in account, start a deployment, wait for the build, read build and runtime logs, explain a failed build, roll back and manage environment variables.",
+          ]
+        },
+        {
+          "id": "claude-code",
+          "title": "Install: Claude Code",
+          "body": [
+            "Run this once in a terminal. The first tool call opens a browser window for sign-in (OAuth)."
+          ],
+          "code": "claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp"
+        },
+        {
+          "id": "cursor",
+          "title": "Install: Cursor",
+          "body": [
+            "One-click install: https://cursor.com/install-mcp?name=deployvera&config=eyJ1cmwiOiJodHRwczovL21jcC5kZXBsb3l2ZXJhLmNvbS9tY3AifQ%3D%3D",
+            "Or add the server by hand to `~/.cursor/mcp.json`:"
+          ],
+          "code": "{\n  \"mcpServers\": {\n    \"deployvera\": {\n      \"url\": \"https://mcp.deployvera.com/mcp\"\n    }\n  }\n}"
+        },
+        {
+          "id": "vscode",
+          "title": "Install: VS Code",
+          "body": [
+            "Add the server to the MCP configuration of VS Code (`mcp.json`):"
+          ],
+          "code": "{\n  \"servers\": {\n    \"deployvera\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.deployvera.com/mcp\"\n    }\n  }\n}"
+        },
+        {
+          "id": "codex",
+          "title": "Install: Codex",
+          "body": [
+            "Add the server to `~/.codex/config.toml` and export the personal token (see the next section) as the environment variable named below:"
+          ],
+          "code": "[mcp_servers.deployvera]\nurl = \"https://mcp.deployvera.com/mcp\"\nbearer_token_env_var = \"DEPLOYVERA_TOKEN\""
+        },
+        {
+          "id": "stdio",
+          "title": "Install: stdio client",
+          "body": [
+            "Clients that can only start local processes can use the npm package instead of the hosted URL. The token variable it expects is described in the repository README."
+          ],
+          "code": "npx -y deployvera-mcp"
+        },
+        {
+          "id": "auth",
+          "title": "Sign-in: browser OAuth or personal token",
+          "body": [
+            "Browser OAuth is the default: the client opens a DeployVera sign-in and consent screen, and the account owner chooses which permissions to grant. Connected apps can be disconnected in the panel under Settings > AI agent access.",
+            "A personal token is the alternative for clients without a browser flow. It is created in the panel under Settings > AI agent access, starts with `dvp_`, is shown only once, has a name, a chosen set of permissions and a validity period (30, 90 or 365 days), and can be revoked at any time; revoked access ends immediately. An account can hold at most 10 active tokens. Send it as `Authorization: Bearer dvp_...`. Treat it like a password and never commit it to a repository."
+          ]
+        },
+        {
+          "id": "scopes",
+          "title": "Permissions (scopes)",
+          "body": [
+            "Every token and every OAuth login carries a subset of three scopes."
+          ],
+          "items": [
+            "`env`: write and delete environment variables. The agent can set a value but can never read a value back."
+          ]
+        },
+        {
+          "id": "approvals",
+          "title": "Approvals in the browser",
+          "body": [
+            "A token or login can also be set to require approval for every deploy. This is a per-token or per-login option in Settings > AI agent access."
+          ]
+        },
+        {
+          "id": "tools",
+          "title": "Tools",
+          "body": [
+          ],
+          "items": [
+            "`list_projects`, `get_project`: projects and their current state.",
+            "`deploy`: start a deployment of a connected project. Needs the `deploy` scope.",
+            "`get_build`: build status; `wait_seconds` (0 to 120) makes the call wait for the build to finish.",
+            "`get_build_logs`: build or runtime logs.",
+            "`explain_build_failure`: a short explanation of why a build failed.",
+            "`cancel_build`: stop a running build.",
+            "`rollback`: return to an earlier release. Always needs approval.",
+            "`list_env_vars`: names only, never values.",
+            "`set_env_vars`: write variables. Needs the `env` scope.",
+            "`delete_env_var`: remove a variable. Always needs approval.",
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Security limits",
+          "body": [
+            "Even so, a connected agent can start deployments within the granted scopes. Grant only the scopes needed, prefer short validity periods, turn on approval for every deploy for production projects, and revoke tokens that are no longer used."
+          ]
+        },
+        {
+          "id": "workflow",
+          "title": "Typical workflow",
+          "body": [
+          ]
+        }
+      ]
+    },
+    {
       "slug": "ai-reference",
       "title": "Reference for AI assistants",
       "sections": [
@@ -731,6 +956,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "API scope",
           "body": [
             "The public product catalog is available at GET https://api.deployvera.com/api/plans. Hosting an API application does not grant unrestricted access to DeployVera’s management API.",
+            "Customer resources require authentication and ownership checks. Do not invent unpublished endpoints. The hosted MCP server for AI agents is at mcp.deployvera.com/mcp (https://github.com/deployvera/deployvera-mcp); risky actions need approval in the browser; install steps and scopes are in /docs/en/mcp. Administrator permissions differ from customer permissions."
           ]
         },
         {

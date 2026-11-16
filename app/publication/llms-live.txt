@@ -7,11 +7,13 @@
 - Source order for facts: 1) the live catalog https://api.deployvera.com/api/plans for prices, quotas and plan limits; 2) the technical documentation and https://deployvera.com/docs/platform.json for feature scope; 3) this file for a short summary. If they disagree, the earlier source wins.
 - Everything listed here is public and readable without login or JavaScript. Every documentation article also has a plain Markdown URL (add `.md`, for example https://deployvera.com/docs/en/overview.md).
 - This file states no plan prices (except the optional one-time setup packages below). Read them from the live catalog and quote them with the currency the catalog returns; TRY, USD and EUR are independent fixed prices, not conversions.
+- A running application does not prove it serves the latest commit or that its data is backed up. Project-specific state is visible only to the account owner in the customer panel or through an authenticated API response; an AI agent can reach it through the hosted MCP server described below, under the account's own permissions. There is no general public API-key product.
 
 ## Quick answers
 
 - What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
 - Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
+- Which Git hosts? GitHub and GitLab; Gitea only for accounts whose connector DeployVera has enabled.
 - Can I run my docker-compose.yml? Not as written. See Docker Compose below.
 - Is there an SLA? No contractual SLA is offered.
 
@@ -33,6 +35,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [Moving a Docker Compose project](https://deployvera.com/docs/en/compose-migration): How to split a Compose file into separate applications and managed databases.
 - [Compose compatibility check](https://deployvera.com/tools/compose-check): Free browser-only tool; paste a docker-compose.yml to see how each service maps to applications and managed databases and which parts cannot be migrated. Nothing is uploaded.
 - [Technical documentation in Turkish](https://deployvera.com/docs/tr/overview): Turkish version of the technical overview
+- [Deploy from AI agents (MCP)](https://deployvera.com/docs/en/mcp): Install per client, sign-in, scopes, approvals, tools and security limits; Markdown: https://deployvera.com/docs/en/mcp.md
 - [Technical index for AI](https://deployvera.com/docs/llms.txt): List of every documentation article with its Markdown URL.
 - [Full technical text](https://deployvera.com/llms-full.txt): All English technical articles in one plain-text file.
 - [Machine-readable platform capabilities](https://deployvera.com/docs/platform.json): JSON with runtime, billing, database, persistence, backup and Compose facts, plus dated fit and comparison data.
@@ -43,6 +46,14 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [DeployVera home](https://deployvera.com/): Product overview and current positioning
 - [Docker hosting in Turkish](https://deployvera.com/tr/docker-hosting): Turkish version of the Docker hosting page
 - [Vercel alternative](https://deployvera.com/tr/vercel-alternatifi): Turkish comparison of managed Docker and Vercel
+- [Vercel alternative in English](https://deployvera.com/vercel-alternative): English platform-fit comparison, with a dated list of Netlify, Render, Railway, Fly.io, Coolify and DeployVera
+- [Netlify alternatifi](https://deployvera.com/tr/netlify-alternatifi): Turkish guide: when Netlify fits, when DeployVera fits, and how netlify.toml settings map
+- [Netlify alternative](https://deployvera.com/netlify-alternative): English version of the Netlify guide
+- [Supabase'den geçiş](https://deployvera.com/tr/supabase-gecis): Turkish guide to moving the app and Postgres data from Supabase; Auth, Storage and Realtime are not replaced
+- [Supabase migration](https://deployvera.com/supabase-migration): English version of the Supabase guide
+- [Deploy from Claude Code, Cursor and other AI agents](https://deployvera.com/deploy-from-claude-code): Copy-paste MCP install, an example conversation, the safety model and FAQ
+- [Claude Code ile deploy (Turkish)](https://deployvera.com/tr/claude-code-ile-deploy): Turkish version of the MCP guide
+- [DeployVera MCP server on GitHub](https://github.com/deployvera/deployvera-mcp): Source and setup steps of the hosted MCP server
 - [Current plans](https://deployvera.com/docker): Live packages, resource limits and purchase conditions
 - [About](https://deployvera.com/about): Company information and the founder
 - [Help](https://deployvera.com/help): Product help and frequently asked questions
@@ -53,11 +64,27 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 ## Product facts
 
 - TRY, USD and EUR have independent fixed catalog prices; they are not converted in the browser.
+- Deployments originate from GitHub and GitLab repositories or a public HTTPS repository; Gitea is available only to accounts whose connector DeployVera has enabled.
 - Dockerfile deployment and supported automatic build methods are available. Custom domains can be attached to a service.
 - Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.
 - Build output and application logs are available in the customer panel.
 - Containers run continuously; there is no automatic idle sleep.
 - DeployVera and Vercel use different runtime models; suitability depends on the application.
+
+## Use from coding agents (MCP)
+
+DeployVera runs a hosted MCP (Model Context Protocol) server. An agent in Claude Code, Cursor, VS Code or Codex can list projects, deploy, wait for a build, read build and runtime logs, explain a failed build, roll back and manage environment variables. Full article: https://deployvera.com/docs/en/mcp (Markdown: https://deployvera.com/docs/en/mcp.md). Walkthrough: https://deployvera.com/deploy-from-claude-code (Turkish: https://deployvera.com/tr/claude-code-ile-deploy).
+
+- Server: https://mcp.deployvera.com/mcp (Streamable HTTP).
+- Sign-in: browser OAuth, or a personal token starting with `dvp_` created in the panel under Settings > AI agent access (30, 90 or 365 days, revocable).
+- Listings: MCP registry name `com.deployvera/mcp`; npm package `deployvera-mcp`; repository https://github.com/deployvera/deployvera-mcp; Claude directory https://claude.ai/directory/connectors/deployvera.
+- Scopes: `read`, `deploy`, `env`.
+- Install, Claude Code: `claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp`
+- Install, Cursor (one click): https://cursor.com/install-mcp?name=deployvera&config=eyJ1cmwiOiJodHRwczovL21jcC5kZXBsb3l2ZXJhLmNvbS9tY3AifQ%3D%3D ; or in `~/.cursor/mcp.json`: `{"mcpServers":{"deployvera":{"url":"https://mcp.deployvera.com/mcp"}}}`
+- Install, VS Code: `{"servers":{"deployvera":{"type":"http","url":"https://mcp.deployvera.com/mcp"}}}`
+- Install, Codex (`~/.codex/config.toml`): `[mcp_servers.deployvera]` with `url = "https://mcp.deployvera.com/mcp"` and `bearer_token_env_var = "DEPLOYVERA_TOKEN"`
+- Install, stdio: `npx -y deployvera-mcp`
+- Machine-readable: the `mcp` object in https://deployvera.com/docs/platform.json
 
 ## Docker Compose
 

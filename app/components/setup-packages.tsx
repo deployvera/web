@@ -5,7 +5,9 @@ import type { BillingCurrency } from "../data/currency";
 import { formatPrice } from "../data/plans";
 import { BUSINESS_WAITLIST_PATH, SETUP_PACKAGES, setupPackagePrice, setupRequestPath, type SetupPackageId } from "../data/setup-packages";
 
+export const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
 
+export const setupCopy = {
   heading: L("Kurulum paketleri", "Setup packages", "安装套餐", "Einrichtungspakete", "Forfaits de mise en place"),
   lead: L(
     "İstersen kurulumu bizimle yapabilirsin. Tek seferlik, isteğe bağlı bir hizmettir.",
@@ -31,6 +33,7 @@ import { BUSINESS_WAITLIST_PATH, SETUP_PACKAGES, setupPackagePrice, setupRequest
   waitlist: L("Bekleme listesine yazıl", "Join the waitlist", "加入候补名单", "Auf die Warteliste", "Rejoindre la liste d’attente"),
 };
 
+export const packageCopy: Record<SetupPackageId, { name: Localized; scope: Localized }> = {
   quick: {
     name: L("Hızlı Kurulum", "Quick setup", "快速安装", "Schnelle Einrichtung", "Mise en place rapide"),
     scope: L(
@@ -44,6 +47,11 @@ import { BUSINESS_WAITLIST_PATH, SETUP_PACKAGES, setupPackagePrice, setupRequest
   migration: {
     name: L("Taşıma", "Migration", "迁移", "Migration", "Migration"),
     scope: L(
+      "Heroku, Vercel, Netlify, Supabase (veritabanı), bir VPS veya Compose projesinden en fazla 3 uygulama ve 1 veritabanı taşınır.",
+      "Up to 3 apps and 1 database moved from Heroku, Vercel, Netlify, Supabase (database), a VPS or a Compose project.",
+      "从 Heroku、Vercel、Netlify、Supabase（数据库）、VPS 或 Compose 项目迁移最多 3 个应用和 1 个数据库。",
+      "Bis zu 3 Apps und 1 Datenbank werden von Heroku, Vercel, Netlify, Supabase (Datenbank), einem VPS oder einem Compose-Projekt umgezogen.",
+      "Jusqu’à 3 applications et 1 base de données migrées depuis Heroku, Vercel, Netlify, Supabase (base de données), un VPS ou un projet Compose.",
     ),
   },
   agency: {
@@ -63,14 +71,22 @@ export default function SetupPackages({ currency }: { currency: BillingCurrency 
   const { pick, lang } = usePreferences();
   return (
     <section id="setup-packages" aria-labelledby="setup-packages-heading" data-testid="setup-packages" className="mx-auto mt-16 max-w-6xl scroll-mt-24">
+      <h2 id="setup-packages-heading" className="text-2xl font-semibold tracking-[-0.04em] text-fg sm:text-3xl">{pick(setupCopy.heading)}</h2>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted">{pick(setupCopy.lead)}</p>
         {SETUP_PACKAGES.map((pkg) => (
           <article key={pkg.id} data-setup-package={pkg.id} className="flex flex-col rounded-[20px] border border-line bg-surface p-7">
             <h3 className="text-lg font-semibold text-fg">{pick(packageCopy[pkg.id].name)}</h3>
+            <p className="mt-5"><span className="text-3xl font-medium tracking-[-0.05em] text-fg">{formatPrice(setupPackagePrice(pkg, currency), lang, currency)}</span><span className="ml-2 text-sm text-fg-muted">{pick(setupCopy.oneTime)}</span></p>
             <p className="mt-4 flex-1 text-sm leading-relaxed text-fg-muted">{pick(packageCopy[pkg.id].scope)}</p>
+            <p className="mt-4 text-xs text-fg-subtle">{pick(setupCopy.days).replace("{n}", String(pkg.businessDays))}</p>
+            <Link to={setupRequestPath(pkg.id)} className="nv-btn nv-btn-ghost mt-6 text-center">{pick(setupCopy.request)}</Link>
           </article>
         ))}
       </div>
+      <ul className="mt-6 space-y-1.5 text-sm leading-relaxed text-fg-muted">{setupCopy.notes.map((note) => <li key={note.en}>{pick(note)}</li>)}</ul>
       <p data-testid="business-waitlist" className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm leading-relaxed text-fg-muted">
+        <span>{pick(setupCopy.business)}</span>
+        <Link to={BUSINESS_WAITLIST_PATH} className="font-semibold text-accent underline underline-offset-4">{pick(setupCopy.waitlist)}</Link>
       </p>
     </section>
   );

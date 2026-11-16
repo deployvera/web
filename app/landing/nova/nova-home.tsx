@@ -10,6 +10,7 @@ import { api } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
+import AiAgentsSection from "./ai-agents-section";
 
 
 
@@ -56,6 +57,7 @@ export default function NovaHome() {
         </ol>
       </section>
 
+      <AiAgentsSection />
 
       </section>
 
