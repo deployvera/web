@@ -64,6 +64,27 @@ export function redirectHostOf(client: { host_of_redirect?: string; redirectHost
   return client?.host_of_redirect ?? client?.redirectHost ?? "";
 }
 
+export type KnownClient = "Claude" | "ChatGPT" | "Cursor" | "VS Code" | "local";
+
+/** Yönlendirme adresini tanınmış istemci ailelerine eşler; tam ana makine/şema eşleşmesi (benzer alan adları null döner). */
+export function knownClientHost(redirectUri: unknown): KnownClient | null {
+  if (typeof redirectUri !== "string" || redirectUri.length === 0 || redirectUri.length > 4096) return null;
+  let url: URL;
+  try { url = new URL(redirectUri); } catch { return null; }
+  if (url.username || url.password) return null;
+  const host = url.hostname.toLowerCase();
+  const under = (base: string) => host === base || host.endsWith(`.${base}`);
+  if (url.protocol === "https:") {
+    if (under("claude.ai")) return "Claude";
+    if (host === "chatgpt.com" || under("openai.com")) return "ChatGPT";
+    return null;
+  }
+  if (url.protocol === "cursor:") return "Cursor";
+  if (url.protocol === "vscode:" || url.protocol === "vscode-insiders:") return "VS Code";
+  if (url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(host)) return "local";
+  return null;
+}
+
 /** Önizleme ve onay hata kodlarını metin anahtarına çevirir. */
 export function oauthErrorKey(code: string | undefined | null, httpStatus?: number): string {
   switch (code) {
@@ -142,6 +163,7 @@ export function describeAction(action: { kind?: string; detail?: string } | unde
 
 export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
   tr: {
+    localApp: "Bu bilgisayardaki bir uygulama", viaApp: "{app} üzerinden", unknownTitle: "Dikkat: tanınmayan uygulama", unknownWarn: "Bu bağlantı tanınmış bir uygulamaya (Claude, Cursor, VS Code, ChatGPT veya bu bilgisayardaki bir uygulama) ait değil. Bu bağlantıyı size başka biri gönderdiyse izin vermeyin.", unknownAck: "Bu uygulamayı tanıyorum ve kendim başlattım", unverifiedKnownNote: "Bu tanınmış bir uygulamaya benziyor, ancak kimliği doğrulanmadı. Yalnız kendi başlattığınız bir bağlantıya izin verin.",
     pageTitle: "Ajan erişimi — DeployVera", wants: "DeployVera hesabınıza erişmek istiyor", redirectsTo: "Yönlendirilecek adres", unverified: "Doğrulanmamış uygulama",
     unverifiedNote: "Bu uygulamanın kimliği DeployVera tarafından doğrulanmadı. Yalnız tanıdığınız bir uygulamaya izin verin.",
     durationLabel: "Bağlantı süresi", days: "gün", requireApproval: "Her dağıtımda onay iste", requireApprovalHelp: "Açıkken her dağıtım için sizden ayrıca onay istenir.",
@@ -159,6 +181,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     unknownApp: "Bilinmeyen ajan", loadFailed: "Onay isteği yüklenemedi.",
   },
   en: {
+    localApp: "An app on this computer", viaApp: "via {app}", unknownTitle: "Warning: unrecognised app", unknownWarn: "This link does not belong to a known app (Claude, Cursor, VS Code, ChatGPT or an app on this computer). If someone else sent you this link, do not allow it.", unknownAck: "I recognise this app and started this myself", unverifiedKnownNote: "This looks like a known app, but its identity is not verified. Only allow a link you started yourself.",
     pageTitle: "Agent access — DeployVera", wants: "wants to access your DeployVera account", redirectsTo: "Redirects to", unverified: "Unverified app",
     unverifiedNote: "DeployVera has not verified this app's identity. Only allow an app you recognise.",
     durationLabel: "Connection duration", days: "days", requireApproval: "Ask for approval on every deploy", requireApprovalHelp: "When on, each deployment needs your separate approval.",
@@ -176,6 +199,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     unknownApp: "Unknown agent", loadFailed: "The approval request could not be loaded.",
   },
   de: {
+    localApp: "Eine App auf diesem Computer", viaApp: "über {app}", unknownTitle: "Achtung: unbekannte App", unknownWarn: "Dieser Link gehört zu keiner bekannten App (Claude, Cursor, VS Code, ChatGPT oder eine App auf diesem Computer). Wenn Ihnen jemand anderes diesen Link geschickt hat, erlauben Sie ihn nicht.", unknownAck: "Ich kenne diese App und habe den Vorgang selbst gestartet", unverifiedKnownNote: "Dies sieht nach einer bekannten App aus, ihre Identität ist jedoch nicht verifiziert. Erlauben Sie nur Links, die Sie selbst gestartet haben.",
     pageTitle: "Agent-Zugriff — DeployVera", wants: "möchte auf Ihr DeployVera-Konto zugreifen", redirectsTo: "Weiterleitung an", unverified: "Nicht verifizierte App",
     unverifiedNote: "DeployVera hat die Identität dieser App nicht verifiziert. Erlauben Sie nur Apps, die Sie kennen.",
     durationLabel: "Verbindungsdauer", days: "Tage", requireApproval: "Bei jeder Bereitstellung Freigabe verlangen", requireApprovalHelp: "Wenn aktiv, benötigt jede Bereitstellung Ihre gesonderte Freigabe.",
@@ -193,6 +217,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     unknownApp: "Unbekannter Agent", loadFailed: "Die Freigabeanfrage konnte nicht geladen werden.",
   },
   fr: {
+    localApp: "Une application sur cet ordinateur", viaApp: "via {app}", unknownTitle: "Attention : application inconnue", unknownWarn: "Ce lien n’appartient à aucune application connue (Claude, Cursor, VS Code, ChatGPT ou une application sur cet ordinateur). Si quelqu’un d’autre vous a envoyé ce lien, ne l’autorisez pas.", unknownAck: "Je reconnais cette application et j’ai lancé cette demande moi-même", unverifiedKnownNote: "Cela ressemble à une application connue, mais son identité n’est pas vérifiée. N’autorisez qu’un lien que vous avez lancé vous-même.",
     pageTitle: "Accès agent — DeployVera", wants: "souhaite accéder à votre compte DeployVera", redirectsTo: "Redirige vers", unverified: "Application non vérifiée",
     unverifiedNote: "DeployVera n’a pas vérifié l’identité de cette application. N’autorisez qu’une application que vous connaissez.",
     durationLabel: "Durée de la connexion", days: "jours", requireApproval: "Demander une approbation à chaque déploiement", requireApprovalHelp: "Si activé, chaque déploiement nécessite votre approbation distincte.",
@@ -210,6 +235,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     unknownApp: "Agent inconnu", loadFailed: "La demande d’approbation n’a pas pu être chargée.",
   },
   zh: {
+    localApp: "此电脑上的应用", viaApp: "通过 {app}", unknownTitle: "警告：无法识别的应用", unknownWarn: "此链接不属于任何已知应用（Claude、Cursor、VS Code、ChatGPT 或此电脑上的应用）。如果此链接是他人发给您的，请勿授权。", unknownAck: "我认识此应用，且由我本人发起", unverifiedKnownNote: "这看起来像是已知应用，但其身份未经验证。请仅授权由您本人发起的链接。",
     pageTitle: "代理访问 — DeployVera", wants: "请求访问您的 DeployVera 账户", redirectsTo: "将跳转至", unverified: "未验证的应用",
     unverifiedNote: "DeployVera 未验证此应用的身份。请仅授权您认识的应用。",
     durationLabel: "连接时长", days: "天", requireApproval: "每次部署都需要确认", requireApprovalHelp: "开启后，每次部署都需要您单独确认。",

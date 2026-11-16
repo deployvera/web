@@ -100,3 +100,32 @@ test("action descriptions", () => {
   assert.equal(o.describeAction({ kind: "zzz" }, c), "zzz");
   assert.equal(o.describeAction(undefined, c), c.act_other);
 });
+
+test("knownClientHost recognises only exact known client families", () => {
+  const cases = {
+    "https://claude.ai/api/mcp/auth_callback": "Claude",
+    "https://www.claude.ai/cb": "Claude",
+    "https://chatgpt.com/connector_platform_oauth_redirect": "ChatGPT",
+    "https://platform.openai.com/cb": "ChatGPT",
+    "cursor://anysphere.cursor-retrieval/oauth/callback": "Cursor",
+    "vscode://ms-vscode.mcp/cb": "VS Code",
+    "vscode-insiders://x/cb": "VS Code",
+    "http://127.0.0.1:33418/callback": "local",
+    "http://localhost:8080/cb": "local",
+    "http://[::1]:9000/cb": "local",
+  };
+  for (const [uri, label] of Object.entries(cases)) assert.equal(o.knownClientHost(uri), label, uri);
+  for (const bad of [
+    "https://claude.ai.evil.com/cb", "https://evil.com/claude.ai", "https://evilclaude.ai/cb", "https://claude.ai@evil.com/cb",
+    "http://claude.ai/cb", "http://chatgpt.com/cb", "https://chatgpt.com.evil.com/", "https://notopenai.com/",
+    "http://127.0.0.1.evil.com/cb", "https://127.0.0.1:8080/cb", "http://localhost.evil.com/", "ftp://localhost/",
+    "javascript:alert(1)", "", "not a url", null, undefined, 42,
+  ]) assert.equal(o.knownClientHost(bad), null, String(bad));
+});
+
+test("consent warning copy exists in every locale", () => {
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    for (const key of ["localApp", "viaApp", "unknownTitle", "unknownWarn", "unknownAck", "unverifiedKnownNote"]) assert.ok(o.oauthCopy[lang][key], `${lang}/${key}`);
+    assert.ok(o.oauthCopy[lang].viaApp.includes("{app}"), lang);
+  }
+});

@@ -32,6 +32,8 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
   const [days, setDays] = useState<number>(DEFAULT_GRANT_DAYS);
   const [requireApproval, setRequireApproval] = useState(false);
   const [reauth, setReauth] = useState(false);
+  const known = useMemo(() => knownClientHost(query.get("redirect_uri")), [query]);
+  const [acknowledged, setAcknowledged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<{ code?: string; status?: number } | null>(null);
@@ -56,11 +58,35 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
     <div className="space-y-5">
       <div className="flex items-start gap-3">
         <Bot size={20} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+        <div className="min-w-0">
+          <h1 className="break-words text-base font-semibold text-fg"><span>{clientName}</span> {copy.wants}</h1>
+          {known && <p className="mt-1 text-xs text-panel-muted">{copy.viaApp.replace("{app}", known === "local" ? copy.localApp : known)}</p>}
+        </div>
       </div>
       <div className="rounded-xl border border-panel-border bg-panel-bg px-3.5 py-3 text-xs">
         <p className="text-panel-muted">{copy.redirectsTo}</p>
         <p className="mt-1 break-all font-mono text-fg">{host}</p>
+          <>
+            <p className="mt-2.5 inline-flex rounded-full border border-panel-border px-2.5 py-1 text-[11px] text-panel-muted">{copy.unverified}</p>
+            <p className="mt-2 text-panel-muted">{copy.unverifiedKnownNote}</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-2.5 inline-flex rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] text-fg">{copy.unverified}</p>
+            <p className="mt-2 text-panel-muted">{copy.unverifiedNote}</p>
+          </>
+        )}
       </div>
+        <div role="alert" className="space-y-2.5 rounded-xl border border-danger/50 bg-danger/10 px-3.5 py-3">
+          <div className="flex items-center gap-2"><ShieldAlert size={17} className="shrink-0 text-danger" aria-hidden="true" /><p className="text-sm font-semibold text-fg">{copy.unknownTitle}</p></div>
+          <p className="text-sm text-fg">{copy.unknownWarn}</p>
+          <p className="break-all rounded-lg border border-danger/30 bg-panel-bg px-2.5 py-1.5 font-mono text-xs text-fg">{host}</p>
+          <label className="flex items-start gap-2.5 text-sm font-medium text-fg">
+            <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-0.5" />
+            <span>{copy.unknownAck}</span>
+          </label>
+        </div>
+      )}
       <fieldset>
         <legend className="text-xs font-medium text-panel-muted">{copy.scopesLabel}</legend>
         <div className="mt-2 space-y-3">
