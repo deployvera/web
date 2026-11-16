@@ -96,6 +96,7 @@ function CreateForm({ copy, initial, initialError, onSubmit, onCancel }: { copy:
           </label>
           <label className="flex items-start gap-2.5 text-sm text-fg">
             <input type="checkbox" checked={deploy} onChange={(event) => setDeploy(event.target.checked)} className="mt-0.5" />
+            <span>{copy.scope_deploy}<span className="block text-xs text-panel-muted">{copy.scopeDeployHelp}</span></span>
           </label>
           <label className="flex items-start gap-2.5 text-sm text-fg">
             <input type="checkbox" checked={env} onChange={(event) => setEnv(event.target.checked)} className="mt-0.5" />

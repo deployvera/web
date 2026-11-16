@@ -146,6 +146,8 @@ export type AgentApproval = {
   status: string;
   createdAt?: string;
   expiresAt?: string;
+  /** `create_project` için `projectName` hizmet adıdır; `repoUrl`/`branch` yalnız onu, `domain` set/remove_domain'i taşır. */
+  action?: { kind?: string; projectName?: string; detail?: string; repoUrl?: string; branch?: string; domain?: string };
   /** İsteyen jeton: "pat" | "oauth" ve etiketi (PAT adı / bağlı uygulama adı). */
   tokenKind?: string;
   tokenLabel?: string;

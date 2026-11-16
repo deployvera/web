@@ -5,6 +5,7 @@ import { api, databaseReauthIntent, HostingApiError, type AgentApproval } from "
 import { usePreferences } from "../i18n/context";
 import { DateText } from "../components/datetime";
 import { DatabaseReauthDialog } from "../clientarea/databases/database-reauth";
+import { actionLabel, approvalRows, approvalState, describeAction, formatCountdown, oauthCopy, oauthErrorKey, type ApprovalState, type OAuthCopy } from "./oauth";
 
 export function meta() {
 }
@@ -72,6 +73,7 @@ function ApprovalView({ approval, copy, onChanged }: { approval: AgentApproval; 
         <p className="text-sm font-medium text-fg">{describeAction(approval.action, copy)}</p>
       </div>
       <dl className="divide-y divide-panel-border">
+        {approvalRows(approval.action, copy).map((row) => <Row key={row.key} label={row.label}>{row.value}</Row>)}
         <Row label={copy.requestedBy}>{requesterName(approval, copy)}</Row>
         {approval.createdAt && <Row label={copy.requestedAt}><DateText value={approval.createdAt} withTime /></Row>}
         <Row label={copy.expiresIn}><span role="timer" className="font-mono">{formatCountdown(remaining)}</span></Row>

@@ -115,10 +115,12 @@ test("Domains lists connections and registrations and checks DNS", async ({ page
 
 test("connect wizard prepares records, toggles www and sends includeWww on PATCH", async ({ page, baseURL }) => {
   const seen = await mockClientarea(page, baseURL!);
+  await page.goto("/clientarea/domains/connect");
 
   await expect(page.getByRole("radio", { name: /Trial app/ })).toBeDisabled();
   await expect(page.getByText("Deneme paketinde özel alan adı kullanılamaz.")).toBeVisible();
   await expect(page.locator("[aria-current=step]")).toContainText("Proje");
+  await page.getByRole("radio", { name: /Shop API/ }).check();
   await page.getByRole("button", { name: "Devam" }).click();
 
   await expect(page.getByRole("heading", { name: "Alan adınızı yazın" })).toBeFocused();
@@ -274,4 +276,13 @@ test("admin domains shows TLD prices, registrar cost and a retry for failed regi
   const regs = page.getByRole("table", { name: "Kayıtlar" });
   await expect(regs).toContainText("olmadi.org");
   await expect(regs.getByRole("button", { name: "Yeniden dene" })).toHaveCount(1);
+});
+
+test("connect wizard with ?deployment= preselects the project and skips straight to the domain step", async ({ page, baseURL }) => {
+  await mockClientarea(page, baseURL!);
+  await page.goto("/clientarea/domains/connect?deployment=dep-1");
+  await expect(page.getByRole("heading", { name: "Alan adınızı yazın" })).toBeVisible();
+  await expect(page.locator("[aria-current=step]")).toContainText("Alan adı");
+  await page.getByRole("button", { name: "Geri", exact: true }).click();
+  await expect(page.getByRole("radio", { name: /Shop API/ })).toBeChecked();
 });

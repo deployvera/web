@@ -245,7 +245,13 @@ test("setup step hides Domain Connect for a base-label account domain with no de
   await expect(page.getByRole("table", { name: "DNS kayıtları" })).toContainText("*.apps.yeni.org");
 });
 
+test("deployment detail has no inline domain form: a connect button leads to the Domains page with the project preselected", async ({ page, baseURL }) => {
+  await mock(page, baseURL!);
+  const card = page.getByTestId("domain-card");
+  await expect(card).toBeVisible();
+  await expect(page.locator("#dp-custom-domain")).toHaveCount(0);
   await expect(page.getByTestId("publish-on-domain")).toHaveCount(0);
+  await expect(card.getByRole("link", { name: "Alan adı bağla" })).toHaveAttribute("href", "/clientarea/domains/connect?deployment=dep-1");
 });
 
 async function toSettings(page: Page) {
@@ -347,6 +353,7 @@ test("connect wizard project mode shows only the project list; step indicator ad
   await expect(page.getByRole("heading", { name: "Hangi projeye bağlanacak?" })).toBeVisible();
 });
 
+test("inherited ownership shows a note instead of a TXT record in the per-project wizard", async ({ page, baseURL }) => {
   await mock(page, baseURL!);
   await page.goto("/clientarea/domains/connect?deployment=dep-1");
   await page.getByLabel("Alan adı", { exact: true }).fill("shop.ajans.com");

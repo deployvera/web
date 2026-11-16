@@ -129,3 +129,39 @@ test("consent warning copy exists in every locale", () => {
     assert.ok(o.oauthCopy[lang].viaApp.includes("{app}"), lang);
   }
 });
+
+test("new agent actions map to their own kinds before the substring checks", () => {
+  assert.equal(o.actionKind("create_project"), "createProject");
+  assert.equal(o.actionKind("set_domain"), "setDomain");
+  assert.equal(o.actionKind("remove_domain"), "removeDomain");
+  assert.equal(o.actionKind("delete_env"), "envDelete");
+  assert.equal(o.actionKind("deploy_commit"), "commitDeploy");
+  assert.equal(o.actionKind("something_new"), "other");
+});
+
+test("new agent actions have a label in every locale and tr/en wording", () => {
+  assert.equal(o.actionLabel({ kind: "create_project" }, o.oauthCopy.tr), "Yeni proje oluşturulacak");
+  assert.equal(o.actionLabel({ kind: "set_domain" }, o.oauthCopy.tr), "Alan adı bağlanacak");
+  assert.equal(o.actionLabel({ kind: "remove_domain" }, o.oauthCopy.tr), "Alan adı kaldırılacak");
+  assert.equal(o.actionLabel({ kind: "create_project" }, o.oauthCopy.en), "Create a new project");
+  assert.equal(o.actionLabel({ kind: "set_domain" }, o.oauthCopy.en), "Attach a custom domain");
+  assert.equal(o.actionLabel({ kind: "remove_domain" }, o.oauthCopy.en), "Remove the custom domain");
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    for (const key of ["act_createProject", "act_setDomain", "act_removeDomain", "service", "repository", "branch", "domain", "scopeDeployHelp"]) assert.ok(o.oauthCopy[lang][key], `${lang}/${key}`);
+  }
+});
+
+test("approval rows: create_project shows service, repo and branch; domain actions show the domain", () => {
+  const tr = o.oauthCopy.tr;
+  assert.deepEqual(
+    o.approvalRows({ kind: "create_project", projectName: "Starter", repoUrl: "https://github.com/acme/api", branch: "main" }, tr).map((r) => [r.label, r.value]),
+    [["Hizmet", "Starter"], ["Depo", "https://github.com/acme/api"], ["Dal", "main"]],
+  );
+  assert.deepEqual(
+    o.approvalRows({ kind: "set_domain", projectName: "shop", domain: "shop.example.com" }, tr).map((r) => [r.label, r.value]),
+    [["Proje", "shop"], ["Alan adı", "shop.example.com"]],
+  );
+  assert.deepEqual(o.approvalRows({ kind: "remove_domain", projectName: "shop", domain: "shop.example.com" }, o.oauthCopy.en).map((r) => r.label), ["Project", "Domain"]);
+  assert.deepEqual(o.approvalRows({ kind: "rollback", projectName: "shop", domain: "x.com", repoUrl: "https://x" }, tr).map((r) => r.key), ["project"]);
+  assert.deepEqual(o.approvalRows(undefined, tr), []);
+});

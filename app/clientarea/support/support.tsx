@@ -1,5 +1,6 @@
 import type { Route } from "./+types/support";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { CheckCircle2, Clock, MessageCircle, MessageSquarePlus, Send } from "lucide-react";
 import { api, type ApiDeployment, type ApiService, type ApiTicket, type TicketDepartment, type TicketPriority } from "../../api/client";
@@ -10,6 +11,7 @@ import { Card, PageHeader, StatusBadge, AsyncSection, MetricCard, RefreshButton 
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
 import { AttachmentPicker } from "./ticket-attachments";
+import { parseTicketPrefill } from "./ticket-prefill";
 
 export function meta({ matches }: Route.MetaArgs) { return metaFor("support", langFromMatches(matches)); }
 
@@ -41,6 +43,8 @@ export default function Support() {
   const state = useApi(() => api.tickets().then((result) => result.tickets), []);
   const resources = useApi(() => Promise.all([api.services(), api.deployments()]).then(([services, deployments]) => ({ services: services.services, deployments: deployments.deployments })), []);
   const [composing, setComposing] = useState(() => searchParams.get("new") === "1");
+  // Başka sayfalardan önceden doldurma: `?department=`, `?subject=` ve `?deployment=` (yalnız `?new=1` ile).
+  const prefill = parseTicketPrefill(searchParams);
   const [priority, setPriority] = useState<TicketPriority>("NORMAL");
   const [projectName, setProjectName] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
@@ -54,6 +58,15 @@ export default function Support() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [uploadWarning, setUploadWarning] = useState(false);
+
+  const prefillDeployment = prefill.deploymentId;
+  useEffect(() => {
+    if (!prefillDeployment || !resources.data) return;
+    const match = resources.data.deployments.find((item) => item.id === prefillDeployment);
+    if (!match) return;
+    setServiceId(match.service_id);
+    setDeploymentId(match.id);
+  }, [prefillDeployment, resources.data]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

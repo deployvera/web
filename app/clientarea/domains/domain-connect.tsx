@@ -169,8 +169,16 @@ export default function DomainConnect() {
   const candidates = state.data?.candidates ?? [];
   const selected = candidates.find((item) => item.deploymentId === deploymentId);
 
+  // `?deployment=` yalnızca uygun bir proje için ön seçim yapar. Projede henüz alan adı yoksa
+  // (değiştirme onayı gerekmez) proje adımı atlanır ve doğrudan alan adı girişine geçilir.
   const requested = searchParams.get("deployment");
   useEffect(() => {
+    if (mode === "all" || !requested || deploymentId) return;
+    const match = candidates.find((item) => item.deploymentId === requested && item.eligible);
+    if (!match) return;
+    setDeploymentId(requested);
+    if (!match.customDomain) setStep(2);
+  }, [mode, requested, candidates, deploymentId]);
 
   // Adım değişince odak yeni başlığa taşınır; ilk açılışta sayfayı çalmaz.
   useEffect(() => {

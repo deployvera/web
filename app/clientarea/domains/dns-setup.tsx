@@ -452,6 +452,7 @@ function AutoSetup({
             </Step>
             <Step n={2} title={t("dns.cf.step2")}>
               <p className="break-all rounded-lg border border-panel-border bg-elev px-3 py-2 font-mono text-[13px] text-fg" data-testid="dns-cf-zone">{zone}</p>
+              <p className="text-xs leading-relaxed text-panel-muted" data-testid="dns-cf-perm">{t("dns.cf.perm")}</p>
             </Step>
             <Step n={3} title={t("dns.cf.step3")}>
               <div className="flex max-w-md gap-2">

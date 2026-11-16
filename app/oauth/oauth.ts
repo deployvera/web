@@ -134,9 +134,14 @@ export function approvalState(status: string | undefined, expiresAt: string | un
   }
 }
 
+export type ActionKind = "createProject" | "setDomain" | "removeDomain" | "rollback" | "envDelete" | "commitDeploy" | "deploy" | "other";
 
 export function actionKind(kind: string | undefined): ActionKind {
   const k = (kind ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  // Yeni eylemler, alt dize eşleşmesi yapan eskilerden önce denetlenir.
+  if (k === "createproject") return "createProject";
+  if (k === "setdomain") return "setDomain";
+  if (k === "removedomain") return "removeDomain";
   if (k.includes("rollback")) return "rollback";
   if (k.includes("env")) return "envDelete";
   if (k.includes("commit")) return "commitDeploy";
@@ -147,12 +152,31 @@ export function actionKind(kind: string | undefined): ActionKind {
 /** Eylem türünün kısa başlığı (5 dilde yerelleştirilmiş). */
 export function actionLabel(action: { kind?: string } | undefined, copy: OAuthCopy): string {
   switch (actionKind(action?.kind)) {
+    case "createProject": return copy.act_createProject;
+    case "setDomain": return copy.act_setDomain;
+    case "removeDomain": return copy.act_removeDomain;
     case "rollback": return copy.act_rollback;
     case "envDelete": return copy.act_envDelete;
     case "commitDeploy": return copy.act_commitDeploy;
     case "deploy": return copy.act_deploy;
     default: return action?.kind || copy.act_other;
   }
+}
+
+export type ApprovalActionInfo = { kind?: string; projectName?: string; detail?: string; repoUrl?: string; branch?: string; domain?: string };
+
+/** Onay sayfasındaki ayrıntı satırları: `create_project` için `projectName` proje değil hizmet adıdır. */
+export function approvalRows(action: ApprovalActionInfo | undefined, copy: OAuthCopy): { key: string; label: string; value: string }[] {
+  const rows: { key: string; label: string; value: string }[] = [];
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const kind = actionKind(action?.kind);
+  if (text(action?.projectName)) rows.push({ key: "project", label: kind === "createProject" ? copy.service : copy.project, value: text(action?.projectName) });
+  if (kind === "createProject") {
+    if (text(action?.repoUrl)) rows.push({ key: "repo", label: copy.repository, value: text(action?.repoUrl) });
+    if (text(action?.branch)) rows.push({ key: "branch", label: copy.branch, value: text(action?.branch) });
+  }
+  if ((kind === "setDomain" || kind === "removeDomain") && text(action?.domain)) rows.push({ key: "domain", label: copy.domain, value: text(action?.domain) });
+  return rows;
 }
 
 /** Eylemi tek okunur cümleye çevirir: API'nin `detail` cümlesi varsa o, yoksa tür başlığı. */
@@ -166,6 +190,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     localApp: "Bu bilgisayardaki bir uygulama", viaApp: "{app} üzerinden", unknownTitle: "Dikkat: tanınmayan uygulama", unknownWarn: "Bu bağlantı tanınmış bir uygulamaya (Claude, Cursor, VS Code, ChatGPT veya bu bilgisayardaki bir uygulama) ait değil. Bu bağlantıyı size başka biri gönderdiyse izin vermeyin.", unknownAck: "Bu uygulamayı tanıyorum ve kendim başlattım", unverifiedKnownNote: "Bu tanınmış bir uygulamaya benziyor, ancak kimliği doğrulanmadı. Yalnız kendi başlattığınız bir bağlantıya izin verin.",
     pageTitle: "Ajan erişimi — DeployVera", wants: "DeployVera hesabınıza erişmek istiyor", redirectsTo: "Yönlendirilecek adres", unverified: "Doğrulanmamış uygulama",
     unverifiedNote: "Bu uygulamanın kimliği DeployVera tarafından doğrulanmadı. Yalnız tanıdığınız bir uygulamaya izin verin.",
+    scopeNotRequested: "Bu uygulama bunu istemedi.", scopesLabel: "Yetkiler", scope_read: "Okuma", scope_deploy: "Dağıtım", scope_env: "Ortam değişkenleri", scopeDeployHelp: "Ajan dağıtım başlatabilir; yeni proje oluşturma ve alan adı bağlama onayınızla yapılır.", scopeReadHelp: "Her zaman açık.", scopeEnvHelp: "Ajan ortam değişkeni yazabilir; değerleri hiçbir zaman geri okuyamaz.",
     durationLabel: "Bağlantı süresi", days: "gün", requireApproval: "Her dağıtımda onay iste", requireApprovalHelp: "Açıkken her dağıtım için sizden ayrıca onay istenir.",
     allow: "İzin ver", deny: "Reddet", working: "İşleniyor…", loading: "İstek doğrulanıyor…", redirecting: "Uygulamaya yönlendiriliyorsunuz…",
     errTitle: "Yetkilendirme isteği işlenemedi", mfaLink: "İki adımlı doğrulamaya git", backToPanel: "Panele dön",
@@ -179,11 +204,14 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     approve: "Onayla", approvedTitle: "Onaylandı", approvedText: "Ajan işlemi şimdi tamamlayabilir, bu sekmeyi kapatabilirsiniz.",
     deniedTitle: "Reddedildi", deniedText: "Bu işlem reddedildi; ajan işlemi yapamaz.", expiredTitle: "Süresi doldu", expiredText: "Bu onay isteğinin süresi doldu. Gerekirse ajandan işlemi yeniden başlatmasını isteyin.",
     unknownApp: "Bilinmeyen ajan", loadFailed: "Onay isteği yüklenemedi.",
+    act_rollback: "Önceki sürüme geri dönülecek", act_envDelete: "Ortam değişkeni silinecek", act_commitDeploy: "Seçilen commit dağıtılacak", act_deploy: "Dağıtım başlatılacak", act_createProject: "Yeni proje oluşturulacak", act_setDomain: "Alan adı bağlanacak", act_removeDomain: "Alan adı kaldırılacak", act_other: "Bilinmeyen işlem",
+    service: "Hizmet", repository: "Depo", branch: "Dal", domain: "Alan adı",
   },
   en: {
     localApp: "An app on this computer", viaApp: "via {app}", unknownTitle: "Warning: unrecognised app", unknownWarn: "This link does not belong to a known app (Claude, Cursor, VS Code, ChatGPT or an app on this computer). If someone else sent you this link, do not allow it.", unknownAck: "I recognise this app and started this myself", unverifiedKnownNote: "This looks like a known app, but its identity is not verified. Only allow a link you started yourself.",
     pageTitle: "Agent access — DeployVera", wants: "wants to access your DeployVera account", redirectsTo: "Redirects to", unverified: "Unverified app",
     unverifiedNote: "DeployVera has not verified this app's identity. Only allow an app you recognise.",
+    scopeNotRequested: "This app did not request it.", scopesLabel: "Permissions", scope_read: "Read", scope_deploy: "Deploy", scope_env: "Environment variables", scopeDeployHelp: "The agent can start deployments; creating projects and connecting domains happen only with your approval.", scopeReadHelp: "Always on.", scopeEnvHelp: "The agent can write environment variables but can never read their values back.",
     durationLabel: "Connection duration", days: "days", requireApproval: "Ask for approval on every deploy", requireApprovalHelp: "When on, each deployment needs your separate approval.",
     allow: "Allow", deny: "Deny", working: "Working…", loading: "Checking the request…", redirecting: "Redirecting you to the app…",
     errTitle: "The authorization request could not be processed", mfaLink: "Go to two-factor setup", backToPanel: "Back to the panel",
@@ -197,11 +225,14 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     approve: "Approve", approvedTitle: "Approved", approvedText: "The agent can now finish the action; you can close this tab.",
     deniedTitle: "Denied", deniedText: "This action was denied; the agent cannot perform it.", expiredTitle: "Expired", expiredText: "This approval request has expired. If needed, ask the agent to start the action again.",
     unknownApp: "Unknown agent", loadFailed: "The approval request could not be loaded.",
+    act_rollback: "Roll back to an earlier version", act_envDelete: "Delete environment variable", act_commitDeploy: "Deploy the selected commit", act_deploy: "Start a deployment", act_createProject: "Create a new project", act_setDomain: "Attach a custom domain", act_removeDomain: "Remove the custom domain", act_other: "Unknown action",
+    service: "Service", repository: "Repository", branch: "Branch", domain: "Domain",
   },
   de: {
     localApp: "Eine App auf diesem Computer", viaApp: "über {app}", unknownTitle: "Achtung: unbekannte App", unknownWarn: "Dieser Link gehört zu keiner bekannten App (Claude, Cursor, VS Code, ChatGPT oder eine App auf diesem Computer). Wenn Ihnen jemand anderes diesen Link geschickt hat, erlauben Sie ihn nicht.", unknownAck: "Ich kenne diese App und habe den Vorgang selbst gestartet", unverifiedKnownNote: "Dies sieht nach einer bekannten App aus, ihre Identität ist jedoch nicht verifiziert. Erlauben Sie nur Links, die Sie selbst gestartet haben.",
     pageTitle: "Agent-Zugriff — DeployVera", wants: "möchte auf Ihr DeployVera-Konto zugreifen", redirectsTo: "Weiterleitung an", unverified: "Nicht verifizierte App",
     unverifiedNote: "DeployVera hat die Identität dieser App nicht verifiziert. Erlauben Sie nur Apps, die Sie kennen.",
+    scopeNotRequested: "Diese App hat sie nicht angefordert.", scopesLabel: "Berechtigungen", scope_read: "Lesen", scope_deploy: "Bereitstellen", scope_env: "Umgebungsvariablen", scopeDeployHelp: "Der Agent kann Bereitstellungen starten; Projekte anlegen und Domains verbinden ist nur mit Ihrer Freigabe möglich.", scopeReadHelp: "Immer aktiv.", scopeEnvHelp: "Der Agent kann Umgebungsvariablen schreiben, die Werte aber nie wieder auslesen.",
     durationLabel: "Verbindungsdauer", days: "Tage", requireApproval: "Bei jeder Bereitstellung Freigabe verlangen", requireApprovalHelp: "Wenn aktiv, benötigt jede Bereitstellung Ihre gesonderte Freigabe.",
     allow: "Erlauben", deny: "Ablehnen", working: "Wird verarbeitet…", loading: "Anfrage wird geprüft…", redirecting: "Sie werden zur App weitergeleitet…",
     errTitle: "Die Autorisierungsanfrage konnte nicht verarbeitet werden", mfaLink: "Zur Zwei-Faktor-Einrichtung", backToPanel: "Zurück zum Panel",
@@ -215,11 +246,14 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     approve: "Freigeben", approvedTitle: "Freigegeben", approvedText: "Der Agent kann die Aktion jetzt abschließen; Sie können diesen Tab schließen.",
     deniedTitle: "Abgelehnt", deniedText: "Diese Aktion wurde abgelehnt; der Agent kann sie nicht ausführen.", expiredTitle: "Abgelaufen", expiredText: "Diese Freigabeanfrage ist abgelaufen. Bitten Sie den Agenten bei Bedarf, die Aktion erneut zu starten.",
     unknownApp: "Unbekannter Agent", loadFailed: "Die Freigabeanfrage konnte nicht geladen werden.",
+    act_rollback: "Auf eine frühere Version zurücksetzen", act_envDelete: "Umgebungsvariable löschen", act_commitDeploy: "Ausgewählten Commit bereitstellen", act_deploy: "Bereitstellung starten", act_createProject: "Neues Projekt wird erstellt", act_setDomain: "Eigene Domain wird verbunden", act_removeDomain: "Eigene Domain wird entfernt", act_other: "Unbekannte Aktion",
+    service: "Dienst", repository: "Repository", branch: "Branch", domain: "Domain",
   },
   fr: {
     localApp: "Une application sur cet ordinateur", viaApp: "via {app}", unknownTitle: "Attention : application inconnue", unknownWarn: "Ce lien n’appartient à aucune application connue (Claude, Cursor, VS Code, ChatGPT ou une application sur cet ordinateur). Si quelqu’un d’autre vous a envoyé ce lien, ne l’autorisez pas.", unknownAck: "Je reconnais cette application et j’ai lancé cette demande moi-même", unverifiedKnownNote: "Cela ressemble à une application connue, mais son identité n’est pas vérifiée. N’autorisez qu’un lien que vous avez lancé vous-même.",
     pageTitle: "Accès agent — DeployVera", wants: "souhaite accéder à votre compte DeployVera", redirectsTo: "Redirige vers", unverified: "Application non vérifiée",
     unverifiedNote: "DeployVera n’a pas vérifié l’identité de cette application. N’autorisez qu’une application que vous connaissez.",
+    scopeNotRequested: "Cette application ne l’a pas demandée.", scopesLabel: "Autorisations", scope_read: "Lecture", scope_deploy: "Déploiement", scope_env: "Variables d’environnement", scopeDeployHelp: "L’agent peut lancer des déploiements ; la création de projets et la connexion de domaines se font uniquement avec votre approbation.", scopeReadHelp: "Toujours activée.", scopeEnvHelp: "L’agent peut écrire des variables d’environnement, mais ne peut jamais relire leurs valeurs.",
     durationLabel: "Durée de la connexion", days: "jours", requireApproval: "Demander une approbation à chaque déploiement", requireApprovalHelp: "Si activé, chaque déploiement nécessite votre approbation distincte.",
     allow: "Autoriser", deny: "Refuser", working: "Traitement…", loading: "Vérification de la demande…", redirecting: "Redirection vers l’application…",
     errTitle: "La demande d’autorisation n’a pas pu être traitée", mfaLink: "Aller à la configuration 2FA", backToPanel: "Retour au panneau",
@@ -233,11 +267,14 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     approve: "Approuver", approvedTitle: "Approuvé", approvedText: "L’agent peut maintenant terminer l’action ; vous pouvez fermer cet onglet.",
     deniedTitle: "Refusé", deniedText: "Cette action a été refusée ; l’agent ne peut pas l’effectuer.", expiredTitle: "Expiré", expiredText: "Cette demande d’approbation a expiré. Si besoin, demandez à l’agent de relancer l’action.",
     unknownApp: "Agent inconnu", loadFailed: "La demande d’approbation n’a pas pu être chargée.",
+    act_rollback: "Revenir à une version antérieure", act_envDelete: "Supprimer la variable d’environnement", act_commitDeploy: "Déployer le commit sélectionné", act_deploy: "Lancer un déploiement", act_createProject: "Créer un nouveau projet", act_setDomain: "Connecter un domaine personnalisé", act_removeDomain: "Supprimer le domaine personnalisé", act_other: "Action inconnue",
+    service: "Service", repository: "Dépôt", branch: "Branche", domain: "Domaine",
   },
   zh: {
     localApp: "此电脑上的应用", viaApp: "通过 {app}", unknownTitle: "警告：无法识别的应用", unknownWarn: "此链接不属于任何已知应用（Claude、Cursor、VS Code、ChatGPT 或此电脑上的应用）。如果此链接是他人发给您的，请勿授权。", unknownAck: "我认识此应用，且由我本人发起", unverifiedKnownNote: "这看起来像是已知应用，但其身份未经验证。请仅授权由您本人发起的链接。",
     pageTitle: "代理访问 — DeployVera", wants: "请求访问您的 DeployVera 账户", redirectsTo: "将跳转至", unverified: "未验证的应用",
     unverifiedNote: "DeployVera 未验证此应用的身份。请仅授权您认识的应用。",
+    scopeNotRequested: "此应用未请求该权限。", scopesLabel: "权限", scope_read: "读取", scope_deploy: "部署", scope_env: "环境变量", scopeDeployHelp: "代理可以启动部署；新建项目和绑定域名需经您确认。", scopeReadHelp: "始终开启。", scopeEnvHelp: "代理可以写入环境变量，但永远无法读回其值。",
     durationLabel: "连接时长", days: "天", requireApproval: "每次部署都需要确认", requireApprovalHelp: "开启后，每次部署都需要您单独确认。",
     allow: "允许", deny: "拒绝", working: "处理中…", loading: "正在验证请求…", redirecting: "正在跳转回应用…",
     errTitle: "无法处理授权请求", mfaLink: "前往双重验证设置", backToPanel: "返回控制面板",
@@ -251,5 +288,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     approve: "确认", approvedTitle: "已确认", approvedText: "代理现在可以完成该操作，您可以关闭此标签页。",
     deniedTitle: "已拒绝", deniedText: "该操作已被拒绝，代理无法执行。", expiredTitle: "已过期", expiredText: "此确认请求已过期。如有需要，请让代理重新发起该操作。",
     unknownApp: "未知代理", loadFailed: "无法加载确认请求。",
+    act_rollback: "回退到先前版本", act_envDelete: "删除环境变量", act_commitDeploy: "部署所选提交", act_deploy: "开始部署", act_createProject: "将创建新项目", act_setDomain: "将绑定自定义域名", act_removeDomain: "将移除自定义域名", act_other: "未知操作",
+    service: "服务", repository: "代码仓库", branch: "分支", domain: "域名",
   },
 };

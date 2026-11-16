@@ -96,6 +96,7 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
           </label>
           <label className="flex items-start gap-2.5 text-sm text-fg">
             <input type="checkbox" checked={deploy && offered.deploy} disabled={!offered.deploy} onChange={(event) => setDeploy(event.target.checked)} className="mt-0.5" />
+            <span>{copy.scope_deploy}<span className="block text-xs text-panel-muted">{offered.deploy ? copy.scopeDeployHelp : copy.scopeNotRequested}</span></span>
           </label>
           <label className="flex items-start gap-2.5 text-sm text-fg">
             <input type="checkbox" checked={env && offered.env} disabled={!offered.env} onChange={(event) => setEnv(event.target.checked)} className="mt-0.5" />

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { api, type ApiDeployment, type DeploymentBuildSettings } from "../../api/client";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { ticketPrefillPath } from "../support/ticket-prefill";
 import { STATIC_BUILD_PACKS, withStaticMode } from "./build-settings-static";
 import { SourceLocationFields } from "./source-location-fields";
 import { publishDirectoryProblem } from "./publish-directory";
@@ -53,6 +55,9 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
     <h2 className="text-sm font-medium text-fg">{t("bs.title")}</h2>
     {(admin || settings?.buildPack !== "dockercompose") && <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("bs.lead")}</p>}
     {(error || state.error) && <p role="alert" className="mt-3 text-xs text-danger">{t((error || state.error)!.key, (error || state.error)!.vars)}</p>}
+    {!admin && (error || state.error)?.code === "SOURCE_LOCATION_DISABLED" && (
+      <Link to={ticketPrefillPath({ department: "TECHNICAL", subject: t("bs.ticketSubject"), deploymentId: deployment.id })} className="nv-btn nv-btn-primary panel-btn-sm mt-3 inline-flex">{t("bs.openTicket")}</Link>
+    )}
     {state.error && <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-3 rounded-full border border-panel-border px-4 py-2 text-xs text-fg disabled:opacity-50">{t("common.retry")}</button>}
     {notice && <p role="status" className="mt-3 text-xs text-success">{notice}</p>}
     {!settings && state.loading && <p className="mt-4 text-xs text-panel-muted">{t("auth.pending")}</p>}
