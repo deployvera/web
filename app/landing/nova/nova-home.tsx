@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLoaderData } from "react-router";
 import CurrencySelect from "../../components/currency-select";
 import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
@@ -11,7 +12,6 @@ import { useApi } from "../../api/use-api";
 import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
 import AiAgentsSection from "./ai-agents-section";
-
 
 
 export default function NovaHome() {
