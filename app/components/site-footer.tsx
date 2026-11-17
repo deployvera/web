@@ -1,4 +1,5 @@
 import { blogIndexPath } from "../company/blog-paths";
+import { STATUS_URL, trustPath } from "../company/trust-paths";
 import { Link, useLocation } from "react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
@@ -242,6 +243,8 @@ export default function SiteFooter({
                     <li key={link.to}>
                     </li>
                   ))}
+                  {column.title === "footer.colCompany" && <>
+                  </>}
                 </ul>
               </FooterLinks>
             ))}

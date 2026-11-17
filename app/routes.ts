@@ -52,6 +52,11 @@
   route("help", "company/help.tsx"),
   route("status", "company/status.tsx"),
   route("security", "company/security.tsx"),
+  route("tr/guven", "company/trust.tsx", { id: "trust-tr" }),
+  route("en/trust", "company/trust.tsx", { id: "trust-en" }),
+  route("de/trust", "company/trust.tsx", { id: "trust-de" }),
+  route("fr/trust", "company/trust.tsx", { id: "trust-fr" }),
+  route("zh/trust", "company/trust.tsx", { id: "trust-zh" }),
   route("tools/compose-check", "tools/compose-check.tsx"),
 
   // Kimlik doğrulama

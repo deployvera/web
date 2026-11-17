@@ -50,10 +50,14 @@ export default function NovaHome() {
 
   return (
     <main ref={root} className="nova">
+      </section>
+
+        <header className="nova-head" data-reveal>
+        </header>
+        <ol className="nova-steps">
         </ol>
       </section>
 
-      <AiAgentsSection />
 
       </section>
 
@@ -104,6 +108,7 @@ export default function NovaHome() {
             })}
           </div>
         )}
+        </p>
       </section>
 
       {/* ───────── FAQ ───────── */}

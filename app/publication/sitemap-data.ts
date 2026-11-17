@@ -57,6 +57,13 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { hrefLang: "en", path: "/blog" },
     { hrefLang: "x-default", path: "/blog" },
   ];
+  // Trust page: tr, en and zh are indexed; de/fr are noindex and therefore not listed.
+  const trust: Alternate[] = [
+    { hrefLang: "tr", path: "/tr/guven" },
+    { hrefLang: "en", path: "/en/trust" },
+    { hrefLang: "zh", path: "/zh/trust" },
+    { hrefLang: "x-default", path: "/en/trust" },
+  ];
   const entries: SitemapEntry[] = [
     ...dockerHosting.map(({ path }) => ({ path, alternates: dockerHosting })),
     ...sources.vercel.alternates
@@ -81,6 +88,7 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { path: "/contact" },
     { path: "/help" },
     { path: "/security" },
+    ...trust.filter((alternate) => alternate.hrefLang !== "x-default").map(({ path }) => ({ path, alternates: trust })),
     { path: "/status" },
     { path: "/tools/compose-check" },
     { path: "/legal" },
