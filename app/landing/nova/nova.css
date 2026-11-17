@@ -53,7 +53,6 @@
 .nova-plans .nova-button { margin-top: auto; width: 100%; justify-content: space-between; }
 .nova-plans .is-featured:hover { border-color: var(--color-accent); }
 .nova-plans .is-featured h3 { color: var(--nv-ink); }
-.nova-migration-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 24px; }
 .nova-migration-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .nova-migration-price { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .nova-migration-list .is-primary .nova-migration-name strong { font-size: 19px; }
@@ -82,6 +81,9 @@
   .nova a:focus-visible, .nova button:focus-visible, .nova summary:focus-visible { outline-width: 3px; }
 }
 
+/* Agent turns: left-aligned, no bubble. */
+@media (max-width: 680px) {
+}
   .nova-agents-links .nova-button { width: 100%; }
 }
 
