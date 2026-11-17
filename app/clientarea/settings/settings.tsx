@@ -1,6 +1,7 @@
 import type { Route } from "./+types/settings";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Link } from "react-router";
+import { ArrowRight, Bell, CheckCircle2, Clock3, GitBranch, KeyRound, ShieldCheck } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { AsyncSection, Card, PageHeader } from "../ui";
 import MfaCard from "./mfa-card";
@@ -12,6 +13,7 @@ import { useState } from "react";
 import { api, type ApiProfile } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage } from "../../api/errors";
+import { veyraTokenCopy } from "./veyra-tokens/copy";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("settings", langFromMatches(matches));
@@ -81,6 +83,24 @@ function BuildFailureToggle({ profile, onChanged }: { profile: ApiProfile; onCha
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
     </div>
+  );
+}
+
+function VeyraTokensCard() {
+  const { lang } = usePreferences();
+  const c = veyraTokenCopy(lang);
+  return (
+    <Card className="p-5 sm:p-6">
+      <div className="flex items-center gap-2.5">
+        <KeyRound size={17} className="text-accent" />
+        <h2 className="text-sm font-semibold text-fg">{c.navTitle}</h2>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-panel-muted">{c.navDescription}</p>
+      <Link to="/clientarea/settings/veyra-tokens" className="mt-4 inline-flex items-center gap-2 rounded-full border border-panel-border px-4 py-2 text-xs font-medium text-fg transition-colors hover:bg-panel-hover">
+        {c.navLink}
+        <ArrowRight size={14} />
+      </Link>
+    </Card>
   );
 }
 

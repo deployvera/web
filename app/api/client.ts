@@ -1739,9 +1739,31 @@ export const adminActionIntent = {
   domainRetry: (id: string) => intent("POST", `/admin/domain-registrations/${encodeURIComponent(id)}/retry`),
 };
 
+export type ApiAssistantToken = {
+  id: string;
+  name: string;
+  /** Yalnız 10 karakterlik görüntüleme öneki; sır değildir. */
+  prefix: string;
+  createdAt: string | null;
+  expiresAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+  allowLogs: boolean;
+  deploymentIds: string[];
+};
+
+export type CreateAssistantTokenInput = {
+  name: string;
+  deploymentIds: string[];
+  expiresInDays: number;
+  allowLogs: boolean;
+};
+
 export type { DatabaseSessionTool, ManagedTool } from "./database-tools";
 
 export const databaseReauthIntent = {
+  assistantTokenCreate: () => intent("POST", "/assistant-tokens"),
+  assistantTokenRevoke: (id: string) => intent("DELETE", `/assistant-tokens/${id}`),
   accessTokenCreate: () => intent("POST", "/me/access-tokens"),
   oauthApprove: () => intent("POST", "/oauth/authorize/approve"),
   approvalApprove: (id: string) => intent("POST", `/approvals/${encodeURIComponent(id)}/approve`),
@@ -2244,6 +2266,20 @@ export const api = {
     request<{ repositories: GitHubRepository[] }>("/github/repositories", {
       auth: true,
       unlock: true,
+    }),
+
+  assistantTokens: () =>
+    request<{ assistantTokens: ApiAssistantToken[] }>("/assistant-tokens", { auth: true }),
+
+  /** Düz metin jeton yalnız bu yanıtta döner; çağıran onu yalnız bileşen durumunda tutmalıdır. */
+  createAssistantToken: (input: CreateAssistantTokenInput, accountReauthToken: string) =>
+    request<{ status: string; token: string; assistantToken: ApiAssistantToken }>("/assistant-tokens", {
+      method: "POST", body: input, auth: true, accountReauthToken,
+    }),
+
+  revokeAssistantToken: (id: string, accountReauthToken: string) =>
+    request<{ status: string }>(`/assistant-tokens/${encodeURIComponent(id)}`, {
+      method: "DELETE", auth: true, accountReauthToken,
     }),
 
   githubDisconnect: (accountReauthToken?: string) =>
