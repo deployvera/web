@@ -474,6 +474,68 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       ]
     },
     {
+      "slug": "nextjs",
+      "sections": [
+        {
+          "id": "fit",
+          "title": "Kapsam",
+          "body": [
+            "Vercel’e özgü platform çalışma ortamına, edge fonksiyonlara veya küresel CDN’e dayanan özellikler bu modelin dışındadır. `next start` ile bir Node.js sunucusunda çalışan özellikler, aşağıdakiler gibi, konteynerde de çalışır.",
+            "Bu sayfadaki Next.js ifadeleri Next.js belgelerinden alınmıştır: self-hosting rehberi (son güncelleme 2026-10-15) ve `output` referansı (son güncelleme 2026-09-18); ikisine de 2026-11-16 tarihinde erişildi. Bir ayrıntıya güvenmeden önce güncel Next.js belgelerine bakın."
+          ]
+        },
+        {
+          "id": "standalone",
+          "title": "output: 'standalone'",
+          "body": [
+            "Next.js yapılandırmasında `output: 'standalone'` ayarlayın. Belgeye göre bu, `node_modules` kurmadan tek başına dağıtılabilen bir `.next/standalone` klasörü ve `next start` yerine kullanılabilen minimal bir `server.js` üretir.",
+            "Minimal sunucu `public` ve `.next/static` klasörlerini varsayılan olarak kopyalamaz. Belge, `next build` sonrasında bunların `standalone/public` ve `standalone/.next/static` içine kopyalanabileceğini, sonrasında `server.js`’in bunları sunacağını söyler."
+          ],
+          "code": "// next.config.js\nmodule.exports = {\n  output: 'standalone',\n}"
+        },
+        {
+          "id": "port",
+          "title": "PORT ve HOSTNAME",
+          "body": [
+            "Belgeye göre proje belirli bir portu veya ana makine adını dinleyecekse `server.js` çalışmadan önce `PORT` veya `HOSTNAME` ortam değişkenlerini tanımlayın; örneğin `PORT=8080 HOSTNAME=0.0.0.0 node server.js` sunucuyu `http://0.0.0.0:8080` üzerinde başlatır.",
+            "Konteynerde sunucunun dışarıdan gelen bağlantıları kabul etmesi için `HOSTNAME=0.0.0.0` ayarlayın ve `PORT` değerini DeployVera panelinde girdiğiniz portla aynı yapın."
+          ]
+        },
+        {
+          "id": "dockerfile",
+          "title": "Örnek Dockerfile",
+          "body": [
+            "Uygulamayı derleyip standalone sunucuyu çalıştıran çok aşamalı bir Dockerfile. Node.js sürümünü ve paket yöneticisini projenize göre uyarlayın.",
+            "Gizli değerler Dockerfile’da değil, panelde ortam değişkeni olarak tanımlanır."
+          ],
+          "code": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nENV HOSTNAME=0.0.0.0\nENV PORT=3000\nCOPY --from=build /app/.next/standalone ./\nCOPY --from=build /app/.next/static ./.next/static\nCOPY --from=build /app/public ./public\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]"
+        },
+        {
+          "id": "features",
+          "title": "next start altında ISR, next/image ve Proxy",
+          "body": [
+            "Proxy (istekleri yönlendirmeden önce işleyen dosya kuralı), `next start` ile dağıtıldığında kendi sunucunuzda sıfır yapılandırmayla çalışır; statik dışa aktarmada desteklenmez.",
+            "Artımlı Statik Yeniden Oluşturma (ISR) ve önbellek: rehbere göre ISR aynı Next.js sunucu önbelleğini kullanır; önbellek varsayılan olarak her sunucu örneğinin yerel dosya sisteminde tutulur ve kalıcı yerel diski olan tek örnek için otomatik çalışır. DeployVera’da konteynerin yazılabilir katmanı geçicidir; kalıcı depolama bağlamazsanız önbellek yeniden dağıtımdan sonra yeniden oluşur. Birden çok örnek çalıştırmak, rehberde anlatıldığı gibi ortak bir önbellek yöneticisi (cache handler) gerektirir."
+          ]
+        },
+        {
+          "id": "env",
+          "title": "Ortam değişkenleri",
+          "body": [
+            "Varsayılan olarak ortam değişkenleri yalnızca sunucuda kullanılabilir. `NEXT_PUBLIC_` önekli değişkenler `next build` sırasında JavaScript paketine gömülür (self-hosting rehberi); bu yüzden imaj derlenirken mevcut olmaları gerekir, bunu build logundan doğrulayın.",
+            "Sunucu tarafı değişkenleri DeployVera panelinde çalışma zamanı ortam değişkeni olarak tanımlayın."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Sınırlar",
+          "body": [
+            "Next.js belgesi ile projenizin Next.js sürümü ayrışırsa kendi sürümünüzün belgesi geçerlidir. Fiyat ve paket limitleri /docker adresindeki canlı katalogdadır."
+          ]
+        }
+      ]
+    },
+    {
       "slug": "mcp",
       "title": "AI ajanlarından yayın (MCP)",
       "summary": "Barındırılan DeployVera MCP sunucusunu Claude Code, Cursor, VS Code veya Codex’ten kullanma: kurulum, giriş, yetkiler, onaylar ve sınırlar.",
@@ -483,6 +545,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Nedir",
           "body": [
             "DeployVera, https://mcp.deployvera.com/mcp adresinde barındırılan bir MCP (Model Context Protocol) sunucusu çalıştırır (Streamable HTTP). Claude Code, Cursor, VS Code veya Codex içindeki bir AI ajanı bu sunucuya bağlandığında oturum açılan hesabın projelerini listeleyebilir, dağıtım başlatabilir, build’in bitmesini bekleyebilir, build ve çalışma loglarını okuyabilir, başarısız bir build’i açıklayabilir, geri alma yapabilir ve ortam değişkenlerini yönetebilir.",
+            "Ajan her zaman giriş yapan hesabın veya tokenın yetkisiyle çalışır, bundan fazlasıyla değil. Paket satın alma veya değiştirme, ödeme, faturalama, hesap ayarları ve yönetim işlemleri ajana açık değildir; bunlar müşteri panelinde kalır. Sunucu MCP kayıt defterinde `com.deployvera/mcp`, npm’de `deployvera-mcp` adıyla, Claude bağlayıcı dizininde (https://claude.ai/directory/connectors/deployvera) ve GitHub’da (https://github.com/deployvera/deployvera-mcp) listelenir. Ajan, sahip olduğunuz ve boş uygulama yuvası bulunan bir pakette proje oluşturup dağıtabilir; proje oluşturma her zaman onayınızı ister, paket sipariş etmek ise panelde kalır."
           ]
         },
         {
@@ -541,6 +604,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Her token ve her OAuth girişi üç yetkiden bir alt küme taşır."
           ],
           "items": [
+            "`read`: her zaman açık. Projeleri, veritabanlarını, build’leri, logları, ortam değişkenlerinin adlarını, kendi hizmetlerinizi, bağlanabilir depoları ve alan adı durumunu listeler.",
+            "`deploy`: dağıtım başlatma, build iptali, geri alma, proje oluşturma ve özel alan adı yönetimi.",
             "`env`: ortam değişkeni yazma ve silme. Ajan bir değer yazabilir ama değeri hiçbir zaman geri okuyamaz."
           ]
         },
@@ -555,6 +620,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "tools",
           "title": "Araçlar",
           "body": [
+            "Sunucu 21 araç sunar."
           ],
           "items": [
             "`list_projects`, `get_project`: projeler ve güncel durumları.",
@@ -567,12 +633,21 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "`list_env_vars`: yalnız adlar, değerler asla.",
             "`set_env_vars`: değişken yazar. `env` yetkisi gerekir.",
             "`delete_env_var`: değişkeni siler. Her zaman onay ister.",
+            "`check_approval`: bekleyen bir onayın durumu.",
+            "`list_services`: kendi hizmetleriniz; paket, durum ve boş uygulama yuvaları. Paylaşımlı hizmetler dahil değildir.",
+            "`list_repositories`: bağlı GitHub veya GitLab hesaplarında (etkinse Gitea’da) dağıtım yapabileceğiniz depolar. Token döndürülmez.",
+            "`create_project`: kendi hizmetlerinizden birinde bir Git deposundan proje oluşturur. Her zaman onay ister ve yalnızca hizmetin boş uygulama yuvası varsa çalışır; paket siparişi vermez veya değiştirmez.",
+            "`start_domain_verification`: özel alan adı için oluşturmanız gereken DNS kayıtlarını döndürür. Yönlendirmeyi değiştirmez, onay gerektirmez.",
+            "`set_domain`: DNS doğrulandıktan sonra özel alan adını bağlar. Her zaman onay ister.",
+            "`remove_domain`: özel alan adını ayırır. Her zaman onay ister.",
+            "`check_domain`: alan adının bağlı olup olmadığını ve her adın şu anda projeye yönlenip yönlenmediğini gösterir."
           ]
         },
         {
           "id": "limits",
           "title": "Güvenlik sınırları",
           "body": [
+            "Ajan paket satın alamaz veya değiştiremez, ödeme yapamaz, faturalamayı ve hesap ayarlarını değiştiremez ve hiçbir yönetici işlevini kullanamaz. Ortam değişkeni değerleri ajana asla döndürülmez. İstekler dakikada 120 ile sınırlıdır. Her işlem giriş yapan hesap adına çalışır ve panelde olduğu gibi projenin sahipliğine göre denetlenir.",
             "Bununla birlikte bağlı bir ajan, verilen yetkiler içinde dağıtım başlatabilir. Yalnızca gereken yetkilerin verilmesi, kısa geçerlilik süresi seçilmesi, canlı projeler için her dağıtımda onayın açılması ve kullanılmayan tokenların iptal edilmesi önerilir."
           ]
         },
@@ -1093,6 +1168,69 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       ]
     },
     {
+      "slug": "nextjs",
+      "sections": [
+        {
+          "id": "fit",
+          "title": "What this covers",
+          "body": [
+            "DeployVera runs your Next.js app as a continuously running Docker container on Node.js. That is the self-hosting model described in the Next.js documentation, not the Vercel platform runtime.",
+            "Framework features that depend on a Vercel-specific platform runtime, edge functions or a global CDN are outside this model. Features that work with `next start` on a Node.js server, such as the ones below, work in a container.",
+            "Claims about Next.js on this page come from the Next.js documentation: the self-hosting guide (last updated 2026-10-15) and the `output` reference (last updated 2026-09-18), both retrieved 2026-11-16. Check the current Next.js documentation before relying on a detail."
+          ]
+        },
+        {
+          "id": "standalone",
+          "title": "output: 'standalone'",
+          "body": [
+            "Set `output: 'standalone'` in the Next.js config. Per the documentation, this creates a `.next/standalone` folder that can be deployed on its own without installing `node_modules`, plus a minimal `server.js` that can be used instead of `next start`.",
+            "The minimal server does not copy the `public` or `.next/static` folders by default. The documentation says they can be copied into `standalone/public` and `standalone/.next/static` after `next build`, after which `server.js` serves them."
+          ],
+          "code": "// next.config.js\nmodule.exports = {\n  output: 'standalone',\n}"
+        },
+        {
+          "id": "port",
+          "title": "PORT and HOSTNAME",
+          "body": [
+            "Per the documentation, if the project needs to listen on a specific port or hostname, define the `PORT` or `HOSTNAME` environment variables before running `server.js`; for example `PORT=8080 HOSTNAME=0.0.0.0 node server.js` starts the server on `http://0.0.0.0:8080`.",
+            "In a container, set `HOSTNAME=0.0.0.0` so the server accepts connections from outside the container, and make `PORT` match the port you enter in the DeployVera panel."
+          ]
+        },
+        {
+          "id": "dockerfile",
+          "title": "Example Dockerfile",
+          "body": [
+            "A multi-stage Dockerfile that builds the app and runs the standalone server. Adjust the Node.js version and the package manager to your project.",
+            "Secret values belong in environment variables in the panel, not in the Dockerfile."
+          ],
+          "code": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nENV HOSTNAME=0.0.0.0\nENV PORT=3000\nCOPY --from=build /app/.next/standalone ./\nCOPY --from=build /app/.next/static ./.next/static\nCOPY --from=build /app/public ./public\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]"
+        },
+        {
+          "id": "features",
+          "title": "ISR, next/image and Proxy under next start",
+          "body": [
+            "Proxy (the file convention that handles requests before routing) works self-hosted with zero configuration when deploying using `next start`; it is not supported with a static export.",
+            "Incremental Static Regeneration and the cache: per the guide, ISR uses the same Next.js server cache, stored by default on the local filesystem of each server instance, and this works automatically for a single instance with persistent local disk. On DeployVera the container’s writable layer is ephemeral, so the cache is rebuilt after a redeploy unless you mount persistent storage; running several instances needs a shared cache handler as described in the guide."
+          ]
+        },
+        {
+          "id": "env",
+          "title": "Environment variables",
+          "body": [
+            "By default, environment variables are only available on the server. Variables prefixed with `NEXT_PUBLIC_` are inlined into the JavaScript bundle during `next build` (self-hosting guide), so they must exist when the image is built; verify this in the build log.",
+            "Define server-side variables in the DeployVera panel as runtime environment variables."
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Limits",
+          "body": [
+            "Where the Next.js documentation and your project’s Next.js version differ, the documentation for your version applies. Prices and plan limits are in the live catalog at /docker."
+          ]
+        }
+      ]
+    },
+    {
       "slug": "mcp",
       "title": "Deploy from AI agents (MCP)",
       "summary": "Use the hosted DeployVera MCP server from Claude Code, Cursor, VS Code or Codex: install, sign-in, permissions, approvals and limits.",
@@ -1102,6 +1240,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "What it is",
           "body": [
             "DeployVera runs a hosted MCP (Model Context Protocol) server at https://mcp.deployvera.com/mcp (Streamable HTTP). An AI agent in Claude Code, Cursor, VS Code or Codex that is connected to it can list the projects of the signed-in account, start a deployment, wait for the build, read build and runtime logs, explain a failed build, roll back and manage environment variables.",
+            "The agent acts with the permissions of the account or token that signed in, never more. Buying or changing plans, payments, billing, account settings and administration are not available to the agent and stay in the customer panel. The server is listed as `com.deployvera/mcp` in the MCP registry, as `deployvera-mcp` on npm, in the Claude connector directory (https://claude.ai/directory/connectors/deployvera) and on GitHub (https://github.com/deployvera/deployvera-mcp). The agent can create a project in a plan you already have, if it has a free application slot, and deploy it; creating a project always needs your approval, and ordering a plan stays in the panel."
           ]
         },
         {
@@ -1160,6 +1299,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Every token and every OAuth login carries a subset of three scopes."
           ],
           "items": [
+            "`read`: always on. Lists projects, databases, builds, logs, the names of environment variables, your own services, connectable repositories and domain status.",
+            "`deploy`: start a deployment, cancel a build, roll back, create a project and manage a custom domain.",
             "`env`: write and delete environment variables. The agent can set a value but can never read a value back."
           ]
         },
@@ -1174,6 +1315,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "tools",
           "title": "Tools",
           "body": [
+            "The server exposes 21 tools."
           ],
           "items": [
             "`list_projects`, `get_project`: projects and their current state.",
@@ -1186,12 +1328,21 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "`list_env_vars`: names only, never values.",
             "`set_env_vars`: write variables. Needs the `env` scope.",
             "`delete_env_var`: remove a variable. Always needs approval.",
+            "`check_approval`: state of a pending approval.",
+            "`list_services`: your own services with plan, status and free application slots. Shared services are not included.",
+            "`list_repositories`: repositories you can deploy from in the connected GitHub or GitLab accounts (and Gitea where enabled). No tokens are returned.",
+            "`create_project`: create a project in one of your own services from a Git repository. Always needs approval, and works only where the service has a free application slot; it never orders or changes a plan.",
+            "`start_domain_verification`: returns the DNS records you must create for a custom domain. It changes no routing and needs no approval.",
+            "`set_domain`: attach the custom domain once DNS is verified. Always needs approval.",
+            "`remove_domain`: detach the custom domain. Always needs approval.",
+            "`check_domain`: whether a domain is attached and whether each name currently points to the project."
           ]
         },
         {
           "id": "limits",
           "title": "Security limits",
           "body": [
+            "The agent cannot buy or change plans, make payments, change billing or account settings, or use any administrator function. Environment variable values are never returned to the agent. Requests are limited to 120 per minute. Every action runs under the signed-in account and is checked against the ownership of the project, exactly like the panel.",
             "Even so, a connected agent can start deployments within the granted scopes. Grant only the scopes needed, prefer short validity periods, turn on approval for every deploy for production projects, and revoke tokens that are no longer used."
           ]
         },
@@ -1244,5 +1395,6 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
   ]
 };
 
+export function articleMarkdown(lang: string, page: DocPage) {
   return `# ${page.title}\n\n${page.summary}\n\nLast reviewed: ${VERIFIED_AT}\n\n` + page.sections.map(section => `## ${section.title}\n\n${section.body.join("\n\n")}${section.items ? "\n\n"+section.items.map(item=>"- "+item).join("\n") : ""}${section.code ? "\n\n```\n"+section.code+"\n```" : ""}`).join("\n\n") + "\n\nSources: https://api.deployvera.com/api/plans · https://deployvera.com/docker · https://deployvera.com/help\n";
 }

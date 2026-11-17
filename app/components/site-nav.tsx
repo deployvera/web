@@ -38,6 +38,8 @@ type SiteNavProps = {
   variant?: "overlay" | "solid";
 };
 
+import { aiIntegrationPath } from "../company/ai-paths";
+
 export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
   const { t, pick, lang } = usePreferences();
   // Girişli ziyaretçiye "Giriş yap / Kayıt ol" göstermek anlamsız — onu

@@ -14,6 +14,7 @@ const vercel = {
   ],
 };
 const sources = {
+  blog: [{ slug: "yazi-a", enSlug: "post-a", updated: "2026-10-07" }, { slug: "yazi-b", enSlug: "post-b", updated: "not a date" }],
   docs: documentation,
   verifiedAt: VERIFIED_AT,
   legal: LEGAL_DOCUMENTS,
@@ -36,7 +37,9 @@ test("Turkish legal dates become ISO dates; unknown formats get no lastmod", () 
 
 test("blog posts use their real updated date and never a guessed one", () => {
   assert.match(urlBlock("/blog/post-a"), /<lastmod>2026-10-07<\/lastmod>/);
+  assert.match(urlBlock("/tr/blog/yazi-a"), /<lastmod>2026-10-07<\/lastmod>/);
   assert.doesNotMatch(urlBlock("/blog/post-b"), /lastmod/);
+  assert.doesNotMatch(urlBlock("/tr/blog/yazi-b"), /lastmod/);
   assert.doesNotMatch(urlBlock("/about"), /lastmod/);
 });
 
@@ -95,5 +98,49 @@ test("the MCP docs article is listed for both languages with reciprocal hreflang
     assert.ok(block, `/docs/${lang}/mcp missing`);
     assert.ok(block.includes('hreflang="tr" href="https://deployvera.com/docs/tr/mcp"'));
     assert.ok(block.includes('hreflang="en" href="https://deployvera.com/docs/en/mcp"'));
+  }
+});
+
+test("every blog post is listed under its tr and en URL with reciprocal tr/en/x-default hreflang; the old shared URL is gone", () => {
+  for (const [trPath, enPath] of [["/tr/blog/yazi-a", "/blog/post-a"], ["/tr/blog/yazi-b", "/blog/post-b"]]) {
+    for (const path of [trPath, enPath]) {
+      const block = urlBlock(path);
+      assert.ok(block, path);
+      assert.ok(block.includes(`hreflang="tr" href="https://deployvera.com${trPath}"`), path);
+      assert.ok(block.includes(`hreflang="en" href="https://deployvera.com${enPath}"`), path);
+      assert.ok(block.includes(`hreflang="x-default" href="https://deployvera.com${enPath}"`), path);
+    }
+  }
+  assert.equal(urlBlock("/blog/yazi-a"), undefined);
+  for (const path of ["/tr/blog", "/blog"]) {
+    assert.ok(urlBlock(path).includes('hreflang="tr" href="https://deployvera.com/tr/blog"'));
+    assert.ok(urlBlock(path).includes('hreflang="en" href="https://deployvera.com/blog"'));
+  }
+});
+
+test("zh guides and the zh MCP article are listed with reciprocal hreflang; de and fr never are", async () => {
+  const { NETLIFY_ALTERNATES, SUPABASE_ALTERNATES, CLAUDE_CODE_ALTERNATES } = await import("../../app/company/vercel-alternates.ts");
+  const real = renderSitemap(sitemapEntries({ ...sources, localizedDocs: [["zh", "mcp"]], guides: [NETLIFY_ALTERNATES, SUPABASE_ALTERNATES, CLAUDE_CODE_ALTERNATES].map((alternates) => ({ modified: "2026-11-16", alternates })) }));
+  const block = (path) => real.split("<url>").find((b) => b.includes(`<loc>https://deployvera.com${path}</loc>`));
+  for (const slug of ["netlify-alternative", "supabase-migration", "deploy-from-claude-code"]) {
+    assert.ok(block(`/zh/${slug}`), slug);
+    assert.ok(block(`/${slug}`).includes(`hreflang="zh" href="https://deployvera.com/zh/${slug}"`), slug);
+  }
+  assert.ok(block("/docs/zh/mcp").includes('hreflang="en" href="https://deployvera.com/docs/en/mcp"'));
+  assert.ok(block("/docs/en/mcp").includes('hreflang="zh" href="https://deployvera.com/docs/zh/mcp"'));
+  assert.doesNotMatch(real, /\/(de|fr)\/(netlify|supabase|deploy)|\/docs\/(de|fr)\//);
+});
+
+test("free hosting, Heroku and Next.js pages are listed as tr/en pairs with reciprocal hreflang", async () => {
+  const { FREE_HOSTING_ALTERNATES, HEROKU_ALTERNATES, AI_INTEGRATION_ALTERNATES } = await import("../../app/company/vercel-alternates.ts");
+  const real = renderSitemap(sitemapEntries({ ...sources, guides: [FREE_HOSTING_ALTERNATES, HEROKU_ALTERNATES, AI_INTEGRATION_ALTERNATES].map((alternates) => ({ modified: "2026-11-16", alternates })) }));
+  const block = (path) => real.split("<url>").find((b) => b.includes(`<loc>https://deployvera.com${path}</loc>`));
+  for (const [tr, en] of [["/tr/ucretsiz-docker-hosting", "/en/free-docker-hosting"], ["/tr/heroku-alternatifi", "/heroku-alternative"], ["/tr/yapay-zeka-entegrasyonu", "/ai-integration"], ["/docs/tr/nextjs", "/docs/en/nextjs"]]) {
+    for (const path of [tr, en]) {
+      assert.ok(block(path), path);
+      assert.ok(block(path).includes(`hreflang="tr" href="https://deployvera.com${tr}"`), path);
+      assert.ok(block(path).includes(`hreflang="en" href="https://deployvera.com${en}"`), path);
+      assert.ok(block(path).includes(`hreflang="x-default" href="https://deployvera.com${en}"`), path);
+    }
   }
 });

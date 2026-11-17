@@ -14,6 +14,7 @@ import {
  */
 export function routeLanguageForPath(pathname: string): Language | null {
   if (pathname === "/docs/en" || pathname.startsWith("/docs/en/")) return "en";
+  for (const code of ["de", "fr", "zh"] as const) if (pathname === `/docs/${code}` || pathname.startsWith(`/docs/${code}/`)) return code;
   if (pathname === "/docs/tr" || pathname.startsWith("/docs/tr/")) return "tr";
   if (pathname === "/tr" || pathname.startsWith("/tr/")) return "tr";
   if (pathname === "/zh" || pathname.startsWith("/zh/")) return "zh";

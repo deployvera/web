@@ -5,10 +5,15 @@ import {LogoMark,LogoWordmark} from '../components/logo';
 import StructuredData from '../components/structured-data';
 import {ogTags} from '../i18n/meta';
 import type {Route} from './+types/documentation';
+import {articleMarkdown,VERIFIED_AT} from './content';
+import {allDocumentation as documentation,isDocLanguage,type AnyDocLanguage as DocLanguage} from './localized';
+import {INDEXED_LOCALES,isIndexedLocale} from '../company/vercel-alternates';
 import './documentation.css';
 
 export function loader({params}:Route.LoaderArgs) {
  const parts=(params['*']??'').split('/').filter(Boolean);
+ const explicit=isDocLanguage(parts[0]);
+ const lang:DocLanguage=isDocLanguage(parts[0])?parts[0]:'tr';
  const slug=parts[explicit?1:0]??'overview';
  if(parts.length>(explicit?2:1)||!documentation[lang].some(page=>page.slug===slug))throw new Response('Not found',{status:404});
  return {lang,slug};
@@ -21,6 +26,11 @@ export function meta({loaderData:data}:Route.MetaArgs) {
  const path=docsPath(data.lang,data.slug);const title=`${page.title} — DeployVera Docs`;
  return [
   {title},{name:'description',content:page.summary},{tagName:'link',rel:'canonical',href:DOCS_ORIGIN+path},
+  ...(data.lang==='de'||data.lang==='fr'||data.lang==='zh')&&!isIndexedLocale(data.lang)?[{name:'robots',content:'noindex, follow'}]:[
+   {tagName:'link',rel:'alternate',hrefLang:'tr',href:DOCS_ORIGIN+docsPath('tr',data.slug)},
+   {tagName:'link',rel:'alternate',hrefLang:'en',href:DOCS_ORIGIN+docsPath('en',data.slug)},
+   {tagName:'link',rel:'alternate',hrefLang:'x-default',href:DOCS_ORIGIN+docsPath('en',data.slug)},
+  ],
   ...ogTags({title,description:page.summary,path,lang:data.lang,type:'article'}),
  ];
 }
@@ -42,6 +52,7 @@ export default function Documentation({loaderData:{lang,slug}}:Route.ComponentPr
    ]},
   ]}}/>
   <header className="docs-header"><a href="https://deployvera.com/" className="docs-brand"><LogoMark size={25}/><LogoWordmark className="text-xl"/></a><span className="docs-word">Docs</span><nav aria-label={tr?'Dokümantasyon araçları':'Documentation tools'}>
+   <Link viewTransition to={`/docs/${tr?'en':lang==='en'?'tr':'en'}/${slug}`} lang={tr?'en':lang==='en'?'tr':'en'} onClick={()=>{setQuery('');setCopied(false)}}><span className="docs-language-full">{tr||lang!=='en'?'English':'Türkçe'}</span><span className="docs-language-short">{tr||lang!=='en'?'EN':'TR'}</span></Link><a className="docs-panel-link" href="https://deployvera.com/clientarea">{tr?'Panele git':'Open panel'}<ArrowRight size={15}/></a>
   </nav></header>
   <div className="docs-layout"><aside className="docs-sidebar" aria-label={tr?'Dokümantasyon bölümleri':'Documentation sections'}>
    <label className="docs-search"><Search size={16}/><input type="search" value={query} onChange={event=>setQuery(event.currentTarget.value)} aria-label={tr?'Dokümanlarda ara':'Search documentation'} placeholder={tr?'Dokümanlarda ara…':'Search documentation…'}/></label>

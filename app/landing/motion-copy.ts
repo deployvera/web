@@ -2,6 +2,7 @@ export const motionCopy = {
   tr: {
     quote: "DeployVera ile commit atıp push'luyorum, gerisini o hallediyor.",
     role: "IoT Yazılım Geliştirme Takım Lideri",
+    faq: [
       [
       ],
       [
@@ -16,6 +17,7 @@ export const motionCopy = {
   },
   en: {
     role: "IoT Software Development Team Lead",
+    faq: [
       [
       ],
       [
@@ -31,6 +33,7 @@ export const motionCopy = {
   de: {
     quote:
     role: "Teamleiterin IoT-Softwareentwicklung",
+    faq: [
       [
       ],
       [
@@ -47,6 +50,7 @@ export const motionCopy = {
   fr: {
     quote:
     role: "Responsable de l’équipe de développement logiciel IoT",
+    faq: [
       [
       ],
       [
@@ -61,6 +65,7 @@ export const motionCopy = {
   },
   zh: {
     role: "物联网软件开发团队负责人",
+    faq: [
       [
       ],
       [

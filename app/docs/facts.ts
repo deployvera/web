@@ -47,13 +47,17 @@ export const platformFacts = {
     listings:{ registryName:'com.deployvera/mcp', npm:'deployvera-mcp', repository:'https://github.com/deployvera/deployvera-mcp', claudeDirectory:'https://claude.ai/directory/connectors/deployvera' },
     authentication:{ browserOAuth:true, personalToken:{ prefix:'dvp_', createdIn:'Panel > Settings > AI agent access', validityDays:[30,90,365], maxActivePerAccount:10 } },
     scopes:['read','deploy','env'],
+    tools:['list_projects','get_project','list_databases','get_database_logs','deploy','get_build','get_build_logs','explain_build_failure','cancel_build','rollback','list_env_vars','set_env_vars','delete_env_var','check_approval','list_services','list_repositories','create_project','start_domain_verification','set_domain','remove_domain','check_domain'],
     approvals:{
+      alwaysRequired:['rollback','delete_env_var','create_project','set_domain','remove_domain'],
       optional:'A token or login can be set to require approval for every deploy.',
       where:'https://deployvera.com/approve',
       confirmedWith:'account password and two-factor code',
       expiresMinutes:10,
       singleUse:true,
     },
+    agentCan:['create a project in an existing service with a free application slot (approval)','start custom-domain verification and receive the DNS records (no approval)','attach or detach a custom domain (approval)','check domain status','list own services and connectable repositories'],
+    agentCannot:['buy or change plans or payments','change billing or account settings','use administrator functions','read environment variable values'],
     rateLimitPerMinute:120,
     install:{
       claudeCode:'claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp',

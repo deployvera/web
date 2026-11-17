@@ -155,6 +155,7 @@ test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yaz
     return tops.every((top, index) => index === 0 || top > tops[index - 1]);
   }).toBe(true);
   await databases.locator("summary").click();
+  await expect(page.locator("footer").getByRole("link", { name: "Blog" }).first()).toHaveAttribute("href", "/tr/blog");
 
   await page.goto("/en");
 });
@@ -187,11 +188,14 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  await expect.poll(() => page.locator('script[type="application/ld+json"]').first().textContent()).toContain('"@type":"Article"');
 });
 
   await mockCatalog(page);
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
+  await page.goto("/tr/blog/react-vite-portfolyo-yayinlama");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
 });
 
@@ -202,6 +206,7 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await page.getByRole("option", { name: "English" }).click();
   await expect(page).toHaveTitle(/Docker, PaaS and Deployment Guides/);
   await page.getByRole("link", { name: "Read article", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
   await page.getByRole("button", { name: "Language" }).first().click();
   await page.getByRole("option", { name: "中文" }).click();
 });
@@ -781,12 +786,14 @@ for (const language of ["de", "fr"] as const) {
         await expect(page.locator("html")).toHaveAttribute("lang", language);
         await expect(page.locator("h1")).toBeVisible();
       }
+      await page.goto("/blog/deploy-react-vite-portfolio");
       const heading = await page.locator("h1").innerText();
       await page.getByRole("button", { name: language === "de" ? "Sprache" : "Langue", exact: true }).first().click();
       await page.getByRole("option", { name: language === "de" ? "Français" : "Deutsch", exact: true }).click();
       await expect(page.locator("h1")).not.toHaveText(heading);
       await page.reload();
       await expect(page.locator("html")).toHaveAttribute("lang", language === "de" ? "fr" : "de");
+      await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
       await page.setViewportSize({ width: 390, height: 844 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     } finally { await context.close(); }

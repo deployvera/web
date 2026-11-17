@@ -1,3 +1,4 @@
+import { blogIndexPath } from "../company/blog-paths";
 import { Link, useLocation } from "react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
@@ -133,12 +134,14 @@ const footerColumns = (
                   : "/vercel-alternative",
       },
       { label: "footer.composeCheck", to: "/tools/compose-check" },
+      { label: "footer.blog", to: blogIndexPath(lang) },
     ],
   },
   {
     title: "footer.colCompany",
     links: [
       { label: "footer.about", to: "/about" },
+      { label: "footer.blog", to: blogIndexPath(lang) },
       { label: "footer.contact", to: "/contact" },
     ],
   },

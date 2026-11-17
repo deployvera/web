@@ -26,14 +26,18 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
         "Projelerinizi ve veritabanlarınızı listeleyebilir, durumlarını okuyabilir.",
         "Build ve çalışma loglarını okuyabilir; başarısız bir build’in nedenini açıklayabilir.",
         "Ortam değişkenlerinin adlarını listeleyebilir, yeni değer yazabilir.",
+        "Onayınızla, sahip olduğunuz ve boş uygulama yuvası bulunan bir pakette bağlı bir Git deposundan proje oluşturabilir.",
+        "Özel alan adı için gereken DNS kayıtlarını verebilir (onay gerekmez); DNS doğrulandıktan sonra alan adını bağlayabilir veya kaldırabilir (onayınızla) ve durumunu kontrol edebilir.",
       ] },
       { heading: "Ajan neler yapamaz?", tone: "limit", items: [
+        "Paket satın alamaz veya değiştiremez, ödeme yapamaz; faturalamayı ve hesap ayarlarını değiştiremez; yönetici işlevlerine erişemez.",
         "Ortam değişkeni değerlerini hiçbir zaman okuyamaz; yalnızca adlarını görür.",
       ] },
     ],
     stepsHeading: "Kurulum: iki dakikada bağlayın",
     stepsIntro: "Sunucu adresi herkes için aynıdır. Giriş tarayıcıdan OAuth ile yapılır; tarayıcı akışı olmayan istemciler için panelden kişisel token oluşturulabilir.",
     steps: [
+      { title: "Projeyi hazırlayın", body: "Ajan var olan projeleri dağıtır ve onayınızla yeni proje de oluşturabilir. Paket siparişi panelde kalır; ücretsiz paket kart gerektirmez." },
       { title: "Claude Code’a ekleyin", body: "Terminalde bir kez çalıştırın. İlk araç çağrısında giriş için tarayıcı açılır.", code: `claude mcp add --transport http deployvera ${URL}` },
       { title: "Veya Cursor’a ekleyin", body: `Tek tıkla kurulum bağlantısı: ${CURSOR_LINK} . Elle eklemek için ~/.cursor/mcp.json dosyasına şunu yazın.`, code: CURSOR_JSON },
       { title: "Giriş yapın ve izinleri seçin", body: "Tarayıcıda açılan DeployVera ekranında hangi yetkilerin verileceğini seçin: read (okuma), deploy (dağıtım) ve env (ortam değişkenleri). Token isterseniz panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünde oluşturulur; dvp_ ile başlar ve yalnız bir kez gösterilir." },
@@ -68,6 +72,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     ],
     faqHeading: "Sık sorulan sorular",
     faq: [
+      ["Claude Code ile uygulama yayınlayabilir miyim?", "Evet. DeployVera MCP sunucusunu Claude Code’a tek komutla ekleyin; ajan projelerinizi listeler, dağıtım başlatır, build’i bekler ve logları okur. Yeni proje oluşturma ise tarayıcıda onayınızı ister."],
       ["Cursor ile de çalışır mı?", "Evet. Tek tıkla kurulum bağlantısı veya ~/.cursor/mcp.json dosyasına sunucu adresini eklemek yeterlidir. VS Code ve Codex için de kurulum adımları teknik makalededir."],
       ["Onay nasıl çalışır?", "Araç, işlemi yapmak yerine bir onay bağlantısı döndürür. Bağlantıyı tarayıcıda açıp hesap parolanız ve iki adımlı doğrulama kodunuzla onaylarsınız. Onay 10 dakika sonra geçersiz olur ve tek kullanımlıktır. Ajan kendi başına onaylayamaz."],
       ["OAuth mu, token mı kullanmalıyım?", "Tarayıcı açabilen istemcilerde OAuth yeterlidir. Tarayıcı akışı olmayan istemciler için panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünden dvp_ ile başlayan bir kişisel token oluşturabilirsiniz."],
@@ -88,14 +93,18 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
         "Start a deployment of a connected project, wait up to 120 seconds for the build, and cancel a build.",
         "Read build and runtime logs and explain why a build failed.",
         "List environment variable names and write new values.",
+        "With your approval, create a project from a connected Git repository in a plan you already have that has a free application slot.",
+        "Give you the DNS records a custom domain needs (no approval), and attach or remove the domain once DNS is verified (with your approval) and check its status.",
       ] },
       { heading: "What the agent cannot do", tone: "limit", items: [
+        "Buy or change plans, make payments, change billing or account settings, or use administrator functions.",
         "Read environment variable values; it only sees their names.",
       ] },
     ],
     stepsHeading: "Install: connect it in two minutes",
     stepsIntro: "The server URL is the same for everyone. Sign-in is browser OAuth; for clients without a browser flow you can create a personal token in the panel.",
     steps: [
+      { title: "Prepare the project", body: "The agent deploys existing projects and, with your approval, can also create a new one. Ordering a plan stays in the panel; the free plan needs no card." },
       { title: "Add it to Claude Code", body: "Run this once in a terminal. The first tool call opens a browser window for sign-in.", code: `claude mcp add --transport http deployvera ${URL}` },
       { title: "Or add it to Cursor", body: `One-click install link: ${CURSOR_LINK} . To add it by hand, put this in ~/.cursor/mcp.json.`, code: CURSOR_JSON },
       { title: "Sign in and choose permissions", body: "On the DeployVera screen that opens, choose which permissions to grant: read, deploy and env (environment variables). If you prefer a token, create it in the panel under Settings > AI agent access; it starts with dvp_ and is shown only once." },
@@ -130,6 +139,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     ],
     faqHeading: "Frequently asked questions",
     faq: [
+      ["Can I deploy an app from Claude Code?", "Yes. Add the DeployVera MCP server to Claude Code with one command; the agent lists your projects, starts deployments, waits for the build and reads logs. Creating a new project needs your approval in the browser."],
       ["Does it work with Cursor too?", "Yes. Use the one-click install link or add the server URL to ~/.cursor/mcp.json. Steps for VS Code and Codex are in the technical article."],
       ["How does approval work?", "Instead of acting, the tool returns an approval link. You open it in the browser and confirm with your account password and two-factor code. The approval expires after 10 minutes and works once. The agent cannot approve by itself."],
       ["Should I use OAuth or a token?", "OAuth is enough for clients that can open a browser. For clients without a browser flow, create a personal token starting with dvp_ in the panel under Settings > AI agent access."],

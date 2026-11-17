@@ -7,6 +7,10 @@ import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 import { comparedTo } from "../docs/comparisons";
 import { VERCEL_PAGE_MODIFIED, vercelAlternateTags } from "./vercel-alternates";
+import { decisionCopy } from "./vercel-decision";
+import { guidesDe } from "./i18n-de";
+import { guidesFr } from "./i18n-fr";
+import { guidesZh } from "./i18n-zh";
 import { listCopy, MCP_REPO_URL } from "./vercel-list";
 import { alternativeSources } from "../docs/comparisons";
 
@@ -167,8 +171,15 @@ export function VercelAlternativePage() {
   const { lang } = usePreferences();
   const { pathname } = useLocation();
   const copy = content[lang];
+  const local = lang === "de" ? guidesDe : lang === "fr" ? guidesFr : lang === "zh" ? guidesZh : null;
+  const decisionLang = lang;
+  const decision = local ? local.decision : decisionCopy[lang === "tr" ? "tr" : "en"];
   const baseFaq = faqByLanguage[lang];
+  const list = local ? local.list : listCopy[lang === "tr" ? "tr" : "en"];
   const faq = decision ? { ...baseFaq, items: [...baseFaq.items, ...list.faq, ...decision.faq] } : baseFaq;
+  const docsLang = lang === "tr" || local ? lang : "en";
+  const prefix = local ? `/${lang}` : "";
+  const guidePaths = lang === "tr" ? { netlify: "/tr/netlify-alternatifi", supabase: "/tr/supabase-gecis", agent: "/tr/claude-code-ile-deploy" } : { netlify: `${prefix}/netlify-alternative`, supabase: `${prefix}/supabase-migration`, agent: `${prefix}/deploy-from-claude-code` };
   const migration = migrationByLanguage[lang];
   return (
     <PageShell>
@@ -203,6 +214,7 @@ export function VercelAlternativePage() {
             <div className="mt-8 grid gap-4 sm:grid-cols-2">{copy.fit.map((item) => <div key={item} className="flex gap-3 rounded-2xl border border-line bg-surface p-5 text-sm leading-6 text-fg-muted"><Check className="mt-0.5 shrink-0 text-accent" size={18} />{item}</div>)}</div>
           </section>
           {decision && (
+            <section className="mt-24" aria-labelledby="vercel-list-heading" lang={decisionLang}>
               <h2 id="vercel-list-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{list.heading}</h2>
               <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{list.lead}</p>
               <ul className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -223,6 +235,7 @@ export function VercelAlternativePage() {
             </section>
           )}
           {decision && (
+            <section className="mt-24 rounded-3xl border border-accent/35 bg-accent/[0.05] p-6 sm:p-9" aria-labelledby="vercel-agent-heading" lang={decisionLang}>
               <h2 id="vercel-agent-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{list.agentHeading}</h2>
               <p className="mt-5 max-w-3xl leading-7 text-fg-muted">{list.agentIntro}</p>
               <ul className="mt-6 list-disc space-y-2 pl-5 text-sm leading-6 text-fg-muted">{list.agentItems.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -230,6 +243,7 @@ export function VercelAlternativePage() {
                 <a href={MCP_REPO_URL} className="text-sm font-semibold text-accent underline underline-offset-4">{list.repoLabel}</a>
                 <Link viewTransition to={guidePaths.agent} className="text-sm font-semibold text-accent underline underline-offset-4">{list.links.agent}</Link>
                 <Link viewTransition to={`/docs/${docsLang}/mcp`} className="text-sm font-semibold text-accent underline underline-offset-4">{docsLang === "tr" ? "MCP teknik makalesi" : "MCP technical article"}</Link>
+                <Link viewTransition to="/docs/en/ai-reference" className="text-sm font-semibold text-accent underline underline-offset-4">{list.docsLabel}</Link>
               </div>
             </section>
           )}
@@ -246,6 +260,7 @@ export function VercelAlternativePage() {
             <p className="mt-4 text-sm leading-6 text-fg-subtle">{copy.sources} <a href="https://vercel.com/changelog/bring-your-dockerfile-to-vercel-functions" className="underline hover:text-accent">{copy.dockerSource}</a>, <a href="https://vercel.com/docs/pricing" className="underline hover:text-accent">{copy.pricingSource}</a> {lang === "de" ? "und" : lang === "fr" ? "et" : lang === "zh" ? "和" : lang === "tr" ? "ve" : "and"} <a href="https://vercel.com/docs/deployments" className="underline hover:text-accent">{copy.deploymentsSource}</a>. ({RETRIEVED_WORD[lang]} {RETRIEVED_AT})</p>
           </section>
           {decision && (
+            <section className="mt-24" aria-labelledby="vercel-decision-heading" lang={decisionLang}>
               <h2 id="vercel-decision-heading" className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">{decision.heading}</h2>
               <div className="mt-8 grid gap-4 lg:grid-cols-3">
                 {[decision.chooseDeployvera, decision.chooseVercel, decision.ourLimits].map((block) => (
@@ -286,6 +301,8 @@ export function VercelAlternativePage() {
               {migration.steps.map((step, index) => <li key={step} className="flex gap-4 rounded-2xl border border-line bg-bg p-5 text-sm leading-6 text-fg-muted"><span className="font-semibold text-accent">{index + 1}.</span>{step}</li>)}
             </ol>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
+              <Link viewTransition to={lang === "tr" ? "/tr/blog/docker-projesi-nasil-yayinlanir" : "/blog/deploy-docker-project-from-github"} className="text-sm font-semibold text-accent underline underline-offset-4">{migration.guide}</Link>
+              <Link viewTransition to={lang === "tr" ? "/tr/blog/vercel-alternatifi-serverless-docker" : "/blog/vercel-alternative-serverless-vs-docker"} className="text-sm font-semibold text-accent underline underline-offset-4">{migration.comparison}</Link>
             </div>
           </section>
           <section className="mt-24" aria-labelledby="vercel-faq-heading">

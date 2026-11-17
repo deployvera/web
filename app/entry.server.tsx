@@ -58,6 +58,7 @@ export default function handleRequest(
     // no longer has (404, broken page). Vary keeps language/theme cookies
     // separate; never share via CDN. Auth, account, billing and form pages keep
     // their own private, no-cache / no-store headers.
+    const path = new URL(request.url).pathname.replace(/^\/(tr|en|zh|de|fr)(?=\/|$)/, "") || "/";
     const hasSessionHint = /(?:^|;\s*)deployvera_user=/.test(request.headers.get("Cookie") ?? "");
     if (request.method === "GET" && responseStatusCode === 200 && marketingPage && !hasSessionHint && !request.headers.has("Authorization")) {
       responseHeaders.set("Cache-Control", "private, no-cache");

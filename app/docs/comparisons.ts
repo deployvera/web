@@ -63,5 +63,11 @@ export const alternativeSources = {
   flyPricing: { url: "https://docs.fly.io/about/pricing", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
   coolify: { url: "https://github.com/coollabsio/coolify", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
   supabaseRestore: { url: "https://supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
+  herokuUpdate: { url: "https://www.heroku.com/blog/an-update-on-heroku/", retrievedAt: ALTERNATIVES_RETRIEVED_AT, publisherLastUpdated: "2026-02-06" },
+  herokuProcfile: { url: "https://devcenter.heroku.com/articles/procfile", retrievedAt: ALTERNATIVES_RETRIEVED_AT, publisherLastUpdated: "2025-02-12" },
+  herokuConfigVars: { url: "https://devcenter.heroku.com/articles/config-vars", retrievedAt: ALTERNATIVES_RETRIEVED_AT, publisherLastUpdated: "2025-10-01" },
+  herokuPgBackups: { url: "https://devcenter.heroku.com/articles/heroku-postgres-backups", retrievedAt: ALTERNATIVES_RETRIEVED_AT, publisherLastUpdated: "2026-10-08" },
+  nextjsOutput: { url: "https://nextjs.org/docs/app/api-reference/config/next-config-js/output", retrievedAt: ALTERNATIVES_RETRIEVED_AT, publisherLastUpdated: "2026-09-18" },
+  nextjsSelfHosting: { url: "https://nextjs.org/docs/app/guides/self-hosting", retrievedAt: ALTERNATIVES_RETRIEVED_AT, publisherLastUpdated: "2026-10-15" },
   deployveraMcp: { url: "https://github.com/deployvera/deployvera-mcp", retrievedAt: ALTERNATIVES_RETRIEVED_AT },
 } as const satisfies Record<string, ComparisonSource>;

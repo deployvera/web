@@ -6,6 +6,8 @@ const RELATED = {
     links: [
       { to: "/tr/vercel-alternatifi", label: "Vercel alternatifi", hint: "Netlify, Render, Railway, Fly.io, Coolify ve DeployVera: hangisi ne zaman?" },
       { to: "/tr/netlify-alternatifi", label: "Netlify alternatifi", hint: "Netlify ne zaman daha uygun, netlify.toml nasıl taşınır" },
+      { to: "/tr/heroku-alternatifi", label: "Heroku alternatifi", hint: "Procfile, config vars ve Heroku Postgres’i taşıma; Heroku’nun resmî duyurusu" },
+      { to: "/docs/tr/nextjs", label: "Next.js yayınlama", hint: "standalone, PORT ve HOSTNAME, ISR ve next/image" },
       { to: "/tr/supabase-gecis", label: "Supabase’den geçiş", hint: "Uygulamayı ve Postgres verisini taşıma; Auth ve Storage’ın durumu" },
       { to: "/tr/claude-code-ile-deploy", label: "Claude Code ile deploy", hint: "MCP sunucusu: AI ajanından yayın, onaylı geri alma" },
       { to: "/docs/tr/overview", label: "Teknik dokümantasyon", hint: "Kapsam, veritabanları, kalıcılık ve yedek sınırları" },
@@ -17,6 +19,8 @@ const RELATED = {
     links: [
       { to: "/vercel-alternative", label: "Vercel alternative", hint: "Netlify, Render, Railway, Fly.io, Coolify and DeployVera: which, when?" },
       { to: "/netlify-alternative", label: "Netlify alternative", hint: "When Netlify fits, and how to move netlify.toml" },
+      { to: "/heroku-alternative", label: "Heroku alternative", hint: "Move the Procfile, config vars and Heroku Postgres; Heroku's own announcement" },
+      { to: "/docs/en/nextjs", label: "Deploying Next.js", hint: "standalone, PORT and HOSTNAME, ISR and next/image" },
       { to: "/supabase-migration", label: "Moving from Supabase", hint: "Move the app and Postgres data; what happens to Auth and Storage" },
       { to: "/deploy-from-claude-code", label: "Deploy from Claude Code", hint: "MCP server: deploy from an AI agent, rollback with approval" },
       { to: "/docs/en/overview", label: "Technical documentation", hint: "Scope, databases, persistence and backup limits" },

@@ -25,24 +25,82 @@ export function vercelAlternateTags() {
 /** German and French pages stay reachable but out of the index. */
 export const UNREVIEWED_PAGE_ROBOTS = { name: "robots", content: "noindex, follow" } as const;
 
+/** tr, en and zh are indexed; de and fr exist at /de/... and /fr/... but are noindex and not listed (see INDEXED_LOCALES). */
 export const NETLIFY_ALTERNATES = [
   { hrefLang: "tr", path: "/tr/netlify-alternatifi" },
   { hrefLang: "en", path: "/netlify-alternative" },
+  { hrefLang: "zh", path: "/zh/netlify-alternative" },
   { hrefLang: "x-default", path: "/netlify-alternative" },
 ] as const;
 
 export const SUPABASE_ALTERNATES = [
   { hrefLang: "tr", path: "/tr/supabase-gecis" },
   { hrefLang: "en", path: "/supabase-migration" },
+  { hrefLang: "zh", path: "/zh/supabase-migration" },
   { hrefLang: "x-default", path: "/supabase-migration" },
 ] as const;
 
 export const CLAUDE_CODE_ALTERNATES = [
   { hrefLang: "tr", path: "/tr/claude-code-ile-deploy" },
   { hrefLang: "en", path: "/deploy-from-claude-code" },
+  { hrefLang: "zh", path: "/zh/deploy-from-claude-code" },
   { hrefLang: "x-default", path: "/deploy-from-claude-code" },
+] as const;
+
+/**
+ * Locales whose new guide pages (Netlify, Supabase, Claude Code, MCP article) are indexed and
+ * advertised in hreflang. German and French stay noindex until a native speaker has reviewed them,
+ * the same rule as the Vercel page; add a code here to publish a locale.
+ */
+export const INDEXED_LOCALES = ["tr", "en", "zh"] as const;
+export type GuideLocale = "de" | "fr" | "zh";
+export const GUIDE_LOCALES: readonly GuideLocale[] = ["de", "fr", "zh"];
+export const isIndexedLocale = (lang: string) => (INDEXED_LOCALES as readonly string[]).includes(lang);
+
+/** tr + en only. */
+export const FREE_HOSTING_ALTERNATES = [
+  { hrefLang: "tr", path: "/tr/ucretsiz-docker-hosting" },
+  { hrefLang: "en", path: "/en/free-docker-hosting" },
+  { hrefLang: "x-default", path: "/en/free-docker-hosting" },
+] as const;
+
+export const AI_INTEGRATION_ALTERNATES = [
+  { hrefLang: "tr", path: "/tr/yapay-zeka-entegrasyonu" },
+  { hrefLang: "en", path: "/ai-integration" },
+  { hrefLang: "x-default", path: "/ai-integration" },
+] as const;
+
+export const HEROKU_ALTERNATES = [
+  { hrefLang: "tr", path: "/tr/heroku-alternatifi" },
+  { hrefLang: "en", path: "/heroku-alternative" },
+  { hrefLang: "x-default", path: "/heroku-alternative" },
 ] as const;
 
 export function alternateTags(alternates: ReadonlyArray<{ hrefLang: string; path: string }>) {
   return alternates.map(({ hrefLang, path }) => ({ tagName: "link", rel: "alternate", hrefLang, href: `${ORIGIN}${path}` }));
+}
+
+const GUIDE_SLUGS = [
+  { tr: "/tr/netlify-alternatifi", en: "netlify-alternative" },
+  { tr: "/tr/supabase-gecis", en: "supabase-migration" },
+  { tr: "/tr/claude-code-ile-deploy", en: "deploy-from-claude-code" },
+] as const;
+
+const TR_EN_PAIRS = [
+  { tr: "/tr/ucretsiz-docker-hosting", en: "/en/free-docker-hosting" },
+  { tr: "/tr/heroku-alternatifi", en: "/heroku-alternative" },
+  { tr: "/tr/yapay-zeka-entegrasyonu", en: "/ai-integration" },
+] as const;
+
+/** Language-switcher target for the Netlify, Supabase and Claude Code guides; null for any other path. */
+export function guideCounterpartPath(pathname: string, target: string): string | null {
+  for (const guide of GUIDE_SLUGS) {
+    const own = [guide.tr, `/${guide.en}`, ...GUIDE_LOCALES.map((code) => `/${code}/${guide.en}`)];
+    if (!own.includes(pathname)) continue;
+    if (target === "tr") return guide.tr;
+    return target === "de" || target === "fr" || target === "zh" ? `/${target}/${guide.en}` : `/${guide.en}`;
+  }
+  const pair = TR_EN_PAIRS.find((entry) => entry.tr === pathname || entry.en === pathname);
+  if (pair) return target === "tr" ? pair.tr : pair.en;
+  return null;
 }

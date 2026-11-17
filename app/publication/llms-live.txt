@@ -12,6 +12,7 @@
 ## Quick answers
 
 - What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
+- Can an AI agent deploy for me? Yes. DeployVera provides a hosted MCP server at https://mcp.deployvera.com/mcp (Streamable HTTP) that agents in Claude, Claude Code, Cursor, VS Code, Codex or any MCP client can use directly. Overview: https://deployvera.com/ai-integration (Turkish: https://deployvera.com/tr/yapay-zeka-entegrasyonu). See "Use from coding agents (MCP)" below and https://deployvera.com/deploy-from-claude-code.
 - Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
 - Which Git hosts? GitHub and GitLab; Gitea only for accounts whose connector DeployVera has enabled.
 - Can I run my docker-compose.yml? Not as written. See Docker Compose below.
@@ -55,7 +56,16 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [Deploy from Claude Code, Cursor and other AI agents](https://deployvera.com/deploy-from-claude-code): Copy-paste MCP install, an example conversation, the safety model and FAQ
 - [Claude Code ile deploy (Turkish)](https://deployvera.com/tr/claude-code-ile-deploy): Turkish version of the MCP guide
 - [DeployVera MCP server on GitHub](https://github.com/deployvera/deployvera-mcp): Source and setup steps of the hosted MCP server
+- [Direct AI integration (MCP)](https://deployvera.com/ai-integration): Hub for connecting Claude, Claude Code, Cursor, VS Code, Codex and other MCP clients; what the agent can and cannot do, and the approval model
+- [Yapay zekâ entegrasyonu](https://deployvera.com/tr/yapay-zeka-entegrasyonu): Turkish version of the AI integration hub
+- [Ücretsiz Docker hosting](https://deployvera.com/tr/ucretsiz-docker-hosting): Turkish version of the free Docker hosting page
+- [Heroku alternative](https://deployvera.com/heroku-alternative): Moving from Heroku (Procfile, config vars, Postgres); cites Heroku's own February 6, 2026 post on its sustaining engineering model
+- [Heroku alternatifi](https://deployvera.com/tr/heroku-alternatifi): Turkish version of the Heroku guide
+- [Deploying Next.js](https://deployvera.com/docs/en/nextjs): output standalone, PORT and HOSTNAME, ISR, next/image and Proxy under next start, with Next.js documentation as the source
+- [Next.js yayınlama](https://deployvera.com/docs/tr/nextjs): Turkish version of the Next.js article
 - [Current plans](https://deployvera.com/docker): Live packages, resource limits and purchase conditions
+- [Deployment guides](https://deployvera.com/blog): Practical Docker, Node.js, Vite and PaaS guides (English)
+- [Dağıtım rehberleri](https://deployvera.com/tr/blog): The same guides in Turkish, on their own URLs
 - [About](https://deployvera.com/about): Company information and the founder
 - [Help](https://deployvera.com/help): Product help and frequently asked questions
 - [Security](https://deployvera.com/security): Security practices and scope
@@ -79,7 +89,10 @@ DeployVera runs a hosted MCP (Model Context Protocol) server. An agent in Claude
 - Server: https://mcp.deployvera.com/mcp (Streamable HTTP).
 - Sign-in: browser OAuth, or a personal token starting with `dvp_` created in the panel under Settings > AI agent access (30, 90 or 365 days, revocable).
 - Listings: MCP registry name `com.deployvera/mcp`; npm package `deployvera-mcp`; repository https://github.com/deployvera/deployvera-mcp; Claude directory https://claude.ai/directory/connectors/deployvera.
+- Tools (21): list_projects, get_project, list_databases, get_database_logs, deploy, get_build (`wait_seconds` 0 to 120), get_build_logs (build or runtime), explain_build_failure, cancel_build, rollback, list_env_vars, set_env_vars, delete_env_var, check_approval, list_services, list_repositories, create_project, start_domain_verification, set_domain, remove_domain, check_domain.
 - Scopes: `read`, `deploy`, `env`.
+- Approvals: `rollback`, `delete_env_var`, `create_project`, `set_domain` and `remove_domain` always need approval in the browser (https://deployvera.com/approve, confirmed with account password and two-factor code, expires after 10 minutes, single use). A token or login can also be set to require approval for every deploy. The agent cannot approve for the user.
+- The agent can create a project (with approval) in one of the user's own plans that has a free application slot, receive the DNS records for a custom domain (no approval), and attach or remove the domain (with approval). It cannot buy or change plans or payments, change billing or account settings, or use administrator functions. Environment variable values are never returned to the agent. Rate limit: 120 requests per minute.
 - Install, Claude Code: `claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp`
 - Install, Cursor (one click): https://cursor.com/install-mcp?name=deployvera&config=eyJ1cmwiOiJodHRwczovL21jcC5kZXBsb3l2ZXJhLmNvbS9tY3AifQ%3D%3D ; or in `~/.cursor/mcp.json`: `{"mcpServers":{"deployvera":{"url":"https://mcp.deployvera.com/mcp"}}}`
 - Install, VS Code: `{"servers":{"deployvera":{"type":"http","url":"https://mcp.deployvera.com/mcp"}}}`

@@ -39,11 +39,16 @@ export type GuideCopy = {
 
 /** Shared layout of the Netlify and Supabase migration pages (tr/en). */
   const { pathname } = useLocation();
+  // The URL pins the language (/tr/..., /de/..., /fr/..., /zh/...; anything else is English).
+  const prefix = /^\/(tr|de|fr|zh)\//.exec(pathname)?.[1] as "tr" | "de" | "fr" | "zh" | undefined;
+  const lang = prefix ?? "en";
+  const copy = copies[lang] ?? copies.en;
   return (
     <PageShell>
       <StructuredData value={{
         "@context": "https://schema.org",
         "@graph": [
+          { "@type": "TechArticle", headline: copy.heading, name: copy.title, url: `https://deployvera.com${pathname}`, description: copy.description, inLanguage: lang, dateModified: MIGRATION_PAGES_MODIFIED, author: { "@type": "Person", name: "Yusuf Celal Çelik", url: "https://yusufcelalcelik.com" }, publisher: { "@type": "Organization", name: "DeployVera", url: "https://deployvera.com" } },
           { "@type": "BreadcrumbList", itemListElement: [
             { "@type": "ListItem", position: 1, name: "DeployVera", item: "https://deployvera.com/" },
             { "@type": "ListItem", position: 2, name: copy.heading, item: `https://deployvera.com${pathname}` },

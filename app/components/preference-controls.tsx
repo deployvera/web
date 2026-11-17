@@ -1,3 +1,5 @@
+import { blogCounterpartPath } from "../company/blog-paths";
+import { guideCounterpartPath } from "../company/vercel-alternates";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Check, Globe, Monitor, Moon, Sun } from "lucide-react";
@@ -162,6 +164,10 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
                   if (["/", "/tr", "/en", "/zh"].includes(pathname)) {
                     void navigate({ tr: "/tr", en: "/en", zh: "/zh", de: "/", fr: "/" }[option]);
                   }
+                  const blogPath = blogCounterpartPath(pathname, option);
+                  if (blogPath) void navigate(blogPath);
+                  const guidePath = guideCounterpartPath(pathname, option);
+                  if (guidePath) void navigate(guidePath);
                   if (["/tr/vercel-alternatifi", "/vercel-alternative", "/de/vercel-alternative", "/fr/vercel-alternative", "/zh/vercel-alternative"].includes(pathname)) {
                     void navigate({
                       tr: "/tr/vercel-alternatifi",

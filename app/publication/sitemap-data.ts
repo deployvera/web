@@ -16,11 +16,15 @@ type Alternate = { hrefLang: string; path: string };
 export type SitemapEntry = { path: string; lastmod?: string; alternates?: ReadonlyArray<Alternate> };
 
 export type SitemapSources = {
+  /** `slug` is the Turkish slug (/tr/blog/<slug>); `enSlug` the English one (/blog/<enSlug>). */
+  blog: ReadonlyArray<{ slug: string; enSlug: string; updated: string }>;
   docs: Record<"tr" | "en", ReadonlyArray<{ slug: string }>>;
   verifiedAt: string;
   legal: ReadonlyArray<{ slug: string; updated: string }>;
   vercel: { modified: string; alternates: ReadonlyArray<Alternate> };
   /** Netlify and Supabase guides (tr + en pairs). */
+  /** Indexed de/fr/zh docs articles beyond tr/en (today: the zh MCP article): [language, slug]. */
+  localizedDocs?: ReadonlyArray<readonly [string, string]>;
   guides?: ReadonlyArray<{ modified: string; alternates: ReadonlyArray<Alternate> }>;
 };
 
@@ -48,6 +52,11 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { hrefLang: "tr", path: "/tr/docker-hosting" },
     { hrefLang: "en", path: "/en/docker-hosting" },
   ];
+  const blogIndex: Alternate[] = [
+    { hrefLang: "tr", path: "/tr/blog" },
+    { hrefLang: "en", path: "/blog" },
+    { hrefLang: "x-default", path: "/blog" },
+  ];
   const entries: SitemapEntry[] = [
     ...dockerHosting.map(({ path }) => ({ path, alternates: dockerHosting })),
     ...sources.vercel.alternates
@@ -59,6 +68,15 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
         .map(({ path }) => ({ path, lastmod: guide.modified, alternates: guide.alternates })),
     ),
     { path: "/docker" },
+    ...sources.blog.flatMap((post) => {
+      const alternates: Alternate[] = [
+        { hrefLang: "tr", path: `/tr/blog/${post.slug}` },
+        { hrefLang: "en", path: `/blog/${post.enSlug}` },
+        { hrefLang: "x-default", path: `/blog/${post.enSlug}` },
+      ];
+      const lastmod = ISO_DATE.test(post.updated) ? post.updated : undefined;
+      return [`/tr/blog/${post.slug}`, `/blog/${post.enSlug}`].map((path) => ({ path, lastmod, alternates }));
+    }),
     { path: "/about" },
     { path: "/contact" },
     { path: "/help" },
@@ -68,6 +86,7 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { path: "/legal" },
     ...sources.legal.map((doc) => ({ path: `/legal/${doc.slug}`, lastmod: isoFromTurkishDate(doc.updated) })),
   ];
+  const localized = sources.localizedDocs ?? [];
   // Docs exist as tr/en pairs with identical slugs; English is the x-default.
   for (const lang of ["tr", "en"] as const) {
     for (const { slug } of sources.docs[lang]) {
@@ -79,11 +98,24 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
           ? [
               { hrefLang: "tr", path: `/docs/tr/${slug}` },
               { hrefLang: "en", path: `/docs/en/${slug}` },
+              ...localized.filter(([, localizedSlug]) => localizedSlug === slug).map(([code]) => ({ hrefLang: code, path: `/docs/${code}/${slug}` })),
               { hrefLang: "x-default", path: `/docs/en/${slug}` },
             ]
           : undefined,
       });
     }
+  }
+  for (const [code, slug] of localized) {
+    entries.push({
+      path: `/docs/${code}/${slug}`,
+      lastmod: sources.verifiedAt,
+      alternates: [
+        { hrefLang: "tr", path: `/docs/tr/${slug}` },
+        { hrefLang: "en", path: `/docs/en/${slug}` },
+        ...localized.filter(([, localizedSlug]) => localizedSlug === slug).map(([otherCode]) => ({ hrefLang: otherCode, path: `/docs/${otherCode}/${slug}` })),
+        { hrefLang: "x-default", path: `/docs/en/${slug}` },
+      ],
+    });
   }
   return entries;
 }

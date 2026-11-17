@@ -74,6 +74,7 @@ export default function Landing() {
       <StructuredData value={{
         "@context": "https://schema.org",
         "@graph": [
+          { "@type": "SoftwareApplication", "@id": "https://deployvera.com/#mcp", name: "DeployVera MCP server", applicationCategory: "DeveloperApplication", operatingSystem: "Web", url: "https://github.com/deployvera/deployvera-mcp", installUrl: "https://mcp.deployvera.com/mcp", publisher: { "@id": "https://deployvera.com/#organization" }, featureList: ["Direct AI integration (MCP)", "Deploy projects from AI coding agents (Claude, Cursor, VS Code, Codex)", "Wait for builds and read build and runtime logs", "Plain-language explanation of failed builds", "Rollback and environment variable management with browser approval"] },
           { "@type": "WebSite", "@id": "https://deployvera.com/#website", url: "https://deployvera.com/", name: "DeployVera", publisher: { "@id": "https://deployvera.com/#organization" }, inLanguage: ["tr", "en", "zh", "de", "fr"] },
         ],
       }} />

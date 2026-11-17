@@ -30,13 +30,11 @@
 }
 .nova [data-reveal].is-in { opacity: 1; translate: 0 0; }
 
-.nova-free strong { color: var(--nv-ink); font-weight: 600; }
 
 
 
 
-/* ───────── Live proof ───────── */
-@keyframes nova-blink { 50% { opacity: 0; } }
+
 
 
 }
@@ -55,7 +53,6 @@
 .nova-plans .nova-button { margin-top: auto; width: 100%; justify-content: space-between; }
 .nova-plans .is-featured:hover { border-color: var(--color-accent); }
 .nova-plans .is-featured h3 { color: var(--nv-ink); }
-.nova-migration .nova-head { margin-bottom: clamp(28px, 4vw, 48px); }
 .nova-migration-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 24px; }
 .nova-migration-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .nova-migration-price { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }

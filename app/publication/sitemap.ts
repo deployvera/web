@@ -1,4 +1,5 @@
 import { BLOG_POSTS } from "../company/blog-posts";
+import { blogEnSlug } from "../company/blog-paths";
 import { documentation, VERIFIED_AT } from "../docs/content";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { NOINDEX, publicationFor } from "./publication.server";
@@ -6,6 +7,7 @@ import { renderSitemap, sitemapEntries } from "./sitemap-data";
 
 const liveSitemap = renderSitemap(
   sitemapEntries({
+    blog: BLOG_POSTS.map((post) => ({ slug: post.slug, enSlug: blogEnSlug(post), updated: post.updated })),
     docs: documentation,
     verifiedAt: VERIFIED_AT,
     legal: LEGAL_DOCUMENTS,
@@ -14,6 +16,9 @@ const liveSitemap = renderSitemap(
       { modified: MIGRATION_PAGES_MODIFIED, alternates: NETLIFY_ALTERNATES },
       { modified: MIGRATION_PAGES_MODIFIED, alternates: SUPABASE_ALTERNATES },
       { modified: MIGRATION_PAGES_MODIFIED, alternates: CLAUDE_CODE_ALTERNATES },
+      { modified: MIGRATION_PAGES_MODIFIED, alternates: FREE_HOSTING_ALTERNATES },
+      { modified: MIGRATION_PAGES_MODIFIED, alternates: HEROKU_ALTERNATES },
+      { modified: MIGRATION_PAGES_MODIFIED, alternates: AI_INTEGRATION_ALTERNATES },
     ],
   }),
 );

@@ -14,6 +14,7 @@ import { motionCopy } from "../motion-copy";
 import AiAgentsSection from "./ai-agents-section";
 
 
+
 export default function NovaHome() {
   const { lang, t, pick } = usePreferences();
   const c = motionCopy[lang];
@@ -49,11 +50,6 @@ export default function NovaHome() {
 
   return (
     <main ref={root} className="nova">
-      </section>
-
-        <header className="nova-head" data-reveal>
-        </header>
-        <ol className="nova-steps">
         </ol>
       </section>
 

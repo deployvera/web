@@ -67,3 +67,7 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
     await expect(caption.getByText("Meltem Tekeli Akdağ", { exact: true })).toBeVisible();
   }
 });
+
+  await page.goto("/en");
+  await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");
+});
