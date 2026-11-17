@@ -1730,6 +1730,8 @@ export const adminActionIntent = {
   invoiceMarkUnpaid: (id: string) => intent("POST", `/admin/invoices/${id}/mark-unpaid`),
   invoiceRefund: (id: string) => intent("POST", `/admin/invoices/${id}/refund`),
   ticketReply: (id: string) => intent("POST", `/admin/tickets/${id}/replies`),
+  mcpApprovalApprove: (id: string) => intent("POST", `/admin/mcp-approvals/${encodeURIComponent(id)}/approve`),
+  mcpApprovalDeny: (id: string) => intent("POST", `/admin/mcp-approvals/${encodeURIComponent(id)}/deny`),
   ticketStatus: (id: string) => intent("POST", `/admin/tickets/${id}/status`),
   billingCron: () => intent("POST", "/admin/cron/run"),
   mobileDevicePairing: () => intent("POST", "/admin/mobile-devices/pairing"),
@@ -2838,6 +2840,18 @@ export const api = {
 
   downloadAdminTicketAttachment: (ticketId: string, attachmentId: string) =>
     requestBlob(`/admin/tickets/${ticketId}/attachments/${attachmentId}`, { unlock: true }),
+
+  adminMcpApproval: (id: string) =>
+    request<{ approval: AdminMcpApproval }>(`/admin/mcp-approvals/${encodeURIComponent(id)}`, { auth: true, unlock: true }),
+
+  adminMcpApprovalDecide: (id: string, decision: "approve" | "deny") =>
+    request<{ status: string; decision: string }>(`/admin/mcp-approvals/${encodeURIComponent(id)}/${decision}`, {
+      method: "POST",
+      body: {},
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
 
   adminReplyTicket: (id: string, message: string) =>
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
