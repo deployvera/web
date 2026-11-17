@@ -37,6 +37,12 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Yedek ve geri yükleme",
           "body": [
           ]
+        },
+        {
+          "id": "examples",
+          "title": "Örnek: veritabanı ve worker",
+          "body": [
+          ]
         }
       ]
     },
@@ -813,6 +819,12 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Backups and restoration",
           "body": [
           ]
+        },
+        {
+          "id": "examples",
+          "title": "Example: database and worker",
+          "body": [
+          ]
         }
       ]
     },
@@ -1562,6 +1574,402 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     }
   ]
 };
+
+/**
+ * "Web app + PostgreSQL + background worker" guide (tr/en/de/fr/zh). Facts are checked against host-api:
+ * - no Compose multi-service by default (each service is its own application);
+ * - access mode "Yalnız iç ağ" (exposure PRIVATE) with an internal address dv-<id>:<port> for apps/databases of the same service;
+ * - managed PostgreSQL under "Veritabanları"; env vars are per application;
+ * - build directory / Dockerfile path is gated by SOURCE_LOCATION_ENABLED (default off), so the example uses one root Dockerfile
+ * - MCP create_project takes no exposure/startCommand field, so the access mode stays a panel step.
+ * Code blocks are shared by every language so they cannot drift.
+ */
+const DATABASE_WORKER_SLUG = "database-and-worker";
+
+const PACKAGE_JSON = `{
+  "name": "web-worker-example",
+  "private": true,
+  "type": "module",
+  "dependencies": { "pg": "^8.13.0" }
+}`;
+
+const DB_JS = `import pg from "pg";
+
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Web and worker both call this at startup; the advisory lock makes it safe to run concurrently.
+export async function migrate() {
+  for (let attempt = 1; ; attempt++) {
+    let client;
+    try {
+      client = await pool.connect();
+      await client.query("SELECT pg_advisory_lock(727001)");
+      await client.query(\`CREATE TABLE IF NOT EXISTS jobs (
+        id BIGSERIAL PRIMARY KEY,
+        payload JSONB NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        error TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        finished_at TIMESTAMPTZ
+      )\`);
+      await client.query("SELECT pg_advisory_unlock(727001)");
+      return;
+    } catch (error) {
+      console.error(\`migrate attempt \${attempt} failed: \${error.message}\`);
+      if (attempt >= 10) throw error;
+      await sleep(3000);
+    } finally {
+      client?.release();
+    }
+  }
+}`;
+
+const WEB_JS = `import http from "node:http";
+import { pool, migrate } from "./db.js";
+
+await migrate();
+
+const json = (res, status, body) => {
+  res.writeHead(status, { "content-type": "application/json" });
+  res.end(JSON.stringify(body));
+};
+
+const server = http.createServer(async (req, res) => {
+  try {
+    if (req.method === "POST" && req.url === "/jobs") {
+      const { rows } = await pool.query(
+        "INSERT INTO jobs (payload) VALUES ($1) RETURNING id",
+        [JSON.stringify({ queuedAt: new Date().toISOString() })],
+      );
+      return json(res, 202, rows[0]);
+    }
+    if (req.url === "/jobs") {
+      const { rows } = await pool.query(
+        "SELECT id, status, error, created_at, finished_at FROM jobs ORDER BY id DESC LIMIT 20",
+      );
+      return json(res, 200, rows);
+    }
+    json(res, 200, { ok: true });
+  } catch (error) {
+    console.error(error);
+    json(res, 500, { error: "internal" });
+  }
+});
+
+server.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => console.log("web listening"));
+process.on("SIGTERM", () => server.close(() => process.exit(0)));`;
+
+const WORKER_JS = `import http from "node:http";
+import { pool, migrate, sleep } from "./db.js";
+
+await migrate();
+
+// The panel asks for a port on every application, so the worker answers on it too.
+http.createServer((_req, res) => res.end("worker ok"))
+  .listen(Number(process.env.PORT || 3000), "0.0.0.0");
+
+let running = true;
+process.on("SIGTERM", () => { running = false; });
+
+// SKIP LOCKED lets several worker copies take different jobs without double processing.
+async function claim() {
+  const { rows } = await pool.query(\`UPDATE jobs SET status = 'running'
+    WHERE id = (SELECT id FROM jobs WHERE status = 'pending' ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1)
+    RETURNING id, payload\`);
+  return rows[0];
+}
+
+while (running) {
+  let job;
+  try { job = await claim(); } catch (error) { console.error("claim failed:", error.message); }
+  if (!job) { await sleep(2000); continue; }
+  try {
+    console.log(\`job \${job.id} started\`);
+    await sleep(1000); // your real work goes here
+    await pool.query("UPDATE jobs SET status = 'done', finished_at = now() WHERE id = $1", [job.id]);
+    console.log(\`job \${job.id} done\`);
+  } catch (error) {
+    console.error(\`job \${job.id} failed:\`, error.message);
+    await pool.query("UPDATE jobs SET status = 'failed', error = $2, finished_at = now() WHERE id = $1", [job.id, String(error.message)]);
+  }
+}
+process.exit(0);`;
+
+const DOCKERFILE = `FROM node:22-slim
+WORKDIR /app
+COPY package.json ./
+RUN npm install --omit=dev
+COPY src ./src
+# The web app uses this default; the worker application sets APP_ROLE=worker in its environment variables.
+ENV APP_ROLE=web
+CMD ["sh", "-c", "exec node src/\${APP_ROLE}.js"]`;
+
+const TEST_CALLS = `curl -X POST https://YOUR-WEB-ADDRESS/jobs
+curl https://YOUR-WEB-ADDRESS/jobs`;
+
+const PROMPT_TR = `Bu depoyu DeployVera'ya yayına al: iki uygulama olarak. Web uygulaması internete açık olsun, worker uygulaması APP_ROLE=worker ile çalışsın. İkisine de aynı DATABASE_URL değerini ver. Derlemeler bitince her uygulamanın logunu oku.`;
+const PROMPT_EN = `Ship this repo to DeployVera as two applications. The web app is public; the worker app runs with APP_ROLE=worker. Give both the same DATABASE_URL. When the builds finish, read the logs of each application.`;
+const PROMPT_DE = `Bring dieses Repository als zwei Anwendungen auf DeployVera live. Die Web-App ist öffentlich, die Worker-App läuft mit APP_ROLE=worker. Beide erhalten dieselbe DATABASE_URL. Lies nach den Builds die Logs jeder Anwendung.`;
+const PROMPT_FR = `Mets ce dépôt en ligne sur DeployVera sous forme de deux applications. L'application web est publique ; l'application worker tourne avec APP_ROLE=worker. Donne la même DATABASE_URL aux deux. Une fois les builds terminés, lis les logs de chaque application.`;
+const PROMPT_ZH = `把这个仓库作为两个应用发布到 DeployVera：web 应用对外公开，worker 应用使用 APP_ROLE=worker 运行，两者使用同一个 DATABASE_URL。构建完成后分别读取每个应用的日志。`;
+
+type Copy = {
+  title: string;
+  summary: string;
+  supported: [string, string[], string[]];
+  /** [package title, package text, db title, db text, web title, worker title] */
+  repo: [string, string, string, string, string, string];
+  database: [string, string[]];
+  web: [string, string[]];
+  worker: [string, string[]];
+  test: [string, string[]];
+  /** [title, body paragraphs, example prompt] */
+  agent: [string, string[], string];
+  limits: [string, string[]];
+  next: [string, string[]];
+};
+
+const build = (c: Copy): DocPage => ({
+  slug: DATABASE_WORKER_SLUG,
+  title: c.title,
+  summary: c.summary,
+  sections: [
+    { id: "supported", title: c.supported[0], body: c.supported[1], items: c.supported[2] },
+    { id: "repo-package", title: c.repo[0], body: [c.repo[1]], code: PACKAGE_JSON },
+    { id: "repo-db", title: c.repo[2], body: [c.repo[3]], code: DB_JS },
+    { id: "repo-web", title: c.repo[4], body: [], code: WEB_JS },
+    { id: "repo-worker", title: c.repo[5], body: [], code: WORKER_JS },
+    { id: "repo-dockerfile", title: "Dockerfile", body: [], code: DOCKERFILE },
+    { id: "database", title: c.database[0], body: c.database[1] },
+    { id: "web", title: c.web[0], body: c.web[1] },
+    { id: "worker", title: c.worker[0], body: c.worker[1] },
+    { id: "test", title: c.test[0], body: c.test[1], code: TEST_CALLS },
+    { id: "claude-code", title: c.agent[0], body: c.agent[1], code: c.agent[2] },
+    { id: "limits", title: c.limits[0], body: c.limits[1] },
+    { id: "next", title: c.next[0], body: c.next[1] },
+  ],
+});
+
+export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage> = {
+  tr: build({
+    title: "Veritabanı ve worker ile uygulama",
+    summary: "Web uygulaması, PostgreSQL ve arka plan worker'ını DeployVera'da birlikte çalıştırma: kopyalanabilir, adım adım örnek.",
+    supported: ["Neler çalışır", [
+    ], [
+      "Web uygulaması: internete açık uygulama (erişim modu \"İnternete açık\").",
+      "Worker: ikinci bir uygulama, erişim modu \"Yalnız iç ağ\". Aynı hizmetteki uygulama ve veritabanlarından `http://dv-xxxx:PORT` biçimindeki iç adresle ulaşılır. Worker işini veritabanındaki tablodan aldığı için dışarıdan adrese ihtiyaç duymaz.",
+      "Veritabanı: Veritabanları sayfasından oluşturulan yönetilen PostgreSQL; bağlantı adresi panelden kopyalanır.",
+      "Ortam değişkenleri her uygulamada ayrı girilir; bu yüzden `DATABASE_URL` iki uygulamaya da eklenir.",
+      "Loglar her uygulamanın kendi sayfasındaki Konteyner kaydı bölümünden okunur.",
+    ]],
+    repo: ["Depo: package.json", "Web ve worker tek depoda durur. Bu rehberdeki tüm dosyalar depo kökünde olmalıdır (package.json, Dockerfile, src/).", "Depo: src/db.js", "Bağlantı havuzu ve tablo tabanlı iş kuyruğunun şeması. İki uygulama da açılışta çağırır; tablo yoksa oluşturur.", "Depo: src/web.js", "Depo: src/worker.js"],
+    database: ["1. Veritabanı oluşturun", [
+      "Panelde Veritabanları sayfasını açın, motor olarak PostgreSQL seçip hizmetinize bağlı bir veritabanı oluşturun. Çalışır duruma gelince bağlantı adresini kopyalayın. Adres `postgres://kullanici:parola@dv-...` biçimindedir ve yalnızca aynı hizmetteki uygulamalardan erişilebilir.",
+      "Bağlantı adresini depoya yazmayın; sonraki adımlarda uygulamaların ortam değişkeni olarak girin.",
+    ]],
+    web: ["2. Web uygulamasını yayınlayın", [
+      "Yeni uygulama sihirbazında depoyu ve dalı seçin, derleme yöntemi olarak Dockerfile'ı seçin ve portu 3000 yapın. Erişim modu \"İnternete açık\" kalır.",
+      "Gelişmiş ayarlardan `DATABASE_URL` ortam değişkenini ekleyin (1. adımda kopyaladığınız adres). Dockerfile içindeki varsayılan `APP_ROLE=web` olduğundan başka bir değişken gerekmez. Dağıtımı başlatın; yayına çıkınca web adresinde `/jobs` yolu boş bir liste döndürür.",
+    ]],
+    worker: ["3. Worker'ı ikinci uygulama olarak yayınlayın", [
+      "Aynı depodan ikinci bir uygulama oluşturun (aynı hizmet, aynı dal). Derleme yöntemi Dockerfile, port 3000, erişim modu \"Yalnız iç ağ\" olsun. Ortam değişkenleri: aynı `DATABASE_URL` ve `APP_ROLE=worker`.",
+      "Uygulama zaten oluşturulduysa erişim modunu uygulama detayındaki \"Dış erişimi kapat\" düğmesiyle değiştirebilirsiniz; bu işlem çalışan uygulamayı kısa süreliğine yeniden başlatır.",
+      "Worker, işleri `jobs` tablosundan `FOR UPDATE SKIP LOCKED` ile alır. Aynı anda birden fazla worker kopyası çalışsa bile bir iş iki kez alınmaz. Kuyruk için ayrı bir ürün gerekmez.",
+    ]],
+    test: ["4. Deneyin ve logları okuyun", [
+      "Web adresinize bir iş ekleyip işleri listeleyin. Birkaç saniye içinde durum `pending` yerine `done` olmalıdır.",
+      "Logları her uygulamanın detay sayfasında okuyun: web uygulamasında `web listening`, worker uygulamasında `job 1 started` ve `job 1 done` satırları görünmelidir. Derleme hatasında ilgili uygulamanın derleme kaydına bakın; yaygın hatalar /docs/tr/build-errors makalesindedir.",
+    ]],
+    agent: ["Claude Code'dan \"yayına al\"", [
+      "DeployVera MCP sunucusu bağlıysa (kurulum: /docs/tr/mcp) depoda aşağıdaki gibi bir istek verebilirsiniz.",
+      "Ajan `create_project` ile her uygulamayı oluşturur (bu işlem her zaman tarayıcıda onayınızı ister), `set_env_vars` ile değişkenleri yazar, `deploy` ve `get_build` ile derlemeyi izler, `get_build_logs` ile logları okur. Veritabanını oluşturmak ve worker'ın erişim modunu \"Yalnız iç ağ\" yapmak panelde yapılır; ajan bu iki adımı üstlenmez.",
+    ], PROMPT_TR],
+    limits: ["Sınırlar", [
+      "Panelde Docker Compose dosyası olduğu gibi çalıştırılmaz; her servis ayrı uygulamadır. Kısıtlı Compose desteği yalnızca sunucuda açıksa görünür (/docs/tr/compose-migration).",
+      "Derleme dizini ve Dockerfile yolu ayarı sunucuda kapalı olabilir; bu yüzden örnekte tek bir kök Dockerfile ve `APP_ROLE` kullanılır. Alt dizin derlemesine güvenmeyin.",
+      "Aynı depoyu iki uygulama olarak yayınlamak depoyu iki kez derler; kaynaklar hizmetteki tüm uygulamalar arasında paylaşılır.",
+      "Örnekteki kuyruk bilerek basittir: çöken bir worker'ın `running` bıraktığı işleri bir zaman aşımıyla `pending`'e almak size aittir. Veritabanı yedekleri için /docs/tr/backups makalesine bakın.",
+    ]],
+    next: ["Sonraki adımlar", [
+      "Paketler ve güncel fiyatlar: https://deployvera.com/docker. Kalıcılık ve veritabanı davranışı için /docs/tr/persistence ve /docs/tr/plans-and-databases makalelerine bakın.",
+    ]],
+  }),
+  en: build({
+    title: "App with a database and a worker",
+    summary: "Run a web app, PostgreSQL and a background worker together on DeployVera: a copyable, step-by-step example.",
+    supported: ["What works", [
+    ], [
+      "Web app: a public application (access mode \"Public\").",
+      "Worker: a second application with access mode \"Internal network only\". Applications and databases in the same service reach it at an internal address like `http://dv-xxxx:PORT`. The worker takes its work from a table in the database, so it needs no outside address.",
+      "Database: managed PostgreSQL created on the Databases page; you copy its connection URL from the panel.",
+      "Environment variables are set per application, so `DATABASE_URL` is added to both.",
+      "Logs are read per application in the Container log section of its page.",
+    ]],
+    repo: ["Repository: package.json", "Web and worker live in one repository. Every file in this guide sits at the repository root (package.json, Dockerfile, src/).", "Repository: src/db.js", "The pool and the schema of the table-based job queue. Both applications call it on start-up and create the table if it is missing.", "Repository: src/web.js", "Repository: src/worker.js"],
+    database: ["1. Create the database", [
+      "Open the Databases page in the panel, choose PostgreSQL as the engine and create a database attached to your service. When it is running, copy its connection URL. It looks like `postgres://user:password@dv-...` and is an internal address that only applications in the same service can reach.",
+      "Do not commit the URL. You enter it as an environment variable in the next steps.",
+    ]],
+    web: ["2. Deploy the web app", [
+      "In the new application wizard choose the repository and branch, pick Dockerfile as the build method and set the port to 3000. The access mode stays \"Public\".",
+      "Under advanced settings add the environment variable `DATABASE_URL` (the URL you copied in step 1). The Dockerfile defaults to `APP_ROLE=web`, so no other variable is needed. Start the deployment; once it is live, the `/jobs` path on the web address returns an empty list.",
+    ]],
+    worker: ["3. Deploy the worker as a second application", [
+      "Create a second application from the same repository (same service, same branch). Use the Dockerfile build method, port 3000 and access mode \"Internal network only\". Environment variables: the same `DATABASE_URL` and `APP_ROLE=worker`.",
+      "If the application already exists, switch the access mode with \"Disable public access\" on its detail page; this briefly restarts the running application.",
+      "The worker takes jobs from the `jobs` table with `FOR UPDATE SKIP LOCKED`, so even several worker copies never take the same job twice. No separate queue product is needed.",
+    ]],
+    test: ["4. Try it and read the logs", [
+      "Add a job on your web address and list the jobs. Within a few seconds the status should change from `pending` to `done`.",
+      "Read the logs on each application's detail page: the web app shows `web listening`, the worker shows `job 1 started` and `job 1 done`. For a build error, check that application's build log; common errors are in /docs/en/build-errors.",
+    ]],
+    agent: ["\"Ship it\" from Claude Code", [
+      "With the DeployVera MCP server connected (setup: /docs/en/mcp) you can give a request like the one below in the repository.",
+      "The agent creates each application with `create_project` (which always asks for your approval in the browser), writes the variables with `set_env_vars`, follows the build with `deploy` and `get_build`, and reads logs with `get_build_logs`. Creating the database and setting the worker's access mode to \"Internal network only\" happen in the panel; the agent does not take those two steps.",
+    ], PROMPT_EN],
+    limits: ["Limits", [
+      "The panel does not run a Docker Compose file as is; each service is a separate application. Restricted Compose support only appears when it is enabled on the server (/docs/en/compose-migration).",
+      "The build directory and Dockerfile path setting may be disabled on the server, which is why the example uses one root Dockerfile and `APP_ROLE`. Do not rely on subdirectory builds.",
+      "Deploying the same repository as two applications builds it twice; resources are shared across all applications in the service.",
+      "The queue here is deliberately simple: moving jobs that a crashed worker left as `running` back to `pending` after a timeout is up to you. For database backups see /docs/en/backups.",
+    ]],
+    next: ["Next steps", [
+      "Plans and current prices: https://deployvera.com/docker. For persistence and database behaviour see /docs/en/persistence and /docs/en/plans-and-databases.",
+    ]],
+  }),
+  de: build({
+    title: "App mit Datenbank und Worker",
+    summary: "Web-App, PostgreSQL und Hintergrund-Worker gemeinsam auf DeployVera betreiben: ein kopierbares Beispiel Schritt für Schritt.",
+    supported: ["Was funktioniert", [
+    ], [
+      "Web-App: öffentliche Anwendung (Zugriffsmodus \"Öffentlich\").",
+      "Worker: zweite Anwendung mit Zugriffsmodus \"Nur internes Netzwerk\". Anwendungen und Datenbanken im selben Dienst erreichen sie über eine interne Adresse wie `http://dv-xxxx:PORT`. Der Worker holt seine Arbeit aus einer Tabelle der Datenbank und braucht keine externe Adresse.",
+      "Datenbank: verwaltetes PostgreSQL, erstellt auf der Seite Datenbanken; die Verbindungs-URL kopieren Sie im Panel.",
+      "Umgebungsvariablen werden pro Anwendung gesetzt; `DATABASE_URL` kommt also in beide.",
+      "Logs lesen Sie pro Anwendung im Bereich Container-Logbuch ihrer Seite.",
+    ]],
+    repo: ["Repository: package.json", "Web und Worker liegen in einem Repository. Alle Dateien dieser Anleitung liegen im Repository-Stamm (package.json, Dockerfile, src/).", "Repository: src/db.js", "Verbindungspool und Schema der tabellenbasierten Job-Queue. Beide Anwendungen rufen es beim Start auf und legen die Tabelle bei Bedarf an.", "Repository: src/web.js", "Repository: src/worker.js"],
+    database: ["1. Datenbank erstellen", [
+      "Öffnen Sie im Panel die Seite Datenbanken, wählen Sie PostgreSQL und erstellen Sie eine Datenbank für Ihren Dienst. Läuft sie, kopieren Sie die Verbindungs-URL. Sie sieht aus wie `postgres://user:password@dv-...` und ist eine interne Adresse, die nur Anwendungen im selben Dienst erreichen.",
+      "Committen Sie die URL nicht; Sie tragen sie in den nächsten Schritten als Umgebungsvariable ein.",
+    ]],
+    web: ["2. Web-App bereitstellen", [
+      "Wählen Sie im Assistenten für neue Anwendungen Repository und Branch, als Build-Methode Dockerfile und Port 3000. Der Zugriffsmodus bleibt \"Öffentlich\".",
+      "Fügen Sie unter den erweiterten Einstellungen die Umgebungsvariable `DATABASE_URL` hinzu (die URL aus Schritt 1). Das Dockerfile nutzt standardmäßig `APP_ROLE=web`, weitere Variablen sind nicht nötig. Starten Sie das Deployment; danach liefert `/jobs` unter der Web-Adresse eine leere Liste.",
+    ]],
+    worker: ["3. Worker als zweite Anwendung bereitstellen", [
+      "Erstellen Sie aus demselben Repository eine zweite Anwendung (gleicher Dienst, gleicher Branch): Build-Methode Dockerfile, Port 3000, Zugriffsmodus \"Nur internes Netzwerk\". Umgebungsvariablen: dieselbe `DATABASE_URL` und `APP_ROLE=worker`.",
+      "Existiert die Anwendung schon, ändern Sie den Zugriffsmodus auf ihrer Detailseite mit \"Öffentlichen Zugriff deaktivieren\"; die laufende Anwendung wird dabei kurz neu gestartet.",
+      "Der Worker holt Jobs mit `FOR UPDATE SKIP LOCKED` aus der Tabelle `jobs`; auch mehrere Worker-Kopien nehmen denselben Job nie doppelt. Ein eigenes Queue-Produkt ist nicht nötig.",
+    ]],
+    test: ["4. Ausprobieren und Logs lesen", [
+      "Legen Sie über Ihre Web-Adresse einen Job an und listen Sie die Jobs auf. Nach wenigen Sekunden sollte der Status von `pending` auf `done` wechseln.",
+      "Lesen Sie die Logs auf der Detailseite jeder Anwendung: Die Web-App zeigt `web listening`, der Worker `job 1 started` und `job 1 done`. Bei Build-Fehlern sehen Sie in das Build-Protokoll der jeweiligen Anwendung.",
+    ]],
+    agent: ["\"Bring es live\" aus Claude Code", [
+      "Ist der DeployVera-MCP-Server verbunden (Einrichtung: /docs/de/mcp), können Sie im Repository eine Anweisung wie die folgende geben.",
+      "Der Agent legt jede Anwendung mit `create_project` an (das braucht immer Ihre Freigabe im Browser), schreibt Variablen mit `set_env_vars`, verfolgt den Build mit `deploy` und `get_build` und liest Logs mit `get_build_logs`. Die Datenbank anzulegen und den Zugriffsmodus des Workers auf \"Nur internes Netzwerk\" zu setzen, geschieht im Panel; diese beiden Schritte übernimmt der Agent nicht.",
+    ], PROMPT_DE],
+    limits: ["Grenzen", [
+      "Das Panel führt eine Docker-Compose-Datei nicht unverändert aus; jeder Dienst ist eine eigene Anwendung.",
+      "Build-Verzeichnis und Dockerfile-Pfad können auf dem Server deaktiviert sein; deshalb nutzt das Beispiel ein einziges Dockerfile im Stamm und `APP_ROLE`. Verlassen Sie sich nicht auf Unterverzeichnis-Builds.",
+      "Dasselbe Repository als zwei Anwendungen zu betreiben, baut es zweimal; die Ressourcen werden von allen Anwendungen des Dienstes geteilt.",
+      "Die Queue ist bewusst einfach: Jobs, die ein abgestürzter Worker auf `running` hinterlässt, müssen Sie selbst per Timeout zurück auf `pending` setzen.",
+    ]],
+    next: ["Nächste Schritte", [
+      "Tarife und aktuelle Preise: https://deployvera.com/docker.",
+    ]],
+  }),
+  fr: build({
+    title: "Application avec base de données et worker",
+    summary: "Exécuter ensemble une application web, PostgreSQL et un worker en arrière-plan sur DeployVera : un exemple copiable, pas à pas.",
+    supported: ["Ce qui fonctionne", [
+    ], [
+      "Application web : application publique (mode d'accès « Public »).",
+      "Worker : seconde application en mode d'accès « Réseau interne uniquement ». Les applications et bases du même service l'atteignent par une adresse interne du type `http://dv-xxxx:PORT`. Le worker prend son travail dans une table de la base et n'a pas besoin d'adresse externe.",
+      "Base de données : PostgreSQL géré, créé dans la page Bases de données ; vous copiez son URL de connexion depuis le panneau.",
+      "Les variables d'environnement se définissent par application : `DATABASE_URL` est donc ajoutée aux deux.",
+      "Les journaux se lisent par application, dans la section Registre des conteneurs de sa page.",
+    ]],
+    repo: ["Dépôt : package.json", "L'application web et le worker sont dans un seul dépôt. Tous les fichiers de ce guide se trouvent à la racine du dépôt (package.json, Dockerfile, src/).", "Dépôt : src/db.js", "Le pool de connexions et le schéma de la file de tâches basée sur une table. Les deux applications l'appellent au démarrage et créent la table si elle manque.", "Dépôt : src/web.js", "Dépôt : src/worker.js"],
+    database: ["1. Créer la base de données", [
+      "Ouvrez la page Bases de données du panneau, choisissez PostgreSQL et créez une base rattachée à votre service. Une fois en marche, copiez son URL de connexion. Elle ressemble à `postgres://user:password@dv-...` et c'est une adresse interne, accessible seulement aux applications du même service.",
+      "Ne versionnez pas cette URL ; vous la saisirez comme variable d'environnement aux étapes suivantes.",
+    ]],
+    web: ["2. Déployer l'application web", [
+      "Dans l'assistant de nouvelle application, choisissez le dépôt et la branche, la méthode de build Dockerfile et le port 3000. Le mode d'accès reste « Public ».",
+      "Dans les paramètres avancés, ajoutez la variable `DATABASE_URL` (l'URL copiée à l'étape 1). Le Dockerfile utilise `APP_ROLE=web` par défaut, aucune autre variable n'est nécessaire. Lancez le déploiement ; une fois en ligne, `/jobs` sur l'adresse web renvoie une liste vide.",
+    ]],
+    worker: ["3. Déployer le worker comme seconde application", [
+      "Créez une seconde application depuis le même dépôt (même service, même branche) : méthode Dockerfile, port 3000, mode d'accès « Réseau interne uniquement ». Variables : la même `DATABASE_URL` et `APP_ROLE=worker`.",
+      "Si l'application existe déjà, changez le mode d'accès avec « Désactiver l'accès public » sur sa page de détail ; l'application en cours redémarre brièvement.",
+      "Le worker prend les tâches dans la table `jobs` avec `FOR UPDATE SKIP LOCKED` : même avec plusieurs copies, une tâche n'est jamais prise deux fois. Aucun produit de file séparé n'est nécessaire.",
+    ]],
+    test: ["4. Essayer et lire les journaux", [
+      "Ajoutez une tâche via votre adresse web puis listez-les. En quelques secondes, le statut doit passer de `pending` à `done`.",
+      "Lisez les journaux sur la page de détail de chaque application : l'application web affiche `web listening`, le worker `job 1 started` et `job 1 done`. En cas d'erreur de build, consultez le journal de build de l'application concernée.",
+    ]],
+    agent: ["« Mets en ligne » depuis Claude Code", [
+      "Si le serveur MCP DeployVera est connecté (installation : /docs/fr/mcp), vous pouvez donner une demande comme celle ci-dessous dans le dépôt.",
+      "L'agent crée chaque application avec `create_project` (qui demande toujours votre approbation dans le navigateur), écrit les variables avec `set_env_vars`, suit le build avec `deploy` et `get_build`, et lit les journaux avec `get_build_logs`. Créer la base et passer le worker en « Réseau interne uniquement » se fait dans le panneau ; l'agent ne prend pas en charge ces deux étapes.",
+    ], PROMPT_FR],
+    limits: ["Limites", [
+      "Le panneau n'exécute pas un fichier Docker Compose tel quel ; chaque service est une application distincte.",
+      "Le réglage du répertoire de build et du chemin du Dockerfile peut être désactivé sur le serveur ; l'exemple utilise donc un seul Dockerfile à la racine et `APP_ROLE`. Ne comptez pas sur les builds en sous-répertoire.",
+      "Déployer le même dépôt en deux applications le construit deux fois ; les ressources sont partagées entre toutes les applications du service.",
+      "La file est volontairement simple : remettre à `pending`, après un délai, les tâches laissées à `running` par un worker planté relève de vous.",
+    ]],
+    next: ["Étapes suivantes", [
+      "Offres et prix actuels : https://deployvera.com/docker.",
+    ]],
+  }),
+  zh: build({
+    title: "带数据库和 worker 的应用",
+    summary: "在 DeployVera 上同时运行 Web 应用、PostgreSQL 和后台 worker：可复制的分步示例。",
+    supported: ["支持什么", [
+    ], [
+      "Web 应用：对外公开的应用（访问模式“公开”）。",
+      "Worker：第二个应用，访问模式为“仅内部网络”。同一服务中的应用和数据库可通过 `http://dv-xxxx:PORT` 这样的内部地址访问它。Worker 从数据库的表中领取任务，因此不需要外部地址。",
+      "数据库：在“数据库”页面创建托管 PostgreSQL，并在面板中复制其连接地址。",
+      "环境变量按应用分别设置，所以 `DATABASE_URL` 要加到两个应用中。",
+      "日志在各应用页面的“容器日志”部分分别查看。",
+    ]],
+    repo: ["仓库：package.json", "Web 和 worker 放在同一个仓库中。本指南中的所有文件都位于仓库根目录（package.json、Dockerfile、src/）。", "仓库：src/db.js", "连接池以及基于数据表的任务队列结构。两个应用启动时都会调用它，表不存在时自动创建。", "仓库：src/web.js", "仓库：src/worker.js"],
+    database: ["1. 创建数据库", [
+      "不要把该地址提交到仓库；在后续步骤中把它作为环境变量填写。",
+    ]],
+    web: ["2. 部署 Web 应用", [
+      "在新建应用向导中选择仓库和分支，构建方式选 Dockerfile，端口填 3000，访问模式保持“公开”。",
+      "在高级设置中添加环境变量 `DATABASE_URL`（第 1 步复制的地址）。Dockerfile 默认 `APP_ROLE=web`，无需其他变量。启动部署；上线后访问 Web 地址的 `/jobs` 会返回空列表。",
+    ]],
+    worker: ["3. 把 worker 部署为第二个应用", [
+      "用同一个仓库创建第二个应用（同一服务、同一分支）：构建方式 Dockerfile，端口 3000，访问模式“仅内部网络”。环境变量：相同的 `DATABASE_URL` 和 `APP_ROLE=worker`。",
+      "如果应用已存在，可在其详情页用“关闭公开访问”切换访问模式；该操作会让运行中的应用短暂重启。",
+      "Worker 通过 `FOR UPDATE SKIP LOCKED` 从 `jobs` 表领取任务，即使同时运行多个 worker 副本，同一任务也不会被领取两次。无需单独的队列产品。",
+    ]],
+    test: ["4. 试用并查看日志", [
+      "在各应用的详情页查看日志：Web 应用显示 `web listening`，worker 显示 `job 1 started` 和 `job 1 done`。构建出错时请查看对应应用的构建日志。",
+    ]],
+    agent: ["在 Claude Code 中“上线”", [
+      "连接 DeployVera MCP 服务器后（安装说明：/docs/zh/mcp），可在仓库中发出类似下面的请求。",
+    ], PROMPT_ZH],
+    limits: ["限制", [
+      "面板不会原样运行 Docker Compose 文件；每个服务都是单独的应用。",
+      "服务器上可能关闭了构建目录和 Dockerfile 路径设置，因此示例使用根目录的单个 Dockerfile 和 `APP_ROLE`。请不要依赖子目录构建。",
+      "把同一仓库部署为两个应用会构建两次；资源由服务内所有应用共享。",
+    ]],
+    next: ["后续步骤", [
+      "套餐和当前价格：https://deployvera.com/docker。",
+    ]],
+  }),
+};
+
+// The database + worker guide lives in its own file (shared code blocks, five locales); tr/en list it after the Compose guide.
+for (const lang of ["tr", "en"] as const) {
+  const at = documentation[lang].findIndex((page) => page.slug === "compose-migration");
+  documentation[lang].splice(at + 1, 0, databaseWorkerDocs[lang]);
+}
 
 export function articleMarkdown(lang: string, page: DocPage) {
   return `# ${page.title}\n\n${page.summary}\n\nLast reviewed: ${VERIFIED_AT}\n\n` + page.sections.map(section => `## ${section.title}\n\n${section.body.join("\n\n")}${section.items ? "\n\n"+section.items.map(item=>"- "+item).join("\n") : ""}${section.code ? "\n\n```\n"+section.code+"\n```" : ""}`).join("\n\n") + "\n\nSources: https://api.deployvera.com/api/plans · https://deployvera.com/docker · https://deployvera.com/help\n";
