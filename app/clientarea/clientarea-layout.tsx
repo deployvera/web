@@ -29,6 +29,7 @@ import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
 import { DeploymentQueue } from "./deployments/deployment-queue";
 import { internalMode } from "../lib/internal-mode";
 import { isInternalBlockedPath } from "../lib/internal-access";
+import { VeyraBubble } from "./veyra/veyra-bubble";
 
 
 const NAV_SECTIONS: Array<{

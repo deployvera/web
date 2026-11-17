@@ -36,6 +36,13 @@ import {
   millisUntilRefresh,
 } from "./session";
 import { internalMode } from "../lib/internal-mode";
+import {
+  VeyraAskError,
+  errorKindFromHttp,
+  retryAfterSeconds,
+  readVeyraStream,
+  type VeyraEvent,
+} from "./assistant-stream";
 
 /**
  * API adresi.
@@ -730,6 +737,74 @@ async function requestBlob(path: string, options: { unlock?: boolean; retry?: bo
     });
   }
   return response.blob();
+}
+
+export type AskVeyraInput = {
+  message: string;
+  conversationId: string;
+  locale: "tr" | "en" | "de" | "fr" | "zh";
+};
+
+/** İstek gövdesi yalnızca sözleşme alanlarını taşır; fazla alan sunucuda reddedilir. */
+const askBody = ({ message, conversationId, locale }: AskVeyraInput) => JSON.stringify({ message, conversationId, locale });
+
+async function postAsk(input: AskVeyraInput, signal: AbortSignal): Promise<Response> {
+  try {
+    return await fetch(`${BASE_URL}/assistant/ask`, {
+      method: "POST",
+      credentials: "include",
+      signal,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+        ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      },
+      body: askBody(input),
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new VeyraAskError("network");
+  }
+}
+
+/** Hata yanıtının gövdesinden yalnızca kısa hata kodunu ve bekleme süresini okur; başka hiçbir şey saklanmaz. */
+async function askErrorBody(response: Response): Promise<{ code?: string; wait?: unknown }> {
+  try {
+    const payload = (await response.json()) as Record<string, unknown>;
+    const raw = typeof payload.error === "string" ? payload.error : typeof payload.code === "string" ? payload.code : undefined;
+    return { code: raw && raw.length <= 64 ? raw : undefined, wait: payload.retryAfterSeconds };
+  } catch {
+    return {}; // gövde yok ya da JSON değil: durum kodu yeterli
+  }
+}
+
+/**
+ * Veyra'ya soru sorar ve SSE akışını okur. Tanınan olaylar sırayla `onEvent`e gelir.
+ * Dönüş değeri akışın `done` ile kapanıp kapanmadığıdır. `signal` iptali AbortError olarak yayılır;
+ * diğer tüm başarısızlıklar `VeyraAskError` (sınıflandırılmış) olarak fırlatılır.
+ * İstek/yanıt metni hiçbir yerde saklanmaz ya da günlüğe yazılmaz.
+ */
+export async function askVeyra(
+  input: AskVeyraInput,
+  onEvent: (event: VeyraEvent) => void,
+  signal: AbortSignal,
+): Promise<{ completed: boolean }> {
+  if (!getAccessToken()) await ensureAccessToken();
+  let response = await postAsk(input, signal);
+  if (response.status === 401 && (await ensureAccessToken(true))) response = await postAsk(input, signal);
+
+  if (!response.ok) {
+    const { code, wait } = await askErrorBody(response);
+    throw new VeyraAskError(errorKindFromHttp(response.status, code), retryAfterSeconds(response.headers.get("Retry-After"), wait));
+  }
+  if (!response.body) throw new VeyraAskError("interrupted");
+  try {
+    return await readVeyraStream(response.body, onEvent);
+  } catch (error) {
+    if (signal.aborted || error instanceof VeyraAskError) throw error;
+    // Akış ortasında bağlantı koptu ya da bozuk akış geldi.
+    throw new VeyraAskError(error instanceof Error && error.name === "VeyraStreamError" ? "interrupted" : "network");
+  }
 }
 
 /**
@@ -2267,6 +2342,10 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  /** Veyra sohbet balonu bayrağı (host-api `VEYRA_ENABLED`); yalnızca `enabled === true` balonu açar. */
+  assistantStatus: () =>
+    request<{ enabled?: unknown }>("/assistant/status", { auth: true }),
 
   assistantTokens: () =>
     request<{ assistantTokens: ApiAssistantToken[] }>("/assistant-tokens", { auth: true }),
