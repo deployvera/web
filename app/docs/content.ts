@@ -80,6 +80,13 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
         {
           "id": "node-version",
           "body": [
+        },
+        {
+          "id": "faster-builds",
+          "title": "Sonraki derlemeleri hızlandırma",
+          "body": [
+            "Derleme süresini kısaltmak için Dockerfile katman sırasını, `.dockerignore` dosyasını ve paket önbelleğini düzenleyebilirsiniz. Ayrıntılar için /docs/tr/faster-builds makalesine bakın."
+          ]
         }
       ]
     },
@@ -212,6 +219,83 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Bazı hatalar sizin kodunuzdan değil platformdan gelir: iç Git proxy'sinden 504 veya Git ana bilgisayarına bağlanılamaması ve `fatal: early EOF` gibi geçici aktarım kopmaları.",
             "Ne yapılır: birkaç dakika bekleyip yeniden dağıtın; kodda veya ayarlarda değişiklik yapmayın. Tekrar ederse destek bileti açın ve build kimliğini ekleyin."
           ]
+        },
+        {
+          "id": "faster",
+          "title": "Derlemeyi hızlandırma",
+          "body": [
+            "Derlemeler yavaşsa önbelleğin nasıl çalıştığını, Dockerfile katman sırasını ve paket önbelleği bağlama noktalarını /docs/tr/faster-builds makalesinde bulabilirsiniz."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "faster-builds",
+      "title": "Daha hızlı build",
+      "summary": "Derleme önbelleğinin nasıl çalıştığını ve Dockerfile, .dockerignore ile kilit dosyasını hızlı derleme için nasıl düzenleyeceğinizi anlatır.",
+      "sections": [
+        {
+          "id": "cache",
+          "title": "DeployVera önbelleği nasıl çalışır",
+          "body": [
+            "DeployVera her uygulama için derleme önbelleğini otomatik tutar ve her derlemede kullanır. Önbellek uygulamaya özeldir; müşteriler arasında paylaşılmaz.",
+            "Önbellek önceki derlemelerden kalan katmanları ve paket indirmelerini yeniden kullanır. Bu bir garanti değildir: bağımlılık dosyası veya kaynak değiştiğinde ilgili adımlar yeniden çalışır. Derleme süresi için belirli bir değer vaat edilmez.",
+            "Derleme listesinde, uygulamanın son başarılı derlemelerinin medyanına göre en az yüzde 30 ve en az 30 saniye kısa süren başarılı derlemeler \"Önbellekten\" etiketiyle gösterilir. Etiket yalnızca süreye dayanan bir tahmindir ve en az üç önceki başarılı derleme gerektirir."
+          ]
+        },
+        {
+          "id": "dockerfile-order",
+          "title": "Dockerfile katmanlarını doğru sırala",
+          "body": [
+            "Bağımlılık dosyalarını önce kopyalayıp kurulumu çalıştırın; kaynak kodu sonra kopyalayın. Yalnızca kaynak kodu değiştiğinde bağımlılık kurulumu önbellekten yeniden kullanılır."
+          ],
+          "code": "FROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nCMD [\"npm\", \"start\"]"
+        },
+        {
+          "id": "cache-mount-npm",
+          "title": "BuildKit önbellek bağlama noktası: npm",
+          "body": [
+            "`RUN --mount=type=cache` paket yöneticisinin indirme önbelleğini imajın dışında tutar ve sonraki derlemelerde yeniden kullanır. Bu sözdizimi BuildKit gerektirir; dosyanın ilk satırındaki `# syntax=docker/dockerfile:1` satırı etkinleştirir."
+          ],
+          "code": "# syntax=docker/dockerfile:1\nFROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN --mount=type=cache,target=/root/.npm npm ci\nCOPY . .\nRUN npm run build\nCMD [\"npm\", \"start\"]"
+        },
+        {
+          "id": "cache-mount-pnpm-pip",
+          "title": "pnpm ve pip için önbellek bağlama noktaları",
+          "body": [
+            "pnpm adımından önce pnpm'in imajda kurulu olması gerekir. pip komutunda `--no-cache-dir` kullanmayın; aksi halde pip önbelleği devre dışı kalır. Hedef yol, imajın kullanıcısının ev dizinine göre değişebilir; kullandığınız temel imajda kontrol edin."
+          ],
+          "code": "# pnpm\nRUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile\n\n# pip\nRUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt"
+        },
+        {
+          "id": "dockerignore",
+          "title": ".dockerignore ile gereksiz dosyaları dışarıda bırakın",
+          "body": [
+            "Derleme bağlamındaki gereksiz dosyalar kopyalama katmanlarını boş yere değiştirir. Yerel bağımlılıkları, Git geçmişini ve derleme çıktılarını dışarıda bırakın; `.env` gibi gizli dosyaları da ekleyin."
+          ],
+          "code": "node_modules\n.git\n.next/cache\ndist"
+        },
+        {
+          "id": "lockfile",
+          "title": "Kilit dosyasını depoya ekleyin",
+          "body": [
+            "`package-lock.json` veya `pnpm-lock.yaml` dosyasını commit edip depoya ekleyin. `npm ci` kilit dosyası olmadan çalışmaz; kilit dosyası varsa her derlemede aynı paket sürümleri kurulur ve bağımlılık katmanı daha sık yeniden kullanılır."
+          ]
+        },
+        {
+          "id": "force",
+          "title": "Zorunlu yeniden derlemeden kaçının",
+          "body": [
+            "Panelden zorunlu yeniden derleme (önbelleği atlama) şu anda sunulmuyor; her derleme önbelleği kullanır. Önbelleğin bozulduğundan şüpheleniyorsanız destek talebi açın ve derleme kimliğini ekleyin."
+          ]
+        },
+        {
+          "id": "nextjs",
+          "title": "Next.js: standalone çıktı",
+          "body": [
+            "`next.config.js` içinde `output: 'standalone'` ayarı, çalışma zamanında gereken dosyaları ayrı bir klasörde toplar ve imajı küçültür. Bu ayar derleme süresini kısaltmaz. Dockerfile kullanıyorsanız çıktıdaki `.next/standalone` klasörünü imaja kopyalayın."
+          ],
+          "code": "// next.config.js\nmodule.exports = {\n  output: 'standalone',\n};"
         }
       ]
     },
@@ -773,6 +857,13 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
         {
           "id": "node-version",
           "body": [
+        },
+        {
+          "id": "faster-builds",
+          "title": "Make later builds faster",
+          "body": [
+            "To shorten build times, order the Dockerfile layers, add a `.dockerignore` and use package caches. Details are in /docs/en/faster-builds."
+          ]
         }
       ]
     },
@@ -905,6 +996,83 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Some failures come from the platform, not your code: a 504 from the internal Git proxy or being unable to reach the Git host, and transient transfer drops such as `fatal: early EOF`.",
             "What to do: wait a few minutes and redeploy; do not change code or settings. If it repeats, open a support ticket and include the build ID."
           ]
+        },
+        {
+          "id": "faster",
+          "title": "Speeding up the build",
+          "body": [
+            "If builds are slow, see /docs/en/faster-builds for how the cache works, Dockerfile layer order and cache mount points."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "faster-builds",
+      "title": "Faster builds",
+      "summary": "How the build cache works, and how to order your Dockerfile, .dockerignore and lockfile for quicker builds.",
+      "sections": [
+        {
+          "id": "cache",
+          "title": "How the DeployVera cache works",
+          "body": [
+            "DeployVera keeps a build cache for each application automatically and uses it on every build. The cache belongs to one application and is never shared between customers.",
+            "The cache reuses layers and package downloads from earlier builds. This is not a guarantee: when a dependency file or source file changes, the affected steps run again. No specific build time is promised.",
+            "In the build list, successful builds that finish at least 30% and at least 30 seconds faster than the median of the application's recent successful builds are marked \"Cached\". The label is based only on build time, and it needs at least three earlier successful builds."
+          ]
+        },
+        {
+          "id": "dockerfile-order",
+          "title": "Order Dockerfile layers correctly",
+          "body": [
+            "Copy the dependency files and run the install first, then copy the rest of the source. When only source code changes, the dependency install is reused from the cache."
+          ],
+          "code": "FROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nCMD [\"npm\", \"start\"]"
+        },
+        {
+          "id": "cache-mount-npm",
+          "title": "BuildKit cache mount: npm",
+          "body": [
+            "`RUN --mount=type=cache` keeps the package manager's download cache outside the image and reuses it in later builds. This syntax needs BuildKit; the `# syntax=docker/dockerfile:1` line on the first line of the file enables it."
+          ],
+          "code": "# syntax=docker/dockerfile:1\nFROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN --mount=type=cache,target=/root/.npm npm ci\nCOPY . .\nRUN npm run build\nCMD [\"npm\", \"start\"]"
+        },
+        {
+          "id": "cache-mount-pnpm-pip",
+          "title": "Cache mounts for pnpm and pip",
+          "body": [
+            "pnpm must be installed in the image before the pnpm step. Do not add `--no-cache-dir` to the pip command, because that disables the pip cache. The target path depends on the home directory of the image user; check it in your base image."
+          ],
+          "code": "# pnpm\nRUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile\n\n# pip\nRUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt"
+        },
+        {
+          "id": "dockerignore",
+          "title": "Exclude unneeded files with .dockerignore",
+          "body": [
+            "Unneeded files in the build context invalidate copy layers for no reason. Exclude local dependencies, Git history and build output, and add secret files such as `.env`."
+          ],
+          "code": "node_modules\n.git\n.next/cache\ndist"
+        },
+        {
+          "id": "lockfile",
+          "title": "Commit the lockfile",
+          "body": [
+            "Commit `package-lock.json` or `pnpm-lock.yaml` to the repository. `npm ci` does not work without a lockfile; when one exists, the same package versions are installed on every build and the dependency layer is reused more often."
+          ]
+        },
+        {
+          "id": "force",
+          "title": "Avoid forced rebuilds",
+          "body": [
+            "The panel does not currently offer a forced rebuild (skipping the cache); every build uses the cache. If you suspect the cache is causing a problem, open a support ticket and include the build ID."
+          ]
+        },
+        {
+          "id": "nextjs",
+          "title": "Next.js: standalone output",
+          "body": [
+            "Setting `output: 'standalone'` in `next.config.js` collects the files needed at runtime into a separate folder and makes the image smaller. It does not shorten the build itself. With a Dockerfile, copy the `.next/standalone` folder into the image."
+          ],
+          "code": "// next.config.js\nmodule.exports = {\n  output: 'standalone',\n};"
         }
       ]
     },

@@ -17,6 +17,7 @@ import { GitSourceNotice } from "./git-source-notice";
 import { sourceErrorNotice } from "./commit-source-notice";
 import { buildProgress } from "./build-phases";
 import { BuildProgressSteps } from "./build-progress";
+import { cachedSavingsSeconds } from "./build-cache";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
 const RUNNING = new Set(["in_progress", "queued", "running"]);
@@ -61,10 +62,12 @@ function BuildRow({
   onRequestSensitiveAccess,
   openAfterAuthorization = false,
   onSensitiveAccessOpened,
+  cachedSavedSeconds = null,
 }: {
   deploymentId: string;
   build: ApiBuild;
   refreshVersion: number;
+  cachedSavedSeconds?: number | null;
   canRollback: boolean;
   rollbackDisabled: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
@@ -76,6 +79,7 @@ function BuildRow({
   openAfterAuthorization?: boolean;
   onSensitiveAccessOpened?: () => void;
 }) {
+  const { t, lang, pick } = usePreferences();
   const [open, setOpen] = useState(() => RUNNING.has(build.status) && Boolean(sensitiveAccessToken));
   const [log, setLog] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<ApiBuild["failureDiagnosis"]>(null);
@@ -174,6 +178,17 @@ function BuildRow({
               formatDuration(build.durationSeconds, lang)
             ) : (
               "—"
+            )}
+            {cachedSavedSeconds !== null && (
+              <span className="block text-right text-[10px] font-normal text-panel-muted">
+                {pick({
+                  tr: `Önbellekten · ${cachedSavedSeconds} sn kazanıldı`,
+                  en: `Cached · ${cachedSavedSeconds} s saved`,
+                  de: `Aus Cache · ${cachedSavedSeconds} Sek. gespart`,
+                  fr: `Depuis le cache · ${cachedSavedSeconds} s gagnées`,
+                  zh: `来自缓存 · 节省 ${cachedSavedSeconds} 秒`,
+                })}
+              </span>
             )}
           </span>
         </button>
@@ -429,6 +444,7 @@ export function BuildsSection({
                   onRequestSensitiveAccess={onRequestSensitiveAccess}
                   openAfterAuthorization={pendingLogBuildId === build.id && Boolean(sensitiveAccessToken)}
                   onSensitiveAccessOpened={onSensitiveAccessOpened}
+                  cachedSavedSeconds={cachedSavingsSeconds(build, state.data ?? [])}
                 />
               );
           <p className="text-xs text-panel-muted">
