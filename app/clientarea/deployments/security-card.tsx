@@ -4,6 +4,7 @@ import { useApi } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { DateText } from "../../components/datetime";
 import { Card } from "../ui";
+import { fixableFindings, nvdUrl, severityTone, shortCommit, showPlatformLayerNote, type SeverityTone } from "./security-card-format";
 
 const TONE_CLASS: Record<SeverityTone, string> = {
   danger: "border-danger/30 bg-danger/10 text-danger",
@@ -65,6 +66,9 @@ export function SecurityCard({ deploymentId, refreshKey }: { deploymentId: strin
           ) : (
             <p className="text-xs text-panel-muted">{t("dp.sec.clean")}</p>
           )}
+          {showPlatformLayerNote(latest) ? (
+            <p className="text-xs text-panel-muted" data-testid="deployment-security-platform-layer">{t("dp.sec.platform")}</p>
+          ) : null}
         </div>
       )}
     </Card>

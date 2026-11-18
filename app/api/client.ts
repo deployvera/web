@@ -3199,6 +3199,8 @@ export type ApiDeploymentSecurity = {
   latest: {
     image_tag?: string; commit?: string | null; scanned_at: string; scanner?: string; scanner_version?: string;
     counts: ApiSecurityCounts; fixable_count?: number; top_findings?: ApiSecurityFinding[];
+    /** Nixpacks derleme tabanı: bulgu/sayı yok, yalnız "platform düzenli güncellenir" notu için. */
+    platform_layer?: { managed: boolean; note?: string } | null;
   } | null;
   history?: Array<{ commit?: string | null; scanned_at: string; counts: ApiSecurityCounts }>;
 };

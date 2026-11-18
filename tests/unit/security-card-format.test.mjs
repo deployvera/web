@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { fixableFindings, nvdUrl, severityTone, shortCommit, showPlatformLayerNote } from "../../app/clientarea/deployments/security-card-format.ts";
 
 test("severity tones", () => {
   assert.equal(severityTone("critical"), "danger");
@@ -22,4 +23,12 @@ test("shortCommit and nvdUrl", () => {
   assert.equal(shortCommit(null), "-");
   assert.equal(nvdUrl("CVE-2025-29927"), "https://nvd.nist.gov/vuln/detail/CVE-2025-29927");
   assert.equal(nvdUrl("javascript:alert(1)"), null);
+});
+
+test("platform layer note only for managed Nixpacks base, never lists findings", () => {
+  assert.equal(showPlatformLayerNote({ platform_layer: { managed: true, note: "x" } }), true);
+  assert.equal(showPlatformLayerNote({ platform_layer: null }), false);
+  assert.equal(showPlatformLayerNote({}), false);
+  assert.equal(showPlatformLayerNote(null), false);
+  assert.equal(showPlatformLayerNote({ platform_layer: { managed: false } }), false);
 });

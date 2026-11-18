@@ -33,3 +33,8 @@ const CVE_PATTERN = /^CVE-\d{4}-\d{4,}$/i;
 export function nvdUrl(cve: string): string | null {
   return CVE_PATTERN.test(cve) ? `https://nvd.nist.gov/vuln/detail/${cve.toUpperCase()}` : null;
 }
+
+/** Platform katmanı satırı yalnız API `platform_layer.managed` dediğinde gösterilir (Nixpacks); CVE/sayı içermez. */
+export function showPlatformLayerNote(latest: { platform_layer?: { managed?: boolean } | null } | null | undefined): boolean {
+  return latest?.platform_layer?.managed === true;
+}
