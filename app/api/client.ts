@@ -1438,6 +1438,7 @@ export const PRODUCT_JOURNEY_STEPS = [
 
 export type ProductJourneyStep = (typeof PRODUCT_JOURNEY_STEPS)[number];
 export type ProductJourneyState = "entered" | "attempted" | "completed" | "failed" | "left";
+export type RegistrationFeedbackReason = "price" | "unclear" | "trust" | "missing_feature" | "technical" | "not_ready" | "other";
 export type ProductJourneyEvent = {
   consent: true;
   id: string;
@@ -1449,6 +1450,24 @@ export type ProductJourneyEvent = {
 export type ProductJourneyReport = {
   days: number;
   generatedAt: string;
+  attribution: {
+    registrations: number;
+    verified: number;
+    channels: Array<{
+      source: string;
+      medium: string;
+      campaign: string;
+      registrations: number;
+      verified: number;
+      connected_github: number;
+      created_project: number;
+      first_live_deploy: number;
+    }>;
+  };
+  exitFeedback: {
+    total: number;
+    reasons: Array<{ reason: RegistrationFeedbackReason; count: number }>;
+  };
   steps: Array<{
     index: number;
     step: ProductJourneyStep;
@@ -1874,6 +1893,7 @@ export const api = {
 
   measurementConsent:()=>request<{choice:"accepted"|"necessary"|"rejected"|null;policyVersion:string|null}>("/measurement/consent",{auth:true}),
   saveMeasurementConsent:(choice:"accepted"|"necessary"|"rejected")=>request("/measurement/consent",{method:"PUT",auth:true,body:{choice}}),
+  sendRegistrationFeedback:(id:string,reason:RegistrationFeedbackReason)=>request("/measurement/registration-feedback",{method:"POST",body:{id,reason},invalidateReadCache:false}),
   recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
     request<Record<string, never>>(
       authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",

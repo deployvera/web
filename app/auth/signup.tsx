@@ -9,6 +9,7 @@ import { Field, PasswordField, SubmitButton } from "./form-fields";
 import PasswordStrength from "./password-strength";
 import { formatPrice } from "../data/plans";
 import { availableTrialPlan, isFreePlan, directPurchaseOffer, offerCopy, planPrice } from "../data/offer-copy";
+import { api, type RegistrationFeedbackReason } from "../api/client";
 import { useApi } from "../api/use-api";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
@@ -68,6 +69,11 @@ export default function Signup() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [privacyAcknowledged,setPrivacyAcknowledged] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [sourceAnswer, setSourceAnswer] = useState("");
+  const [frictionReason, setFrictionReason] = useState<RegistrationFeedbackReason | "">("");
+  const [feedbackPending, setFeedbackPending] = useState(false);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [feedbackFailed, setFeedbackFailed] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
@@ -79,9 +85,23 @@ export default function Signup() {
 
   const intendedNext = authDestination(searchParams, planId);
 
+  const sendFrictionFeedback = async () => {
+    if (!frictionReason || feedbackPending || feedbackSent) return;
+    setFeedbackPending(true);
+    setFeedbackFailed(false);
+    try {
+      await api.sendRegistrationFeedback(crypto.randomUUID(), frictionReason);
+      setFeedbackSent(true);
+    } catch {
+      setFeedbackFailed(true);
+    } finally {
+      setFeedbackPending(false);
+    }
+  };
 
-    }
-    }
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
     setErrors(nextErrors);
     setFormError(null);
 
@@ -90,6 +110,7 @@ export default function Signup() {
 
     try {
       const { name, surname } = splitName(fullName);
+      const attribution = readAttribution();
       const response = await api.register({
         email,
         password,
@@ -99,6 +120,7 @@ export default function Signup() {
         marketingConsent,
         legalAcceptance: internalMode ? undefined : legalAcceptance(acceptedTerms,privacyAcknowledged),
         lang,
+        ...attribution,
       });
       trackJourney("registration_submit", "completed");
 
@@ -166,12 +188,25 @@ export default function Signup() {
 
 
 
+
         {formError && (
           <p role="alert" className="text-xs text-danger">
             {t(formError.key, formError.vars)}
           </p>
         )}
 
+        {!internalMode && <details className="rounded-xl border border-line px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-fg">{t("auth.frictionPrompt")}</summary>
+          <p className="mt-2 text-xs leading-relaxed text-fg-subtle">{t("auth.frictionPrivacy")}</p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <select value={frictionReason} onChange={(event) => setFrictionReason(event.target.value as RegistrationFeedbackReason | "")} className="min-h-11 flex-1 rounded-xl border border-line bg-elev px-3 text-sm text-fg outline-none focus:border-brand">
+              <option value="">{t("auth.frictionChoose")}</option>
+              {(["price", "unclear", "trust", "missing_feature", "technical", "not_ready", "other"] as const).map((value) => <option key={value} value={value}>{t(`auth.friction.${value}`)}</option>)}
+            </select>
+            <button type="button" disabled={!frictionReason || feedbackPending || feedbackSent} onClick={() => void sendFrictionFeedback()} className="min-h-11 rounded-xl border border-line px-4 text-sm font-medium text-fg transition hover:border-brand/50 disabled:opacity-50">{feedbackSent ? t("auth.frictionSent") : feedbackPending ? t("auth.frictionSending") : t("auth.frictionSend")}</button>
+          </div>
+          {feedbackFailed && <p role="alert" className="mt-2 text-xs text-red-400">{t("auth.frictionError")}</p>}
+        </details>}
       </form>
     </AuthShell>
   );
