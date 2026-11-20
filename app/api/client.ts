@@ -860,6 +860,7 @@ export type RegisterInput = {
   content?: string;
   term?: string;
   landingPath?: string;
+  referrerHost?: string;
 };
 
 /** Kod gönderimiyle ilgili, register ve resend yanıtlarında ortak alanlar. */
@@ -1724,8 +1725,112 @@ export type AdminUserDetail = {
   updated_at: string;
 };
 
+export type AdminCustomerAudienceDetail = {
+  signup_ip: string | null;
+  last_seen_ip: string | null;
+  last_seen_at: string | null;
+  country_code: string | null;
+  country_name: string | null;
+  region: string | null;
+  city: string | null;
+  isp: string | null;
+  signup_user_agent: string | null;
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  landing_path: string | null;
+  referrer_host: string | null;
+  login_geo?: Record<string, {
+    country_code: string | null;
+    country_name: string | null;
+    city: string | null;
+    isp: string | null;
+  }>;
+};
+
+export type AdminAudienceReport = {
+  days: number;
+  summary: {
+    totalUsers: number;
+    verifiedUsers: number;
+    recentUsers: number;
+    activeServices: number;
+    uniqueCountries: number;
+    uniqueCities: number;
+    uniqueIpsWindow: number;
+    requestsWindow: number;
+  };
+  byCountry: Array<{
+    country_code: string;
+    country_name: string;
+    users: number;
+    verified: number;
+    recent_users: number;
+    active_services: number;
+    requests: number;
+  }>;
+  byCity: Array<{
+    country_code: string;
+    country_name: string;
+    region: string | null;
+    city: string;
+    users: number;
+    active_services: number;
+    requests: number;
+  }>;
+  bySource: Array<{
+    source: string;
+    medium: string;
+    campaign: string;
+    referrer_host: string;
+    users: number;
+    verified: number;
+    recent_users: number;
+    active_services: number;
+  }>;
+  recentRegistrations: Array<{
+    id: string;
+    email: string;
+    name: string | null;
+    surname: string | null;
+    status: string;
+    email_verified: boolean;
+    created_at: string;
+    service_count: number;
+    active_services: number;
+    ip: string | null;
+    country_code: string;
+    country_name: string;
+    region: string | null;
+    city: string;
+    isp: string | null;
+    source: string;
+    medium: string;
+    campaign: string;
+    landing_path: string | null;
+    referrer_host: string | null;
+  }>;
+  recentRequests: Array<{
+    id: number;
+    created_at: string;
+    method: string;
+    path: string;
+    status_code: number | null;
+    ip: string;
+    country_code: string;
+    country_name: string;
+    city: string;
+    isp: string | null;
+    referrer_host: string | null;
+    user_agent: string | null;
+    user_email: string | null;
+    user_id: string | null;
+  }>;
+};
+
 export type AdminCustomerWorkspace = {
   user: AdminUserDetail;
+  audience?: AdminCustomerAudienceDetail | null;
   services: AdminService[];
   deployments: AdminDeployment[];
   invoices: AdminInvoice[];
@@ -1761,6 +1866,15 @@ export type AdminUser = {
   created_at: string;
   service_count: string;
   github_login: string | null;
+  signup_ip?: string | null;
+  country_code?: string | null;
+  country_name?: string | null;
+  city?: string | null;
+  isp?: string | null;
+  source?: string | null;
+  medium?: string | null;
+  referrer_host?: string | null;
+  last_seen_ip?: string | null;
 };
 
 export type ActivityEntry = {
@@ -2841,6 +2955,11 @@ export const api = {
     }),
 
   adminProductJourney: (days: 7 | 14 | 30 | 90) =>
+      auth: true,
+      unlock: true,
+    }),
+
+  adminAudience: (days: 7 | 14 | 30 | 90) =>
       auth: true,
       unlock: true,
     }),

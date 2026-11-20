@@ -106,6 +106,7 @@ export default function MarketingMeasurement() {
 
   useEffect(() => {
     }
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if(!allowed){active.current=null;return;}
