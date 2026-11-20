@@ -1919,6 +1919,50 @@ export type AdminAudienceReport = {
     user_id: string | null;
   }>;
   projectTraffic?: AdminProjectTrafficItem[];
+  visitorDemand?: {
+    summary: {
+      totalVisitorIps: number;
+      unregisteredVisitorIps: number;
+      registeredVisitorIps: number;
+      unregisteredRequests: number;
+      conversionRatePct: number;
+    };
+    byCountryDemand: Array<{
+      country_code: string;
+      country_name: string;
+      total_visitor_ips: number;
+      unregistered_ips: number;
+      registered_ips: number;
+      registered_users: number;
+      unregistered_requests: number;
+      conversion_pct: number;
+    }>;
+    topPages: Array<{
+      path: string;
+      visitor_ips: number;
+      unregistered_ips: number;
+      total_views: number;
+    }>;
+    unregisteredVisitors: Array<{
+      ip: string;
+      country_code: string;
+      country_name: string;
+      city: string;
+      isp: string | null;
+      preferred_language: string | null;
+      source: string;
+      medium: string;
+      campaign: string | null;
+      referrer_host: string | null;
+      landing_path: string;
+      visited_paths: string[];
+      page_views: number;
+      api_requests: number;
+      first_seen_at: string;
+      last_seen_at: string;
+      last_user_agent: string | null;
+    }>;
+  };
 };
 
 export type AdminCustomerWorkspace = {
@@ -2149,6 +2193,7 @@ export const api = {
   measurementConsent:()=>request<{choice:"accepted"|"necessary"|"rejected"|null;policyVersion:string|null}>("/measurement/consent",{auth:true}),
   saveMeasurementConsent:(choice:"accepted"|"necessary"|"rejected")=>request("/measurement/consent",{method:"PUT",auth:true,body:{choice}}),
   sendRegistrationFeedback:(id:string,reason:RegistrationFeedbackReason)=>request("/measurement/registration-feedback",{method:"POST",body:{id,reason},invalidateReadCache:false}),
+  recordPageVisit:(payload:{path:string;referrerHost?:string|null;source?:string|null;medium?:string|null;campaign?:string|null;lang?:string|null})=>request("/measurement/visit",{method:"POST",body:payload,invalidateReadCache:false}),
   recordJourneyEvent: (event: ProductJourneyEvent, authenticated: boolean) =>
     request<Record<string, never>>(
       authenticated ? "/measurement/journey/authenticated" : "/measurement/journey",

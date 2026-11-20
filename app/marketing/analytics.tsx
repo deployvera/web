@@ -105,6 +105,16 @@ export default function MarketingMeasurement() {
   const active = useRef<{ step: ProductJourneyStep; enteredAt: number } | null>(null);
 
   useEffect(() => {
+
+    if (!location.pathname.startsWith("/tiramisu")) {
+      void api.recordPageVisit({
+        path: location.pathname,
+        referrerHost: next.referrerHost || null,
+        source: next.source || null,
+        medium: next.medium || null,
+        campaign: next.campaign || null,
+        lang: typeof navigator !== "undefined" ? (navigator.language || "").split("-")[0] : null,
+      }).catch(() => {});
     }
   }, [location.pathname, location.search]);
 
