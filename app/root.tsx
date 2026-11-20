@@ -140,10 +140,12 @@ export function headers(_: Route.HeadersArgs) {
     // Asıl belge yanıtında istek-başına nonce uygulanır (entry.server).
     // Buradaki güvenli varsayılan özellikle HEAD/hata yanıtlarında inline
     // script çalıştırılmasını engeller.
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
     "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
     `connect-src ${connectSources.join(" ")}`,
+    "form-action 'self' https://*.iyzipay.com https://*.paddle.com",
     // Internal kurulumu yerel HTTP adresinde çalışır; bu direktif JS ve API
     // isteklerini erişilemeyen HTTPS adresine yükseltip uygulamayı kilitler.
     ...(process.env.NODE_ENV === "production" && !internalPanel ? ["upgrade-insecure-requests"] : []),
