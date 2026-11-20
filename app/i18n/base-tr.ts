@@ -73,6 +73,7 @@ export const tr = {
   "plans.popular": "Önerilen",
   "plans.perMonth": "/ ay",
   "plans.billedYearly": "Yıllık {amount} olarak tahsil edilir",
+  "plans.noCommitment": "KDV ve vergiler dahildir; kesin dağılım ödeme öncesinde gösterilir",
   "plans.select": "Paketi seç",
   "plans.footnote": "Tüm aktif paketlerde Git dağıtımı, ortam değişkenleri ve build/uygulama logları bulunur.",
   "plans.founderOfferApplied": "Bu siparişe %{percent} kurucu indirimi uygulandı.",

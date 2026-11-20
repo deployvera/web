@@ -28,7 +28,9 @@ export default function PricingPage() {
   const [loadingPrices, setLoadingPrices] = useState(true);
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
+  const [adminTestFree, setAdminTestFree] = useState(false);
   const [error, setError] = useState<ApiMessage | string | null>(null);
+  const isAdmin = session?.role === "admin";
 
   useEffect(() => {
     let active = true;
@@ -86,6 +88,7 @@ export default function PricingPage() {
         planId,
         billingCycle: cycle === "year" ? "YEARLY" : "MONTHLY",
         agreementsAccepted: true,
+        ...(isAdmin && adminTestFree ? { adminTestFree: true } : {}),
       });
       const paddle = await getPaddleClient(checkout.environment, checkout.clientToken);
       openPaddleOverlayCheckout(paddle, {
@@ -172,11 +175,31 @@ export default function PricingPage() {
       )}
 
       {session && (
+        <div className="mx-auto mt-8 max-w-xl space-y-3 rounded-2xl border border-panel-border bg-panel-card p-4">
           <LegalConsent
             context="SERVICE_PAID"
             accepted={agreementsAccepted}
             onAcceptedChange={setAgreementsAccepted}
           />
+          {isAdmin && (
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-accent/35 bg-accent/8 px-3 py-2 text-xs text-accent">
+              <input
+                type="checkbox"
+                checked={adminTestFree}
+                onChange={(event) => setAdminTestFree(event.target.checked)}
+                className="h-4 w-4 accent-brand"
+              />
+              <span>
+                {pick({
+                  tr: "Yönetici %100 test indirimi uygula (₺0 / $0 · gelire sayılmaz)",
+                  en: "Apply admin 100% test discount (free · excluded from revenue)",
+                  de: "Admin-100%-Testrabatt anwenden (kostenlos · kein Umsatz)",
+                  fr: "Appliquer la remise test admin 100 % (gratuit · hors revenus)",
+                  zh: "使用管理员 100% 测试折扣（免费 · 不计入营收）",
+                })}
+              </span>
+            </label>
+          )}
         </div>
       )}
 
@@ -218,6 +241,20 @@ export default function PricingPage() {
                 </p>
                 <p className="mt-1 text-xs text-panel-muted">
                   {cycle === "year" && tier.priceId.year
+                    ? pick({
+                        tr: "Yıllık faturalandırma · KDV ve vergiler dahildir",
+                        en: "Billed yearly · Tax included",
+                        de: "Jährliche Abrechnung · Inkl. Steuern",
+                        fr: "Facturation annuelle · TTC",
+                        zh: "按年计费 · 已含税",
+                      })
+                    : pick({
+                        tr: "Aylık faturalandırma · KDV ve vergiler dahildir",
+                        en: "Billed monthly · Tax included",
+                        de: "Monatliche Abrechnung · Inkl. Steuern",
+                        fr: "Facturation mensuelle · TTC",
+                        zh: "按月计费 · 已含税",
+                      })}
                 </p>
               </div>
 
@@ -247,6 +284,22 @@ export default function PricingPage() {
         })}
       </div>
 
+      <div className="mt-10 space-y-2 text-center text-xs text-panel-muted">
+        <p>
+          {pick({
+            tr: "Gösterilen tüm fiyatlara KDV ve uygulanabilir yerel vergiler dahildir; ödeme adımında ek vergi eklenmez, vergi faturada içinden ayrıştırılır.",
+            en: "All displayed prices include applicable VAT and local taxes; tax is deducted cleanly from the listed total rather than added at checkout.",
+            de: "Alle angezeigten Preise enthalten die jeweils geltende Umsatzsteuer; an der Kasse fällt kein zusätzlicher Steueraufschlag an.",
+            fr: "Tous les prix affichés s'entendent TTC ; la TVA est extraite du montant affiché et n'est pas ajoutée en supplément.",
+            zh: "页面展示的所有价格均已包含增值税及适用本地税费，结算时不再额外加税。",
+          })}
+        </p>
+        <p>
+          <Link to="/clientarea/order" className="underline hover:text-fg">
+            {pick({ tr: "Ücretsiz plan ile devam et", en: "Continue with the free plan", de: "Mit dem kostenlosen Tarif fortfahren", fr: "Continuer avec l'offre gratuite", zh: "使用免费方案继续" })}
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

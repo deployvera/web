@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, CreditCard, Lock, ShieldCheck, TriangleAlert }
 import type { Route } from "./+types/invoice-pay";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiInvoiceDetail, type PaddleClientConfig } from "../../api/client";
+import { useSessionHint } from "../../api/auth";
 import { getPaddleClient, openPaddleOverlayCheckout } from "../../lib/paddle.client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
@@ -50,6 +51,8 @@ type PayFormProps = {
   returnStatus: string | null;
 };
 
+  const session = useSessionHint();
+  const isAdmin = session?.role === "admin";
   const total = money(invoice.total);
   // Ücretsiz fatura (yönetici hesabı) kart bilgisi istemez: tahsil edilecek
   // bir tutar yok, sorulması anlamsız olurdu.
@@ -80,6 +83,7 @@ type PayFormProps = {
     return () => { active = false; };
   }, [free, paid]);
 
+  const payWithPaddle = async (adminTestFree = false) => {
     setPaddlePending(true);
     setError(null);
     trackJourney("payment", "attempted");
@@ -87,10 +91,12 @@ type PayFormProps = {
       const { checkout } = await api.paddleCheckout({
         invoiceId: invoice.id,
         agreementsAccepted,
+        ...(adminTestFree ? { adminTestFree: true } : {}),
       });
       const paddle = await getPaddleClient(checkout.environment, checkout.clientToken);
       openPaddleOverlayCheckout(paddle, {
         priceId: checkout.priceId,
+        discountId: checkout.discountId,
         customerId: checkout.customerId,
         customerEmail: checkout.customerEmail,
         customData: checkout.customData,
@@ -263,6 +269,32 @@ type PayFormProps = {
             )}
 
             {!free && paddleConfig?.enabled && (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled={paddlePending || pending || reviewing || !agreementsAccepted}
+                  onClick={() => void payWithPaddle(false)}
+                  className="nv-btn nv-btn-primary inline-flex w-full items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  <CreditCard size={16} />
+                  {paddlePending
+                    ? t("auth.pending")
+                    : `${t("iv.payNow", { amount: formatPrice(total, lang, invoice.currency) })} (Paddle)`}
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    disabled={paddlePending || pending || reviewing || !agreementsAccepted}
+                    onClick={() => void payWithPaddle(true)}
+                    className="nv-btn nv-btn-ghost inline-flex w-full items-center justify-center gap-2 border border-accent/40 text-accent disabled:opacity-60"
+                  >
+                    <ShieldCheck size={15} />
+                    {lang === "tr"
+                      ? "Yönetici %100 test indirimiyle dene (₺0 / $0 · gelire sayılmaz)"
+                      : "Admin 100% test discount checkout (free · excluded from revenue)"}
+                  </button>
+                )}
+              </div>
             )}
 
             {(free || cardPaymentsEnabled) && (

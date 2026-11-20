@@ -292,6 +292,7 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.planNotDeployable" };
     case "PLAN_CURRENCY_UNAVAILABLE":
       return { key: "err.planCurrencyUnavailable" };
+    case "DEPLOY_ENGINE_UNAVAILABLE":
     case "COOLIFY_UNAVAILABLE":
       return { key: "err.coolifyDown" };
     case "RESOURCE_DELETE_FAILED":

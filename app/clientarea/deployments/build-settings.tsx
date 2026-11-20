@@ -32,6 +32,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
     phpVersion: ["auto", "8.2", "8.3", "8.4"].includes(state.data.phpVersion) ? state.data.phpVersion : "keep",
     pythonVersion: ["auto", "3.10", "3.11", "3.12", "3.13"].includes(state.data.pythonVersion) ? state.data.pythonVersion : "keep",
   }); }, [state.data]);
+  usePolling(() => void state.refresh(), 15000, (state.error?.code === "DEPLOY_ENGINE_UNAVAILABLE" || state.error?.code === "COOLIFY_UNAVAILABLE") && !settings);
   const staticSupported = settings ? (STATIC_BUILD_PACKS as readonly string[]).includes(settings.buildPack) : false;
   const blocked = disabled || busy || ["BUILDING", "STARTING"].includes(deployment.status);
   const save = async (redeploy: boolean) => {

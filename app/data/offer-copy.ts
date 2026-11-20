@@ -16,52 +16,86 @@ export function directPurchaseOffer(offer?: FounderOffer) {
 
 export function planPrice(plan: ApiPlan, period: "monthly" | "yearly", discountPercent = 0) {
   const months = period === "yearly" ? 12 : 1;
+  const rawPeriodTotal =
+    period === "yearly" && plan.yearly_total != null && Number.isFinite(Number(plan.yearly_total))
+      ? Number(plan.yearly_total)
+      : Number(period === "yearly" ? plan.yearly_price : plan.monthly_price) * months;
   // The API rounds the period total, not each month's equivalent.
+  const total = Math.round(rawPeriodTotal * (1 - discountPercent / 100) * 100) / 100;
   return { monthly: total / months, total };
 }
 
 const copy = {
   tr: {
     regularPrice: "Liste fiyatı",
+    taxIncluded: "KDV dahil",
     monthlyEquivalent: "aylık karşılığı",
+    directOffer: (percent: number, amount: string) => `Doğrudan ücretli siparişte, uygunsan %${percent} indirimle ${amount}/ay (KDV dahil).`,
+    directOfferAnnual: (percent: number, amount: string) => `Doğrudan ücretli siparişte, uygunsan %${percent} indirimle yıllık ${amount} (KDV dahil).`,
     trialScope: (count: number) => `${count} uygulama dağıtımı. Ayrı yayınlanan frontend ve API, ayrı uygulama kotası kullanır.`,
+    trialRenewal: (amount: string) => `Deneme sonrası devam: ${amount}/ay (KDV dahil), standart aylık fiyat. Yıllık seçim ve kurucu indirimi bu denemeye uygulanmaz.`,
     trialPayment: "Kart gerekmez. Deneme sonrası devam faturası ödenmezse hizmet askıya alınır.",
     scopeLink: "Uygulama ve veritabanı kapsamını incele",
+    afterTrial: (amount: string) => `Deneme sonrası standart ücret: ${amount}/ay (KDV dahil).`,
     invoiceBeforePayment: "Sipariş oluşturmak ödeme almaz. Kesin toplamı ve uygulanmış indirimi sonraki adımda faturanda inceleyebilirsin.",
   },
   en: {
     regularPrice: "List price",
+    taxIncluded: "Tax included",
     monthlyBilling: "Billed monthly.",
     monthlyEquivalent: "monthly equivalent",
+    directOffer: (percent: number, amount: string) => `If eligible, direct paid orders receive ${percent}% off: ${amount}/month (tax included).`,
+    directOfferAnnual: (percent: number, amount: string) => `If eligible, direct paid orders receive ${percent}% off: ${amount}/year (tax included).`,
     trialScope: (count: number) => `${count} application ${count === 1 ? "deployment" : "deployments"}. A separately deployed frontend and API each use an application slot.`,
+    trialRenewal: (amount: string) => `After the trial: ${amount}/month (tax included) at the standard monthly price. Annual billing and the founder discount do not apply to this trial.`,
     trialPayment: "No card required. If the continuation invoice is unpaid after the trial, the service is suspended.",
     scopeLink: "Review application and database scope",
+    afterTrial: (amount: string) => `Standard price after the trial: ${amount}/month (tax included).`,
     invoiceBeforePayment: "Creating an order does not charge you. Review the final total and applied discount on your invoice in the next step.",
   },
   de: {
     regularPrice: "Listenpreis",
+    taxIncluded: "Inkl. Steuern",
+    taxNote: "Die Tarifpreise verstehen sich inklusive Steuern. Die Steueraufschlüsselung und eventuelle Rabatte werden vor der Zahlung angezeigt.",
     monthlyBilling: "Monatliche Abrechnung.",
+    annualBilling: (amount: string) => `Jahresgesamtbetrag: ${amount} (inkl. Steuern), zahlbar in einer Zahlung.`,
     monthlyEquivalent: "monatlicher Gegenwert",
+    directOffer: (percent: number, amount: string) => `Berechtigte Direktbestellungen erhalten ${percent}% Rabatt: ${amount}/Monat (inkl. Steuern).`,
+    directOfferAnnual: (percent: number, amount: string) => `Berechtigte Direktbestellungen erhalten ${percent}% Rabatt: ${amount}/Jahr (inkl. Steuern).`,
     trialScope: (count: number) => `${count} Anwendungsbereitstellungen. Ein separat bereitgestelltes Frontend und eine API belegen jeweils einen Anwendungsplatz.`,
+    trialRenewal: (amount: string) => `Nach der Testphase: ${amount}/Monat (inkl. Steuern) zum Standardmonatspreis. Jahresabrechnung und Gründerrabatt gelten nicht für diese Testphase.`,
     trialPayment: "Keine Karte erforderlich. Wird die Rechnung für die Fortsetzung nach der Testphase nicht bezahlt, wird der Dienst gesperrt.",
     scopeLink: "Anwendungs- und Datenbankumfang ansehen",
+    afterTrial: (amount: string) => `Standardpreis nach der Testphase: ${amount}/Monat (inkl. Steuern).`,
     invoiceBeforePayment: "Durch das Erstellen einer Bestellung wird keine Zahlung ausgelöst. Prüfen Sie im nächsten Schritt den Endbetrag und den angewendeten Rabatt auf Ihrer Rechnung.",
   },
   fr: {
     regularPrice: "Prix catalogue",
+    taxIncluded: "TTC (taxes comprises)",
+    taxNote: "Les prix des offres incluent les taxes applicables. Le détail des taxes et des remises figure sur le récapitulatif et la facture.",
     monthlyBilling: "Facturation mensuelle.",
+    annualBilling: (amount: string) => `Total annuel : ${amount} TTC, facturé en un seul paiement.`,
     monthlyEquivalent: "équivalent mensuel",
+    directOffer: (percent: number, amount: string) => `Les commandes directes éligibles bénéficient de ${percent} % de remise : ${amount}/mois TTC.`,
+    directOfferAnnual: (percent: number, amount: string) => `Les commandes directes éligibles bénéficient de ${percent} % de remise : ${amount}/an TTC.`,
     trialScope: (count: number) => `${count} déploiements d’applications. Un frontend et une API déployés séparément occupent chacun un emplacement d’application.`,
+    trialRenewal: (amount: string) => `Après l’essai : ${amount}/mois TTC au tarif mensuel standard. La facturation annuelle et la remise de lancement ne s’appliquent pas à cet essai.`,
     trialPayment: "Aucune carte requise. Si la facture de continuation reste impayée après l’essai, le service est suspendu.",
     scopeLink: "Consulter les limites des applications et des bases de données",
+    afterTrial: (amount: string) => `Prix standard après l’essai : ${amount}/mois TTC.`,
     invoiceBeforePayment: "Créer une commande ne déclenche aucun paiement. Consultez le montant final et la remise appliquée sur votre facture à l’étape suivante.",
   },
   zh: {
     regularPrice: "目录价格",
+    taxIncluded: "已含税",
     monthlyEquivalent: "月均价格",
+    directOffer: (percent: number, amount: string) => `符合条件的直接付费订单可优惠 ${percent}%，价格为每月 ${amount}（含税）。`,
+    directOfferAnnual: (percent: number, amount: string) => `符合条件的直接付费订单可优惠 ${percent}%，全年 ${amount}（含税）。`,
     trialScope: (count: number) => `可部署 ${count} 个应用。独立部署的前端和 API 分别占用一个应用名额。`,
+    trialRenewal: (amount: string) => `试用后按标准月费续用：每月 ${amount}（含税）。此试用不适用年付价格或创始用户优惠。`,
     trialPayment: "无需银行卡。试用结束后，如未支付续用账单，服务将被暂停。",
     scopeLink: "查看应用与数据库范围",
+    afterTrial: (amount: string) => `试用后的标准价格：每月 ${amount}（含税）。`,
     invoiceBeforePayment: "创建订单不会扣款。下一步可在账单中查看最终总额与已应用的优惠。",
   },
 };

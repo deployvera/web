@@ -231,6 +231,10 @@ function BuildRow({
         <BuildProgressSteps progress={buildProgress({ status: build.status, log, diagnosisCode: (diagnosis ?? build.failureDiagnosis)?.code })} />
       )}
 
+      {(running || open) && build.status !== "queued" && (
+        <BuildResourceUsage deploymentId={deploymentId} buildId={build.id} active={running} />
+      )}
+
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
         </LogOutput>
@@ -426,8 +430,20 @@ export function BuildsSection({
         <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-2 block rounded-full border border-panel-border px-3 py-1 text-fg disabled:opacity-50">{t("common.retry")}</button>
       </div>}
       <div className="mt-4">
+        {state.data && state.data.length > 0 ? (() => {
+          const rollbackableId = state.data.find((b) =>
+            b.status === "finished" &&
+            Boolean(b.commit) &&
+            rollbackOptions.some(
+              (option) =>
+                !option.isCurrent &&
+                (option.commit === b.commit || option.shortCommit === b.commit),
+            ),
+          )?.id;
+          return state.data
             .slice(0, 10)
             .map((build) => {
+              const canRollback = build.id === rollbackableId;
               return (
                 <BuildRow
                   key={build.id}
@@ -447,6 +463,8 @@ export function BuildsSection({
                   cachedSavedSeconds={cachedSavingsSeconds(build, state.data ?? [])}
                 />
               );
+            });
+        })() : state.error ? null : (
           <p className="text-xs text-panel-muted">
             {state.loading ? t("common.loading") : t("dp.buildsEmpty")}
           </p>

@@ -31,6 +31,7 @@ export function meta({ matches }: Route.MetaArgs) {
 }
 
 export default function Login() {
+  const { t, pick } = usePreferences();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = authDestination(searchParams);
@@ -74,6 +75,10 @@ export default function Login() {
     token: string;
     reason: "EXPIRED" | "ADMIN_RESET";
   } | null>(null);
+  const [suspendedSupport, setSuspendedSupport] = useState<{ email: string; supportToken: string } | null>(null);
+  const [appealSubject, setAppealSubject] = useState("");
+  const [appealMessage, setAppealMessage] = useState("");
+  const [appealSent, setAppealSent] = useState<string | null>(null);
 
   const justVerified = searchParams.get("verified") === "1";
 
@@ -127,6 +132,14 @@ export default function Login() {
       trackJourney("sign_in", "failed");
       // Hesap doğrulanmamışsa hata göstermek yerine akışı tamamlatıyoruz.
       if (caught instanceof HostingApiError && caught.code === "PENDING_VERIFICATION") {
+        return;
+      }
+
+      if (caught instanceof HostingApiError && caught.code === "SUSPENDED" && caught.supportToken) {
+        setSuspendedSupport({ email, supportToken: caught.supportToken });
+        setAppealSent(null);
+        setFormError(null);
+        setPending(false);
         return;
       }
 
@@ -192,6 +205,31 @@ export default function Login() {
     }
   };
 
+  const submitAppeal = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!suspendedSupport) return;
+    if (appealSubject.trim().length < 3 || appealMessage.trim().length < 10) {
+      setFormError({ key: "err.ticketInvalid" });
+      return;
+    }
+    setPending(true);
+    setFormError(null);
+    try {
+      const res = await api.suspendedTicket({
+        supportToken: suspendedSupport.supportToken,
+        subject: appealSubject.trim(),
+        message: appealMessage.trim(),
+      });
+      setAppealSent(res.ticket.id);
+      setAppealSubject("");
+      setAppealMessage("");
+    } catch (caught) {
+      setFormError(apiMessage(caught));
+    } finally {
+      setPending(false);
+    }
+  };
+
   return (
     <AuthShell
       titleAriaLabel={`${t("auth.loginTitleA")} ${t("auth.loginTitleB")}`}
@@ -202,6 +240,15 @@ export default function Login() {
         </>
       }
       subtitle={
+        suspendedSupport
+          ? pick({
+              tr: "Hesabınız askıya alındı",
+              en: "Account suspended",
+              de: "Konto gesperrt",
+              fr: "Compte suspendu",
+              zh: "账户已被暂停",
+            })
+          : passwordChange ? t("pc.title") : challenge ? t("mfa.title") : t("auth.loginSubtitle")
       }
       footer={
           {t("auth.noAccount")}{" "}
@@ -214,6 +261,126 @@ export default function Login() {
         </>
       }
     >
+      {suspendedSupport ? (
+        <div className="space-y-5">
+          <div role="status" className="rounded-xl border border-danger/35 bg-danger/10 p-4 text-xs leading-relaxed text-fg">
+            <div className="flex items-start gap-2.5">
+              <ShieldAlert size={16} className="mt-0.5 shrink-0 text-danger" />
+              <div className="space-y-1.5">
+                <p className="font-semibold text-danger">
+                  {pick({
+                    tr: "Hesabınız hizmet ve kullanım kurallarımızı ihlal ettiğiniz için askıya alındı",
+                    en: "Your account was suspended for violating our terms of service and acceptable use rules",
+                    de: "Ihr Konto wurde wegen Verstoßes gegen unsere Nutzungsbedingungen gesperrt",
+                    fr: "Votre compte a été suspendu pour violation de nos conditions d'utilisation",
+                    zh: "由于违反服务条款与使用规范，您的账户已被暂停",
+                  })}
+                </p>
+                <p className="text-panel-muted">
+                  {pick({
+                    tr: `${suspendedSupport.email} hesabına ait çalışan hizmetler ve dağıtımlar durduruldu. Bunun bir hata olduğunu düşünüyorsanız aşağıdan kısıtlı destek/itiraz talebi açabilirsiniz (24 saatte en fazla 2 talep).`,
+                    en: `Services and deployments for ${suspendedSupport.email} have been stopped. If you believe this is a mistake, submit a rate-limited appeal below (up to 2 requests per 24h).`,
+                    de: `Dienste und Deployments für ${suspendedSupport.email} wurden gestoppt. Sie können unten ein eingeschränktes Support-Ticket öffnen (max. 2 pro 24 Std.).`,
+                    fr: `Les services et déploiements pour ${suspendedSupport.email} ont été arrêtés. Vous pouvez ouvrir une demande d'assistance restreinte ci-dessous (max 2 par 24 h).`,
+                    zh: `${suspendedSupport.email} 的服务与部署已停止。如认为存在误判，请在下方提交受限支持申诉（24 小时内最多 2 次）。`,
+                  })}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {appealSent ? (
+            <div className="space-y-3 rounded-xl border border-success/35 bg-success/10 p-4 text-xs text-fg">
+              <div className="flex items-center gap-2 font-medium text-success">
+                <CheckCircle2 size={15} />
+                <span>
+                  {pick({
+                    tr: "Destek talebiniz alındı ve inceleme sırasına eklendi.",
+                    en: "Your support appeal was received and queued for review.",
+                    de: "Ihr Support-Ticket wurde empfangen.",
+                    fr: "Votre demande a bien été enregistrée.",
+                    zh: "您的申诉工单已收到，正在审核处理中。",
+                  })}
+                </span>
+              </div>
+              <p className="text-panel-muted">
+                {pick({
+                  tr: "Yanıt kayıtlı e-posta adresinize gönderilecektir.",
+                  en: "Our team will reply to your registered email address.",
+                  de: "Antworten werden an Ihre registrierte E-Mail-Adresse gesendet.",
+                  fr: "La réponse sera envoyée à votre adresse e-mail.",
+                  zh: "回复将发送至您的注册邮箱。",
+                })}
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={(event) => void submitAppeal(event)} className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-panel-muted">
+                  {pick({ tr: "Konu", en: "Subject", de: "Betreff", fr: "Objet", zh: "主题" })}
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={140}
+                  value={appealSubject}
+                  onChange={(event) => setAppealSubject(event.target.value)}
+                  placeholder={pick({
+                    tr: "Örn. Hesap askısı hakkında inceleme talebi",
+                    en: "e.g. Account suspension appeal",
+                    de: "z. B. Prüfung der Kontosperrung",
+                    fr: "ex. Réexamen de suspension",
+                    zh: "例如：账户暂停申诉",
+                  })}
+                  className="w-full rounded-xl border border-line bg-elev px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-panel-muted">
+                  {pick({ tr: "Açıklama", en: "Message", de: "Nachricht", fr: "Message", zh: "说明" })}
+                </label>
+                <textarea
+                  required
+                  rows={4}
+                  maxLength={4000}
+                  value={appealMessage}
+                  onChange={(event) => setAppealMessage(event.target.value)}
+                  placeholder={pick({
+                    tr: "Ne çalıştırdığınızı ve durumu kısaca açıklayın…",
+                    en: "Briefly describe what was running and why you are appealing…",
+                    de: "Beschreiben Sie kurz Ihren Anwendungsfall…",
+                    fr: "Décrivez brièvement la situation…",
+                    zh: "请简要说明部署内容与申诉原因…",
+                  })}
+                  className="w-full rounded-xl border border-line bg-elev px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent"
+                />
+              </div>
+              {formError && (
+                <p role="alert" className="text-xs text-danger">
+                  {t(formError.key, formError.vars)}
+                </p>
+              )}
+              <SubmitButton pending={pending}>
+                {pick({
+                  tr: "Destek talebi gönder",
+                  en: "Submit support appeal",
+                  de: "Support-Anfrage senden",
+                  fr: "Envoyer la demande",
+                  zh: "提交支持申诉",
+                })}
+              </SubmitButton>
+            </form>
+          )}
+
+          <button
+            type="button"
+            onClick={() => { setSuspendedSupport(null); setFormError(null); setAppealSent(null); }}
+            className="text-xs text-panel-muted underline hover:text-fg"
+          >
+            {pick({ tr: "Giriş ekranına dön", en: "Back to sign in", de: "Zurück zum Login", fr: "Retour à la connexion", zh: "返回登录" })}
+          </button>
+        </div>
+      ) : passwordChange ? (
         <PasswordChangeStep
           reason={passwordChange.reason}
           onSubmit={(password) => void submitNewPassword(password)}

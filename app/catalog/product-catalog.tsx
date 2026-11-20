@@ -211,6 +211,7 @@ export default function ProductCatalog() {
                 {!plan.active && <span className="absolute right-6 top-6 rounded-md border border-line bg-surface px-3 py-1 text-xs text-fg-muted">{pick(copy.soon)}</span>}
                 <h2 className="pr-20 text-xl font-semibold text-fg">{pick(plan.name)}</h2>
                 <div className="mt-7">
+                  <p className="mb-1 text-xs text-fg-subtle">{free ? freePlanCopy(lang).permanent : `${terms.regularPrice} · ${terms.taxIncluded}`}</p>
                   <span className="text-4xl font-medium tracking-[-0.05em] text-fg">{formatPrice(price.monthly, lang, plan.currency)}</span><span className="ml-1 text-sm text-fg-muted">{free ? "" : period === "yearly" ? terms.monthlyEquivalent : pick(copy.perMonth)}</span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-fg-subtle">{free ? freePlanCopy(lang).scope : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}</p>

@@ -444,6 +444,7 @@ function PaidOrder() {
                   </h2>
 
                   <div className="mt-4">
+                    <p className="text-xs text-panel-muted">{isFreePlan(plan) ? freeCopy.permanent : `${copy.regularPrice} · ${copy.taxIncluded}`}</p>
                     {offerOpen && !isFreePlan(plan) && <p className="mt-3 text-xs font-medium text-accent">{founderDiscountTitle(lang, offerPercent)} · <del className="text-panel-muted">{formatPrice(price.monthly, lang, plan.currency)}</del></p>}
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                       <span className="text-3xl font-medium tracking-[-0.04em] text-fg">{formatPrice(discounted.monthly, lang, plan.currency)}</span>

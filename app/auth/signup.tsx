@@ -70,6 +70,7 @@ export default function Signup() {
   const [privacyAcknowledged,setPrivacyAcknowledged] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [sourceAnswer, setSourceAnswer] = useState("");
+  const [sourceNote, setSourceNote] = useState("");
   const [frictionReason, setFrictionReason] = useState<RegistrationFeedbackReason | "">("");
   const [feedbackPending, setFeedbackPending] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
@@ -121,6 +122,10 @@ export default function Signup() {
         legalAcceptance: internalMode ? undefined : legalAcceptance(acceptedTerms,privacyAcknowledged),
         lang,
         ...attribution,
+          source: sourceAnswer,
+          medium: "self_reported",
+          ...(sourceNote.trim() ? { campaign: sourceNote.trim().slice(0, 80) } : {}),
+        } : {}),
       });
       trackJourney("registration_submit", "completed");
 
@@ -188,6 +193,9 @@ export default function Signup() {
 
 
 
+            <input
+            />
+        </div>}
 
         {formError && (
           <p role="alert" className="text-xs text-danger">

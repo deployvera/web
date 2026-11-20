@@ -118,6 +118,7 @@ export type ApiError = {
   issues?: ComposeIssueDto[];
   /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
   conflicts?: DnsConflict[];
+  supportToken?: string;
 };
 
 export type AccessToken = {
@@ -168,6 +169,7 @@ export class HostingApiError extends Error {
   retryAfterSeconds?: number;
   minLength?: number;
   conflicts?: DnsConflict[];
+  supportToken?: string;
   /** COMPOSE_INVALID: sunucunun reddettiği Compose kuralları (kod + servis + parametre). */
   issues?: ComposeIssueDto[];
 
@@ -180,6 +182,7 @@ export class HostingApiError extends Error {
     minLength,
     conflicts,
     issues,
+    supportToken,
   }: ApiError) {
     super(message);
     this.name = "HostingApiError";
@@ -190,6 +193,7 @@ export class HostingApiError extends Error {
     this.minLength = minLength;
     this.conflicts = conflicts;
     this.issues = issues;
+    this.supportToken = supportToken;
   }
 }
 
@@ -565,6 +569,7 @@ async function rawRequest<T>(
       minLength: numberOrUndefined(payload.minLength),
       conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
       issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
+      supportToken: typeof payload.supportToken === "string" ? payload.supportToken : undefined,
     });
   }
 
@@ -964,6 +969,7 @@ export type ApiPlan = {
   name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   monthly_price: string;
   yearly_price: string;
+  yearly_total?: string | null;
   currency: string;
   cpu_limit: string | null;
   memory_mb: number | null;
@@ -1524,6 +1530,22 @@ export type AdminCounts = {
   stale_pending_users: string;
   pilot_claimed: string;
   pilot_remaining: string;
+  sandbox_paid_invoices?: string;
+  sandbox_revenue_try?: string;
+  sandbox_revenue_usd?: string;
+  sandbox_revenue_eur?: string;
+};
+
+export type AdminOverviewFx = {
+  usdToTry: number;
+  eurToTry: number;
+  eurToUsd: number;
+  source: string | null;
+  updatedAt: string | null;
+  monthTotalTry: number;
+  monthTotalUsd: number;
+  allTimeTotalTry: number;
+  allTimeTotalUsd: number;
 };
 
 export type DesignPartnerPilotStatus = {
@@ -1565,6 +1587,7 @@ export type AdminService = {
   period_ends_at: string | null;
   created_at: string;
   deployment_count: string;
+  is_sandbox?: boolean;
 };
 
 export type AdminDeployment = {
@@ -1627,6 +1650,7 @@ export type AdminInvoice = {
   paid_at: string | null;
   service_id: string | null;
   description: string | null;
+  is_sandbox?: boolean;
 };
 
 export type AdminRevenueMonth = {
@@ -1714,6 +1738,8 @@ export type AdminUserDetail = {
   email_verified: boolean;
   phone_verified: boolean;
   created_at: string;
+  last_login_at?: string | null;
+  last_active_at?: string | null;
   phone: string | null;
   address: string | null;
   city: string | null;
@@ -1735,11 +1761,23 @@ export type AdminCustomerAudienceDetail = {
   city: string | null;
   isp: string | null;
   signup_user_agent: string | null;
+  preferred_language?: string | null;
   source: string | null;
   medium: string | null;
   campaign: string | null;
   landing_path: string | null;
   referrer_host: string | null;
+  ip_history?: Array<{
+    ip: string;
+    country_code: string | null;
+    country_name: string | null;
+    region: string | null;
+    city: string | null;
+    isp: string | null;
+    first_seen_at: string;
+    last_seen_at: string;
+    seen_count: number;
+  }>;
   login_geo?: Record<string, {
     country_code: string | null;
     country_name: string | null;
@@ -1768,6 +1806,12 @@ export type AdminAudienceReport = {
     recent_users: number;
     active_services: number;
     requests: number;
+  }>;
+  byLanguage?: Array<{
+    language: string;
+    users: number;
+    verified: number;
+    active_services: number;
   }>;
   byCity: Array<{
     country_code: string;
@@ -1804,6 +1848,7 @@ export type AdminAudienceReport = {
     region: string | null;
     city: string;
     isp: string | null;
+    preferred_language?: string | null;
     source: string;
     medium: string;
     campaign: string;
@@ -1864,6 +1909,8 @@ export type AdminUser = {
   email_verified: boolean;
   phone_verified: boolean;
   created_at: string;
+  last_login_at?: string | null;
+  last_active_at?: string | null;
   service_count: string;
   github_login: string | null;
   signup_ip?: string | null;
@@ -1919,6 +1966,7 @@ export type NewsletterCampaign = { id: string; kind: NewsletterKind; status: "DR
 export const adminActionIntent = {
   newsletterTest: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/test`),
   newsletterCancel: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`),
+  newsletterDelete: (id: string) => intent("DELETE", `/admin/newsletter/campaigns/${encodeURIComponent(id)}`),
   newsletterSend: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`),
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
@@ -2478,6 +2526,7 @@ export const api = {
     invoiceId?: string;
     agreementsAccepted: boolean;
     label?: string;
+    adminTestFree?: boolean;
   }) =>
     request<{ checkout: PaddleCheckoutSession }>("/payments/paddle/checkout", {
       method: "POST",
@@ -2491,6 +2540,13 @@ export const api = {
       method: "POST",
       body: {},
       auth: true,
+    }),
+
+  suspendedTicket: (input: { supportToken: string; subject: string; message: string }) =>
+    request<{ status: string; ticket: { id: string; subject: string } }>("/auth/suspended-ticket", {
+      method: "POST",
+      body: input,
+      invalidateReadCache: false,
     }),
 
   // --- destek talepleri ---
@@ -2944,12 +3000,15 @@ export const api = {
     request<{ status: string; recipients: number }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
   adminCancelNewsletterCampaign: (id: string) =>
     request<{ status: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  adminDeleteNewsletterCampaign: (id: string) =>
+    request<{ status: string }>(`/admin/newsletter/campaigns/${encodeURIComponent(id)}`, { method: "DELETE", auth: true, unlock: true, reauth: true }),
   confirmNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/confirm", { method: "POST", body: { email, token } }),
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 
   adminOverview: () =>
+    request<{ counts: AdminCounts; fx?: AdminOverviewFx | null }>("/admin/overview", {
       auth: true,
       unlock: true,
     }),
