@@ -1777,12 +1777,58 @@ export type AdminCustomerAudienceDetail = {
     first_seen_at: string;
     last_seen_at: string;
     seen_count: number;
+    sources?: string[];
+    last_user_agent?: string | null;
+    shared_accounts?: Array<{
+      user_id: string;
+      email: string;
+      status: string;
+    }>;
   }>;
   login_geo?: Record<string, {
     country_code: string | null;
     country_name: string | null;
     city: string | null;
     isp: string | null;
+  }>;
+};
+
+export type AdminProjectTrafficItem = {
+  deployment_id: string;
+  project_name: string;
+  coolify_app_uuid: string;
+  domain: string | null;
+  custom_domain: string | null;
+  status: string;
+  user_id: string;
+  user_email: string;
+  total_requests: number;
+  unique_ips: number;
+  status_2xx: number;
+  status_3xx: number;
+  status_4xx: number;
+  status_5xx: number;
+  avg_duration_ms: number;
+  last_request_at: string | null;
+  top_countries: Array<{
+    country_code: string;
+    country_name: string;
+    requests: number;
+    unique_ips: number;
+  }>;
+  top_visitors: Array<{
+    ip: string;
+    country_code: string;
+    country_name: string;
+    city: string;
+    isp: string | null;
+    requests: number;
+    status_2xx: number;
+    status_4xx: number;
+    status_5xx: number;
+    first_seen_at: string | null;
+    last_seen_at: string | null;
+    last_method: string | null;
   }>;
 };
 
@@ -1794,6 +1840,7 @@ export type AdminAudienceReport = {
     recentUsers: number;
     activeServices: number;
     uniqueCountries: number;
+    unknownCountryUsers?: number;
     uniqueCities: number;
     uniqueIpsWindow: number;
     requestsWindow: number;
@@ -1871,6 +1918,7 @@ export type AdminAudienceReport = {
     user_email: string | null;
     user_id: string | null;
   }>;
+  projectTraffic?: AdminProjectTrafficItem[];
 };
 
 export type AdminCustomerWorkspace = {
@@ -3019,6 +3067,12 @@ export const api = {
     }),
 
   adminAudience: (days: 7 | 14 | 30 | 90) =>
+      auth: true,
+      unlock: true,
+    }),
+
+  adminDeploymentTraffic: (id: string, days = 30) =>
+    request<{ traffic: AdminProjectTrafficItem; days: number }>(`/admin/deployments/${encodeURIComponent(id)}/traffic?days=${days}`, {
       auth: true,
       unlock: true,
     }),

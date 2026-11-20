@@ -58,7 +58,13 @@ export function useApi<T>(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(fetcher, deps);
 
+  const load = useCallback(async (silent = false) => {
     const version = ++requestVersion.current;
+    setState((current) => ({
+      ...current,
+      loading: silent && current.data !== undefined ? false : true,
+      error: silent && current.data !== undefined ? current.error : null,
+    }));
     try {
       const data = await run();
       if (alive.current && version === requestVersion.current) {
@@ -70,6 +76,7 @@ export function useApi<T>(
       const sessionLost =
         caught instanceof HostingApiError && (caught.httpStatus === 401 || caught.code === "NO_SESSION");
       if (alive.current && version === requestVersion.current) {
+        setState((current) => (keepDataOnError || silent) && current.data !== undefined
           ? { ...current, loading: false, error: null }
           : {
             data: undefined,
@@ -82,6 +89,7 @@ export function useApi<T>(
   }, [run, showUnauthorizedError, keepDataOnError]);
 
   useEffect(() => {
+    void load(false);
   }, [load]);
 
   // Yoklama sonucu da "güncellendi" sayılmalı: kullanıcı verinin ne kadar
@@ -95,8 +103,11 @@ export function useApi<T>(
 
   const reload = useCallback(async () => {
     clearReadCache();
+    await load(false);
   }, [load]);
 
+  // Arka plan yoklaması başka sayfaların gezinme önbelleğini silmemeli ve mevcut veriyi düşürmemeli.
+  const refresh = useCallback(() => load(true), [load]);
 
   return { ...state, reload, refresh, setData };
 }
