@@ -971,6 +971,9 @@ export type ApiPlan = {
   active: boolean;
   /** Dolu ve >0 ise bu paket doğrudan satın almadan önce N günlük ücretsiz denemeyle başlatılabilir. */
   trial_days: number | null;
+  paddle_product_id?: string | null;
+  paddle_monthly_price_id?: string | null;
+  paddle_yearly_price_id?: string | null;
 };
 
 export type FounderOffer = {
@@ -1007,6 +1010,8 @@ export type ApiService = {
   created_at: string;
   plan_name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   plan_category: string;
+  payment_provider?: "MANUAL" | "IYZICO" | "PADDLE";
+  paddle_subscription_id?: string | null;
   plan_kind: "CONTAINER" | "MANUAL";
   deployment_count?: number;
   /** Resource-pool transitions can temporarily block safe service moves. */
@@ -1886,6 +1891,35 @@ export const databaseReauthIntent = {
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 
+export type PaddleClientConfig = {
+  enabled: boolean;
+  environment: "live" | "sandbox" | null;
+  clientToken: string | null;
+  plans: Array<{
+    planId: string;
+    name: { tr: string; en: string; zh?: string; de?: string; fr?: string };
+    productId: string | null;
+    monthlyPriceId: string | null;
+    yearlyPriceId: string | null;
+    cpuLimit: string | null;
+    memoryMb: number | null;
+    diskGb: number | null;
+    appQuota: number;
+  }>;
+};
+
+export type PaddleCheckoutSession = {
+  environment: "live" | "sandbox";
+  clientToken: string;
+  priceId: string;
+  planId: string;
+  billingCycle: "MONTHLY" | "YEARLY";
+  customerId: string | null;
+  customerEmail: string | null;
+  successUrl: string;
+  customData: Record<string, string>;
+};
+
 export const api = {
   workspaceAuthorize: (id: string, accountReauthToken: string) => request<{token:string;expiresInSeconds:number}>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,accountReauthToken,invalidateReadCache:false,body:{action:"authorize"}}),
   workspaceAction: <T = Record<string,unknown>>(id:string,workspaceToken:string,action:string,payload:Record<string,unknown>={})=>request<T>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,invalidateReadCache:false,body:{...payload,action,workspaceToken}}),
@@ -2308,6 +2342,30 @@ export const api = {
       body: { theme: currentMailTheme(), agreementsAccepted },
       auth: true,
       unlock: true,
+    }),
+
+  paddleConfig: () =>
+    request<PaddleClientConfig>("/payments/paddle/config"),
+
+  paddleCheckout: (input: {
+    planId?: string;
+    billingCycle?: "MONTHLY" | "YEARLY";
+    invoiceId?: string;
+    agreementsAccepted: boolean;
+    label?: string;
+  }) =>
+    request<{ checkout: PaddleCheckoutSession }>("/payments/paddle/checkout", {
+      method: "POST",
+      body: input,
+      auth: true,
+      unlock: true,
+    }),
+
+  paddlePortal: () =>
+    request<{ url: string }>("/payments/paddle/portal", {
+      method: "POST",
+      body: {},
+      auth: true,
     }),
 
   // --- destek talepleri ---
@@ -2766,6 +2824,7 @@ export const api = {
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
 
+  adminOverview: () =>
       auth: true,
       unlock: true,
     }),

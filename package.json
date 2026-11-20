@@ -13,6 +13,7 @@
     "start": "react-router-serve ./build/server/index.js",
   },
   "dependencies": {
+    "@paddle/paddle-js": "^1.6.6",
     "@react-router/node": "^8",
     "@react-router/serve": "^8",
     "@xterm/addon-fit": "^0.11.0",

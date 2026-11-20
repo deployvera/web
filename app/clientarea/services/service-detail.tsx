@@ -61,6 +61,17 @@ export default function ServiceDetail() {
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
   const [dangerReauth, setDangerReauth] = useState<"cancel" | "delete" | null>(null);
 
+  const openPortal = async () => {
+    setMutation("portal"); setMutationError(null);
+    try {
+      const { url } = await api.paddlePortal();
+      window.location.assign(url);
+    } catch (error) {
+      setMutationError(apiMessage(error));
+      setMutation(null);
+    }
+  };
+
     if (!(await confirmAction(t("svc.cancelConfirm")))) return;
     setDangerReauth("cancel");
   };
@@ -100,6 +111,7 @@ export default function ServiceDetail() {
               />
 
                   )}
+
 
 
                     </div>

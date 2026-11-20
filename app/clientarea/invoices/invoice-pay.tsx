@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { Route } from "./+types/invoice-pay";
 import { langFromMatches, metaFor } from "../../i18n/meta";
+import { api, type ApiInvoiceDetail, type PaddleClientConfig } from "../../api/client";
+import { getPaddleClient, openPaddleOverlayCheckout } from "../../lib/paddle.client";
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { formatPrice } from "../../data/plans";
@@ -61,13 +64,42 @@ type PayFormProps = {
   // sonuç netleşene kadar kilitleniyor.
   const reviewing = returnStatus === "review";
   const [pending, setPending] = useState(false);
+  const [paddlePending, setPaddlePending] = useState(false);
+  const [paddleConfig, setPaddleConfig] = useState<PaddleClientConfig | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
   const reference = invoice.payments[0]?.id ?? null;
   const cardPaymentsEnabled = import.meta.env.VITE_CARD_PAYMENTS_ENABLED === "true";
 
+  useEffect(() => {
+    if (free || paid) return;
+    let active = true;
+    api.paddleConfig().then((cfg) => { if (active) setPaddleConfig(cfg); }).catch(() => {});
+    return () => { active = false; };
+  }, [free, paid]);
+
+    setPaddlePending(true);
+    setError(null);
+    trackJourney("payment", "attempted");
     try {
+      const { checkout } = await api.paddleCheckout({
+        invoiceId: invoice.id,
+        agreementsAccepted,
+      });
+      const paddle = await getPaddleClient(checkout.environment, checkout.clientToken);
+      openPaddleOverlayCheckout(paddle, {
+        priceId: checkout.priceId,
+        customerId: checkout.customerId,
+        customerEmail: checkout.customerEmail,
+        customData: checkout.customData,
+        successUrl: checkout.successUrl,
+      });
+    } catch (caught) {
+      trackJourney("payment", "failed");
+      setError(apiMessage(caught));
+    } finally {
+      setPaddlePending(false);
     }
   };
 
@@ -167,6 +199,7 @@ type PayFormProps = {
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
         <Card className="p-5 sm:p-6">
+          {(free || cardPaymentsEnabled || paddleConfig?.enabled) && <form onSubmit={(event) => void submit(event)} className="space-y-4">
             {free ? (
               <p className="text-sm leading-relaxed text-panel-muted">{t("iv.freeNotice")}</p>
             ) : (
@@ -190,6 +223,7 @@ type PayFormProps = {
               </div>
             )}
 
+            {!free && (cardPaymentsEnabled || paddleConfig?.enabled) && (
               <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-panel-border bg-panel-bg p-4 text-xs leading-relaxed text-panel-muted">
                 <input
                   type="checkbox"
@@ -204,7 +238,27 @@ type PayFormProps = {
               </label>
             )}
 
+            {!free && paddleConfig?.enabled && (
+            )}
 
+            {(free || cardPaymentsEnabled) && (
+              <button
+                type="submit"
+                disabled={pending || paddlePending || reviewing || (!free && !agreementsAccepted)}
+                className="nv-btn nv-btn-primary inline-flex w-full items-center justify-center gap-2 disabled:opacity-60"
+              >
+                <CreditCard size={16} />
+                {redirecting
+                  ? t("iv.redirecting")
+                  : pending
+                    ? t("auth.pending")
+                    : free
+                      ? t("iv.confirmFree")
+                      : t("iv.payNow", { amount: formatPrice(total, lang, invoice.currency) })}
+              </button>
+            )}
+
+            {!free && (cardPaymentsEnabled || paddleConfig?.enabled) && (
               <p className="flex items-center justify-center gap-1.5 text-xs text-panel-muted">
                 <Lock size={12} />
                 {t("iv.secure")}

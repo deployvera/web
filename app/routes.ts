@@ -73,6 +73,8 @@
   route("approve/:id", "oauth/approve.tsx"),
 
   // Oturum gerektirmeyen ürün vitrinleri. Fiyat ve limitler canlı API'den.
+  route("pricing", "routes/pricing.tsx"),
+  route("welcome", "routes/welcome.tsx"),
   route(":product", "catalog/product-catalog.tsx"),
 
   // Sözleşmeler ve politikalar
