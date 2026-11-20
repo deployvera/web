@@ -2809,6 +2809,7 @@ export const api = {
   adminUserWorkspace: (id: string) =>
     request<AdminCustomerWorkspace>(`/admin/users/${id}/workspace`, {
       auth: true,
+      unlock: true,
     }),
 
   adminCreateCustomerDeployment: (userId: string, serviceId: string, input: NewDeploymentInput) =>
@@ -2877,6 +2878,7 @@ export const api = {
   adminServices: (status?: string) =>
     request<{ services: AdminService[] }>(
       `/admin/services${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+      { auth: true, unlock: true },
     ),
 
   adminPlatformDatabaseLogs: () => request<{ logs: string; lines: number; fetchedAt: string }>(
@@ -2890,6 +2892,7 @@ export const api = {
       "/admin/databases", { auth: true, unlock: true },
     ),
 
+      { auth: true, unlock: true },
 
   adminDeploymentLogs: (id: string, lines = 300) =>
     request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
@@ -2900,6 +2903,7 @@ export const api = {
   adminDeployment: (id: string) =>
     request<AdminDeploymentContext>(`/admin/deployments/${encodeURIComponent(id)}`, {
       auth: true,
+      unlock: true,
     }),
 
   adminDeploymentContact: (id: string, subject: string, message: string) =>
@@ -2914,6 +2918,7 @@ export const api = {
   adminDeploymentBuilds: (id: string, page = 0) =>
     request<{ builds: ApiBuild[] }>(`/admin/deployments/${encodeURIComponent(id)}/builds?skip=${page * 10}&take=10`, {
       auth: true,
+      unlock: true,
     }),
 
   adminDeploymentBuild: (id: string, buildId: string) =>
@@ -2923,6 +2928,7 @@ export const api = {
 
   adminDeploymentSecurityNotice: (id: string) =>
     request<{ state: SecurityNoticeState | null; advisory?: SecurityAdvisory | null }>(
+      `/admin/deployments/${encodeURIComponent(id)}/security-notice`, { auth: true, unlock: true },
     ),
   updateAdminDeploymentSecurityNotice: (id: string, state: SecurityNoticeState, advisory: SecurityAdvisory | null) =>
     request<{ state: SecurityNoticeState }>(
@@ -2933,6 +2939,7 @@ export const api = {
   adminDeploymentBuildSettings: (id: string) =>
     request<{ settings: DeploymentBuildSettings }>(
       `/admin/deployments/${encodeURIComponent(id)}/build-settings`,
+      { auth: true, unlock: true },
     ),
 
   updateAdminDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings, redeploy: boolean) =>
@@ -2986,6 +2993,7 @@ export const api = {
     request<{ ticket: ApiTicket }>(`/admin/tickets/${id}/replies`, {
       body: { message, theme: currentMailTheme() },
       auth: true,
+      unlock: true,
     }),
 
   adminSetTicketStatus: (id: string, status: TicketStatus) =>
