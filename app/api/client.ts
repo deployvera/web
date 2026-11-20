@@ -1891,10 +1891,20 @@ export const databaseReauthIntent = {
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
 };
 
+export type PaddleFounderOffer = {
+  active: boolean;
+  discountId: string | null;
+  discountPercent: number;
+  total: number;
+  claimed: number;
+  remaining: number;
+};
+
 export type PaddleClientConfig = {
   enabled: boolean;
   environment: "live" | "sandbox" | null;
   clientToken: string | null;
+  founderOffer?: PaddleFounderOffer | null;
   plans: Array<{
     planId: string;
     name: { tr: string; en: string; zh?: string; de?: string; fr?: string };
@@ -1914,6 +1924,7 @@ export type PaddleCheckoutSession = {
   priceId: string;
   planId: string;
   billingCycle: "MONTHLY" | "YEARLY";
+  discountId?: string | null;
   customerId: string | null;
   customerEmail: string | null;
   successUrl: string;

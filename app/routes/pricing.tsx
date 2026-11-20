@@ -44,6 +44,10 @@ export default function PricingPage() {
         const merged = mergePaddleTierConfig(PADDLE_TIERS, cfg.plans);
         const ids = merged.flatMap((tier) => [tier.priceId.month, tier.priceId.year]).filter(Boolean);
         const paddle = await getPaddleClient(cfg.environment, cfg.clientToken);
+        const founderDiscountId = cfg.founderOffer?.active && cfg.founderOffer.remaining > 0
+          ? cfg.founderOffer.discountId
+          : null;
+        const map = await previewPaddlePrices(paddle, ids, countryCode, founderDiscountId);
         if (active) setPreviews(map);
       })
       .catch((caught) => {
@@ -86,6 +90,7 @@ export default function PricingPage() {
       const paddle = await getPaddleClient(checkout.environment, checkout.clientToken);
       openPaddleOverlayCheckout(paddle, {
         priceId: checkout.priceId,
+        discountId: checkout.discountId,
         customerId: checkout.customerId,
         customerEmail: checkout.customerEmail,
         customData: checkout.customData,
@@ -142,6 +147,30 @@ export default function PricingPage() {
         )}
       </div>
 
+      {config?.founderOffer?.active && config.founderOffer.remaining > 0 && (
+        <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-accent/35 bg-accent/10 px-5 py-3.5 text-center text-sm text-fg">
+          <span className="font-semibold text-accent">
+            {pick({
+              tr: `%${config.founderOffer.discountPercent} Kurucu İndirimi`,
+              en: `${config.founderOffer.discountPercent}% Founder Discount`,
+              de: `${config.founderOffer.discountPercent}% Gründerrabatt`,
+              fr: `Remise de lancement ${config.founderOffer.discountPercent} %`,
+              zh: `${config.founderOffer.discountPercent}% 创始用户优惠`,
+            })}
+          </span>
+          <span className="mx-2 text-panel-muted">·</span>
+          <span className="text-panel-muted">
+            {pick({
+              tr: `İlk ${config.founderOffer.total} müşteriden ${config.founderOffer.remaining} kontenjan kaldı`,
+              en: `${config.founderOffer.remaining} of ${config.founderOffer.total} spots left`,
+              de: `${config.founderOffer.remaining} von ${config.founderOffer.total} Plätzen verfügbar`,
+              fr: `${config.founderOffer.remaining} places restantes sur ${config.founderOffer.total}`,
+              zh: `前 ${config.founderOffer.total} 位名额还剩 ${config.founderOffer.remaining} 个`,
+            })}
+          </span>
+        </div>
+      )}
+
       {session && (
           <LegalConsent
             context="SERVICE_PAID"
@@ -179,6 +208,11 @@ export default function PricingPage() {
               </p>
 
               <div className="mt-6">
+                {!loadingPrices && preview?.regularFormattedTotal && (
+                  <p className="text-sm text-panel-muted line-through">
+                    {preview.regularFormattedTotal}
+                  </p>
+                )}
                 <p className="text-3xl font-semibold tracking-[-0.03em] text-fg">
                   {loadingPrices ? "…" : preview?.formattedTotal ?? "—"}
                 </p>

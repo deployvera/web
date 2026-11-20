@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
+import { ArrowLeft, CheckCircle2, CreditCard, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Route } from "./+types/invoice-pay";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, type ApiInvoiceDetail, type PaddleClientConfig } from "../../api/client";
@@ -45,9 +46,9 @@ type PayFormProps = {
   invoice: ApiInvoiceDetail;
   lang: ReturnType<typeof usePreferences>["lang"];
   t: ReturnType<typeof usePreferences>["t"];
+  /** Ödeme dönüşü `?payment=success|review|failed|error`, yoksa null. */
   returnStatus: string | null;
 };
-
 
   const total = money(invoice.total);
   // Ücretsiz fatura (yönetici hesabı) kart bilgisi istemez: tahsil edilecek
@@ -179,8 +180,18 @@ type PayFormProps = {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl tracking-[-0.035em] text-fg sm:text-3xl">{t("iv.payTitle")}</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-panel-muted">
+          {{
+            tr: "Güvenli Paddle ödeme ekranıyla faturanızı anında ödeyebilirsiniz.",
+            en: "Complete your invoice securely through Paddle Checkout.",
+            de: "Bezahlen Sie Ihre Rechnung sicher über Paddle Checkout.",
+            fr: "Réglez votre facture en toute sécurité via Paddle Checkout.",
+            zh: "通过安全的 Paddle 结账页面即时完成支付。",
+          }[lang]}
+        </p>
       </div>
 
+      {/* Ödeme sağlayıcısından başarısız/belirsiz bir sonuçla dönüldüyse üstte uyar */}
       {(returnStatus === "failed" || returnStatus === "error") && (
         <div className="flex items-start gap-3 rounded-2xl border border-warning/25 bg-warning/[0.07] p-5">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warning" />
@@ -202,6 +213,19 @@ type PayFormProps = {
           {(free || cardPaymentsEnabled || paddleConfig?.enabled) && <form onSubmit={(event) => void submit(event)} className="space-y-4">
             {free ? (
               <p className="text-sm leading-relaxed text-panel-muted">{t("iv.freeNotice")}</p>
+            ) : paddleConfig?.enabled ? (
+              <div className="flex items-start gap-3 rounded-2xl border border-panel-border bg-panel-hover/40 p-4">
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" />
+                <p className="text-sm leading-relaxed text-fg">
+                  {{
+                    tr: "Ödeme bilgilerinizi Paddle'ın güvenli ekranında gireceksiniz; kart numaranız DeployVera sunucularına hiç ulaşmaz.",
+                    en: "You will enter your payment details in Paddle's secure checkout; your card number never reaches DeployVera servers.",
+                    de: "Sie geben Ihre Zahlungsdaten im sicheren Paddle-Checkout ein; Ihre Kartennummer erreicht die DeployVera-Server nicht.",
+                    fr: "Vous saisirez vos informations de paiement dans l'interface sécurisée de Paddle ; votre numéro de carte n'atteint jamais les serveurs DeployVera.",
+                    zh: "您将在 Paddle 的安全页面中填写支付信息，卡号不会经过 DeployVera 服务器。",
+                  }[lang]}
+                </p>
+              </div>
             ) : (
               <div className="flex items-start gap-3 rounded-2xl border border-panel-border bg-panel-hover/40 p-4">
                 <ShieldCheck size={18} className="mt-0.5 shrink-0 text-success" />

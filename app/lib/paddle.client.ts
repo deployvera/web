@@ -25,6 +25,7 @@ export async function getPaddleClient(environmentRaw: unknown, tokenRaw: unknown
 export interface PaddlePricePreviewEntry {
   priceId: string;
   formattedTotal: string;
+  regularFormattedTotal?: string;
   currencyCode: string;
 }
 
@@ -36,19 +37,45 @@ export async function previewPaddlePrices(
   paddle: Paddle,
   priceIds: string[],
   countryCode?: string | null,
+  discountId?: string | null,
 ): Promise<Map<string, PaddlePricePreviewEntry>> {
   const unique = [...new Set(priceIds.filter((id) => typeof id === "string" && id.trim()))];
   const map = new Map<string, PaddlePricePreviewEntry>();
   if (unique.length === 0) return map;
 
+  const baseRequest: Parameters<Paddle["PricePreview"]>[0] = {
     items: unique.map((priceId) => ({ priceId, quantity: 1 })),
     ...(countryCode && /^[A-Z]{2}$/.test(countryCode) ? { address: { countryCode } } : {}),
   };
 
+  const cleanDiscountId = typeof discountId === "string" && discountId.trim() ? discountId.trim() : null;
+  const [primaryResult, regularResult] = cleanDiscountId
+    ? await Promise.all([
+        paddle.PricePreview({ ...baseRequest, discountId: cleanDiscountId }),
+        paddle.PricePreview(baseRequest).catch(() => null),
+      ])
+    : [await paddle.PricePreview(baseRequest), null];
+
+  const regularMap = new Map<string, string>();
+  for (const item of regularResult?.data?.details?.lineItems ?? []) {
+    if (item?.price?.id && item?.formattedTotals?.total) {
+      regularMap.set(item.price.id, item.formattedTotals.total);
+    }
+  }
+
+  const items = primaryResult?.data?.details?.lineItems ?? [];
+  const currencyCode = primaryResult?.data?.currencyCode ?? "";
   for (const item of items) {
     const id = item?.price?.id;
     const formattedTotal = item?.formattedTotals?.total;
     if (id && formattedTotal) {
+      const regularFormattedTotal = regularMap.get(id);
+      map.set(id, {
+        priceId: id,
+        formattedTotal,
+        ...(regularFormattedTotal && regularFormattedTotal !== formattedTotal ? { regularFormattedTotal } : {}),
+        currencyCode,
+      });
     }
   }
   return map;
@@ -58,6 +85,7 @@ export function openPaddleOverlayCheckout(
   paddle: Paddle,
   options: {
     priceId: string;
+    discountId?: string | null;
     customerId?: string | null;
     customerEmail?: string | null;
     customData?: Record<string, string>;

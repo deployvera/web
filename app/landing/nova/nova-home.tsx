@@ -75,6 +75,8 @@ export default function NovaHome() {
           </div>
         </header>
         {founderPercent > 0 && (
+          <p className="nova-founder">
+          </p>
         )}
         {plans.loading && !plans.data ? (
           <p role="status">{t("common.loading")}</p>
