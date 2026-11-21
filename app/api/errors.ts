@@ -216,7 +216,10 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.trialPaymentRequired" };
     case "CUSTOM_DOMAIN_TRIAL_FORBIDDEN":
       return { key: "err.customDomainTrial" };
-    case "CUSTOM_DOMAIN_FREE_FORBIDDEN":
+    case "AUTO_DEPLOY_FREE_FORBIDDEN":
+    case "PREVIEW_AUTH_FREE_FORBIDDEN":
+    case "PUBLIC_PORT_FREE_FORBIDDEN":
+    case "CLIENT_IP_MODE_FREE_FORBIDDEN":
       return { key: "err.customDomainFree" };
     case "CUSTOM_DOMAIN_INVALID":
       return { key: "err.customDomainInvalid" };

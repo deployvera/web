@@ -433,6 +433,7 @@ export default function Dashboard() {
                       const shownDeployments = linkedDeployments.slice(0, 3);
                       const remaining = Math.max(0, linkedDeployments.length - shownDeployments.length);
 
+                      return (
                                 </span>
                               </span>
                               </span>
@@ -515,11 +516,15 @@ export default function Dashboard() {
                 </section>
               )}
 
-
+              {!internalMode && services.some((s) => s.plan_id === "container-free") && !services.some((s) => s.plan_id && s.plan_id !== "container-free") && (
+                <Card className="border-brand/30 bg-brand/[0.04] p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0">
                       <h2 className="text-base font-semibold text-fg">
+                        {pick({
+                        })}
                       </h2>
+                      <p className="mt-1.5 text-xs leading-relaxed text-panel-muted">
                         {pick({
                         })}
                       </p>
@@ -527,6 +532,7 @@ export default function Dashboard() {
                   </div>
                 </Card>
               )}
+
         </div>
       )}
     </div>
