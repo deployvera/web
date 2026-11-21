@@ -358,6 +358,7 @@ export type DomainCandidate = {
   serviceId: string;
   dnsTarget: string | null;
   eligible: boolean;
+  reason: null | "TRIAL" | "FREE_PLAN" | "PRIVATE" | "UNSUPPORTED" | "SERVICE_INACTIVE";
   customDomain: string | null;
   /** Varsayılan alt alan adı etiketi (hesap alan adları); eski API'de yoktur. */
   suggestedLabel?: string;
@@ -1210,6 +1211,7 @@ export type ApiDeployment = {
    */
   service_status: "PENDING" | "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CANCELLED" | "TERMINATED";
   service_is_trial: boolean;
+  plan_id?: string | null;
   service_payment_overdue?: boolean;
   /** Yalnız adminin kendi, ödeme cron'unca askıya alınmış ücretli hizmeti. */
   user_is_admin?: boolean;

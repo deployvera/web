@@ -144,6 +144,11 @@ function CandidateOption({
               ? t("dm.wiz.hasDomain", { hostname: candidate.customDomain })
               : null}
         </span>
+            onClick={(event) => event.stopPropagation()}
+            className="mt-1.5 inline-block text-xs font-medium text-brand hover:underline"
+          >
+            {t("dm.reason.upgradeStarter")} →
+        )}
       </span>
     </label>
   );

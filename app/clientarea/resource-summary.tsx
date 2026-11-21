@@ -45,6 +45,9 @@ export function ResourceSummary({resourceId,serviceId,collapsibleHistory=false}:
     <Activity size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-warning dark:text-warning"/>
     <div className="min-w-0">
      <p className="text-sm font-medium text-fg">{notice.metrics.join(' / ')} · {pick({tr:'Yüksek kullanım',en:'High usage',de:'Hohe Auslastung',fr:'Utilisation élevée',zh:'使用率较高'})}</p>
+     <div className="mt-2 flex flex-wrap items-center gap-3">
+      <Link to={`/clientarea/services/${notice.id}`} className="inline-block break-words text-sm text-accent hover:underline">{notice.label||pick({tr:'Hizmeti incele',en:'Review service',de:'Dienst ansehen',fr:'Voir le service',zh:'查看服务'})}</Link>
+     </div>
     </div>
    </div>)}
   </section>}
