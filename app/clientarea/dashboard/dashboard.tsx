@@ -74,6 +74,8 @@ export default function Dashboard() {
     [],
   );
   const ticketsState = useApi(() => api.tickets().then((result) => result.tickets), []);
+  const referralsState = useApi(() => internalMode ? Promise.resolve(null) : api.referrals(), []);
+  const feedbackState = useApi(() => internalMode ? Promise.resolve(null) : api.feedbackStatus(), []);
 
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
   const services = servicesState.data ?? [];
@@ -431,7 +433,6 @@ export default function Dashboard() {
                       const shownDeployments = linkedDeployments.slice(0, 3);
                       const remaining = Math.max(0, linkedDeployments.length - shownDeployments.length);
 
-                      return (
                                 </span>
                               </span>
                               </span>
@@ -512,6 +513,19 @@ export default function Dashboard() {
                     ))}
                   </Card>
                 </section>
+              )}
+
+
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold text-fg">
+                      </h2>
+                        {pick({
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
               )}
         </div>
       )}

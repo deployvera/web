@@ -867,6 +867,7 @@ export type RegisterInput = {
   term?: string;
   landingPath?: string;
   referrerHost?: string;
+  referralCode?: string;
 };
 
 /** Kod gönderimiyle ilgili, register ve resend yanıtlarında ortak alanlar. */
@@ -3101,6 +3102,52 @@ export const api = {
     request<{ status: string }>("/newsletter/confirm", { method: "POST", body: { email, token } }),
   unsubscribeNewsletter: (email: string, token: string) =>
     request<{ status: string }>("/newsletter/unsubscribe", { method: "POST", body: { email, token } }),
+
+  referrals: () =>
+    request<{
+      referralCode: string;
+      inviteUrl: string | null;
+      discountPercent: number;
+      referredByUsed: boolean;
+      totalInvited: number;
+      rewardedCount: number;
+      recentReferrals: Array<{ id: string; emailMasked: string; status: string; discountPercent: number; createdAt: string }>;
+    }>("/referrals", { auth: true }),
+
+  feedbackStatus: () =>
+    request<{
+      eligible: boolean;
+      hasLiveDeployment?: boolean;
+      firstDeploymentId?: string | null;
+      firstDeploymentName?: string | null;
+      dismissed?: boolean;
+      review: { rating: number; comment: string; allowPublic: boolean; createdAt: string } | null;
+    }>("/feedback", { auth: true }),
+
+  submitFeedback: (input: { rating: number; comment: string; deploymentId?: string | null; allowPublic?: boolean }) =>
+    request<{ review: { id: string; rating: number; comment: string; allowPublic: boolean } }>("/feedback", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+
+  dismissFeedback: () =>
+    request<{ dismissed: boolean }>("/feedback/dismiss", { method: "POST", auth: true }),
+
+  adminFeedback: () =>
+    request<{
+      reviews: Array<{
+        id: string;
+        user_id: string;
+        user_email: string;
+        user_name: string | null;
+        deployment_name: string | null;
+        rating: number;
+        comment: string;
+        allow_public: boolean;
+        created_at: string;
+      }>;
+    }>("/admin/feedback", { auth: true, unlock: true }),
 
   adminOverview: () =>
     request<{ counts: AdminCounts; fx?: AdminOverviewFx | null }>("/admin/overview", {

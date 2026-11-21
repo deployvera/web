@@ -48,6 +48,18 @@ export default function Signup() {
   const requestedPlan = searchParams.get("plan");
   const requestedCategory = searchParams.get("category");
   const yearly = searchParams.get("period") === "yearly";
+  const urlRef = searchParams.get("ref")?.trim() || "";
+  const [referralCode, setReferralCode] = useState(urlRef);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (urlRef) {
+      window.sessionStorage.setItem("deployvera_ref_code", urlRef);
+      setReferralCode(urlRef);
+    } else {
+      const saved = window.sessionStorage.getItem("deployvera_ref_code") || "";
+      if (saved) setReferralCode(saved);
+    }
+  }, [urlRef]);
   const signupPlans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
   const offer = catalog.data?.founderOffer;
   const copy = offerCopy(lang);
@@ -121,6 +133,7 @@ export default function Signup() {
         marketingConsent,
         legalAcceptance: internalMode ? undefined : legalAcceptance(acceptedTerms,privacyAcknowledged),
         lang,
+        ...(referralCode ? { referralCode } : {}),
         ...attribution,
           source: sourceAnswer,
           medium: "self_reported",
@@ -182,7 +195,6 @@ export default function Signup() {
                   />
                   </span>
                 </label>
-          </div>}
 
           <Field
           />
