@@ -9,6 +9,7 @@ import { useApi } from "../../api/use-api";
 import { DateText } from "../../components/datetime";
 import { Card, PageHeader, StatusBadge, AsyncSection, MetricCard, RefreshButton } from "../ui";
 import { usePreferences } from "../../i18n/context";
+import { formatTicketNumber } from "../../lib/ticket-number";
 import type { TranslationKey } from "../../i18n/translations";
 import { AttachmentPicker } from "./ticket-attachments";
 import { parseTicketPrefill } from "./ticket-prefill";
@@ -24,6 +25,7 @@ const PRIORITIES: Array<[TicketPriority, TranslationKey]> = [
 const priorityKey = (value: TicketPriority) => PRIORITIES.find(([item]) => item === value)?.[1] ?? "pa.priorityNormal";
 const departmentKey = (value: TicketDepartment) => DEPARTMENTS.find(([item]) => item === value)?.[1] ?? "pa.deptTechnical";
 const badgeStatus = (status: ApiTicket["status"]) => status === "CLOSED" ? "closed" : status === "WAITING_CUSTOMER" ? "answered" : "open";
+const ticketNumber = (ticket: { number: string | number; department?: string | null; created_at?: string | null }) => formatTicketNumber(ticket);
 
 export default function Support() {
   const { t, pick } = usePreferences();
@@ -126,5 +128,6 @@ export default function Support() {
       </>}
       {error && <p role="alert" className="text-xs text-danger">{t(error.key, error.vars)}</p>}<div className="flex gap-2"><button type="submit" disabled={busy} className="nv-btn nv-btn-primary inline-flex items-center gap-2 disabled:opacity-50"><Send size={15} />{busy ? t("auth.pending") : pilotApplication ? pilotCopy.start : t("pa.send")}</button><button type="button" onClick={() => { setComposing(false); setFiles([]); setSearchParams({}, { replace: true }); navigate("/clientarea/support", { replace: true }); }} className="nv-btn nv-btn-ghost ">{t("pa.cancel")}</button></div>
     </form></Card>}
+    <div data-tour="support-list"><AsyncSection state={state} empty={{ when: (tickets) => tickets.length === 0, render: <Card className="p-10 text-center text-sm text-panel-muted">{t("pa.noTickets")}</Card> }}>{(tickets) => <div className="space-y-3">{tickets.map((ticket) => <Card key={ticket.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-3"><h2 className="font-medium"><Link to={`/clientarea/support/${ticket.id}`} className="text-fg hover:text-accent">{ticket.subject}</Link></h2><StatusBadge status={badgeStatus(ticket.status)} /></div><p className="mt-1.5 text-xs text-panel-muted">{ticketNumber(ticket)} · {t(departmentKey(ticket.department))} · {t("pa.priorityLabel")} {t(priorityKey(ticket.priority))} · {ticket.message_count ?? 0} {t("pa.messagesCount")}</p></div><div className="flex shrink-0 items-center gap-4"><span className="text-xs text-panel-muted"><DateText value={ticket.updated_at} withTime /></span><Link to={`/clientarea/support/${ticket.id}`} className="rounded-full border border-panel-border px-4 py-1.5 text-xs text-fg hover:bg-panel-hover">{t("pa.view")}</Link></div></Card>)}</div>}</AsyncSection></div>
   </div>;
 }
