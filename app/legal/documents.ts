@@ -118,6 +118,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Explains what data we collect, why, and how we protect it.",
       "说明我们收集哪些数据、用途以及如何保护。", "Erklärt, welche Daten wir erheben, warum und wie wir sie schützen.", "Explique les données que nous recueillons, pourquoi et comment nous les protégeons.",
     ),
+    updated: "22 Kasım 2026",
     sections: [
       {
         heading: "1. Toplanan Veriler",
@@ -141,6 +142,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         heading: "3. Saklama Süresi",
         body: [
           "Veriler; işleme amacı için gerekli olan süre ve ilgili mevzuatta öngörülen zamanaşımı/saklama süreleri boyunca tutulur. Mali ve muhasebe kayıtları uygulanabilir mevzuatın gerektirdiği süreyle, güvenlik ve erişim kayıtları ise belirlenmiş güvenlik saklama takvimine göre saklanır; süre sonunda silinir, yok edilir veya anonim hâle getirilir.",
+          "Hesap güvenliği amacıyla tutulan IP geçmişi, son görülme tarihinden itibaren 12 ay saklanır.",
         ],
       },
       {
@@ -148,6 +150,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         body: [
           "Veriler; ödeme kuruluşları, mali müşavir/muhasebe hizmeti sağlayıcıları, alan adı tescil kurumları, veri merkezi ve teknik altyapı sağlayıcıları ile yalnızca ilgili hizmetin gerektirdiği ölçüde paylaşılabilir.",
           "T.C. kimlik numarası dâhil kimlik ve işlem bilgileri; yetkili mahkeme, savcılık, kolluk veya diğer kamu kurumlarının doğrulanmış, hukuka uygun ve yazılı talep ya da kararları üzerine, yalnızca talebin kapsamıyla sınırlı olarak ilgili kuruma aktarılabilir (bkz. Kabul Edilebilir Kullanım Politikası m.4).",
+          "IP adreslerinden konum bilgisi belirlemek için genel IP adresi üçüncü taraf hizmetler olan ipwho.is'e, yedek olarak ip-api.com'a gönderilebilir (bkz. Çerez Politikası, bölüm 5).",
         ],
       },
       {
@@ -421,11 +424,13 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   "deployvera_user: giriş görünümünü sağlayan, yetki vermeyen oturum ipucu. Tarayıcı oturumu veya Beni hatırla ile 30 gün.",
   "deployvera_lang ve deployvera_theme: seçtiğiniz dil ve tema, 1 yıl. Birinci taraf tercih çerezleridir.",
   "deployvera_measurement_consent: isteğe bağlı ölçüm kararı, localStorage içinde siz değiştirene veya silene kadar.",
+  "Ziyaretçi davranışı ölçümüne izin verildiğinde sessionStorage içinde rastgele bir oturum kimliği, localStorage içinde tekrar ziyaret işareti tutulur. İzin geri alındığında bu isteğe bağlı kayıtlar temizlenir."
 ],
       },
       {
         heading: "3. İstatistik ve Reklam Çerezleri",
         body: [
+          "Kabul et seçerseniz ve tarayıcınız Do Not Track veya Global Privacy Control sinyali göndermiyorsa, herkese açık sayfalarda birinci taraf ziyaretçi davranışı ölçümü de çalışabilir. Ziyaret edilen sayfa, geldiğiniz kaynak (yönlendiren alan adı ve kampanya etiketleri), tıklamanın sayfa üzerindeki konumu (yüzde olarak), sayfada geçirilen süre ve kaydırma derinliği kaydedilir. Bu kayıtlara IP adresi, kullanıcı kimliği ve serbest metin dahil edilmez; hesap, yönetim ve giriş sayfaları ölçülmez. Bu olaylar 90 gün sonra silinir.",
         ],
       },
       {
@@ -433,6 +438,15 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         body: [
           "Yalnızca zorunlu veya Reddet, isteğe bağlı ölçümü kapatır ve panel erişiminizi engellemez. Tercihinizi footer’daki Çerez tercihleri üzerinden değiştirebilir veya geri alabilirsiniz. Zorunlu oturum çerezlerini tarayıcınızdan ayrıca engellerseniz giriş çalışmayabilir. Beni hatırla seçeneği giriş formunda ayrı yönetilir.",
           "Ölçüm tercihi localStorage içindeki deployvera_measurement_consent kaydında siz silene veya değiştirene kadar saklanır. İzin verilirse ürün ölçümü oturum kimliği sessionStorage içinde 30 dakikalık hareketsizlik süresiyle tutulur. 180 günden eski ürün ölçümü olayları periyodik olarak temizlenir. Oturum çerezleri ve dil/tema tercihleri bu isteğe bağlı ölçümden ayrıdır.",
+        ],
+      },
+      {
+        heading: "5. Hesap Güvenliği İçin IP Kaydı",
+        body: [
+          "Bu bölüm bir çerezi değil, sunucu tarafındaki güvenlik kaydını anlatır ve isteğe bağlı ölçüm tercihinize bağlı değildir.",
+          "Hesap güvenliği ve kötüye kullanımın önlenmesi amacıyla giriş, oturum ve parola sıfırlama işlemlerinde kullanılan IP adresi; ilk ve son görülme zamanı ile tarayıcı bilgisiyle birlikte hesabınıza bağlı olarak kaydedilir. Hukuki dayanak, DeployVera'nın hesapları ve hizmeti koruma yönündeki meşru menfaatidir. Kayıtlar son görülmeden itibaren 12 ay saklanır, ardından silinir.",
+          "Bu kayıtlara yalnızca yetkili yöneticiler erişebilir ve her erişim denetim kaydına yazılır.",
+          "IP adresinden ülke, şehir ve internet sağlayıcısı bilgisini belirlemek için genel IP adresi üçüncü taraf konum hizmeti ipwho.is'e, bu hizmete ulaşılamazsa ip-api.com'a gönderilebilir. Yalnızca IP adresi gönderilir; ip-api.com çağrısı şifrelenmemiş HTTP bağlantısıyla yapılır. Sonuçlar önbelleğe alınır. Bu sağlayıcıların kendi koşulları geçerlidir ve verileri Türkiye dışında işleyebilirler.",
         ],
       },
     ],
