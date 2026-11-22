@@ -118,6 +118,17 @@ export default function MarketingMeasurement() {
     }
   }, [location.pathname, location.search]);
 
+  // Davranış ölçümü: yalnız onay + bayrak; modül tembel yüklenir, panel/yönetim yollarında kapalıdır.
+  useEffect(() => {
+    if (!allowed) { void import("./behavior.client").then((behavior) => behavior.stopBehavior()); return; }
+    let cancelled = false;
+    void import("./behavior.client").then((behavior) => {
+      if (cancelled || !behavior.startBehavior()) return;
+      behavior.behaviorRoute(location.pathname, readAttribution());
+    });
+    return () => { cancelled = true; };
+  }, [location.pathname, allowed]);
+
   useEffect(() => {
     if(!allowed){active.current=null;return;}
     const step = routeStep(location.pathname);

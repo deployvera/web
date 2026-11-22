@@ -67,6 +67,23 @@ function resolveBaseUrl() {
 
 const BASE_URL = resolveBaseUrl();
 
+/** API köküne göre mutlak adres (sendBeacon gibi `request` dışı çağrılar için). */
+export const apiUrl = (path: string) => `${BASE_URL}${path}`;
+
+export type VisitorBehaviorReport = {
+  days: number;
+  generatedAt: string;
+  totals: { pageViews: number; sessions: number; newSessions: number; returningSessions: number };
+  funnel: { landing: number; register: number; signedUp: number };
+  firstDeploys: number;
+  topPages: Array<{ path: string; views: number; sessions: number; avg_duration_ms: number | null; avg_scroll_pct: number | null }>;
+  topSources: Array<{ source: string; medium: string; sessions: number }>;
+  topElements: Array<{ element: string; path: string; clicks: number; sessions: number }>;
+  clickedBeforeSignup: Array<{ element: string; sessions: number }>;
+  heatPaths: Array<{ path: string; clicks: number }>;
+  heat: Array<{ x: number; y: number; n: number }>;
+};
+
 /** API'nin döndürdüğü kullanıcı gövdesi. */
 export type ApiUser = {
   id: string;
@@ -3181,6 +3198,12 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  adminVisitorBehavior: (days: 7 | 14 | 30 | 90, path?: string | null, device?: string | null) => {
+    const query = new URLSearchParams({ days: String(days) });
+    if (path) query.set("path", path);
+    if (device) query.set("device", device);
+  },
 
   adminProductJourney: (days: 7 | 14 | 30 | 90) =>
       auth: true,

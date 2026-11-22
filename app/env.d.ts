@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_ADS_ID?: string;
   /** Card checkout is hidden unless the approved provider is explicitly enabled. */
   readonly VITE_CARD_PAYMENTS_ENABLED?: string;
+  /** "true" iken onaylı ziyaretçilerde davranış ölçümü açılır (politika onayından sonra). */
+  readonly VITE_VISITOR_BEHAVIOR_ENABLED?: string;
   readonly VITE_BANK_NAME?: string;
   readonly VITE_BANK_ACCOUNT_HOLDER?: string;
   readonly VITE_BANK_IBAN?: string;
