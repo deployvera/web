@@ -3273,6 +3273,11 @@ export const api = {
       unlock: true,
     }),
 
+  adminGrowth: (days: 7 | 14 | 30 | 90) =>
+      auth: true,
+      unlock: true,
+    }),
+
   adminAudience: (days: 7 | 14 | 30 | 90) =>
       auth: true,
       unlock: true,
