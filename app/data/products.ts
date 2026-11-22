@@ -123,22 +123,33 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "container-basic",
         name: L("Konteyner Başlangıç", "Container Starter", "容器入门版", "Container-Starter", "Démarreur de conteneur"),
+        monthly: 190,
+        yearly: 166,
         specs: [
+          L("1 vCPU / 1 GB", "1 vCPU / 1 GB", "1 vCPU / 1 GB", "1 vCPU / 1 GB", "1 VCPU / 1 Go"),
+          L("3 uygulamaya kadar", "Up to 3 apps", "最多 3 个应用", "Bis zu 3 Apps", "Jusqu'à 3 applications"),
           L("Otomatik SSL + dağıtım", "Automatic SSL + deploys", "自动 SSL + 部署", "Automatische SSL + Bereitstellungen", "Déploiement automatique SSL +"),
         ],
       },
       {
         id: "container-standard",
         name: L("Konteyner Standart", "Container Standard", "容器标准版", "Container Standard", "Norme relative aux conteneurs"),
+        monthly: 399,
+        yearly: 333,
         popular: true,
         specs: [
+          L("2 vCPU / 2 GB", "2 vCPU / 2 GB", "2 vCPU / 2 GB", "2 vCPU / 2 GB", "2 VCPU / 2 Go"),
+          L("6 uygulamaya kadar", "Up to 6 apps", "最多 6 个应用", "Bis zu 6 Apps", "Jusqu'à 6 applications"),
           L("Staging ortamı", "Staging environment", "预发布环境", "Staging-Umgebung", "Environnement stable"),
         ],
       },
       {
         id: "container-pro",
         name: L("Konteyner Pro", "Container Pro", "容器专业版", "Container Pro", "Conteneur Pro"),
+        monthly: 899,
+        yearly: 749,
         specs: [
+          L("4 vCPU / 4 GB", "4 vCPU / 4 GB", "4 vCPU / 4 GB", "4 vCPU / 4 GB", "4 VCPU / 4 Go"),
           L("Otomatik ölçekleme", "Autoscaling", "自动扩缩容", "Autoskalierung", "Calibrage automatique"),
           L("Özel derleme önbelleği", "Dedicated build cache", "专用构建缓存", "Dedizierter Cache erstellen", "cache de construction dédié"),
         ],

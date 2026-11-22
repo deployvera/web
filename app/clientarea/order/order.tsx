@@ -26,6 +26,7 @@ import { api, type ApiPlan, type ApiProfile, type OrderResponse } from "../../ap
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { currencyForCountry, formatPrice } from "../../data/plans";
+import { purchaseProfileComplete } from "./purchase-profile";
 import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
 import { formatPlanCpu, formatPlanMemory, type Language } from "../../i18n/config";
@@ -119,6 +120,7 @@ function PaidOrder() {
     return { plans, founderOffer, profile, trialClaimed, services };
   }, [currency]);
   const existingFree = state.data?.services.find(service => service.plan_id === FREE_PLAN_ID && !service.shared_access && service.status !== "TERMINATED");
+  const canPurchase = state.data ? purchaseProfileComplete(state.data.profile, currency ?? currencyForCountry(state.data.profile.country)) : false;
   const offerPercent = Math.max(Number(state.data?.profile.discount_percent ?? 0), directPurchaseOffer(state.data?.founderOffer));
   const offerOpen = offerPercent > 0;
 

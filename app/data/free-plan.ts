@@ -11,6 +11,7 @@ const copy = {
     scope:
     resources: "Paylaşımlı altyapıda CPU, RAM ve disk limitleri pakete bağlı uygulamalar arasında ortak kullanılır.",
     paidProfile:
+      "Ücretli paketler için ad, soyad ve ülkenizi tamamlayın. Türkiye için e-fatura gereği telefon, adres ve kimlik bilgileri de gerekir; Türkiye dışında faturalama bilgilerini ödemede Paddle toplar.",
     ready: "Ücretsiz paketin hazır",
   },
   en: {
@@ -23,6 +24,7 @@ const copy = {
     scope:
     resources: "On shared infrastructure, CPU, RAM and disk limits are shared by applications within the plan.",
     paidProfile:
+      "For paid plans, complete your first name, last name and country. Turkey also needs phone, address and ID details for e-invoicing; elsewhere Paddle collects billing details at checkout.",
     ready: "Your free plan is ready",
   },
   de: {
@@ -36,6 +38,7 @@ const copy = {
     scope:
     resources: "Auf gemeinsamer Infrastruktur teilen sich die Anwendungen eines Tarifs CPU, RAM und Speicher.",
     paidProfile:
+      "Für kostenpflichtige Tarife genügen Vorname, Nachname und Land. Für die Türkei sind wegen der E-Rechnung zusätzlich Telefon, Adresse und Ausweisdaten nötig; sonst erfasst Paddle die Rechnungsdaten beim Bezahlen.",
     ready: "Dein kostenloser Tarif ist bereit",
   },
   fr: {
@@ -49,6 +52,7 @@ const copy = {
     scope:
     resources: "Sur une infrastructure partagée, les applications du forfait partagent les limites CPU, RAM et disque.",
     paidProfile:
+      "Pour les offres payantes, renseignez prénom, nom et pays. La Turquie exige aussi téléphone, adresse et pièce d’identité (e-facture) ; ailleurs, Paddle collecte les informations de facturation au paiement.",
     ready: "Votre forfait gratuit est prêt",
   },
   zh: {
@@ -60,6 +64,8 @@ const copy = {
     activate: "启用免费套餐",
     scope:
     resources: "在共享基础设施中，套餐内应用共享 CPU、内存和磁盘配额。",
+    paidProfile:
+      "付费套餐只需填写名、姓和国家/地区。土耳其因电子发票还需电话、地址和身份资料；其他地区的账单信息由 Paddle 在付款时收集。",
     ready: "免费套餐已准备就绪",
   },
 };

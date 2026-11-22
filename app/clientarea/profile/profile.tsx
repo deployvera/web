@@ -91,6 +91,8 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     await save(payload);
   };
 
+  // Yabancı (Türkiye dışı) siparişte yalnız ad, soyad, ülke zorunludur; diğerleri opsiyoneldir.
+  const strictProfile = currencyForCountry(form.country) === "TRY";
   const inputClass = "mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none transition-colors focus:border-accent/70";
   return <>
     <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -99,8 +101,12 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     <label className="text-xs font-medium text-panel-muted">{t("pa.firstName")}<RequiredMark /><input maxLength={100} {...field("name")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.lastName")}<RequiredMark /><input maxLength={100} {...field("surname")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.email")}<input value={profile.email} type="email" disabled className={`${inputClass} cursor-not-allowed opacity-60`} /><span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.emailLocked")}</span></label>
+    <label className="text-xs font-medium text-panel-muted">{t("pa.phone")}{strictProfile && <RequiredMark />}<input type="tel" maxLength={30} placeholder={profile.has_phone ? t("pa.savedValueHidden") : ""} {...field("phone")} className={inputClass} /></label>
     {!internalMode && <>
+    <label className="text-xs font-medium text-panel-muted sm:col-span-2">{t("pa.address")}{strictProfile && <RequiredMark />}<textarea rows={3} maxLength={500} placeholder={profile.has_address ? t("pa.savedValueHidden") : ""} {...field("address")} className={`${inputClass} resize-y`} /></label>
+    <label className="text-xs font-medium text-panel-muted">{t("pa.city")}{strictProfile && <RequiredMark />}<input maxLength={100} {...field("city")} className={inputClass} /></label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.country")}<RequiredMark /><input maxLength={100} {...field("country")} className={inputClass} /></label>
+    <label className="text-xs font-medium text-panel-muted">{t("pa.zip")}{strictProfile && <RequiredMark />}<input maxLength={20} autoComplete="postal-code" placeholder={profile.zip ? t("pa.savedValueHidden") : ""} {...field("zip")} className={inputClass} />{profile.zip && <span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.savedValueHidden")}</span>}</label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.birthdate")}<input type="date" max={new Date().toISOString().slice(0, 10)} {...field("birthdate")} className={inputClass} />{profile.has_birthdate && <span className="mt-1 block text-[11px] text-fg-subtle">{t("pa.savedValueHidden")}</span>}</label>
     <label className="text-xs font-medium text-panel-muted">{t("pa.gender")}<select {...field("gender")} className={inputClass}><option value="">{profile.has_gender ? t("pa.savedValueHidden") : t("pa.genderNone")}</option><option value="MALE">{t("pa.genderMale")}</option><option value="FEMALE">{t("pa.genderFemale")}</option><option value="OTHER">{t("pa.genderOther")}</option></select></label>
  de: "Gespeichert — geben Sie einen neuen zu ersetzenden Wert ein",
