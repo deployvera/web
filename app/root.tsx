@@ -30,6 +30,8 @@ import { PreferencesProvider, usePreferences } from "./i18n/context";
 import PageShell from "./components/page-shell";
 import MarketingMeasurement from "./marketing/analytics";
 import MeasurementChoicePanel from "./marketing/measurement-choice";
+import VisitorAnalytics from "./marketing/visitor-analytics-loader";
+import { UMAMI_ORIGIN } from "./marketing/visitor-analytics";
 import Memorial from "./memorial/memorial";
 import { isMemorialActive, memorialAnniversary } from "./memorial/date";
 import ComingSoon from "./publication/coming-soon";
