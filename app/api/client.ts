@@ -1968,6 +1968,33 @@ export type AdminAudienceReport = {
   };
 };
 
+export type AdminUserIp = {
+  ip: string;
+  first_seen_at: string;
+  last_seen_at: string;
+  seen_count: number;
+  sources: string[] | null;
+  last_source: string | null;
+  last_user_agent: string | null;
+  country_code: string | null;
+  country_name: string | null;
+  city: string | null;
+  isp: string | null;
+  other_accounts: number;
+};
+export type AdminUserIpHistory = { status: string; retentionDays: number; ips: AdminUserIp[] };
+export type AdminIpAccount = {
+  user_id: string;
+  email: string;
+  status: string;
+  first_seen_at: string;
+  last_seen_at: string;
+  seen_count: number;
+  last_source: string | null;
+  user_ip_count: number;
+};
+export type AdminIpLookup = { status: string; ip: string; accounts: AdminIpAccount[] };
+
 export type AdminCustomerWorkspace = {
   user: AdminUserDetail;
   audience?: AdminCustomerAudienceDetail | null;
@@ -3201,6 +3228,14 @@ export const api = {
     unlock: true,
     reauth: true,
   }),
+
+  /** Security/audit: every IP a user has used. Each call is written to the admin audit log. */
+  adminUserIpHistory: (id: string) =>
+    request<AdminUserIpHistory>(`/admin/users/${id}/ip-history`, { auth: true, unlock: true }),
+
+  /** Accounts that used an exact IP (multi-account / proxy detection). Audited. */
+  adminIpLookup: (ip: string) =>
+    request<AdminIpLookup>(`/admin/ip-lookup?ip=${encodeURIComponent(ip)}`, { auth: true, unlock: true }),
 
   adminUserWorkspace: (id: string) =>
     request<AdminCustomerWorkspace>(`/admin/users/${id}/workspace`, {
