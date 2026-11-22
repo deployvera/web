@@ -189,7 +189,9 @@ function ClientAreaChrome() {
         </>
       )}
 
+          <div className={showQueueRail ? "grid grid-cols-1 items-start gap-6 2xl:gap-8 2xl:has-[[data-queue-engaged=true]]:grid-cols-[minmax(0,1fr)_17rem]" : "min-w-0"}>
             {showQueueRail && (
+              <div className="order-first 2xl:has-[[data-queue-engaged=true]]:col-start-2 2xl:has-[[data-queue-engaged=true]]:row-start-1 2xl:has-[[data-queue-engaged=true]]:self-stretch 2xl:has-[[data-queue-engaged=true]]:pt-24">
                 <DeploymentQueue />
               </div>
             )}

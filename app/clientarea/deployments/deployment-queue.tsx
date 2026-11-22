@@ -50,6 +50,8 @@ const copy = {
   const selected=selectedTab==="active"?active:recent;const rows=selected.slice(0,8);
   // Collapsed by default everywhere except the panel dashboard; an explicit toggle wins until the route changes.
   const expanded = open ?? (dashboard && active.length > 0);
+  // Rail takes a side column only when it is open or a build is active; collapsed it stays a full-width bar so the page content can center.
+  const engaged = rail && (expanded || active.length > 0);
   const base=admin?"/tiramisu":"/clientarea";
   usePolling(() => void state.refresh(), active.length ? 8_000 : 30_000);
   useEffect(() => {setOpen(null);setTab(null);}, [location.pathname]);
@@ -79,6 +81,7 @@ const copy = {
   const lead=state.error?c.unavailable:state.loading&&!state.data?c.loading:active.length?`${running.length} ${c.working.toLocaleLowerCase()} · ${waiting.length} ${c.waiting.toLocaleLowerCase()}`:sorted.length?c.idle:c.empty;
   const surface = dashboard
     : popover ? "relative w-full rounded-2xl border border-panel-border bg-panel-card shadow-sm sm:w-80"
+    : `overflow-hidden rounded-2xl border border-panel-border bg-panel-card shadow-sm ${rail ? (engaged ? "mb-6 2xl:sticky 2xl:top-6 2xl:mb-0" : "mb-6") : "w-full sm:max-w-xs"}`;
   const list = <>
       </div>
       {selectedTab==="active"&&waiting.length>0&&<p className="px-4 pt-3 text-[11px] text-panel-muted">{admin?c.global:c.scope}</p>}
