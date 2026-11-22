@@ -3585,6 +3585,10 @@ export const api = {
   adminEmails: () => request<AdminEmailsResponse>("/admin/emails?limit=100", { auth: true, unlock: true }),
 
   /** Kötüye kullanım sinyalleri (host-api db/173): liste, etiket, çözüm, allowlist. */
+  adminActiveCustomers: (days: number, includePaid = false) =>
+      `/admin/active-customers?days=${days}&limit=50${includePaid ? "&includePaid=1" : ""}`,
+      { auth: true, unlock: true },
+    ),
   adminAbuseSignals: (status: "OPEN" | "RELEASED" | "DISMISSED" = "OPEN") =>
       `/admin/abuse-signals?status=${status}&limit=200`, { auth: true, unlock: true }),
 
