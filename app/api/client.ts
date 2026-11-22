@@ -1712,6 +1712,27 @@ export type AdminLoginEvent = {
   created_at: string;
 };
 
+export type AdminEmailsResponse = {
+  summary: {
+    by_kind: { kind: string; status: "SENT" | "FAILED" | "SKIPPED_SUPPRESSED" | "QUEUED"; last_24h: number; last_7d: number }[];
+    totals: { last_24h: Record<string, number>; last_7d: Record<string, number> };
+  };
+  failed: {
+    id: string;
+    kind: string;
+    recipientHash: string;
+    recipientDomain: string;
+    errorCode: string | null;
+    attempts: number;
+    createdAt: string;
+    lastAttemptAt: string;
+    nextRetryAt: string | null;
+    retryable: boolean;
+  }[];
+  hasMore: boolean;
+  lastHour: { total: number; failed: number; spike: boolean };
+};
+
 export type AdminPayment = {
   id: string;
   invoice_id: string;
@@ -3548,6 +3569,15 @@ export const api = {
     request<{ logins: AdminLoginEvent[] }>(
       `/admin/logins${successOnly ? "?success=1" : ""}`,
       { auth: true, unlock: true },
+    ),
+
+  /** Giden e-posta kayıt defteri: tür/durum sayıları + başarısız gönderimler (adres yok). */
+  adminEmails: () => request<AdminEmailsResponse>("/admin/emails?limit=100", { auth: true, unlock: true }),
+
+  adminRetryEmail: (id: string) =>
+    request<{ outcome: "SENT" | "FAILED" | "SKIPPED_SUPPRESSED" | "NOT_APPLICABLE" }>(
+      `/admin/emails/${encodeURIComponent(id)}/retry`,
+      { method: "POST", body: {}, auth: true, unlock: true },
     ),
 
   // --- ortam değişkenleri ---
