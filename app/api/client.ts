@@ -3574,6 +3574,25 @@ export const api = {
   /** Giden e-posta kayıt defteri: tür/durum sayıları + başarısız gönderimler (adres yok). */
   adminEmails: () => request<AdminEmailsResponse>("/admin/emails?limit=100", { auth: true, unlock: true }),
 
+  /** Kötüye kullanım sinyalleri (host-api db/173): liste, etiket, çözüm, allowlist. */
+  adminAbuseSignals: (status: "OPEN" | "RELEASED" | "DISMISSED" = "OPEN") =>
+      `/admin/abuse-signals?status=${status}&limit=200`, { auth: true, unlock: true }),
+
+  adminClassifyAbuseSignal: (id: string, classification: string) =>
+    request<{ status: string }>(`/admin/abuse-signals/${encodeURIComponent(id)}/classify`,
+      { method: "POST", body: { classification }, auth: true, unlock: true }),
+
+  adminResolveAbuseSignal: (id: string, action: "RELEASE" | "DISMISS", allowlist: boolean) =>
+    request<{ status: string }>(`/admin/abuse-signals/${encodeURIComponent(id)}/resolve`,
+      { method: "POST", body: { action, allowlist }, auth: true, unlock: true }),
+
+  adminAbuseAllowlist: () =>
+      "/admin/abuse-signals/allowlist", { auth: true, unlock: true }),
+
+  adminRemoveAbuseAllowlist: (id: string) =>
+    request<{ status: string }>(`/admin/abuse-signals/allowlist/${encodeURIComponent(id)}`,
+      { method: "DELETE", auth: true, unlock: true }),
+
   adminRetryEmail: (id: string) =>
     request<{ outcome: "SENT" | "FAILED" | "SKIPPED_SUPPRESSED" | "NOT_APPLICABLE" }>(
       `/admin/emails/${encodeURIComponent(id)}/retry`,
