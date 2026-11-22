@@ -33,6 +33,7 @@ export const motionCopy = {
   de: {
     quote:
     role: "Teamleiterin IoT-Softwareentwicklung",
+    disclosure: "Kollegin des Gründers",
     faq: [
       [
       ],
@@ -65,6 +66,7 @@ export const motionCopy = {
   },
   zh: {
     role: "物联网软件开发团队负责人",
+    disclosure: "创始人的同事",
     faq: [
       [
       ],
