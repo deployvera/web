@@ -1183,6 +1183,14 @@ export type ApiTicket = {
   messages?: ApiTicketMessage[];
   user_email?: string;
   user_name?: string | null;
+  /** db/179: `MCP` = yapay zekâ geri bildirimi (etiket `mcp-feedback`). */
+  source?: "CUSTOMER" | "MCP";
+  labels?: string[];
+  feedback_kind?: "bug" | "friction" | "suggestion" | "docs_gap" | "feature_request" | "praise" | null;
+  feedback_severity?: "low" | "medium" | "high" | null;
+  feedback_tool?: string | null;
+  feedback_error_code?: string | null;
+  feedback_client?: string | null;
 };
 
 /** Sipariş yanıtı: hizmet + kesilen fatura + ücretsiz mi (yönetici). */
