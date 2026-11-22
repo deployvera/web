@@ -86,6 +86,7 @@ export function openPaddleOverlayCheckout(
   options: {
     priceId: string;
     discountId?: string | null;
+    discountCode?: string | null;
     customerId?: string | null;
     customerEmail?: string | null;
     customData?: Record<string, string>;
@@ -100,6 +101,7 @@ export function openPaddleOverlayCheckout(
 
   paddle.Checkout.open({
     items: [{ priceId: options.priceId, quantity: 1 }],
+    ...(options.discountCode ? { discountCode: options.discountCode } : options.discountId ? { discountId: options.discountId } : {}),
     ...(customer ? { customer } : {}),
     ...(options.customData ? { customData: options.customData } : {}),
   });

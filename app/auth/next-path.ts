@@ -36,6 +36,8 @@ export function authDestination(params: URLSearchParams, selectedPlan?: string):
   if (plan && (ORDERABLE_PLAN_IDS as readonly string[]).includes(plan)) {
     const order = new URLSearchParams({ category: "container", plan, period: params.get("period") === "yearly" ? "yearly" : "monthly" });
     if (["TRY","USD","EUR"].includes(params.get("currency") ?? "")) order.set("currency",params.get("currency")!);
+    const discount = params.get("discount");
+    if (discount && /^[A-Za-z0-9_-]{3,40}$/.test(discount)) order.set("discount", discount);
     return `/clientarea/order?${order}`;
   }
   if (params.has("next")) return safeClientPath(params.get("next"));

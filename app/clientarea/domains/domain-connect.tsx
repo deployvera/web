@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { UpgradeLink } from "../upgrade-link";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, Check, CheckCircle2, FolderGit2, Layers, Link2 } from "lucide-react";
 import type { Route } from "./+types/domain-connect";
@@ -144,10 +145,12 @@ function CandidateOption({
               ? t("dm.wiz.hasDomain", { hostname: candidate.customDomain })
               : null}
         </span>
+          <UpgradeLink
             onClick={(event) => event.stopPropagation()}
             className="mt-1.5 inline-block text-xs font-medium text-brand hover:underline"
           >
             {t("dm.reason.upgradeStarter")} →
+          </UpgradeLink>
         )}
       </span>
     </label>

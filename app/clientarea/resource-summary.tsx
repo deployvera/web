@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import { UpgradeCta } from "./upgrade-link";
 import {Link} from 'react-router';
 import {Activity,RefreshCw} from 'lucide-react';
 import {api,type ResourceUsagePoint} from '../api/client';

@@ -1,4 +1,5 @@
 import { ResourceSummary } from "../resource-summary";
+import { UpgradeCta } from "../upgrade-link";
 import { SecurityNotices } from "../security-notices";
 import GettingStarted from "./getting-started";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
@@ -529,6 +530,7 @@ export default function Dashboard() {
                         })}
                       </p>
                     </div>
+                    <UpgradeCta />
                   </div>
                 </Card>
               )}

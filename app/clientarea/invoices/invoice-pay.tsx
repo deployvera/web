@@ -14,6 +14,7 @@ import { AdminUnlockHint } from "../admin-unlock-context";
 import { Card, AsyncSection } from "../ui";
 import { money } from "./format";
 import { trackJourney } from "../../marketing/analytics";
+import { sanitizeDiscountParam } from "../../lib/upgrade-offer-core";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("invoices", langFromMatches(matches));
@@ -37,6 +38,7 @@ export default function InvoicePay() {
 
       <AsyncSection state={state}>
         {(invoice: ApiInvoiceDetail) => (
+          <PayForm invoice={invoice} lang={lang} t={t} returnStatus={searchParams.get("payment")} discountCode={sanitizeDiscountParam(searchParams.get("discount"))} />
         )}
       </AsyncSection>
     </div>
@@ -49,8 +51,10 @@ type PayFormProps = {
   t: ReturnType<typeof usePreferences>["t"];
   /** Ödeme dönüşü `?payment=success|review|failed|error`, yoksa null. */
   returnStatus: string | null;
+  discountCode?: string | null;
 };
 
+function PayForm({ invoice, lang, t, returnStatus, discountCode }: PayFormProps) {
   const session = useSessionHint();
   const isAdmin = session?.role === "admin";
   const total = money(invoice.total);
@@ -91,12 +95,14 @@ type PayFormProps = {
       const { checkout } = await api.paddleCheckout({
         invoiceId: invoice.id,
         agreementsAccepted,
+        ...(discountCode && !adminTestFree ? { discountCode } : {}),
         ...(adminTestFree ? { adminTestFree: true } : {}),
       });
       const paddle = await getPaddleClient(checkout.environment, checkout.clientToken);
       openPaddleOverlayCheckout(paddle, {
         priceId: checkout.priceId,
         discountId: checkout.discountId,
+        discountCode: checkout.discountCode,
         customerId: checkout.customerId,
         customerEmail: checkout.customerEmail,
         customData: checkout.customData,

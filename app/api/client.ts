@@ -2222,8 +2222,16 @@ export type PaddleFounderOffer = {
   remaining: number;
 };
 
+export type UpgradeOffer = {
+  active: boolean;
+  percent: number;
+  scope: "all_renewals";
+  endsAt: string | null;
+};
+
 export type PaddleClientConfig = {
   enabled: boolean;
+  upgradeOffer?: UpgradeOffer | null;
   environment: "live" | "sandbox" | null;
   clientToken: string | null;
   founderOffer?: PaddleFounderOffer | null;
@@ -2247,6 +2255,7 @@ export type PaddleCheckoutSession = {
   planId: string;
   billingCycle: "MONTHLY" | "YEARLY";
   discountId?: string | null;
+  discountCode?: string | null;
   customerId: string | null;
   customerEmail: string | null;
   successUrl: string;
@@ -2688,6 +2697,7 @@ export const api = {
     agreementsAccepted: boolean;
     label?: string;
     adminTestFree?: boolean;
+    discountCode?: string;
   }) =>
     request<{ checkout: PaddleCheckoutSession }>("/payments/paddle/checkout", {
       method: "POST",

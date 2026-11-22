@@ -1,4 +1,5 @@
 import CurrencySelect from "../../components/currency-select";
+import { sanitizeDiscountParam } from "../../lib/upgrade-offer-core";
 import {billingCurrency, type BillingCurrency} from "../../data/currency";
 import LegalConsent, { legalAcceptance } from "../../legal/consent";
 import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
@@ -126,6 +127,8 @@ function PaidOrder() {
 
   const requestedCategory = searchParams.get("category");
   const requestedPlan = searchParams.get("plan");
+  // Yükseltme kuponu: yalnızca iletilir; tutarı Paddle belirler, geçersizse sunucu yok sayar.
+  const discountParam = sanitizeDiscountParam(searchParams.get("discount"));
   const [categoryId, setCategoryId] = useState(
       ? requestedCategory!
       : "container",
@@ -279,6 +282,7 @@ function PaidOrder() {
             to={
               placed.invoice.paid
                 ? `/clientarea/invoices/${placed.invoice.id}`
+                : `/clientarea/invoices/${placed.invoice.id}/pay${discountParam ? `?discount=${encodeURIComponent(discountParam)}` : ""}`
             }
             className="nv-btn nv-btn-primary "
           >
