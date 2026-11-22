@@ -8,6 +8,7 @@ import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 import LegalConsent from "../legal/consent";
 import { extractCountryCodeFromHeaders } from "../lib/paddle";
+import { currencyForCountry } from "../data/plans";
 import { mergePaddleTierConfig, PADDLE_TIERS } from "../data/paddle-tiers";
 import { getPaddleClient, openPaddleOverlayCheckout, previewPaddlePrices, type PaddlePricePreviewEntry } from "../lib/paddle.client";
 
@@ -70,6 +71,8 @@ export default function PricingPage() {
   const subscribe = async (planId: string) => {
     setError(null);
     if (!session) {
+      const offer = new URLSearchParams({ category: "container", plan: planId, period: cycle === "year" ? "yearly" : "monthly", currency: currencyForCountry(countryCode) });
+      navigate(`/register?${offer}`);
       return;
     }
     if (!agreementsAccepted) {

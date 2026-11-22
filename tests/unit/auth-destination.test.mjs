@@ -12,3 +12,19 @@ test("auth destinations preserve offers and reject destinations outside the pane
   assert.equal(authDestination(offer, ""), "/clientarea");
   assert.equal(authDestination(new URLSearchParams("next=%2Fclientarea%2Fservices")), "/clientarea/services");
 });
+
+test("selected plan and currency continue to the order page; unknown plans fall back to the panel", () => {
+  assert.equal(
+    authDestination(new URLSearchParams("category=container&plan=container-basic&period=yearly&currency=EUR")),
+    "/clientarea/order?category=container&plan=container-basic&period=yearly&currency=EUR",
+  );
+  assert.equal(authDestination(new URLSearchParams("category=container&plan=container-starter")), "/clientarea");
+  assert.equal(authDestination(new URLSearchParams("category=container&plan=nope&currency=USD")), "/clientarea");
+});
+
+test("no upgrade link uses the retired container-starter plan id", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]);
+  const hits = walk("app").filter((f) => /\.(tsx?|mjs)$/.test(f) && readFileSync(f, "utf8").includes("container-starter"));
+  assert.deepEqual(hits, []);
+});

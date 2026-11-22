@@ -27,9 +27,13 @@ export function withNext(path: string, next: string): string {
   return `${path}${separator}next=${encodeURIComponent(safeClientPath(next))}`;
 }
 
+/** Plan ids the order page can pre-select; anything else falls back to the panel. */
+export const ORDERABLE_PLAN_IDS = ["container-free", "container-basic", "container-standard", "container-pro"] as const;
+
 /** Carry the selected offer through both guest and signed-in entry paths. */
 export function authDestination(params: URLSearchParams, selectedPlan?: string): string {
   const plan = selectedPlan ?? (params.get("category") === "container" ? params.get("plan") : null);
+  if (plan && (ORDERABLE_PLAN_IDS as readonly string[]).includes(plan)) {
     const order = new URLSearchParams({ category: "container", plan, period: params.get("period") === "yearly" ? "yearly" : "monthly" });
     if (["TRY","USD","EUR"].includes(params.get("currency") ?? "")) order.set("currency",params.get("currency")!);
     return `/clientarea/order?${order}`;
