@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   isPublicPath,
+  loadSessionRecorder,
   loadVisitorAnalytics,
+  recorderEligible,
+  recordingAllowed,
   umamiBeforeSend,
+  UMAMI_RECORDER_URL,
   UMAMI_SCRIPT_URL,
   UMAMI_WEBSITE_ID,
 } from "../../app/marketing/visitor-analytics.ts";
@@ -64,4 +68,25 @@ test("the tracker is added once, cookie-free settings included, with a before-se
   assert.equal(script.attrs["data-exclude-search"], "true");
   assert.equal(script.attrs["data-exclude-hash"], "true");
   assert.equal(typeof win[script.attrs["data-before-send"]], "function");
+});
+
+test("session recording (heatmaps/replays) needs explicit measurement consent", () => {
+  assert.equal(recordingAllowed("accepted"), true);
+  for (const choice of [null, "necessary", "rejected"]) assert.equal(recordingAllowed(choice), false, String(choice));
+});
+
+test("the session recorder script is added once with the site id", () => {
+  const doc = fakeDocument();
+  loadSessionRecorder(doc);
+  loadSessionRecorder(doc);
+  assert.equal(doc.appended.length, 1);
+  assert.equal(doc.appended[0].attrs.src, UMAMI_RECORDER_URL);
+  assert.equal(doc.appended[0].attrs["data-website-id"], UMAMI_WEBSITE_ID);
+});
+
+test("recording starts only on deployvera.com public pages with consent", () => {
+  assert.equal(recorderEligible({ hostname: "deployvera.com", pathname: "/tr", choice: "accepted" }), true);
+  assert.equal(recorderEligible({ hostname: "deployvera.com", pathname: "/clientarea/services", choice: "accepted" }), false);
+  assert.equal(recorderEligible({ hostname: "panel.deployvera.com", pathname: "/", choice: "accepted" }), false);
+  assert.equal(recorderEligible({ hostname: "deployvera.com", pathname: "/tr", choice: null }), false);
 });

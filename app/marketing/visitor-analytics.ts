@@ -1,3 +1,5 @@
+// Çerezsiz ziyaretçi istatistiği (kendi sunucumuzdaki Umami). İstatistik betiği çerez
+// ve yerel depolama kullanmaz, IP saklamaz; bu yüzden ölçüm onayına bağlı değildir —
 // `recordPageVisit` ile aynı sınıftadır. Panel, yönetim, giriş ve onay
 // sayfaları hiç gönderilmez; sorgu ve hash parçaları (ör. sıfırlama kodu)
 // betiğe `data-exclude-*` ile hiç verilmez.
@@ -39,11 +41,21 @@ type DocumentLike = {
   head: { appendChild(node: ScriptLike): unknown };
 };
 
+/** Aynı adresli betik yoksa ekler. CSP `strict-dynamic` nonce'lu uygulama kodunun eklediği betiğe izin verir. */
+function addScriptOnce(doc: DocumentLike, attributes: Record<string, string>): boolean {
+  if (doc.querySelector(`script[src="${attributes.src}"]`)) return false;
+  const script = doc.createElement("script");
+  for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);
+  doc.head.appendChild(script);
+  return true;
+}
+
 export function loadVisitorAnalytics(
   doc: DocumentLike = document as unknown as DocumentLike,
   win: Record<string, unknown> = window as unknown as Record<string, unknown>,
 ): void {
   win[BEFORE_SEND_HOOK] = umamiBeforeSend;
+  addScriptOnce(doc, {
     src: UMAMI_SCRIPT_URL,
     defer: "",
     "data-website-id": UMAMI_WEBSITE_ID,
@@ -51,4 +63,23 @@ export function loadVisitorAnalytics(
     "data-exclude-search": "true",
     "data-exclude-hash": "true",
     "data-before-send": BEFORE_SEND_HOOK,
+  });
+}
+
+// Isı haritası / oturum kaydı (Umami recorder, rrweb). Kayıt parçalarını tarayıcı
+// depolamasına yazdığı için çerez sınıfındadır: yalnız ölçüm onayı "accepted" iken,
+// yalnız deployvera.com'un herkese açık sayfasında başlar. Sunucudaki site ayarı
+// maskLevel "strict" — kayıtta hiçbir metin ve form değeri görünmez.
+export const UMAMI_RECORDER_URL = `${UMAMI_ORIGIN}/recorder.js`;
+
+export function recordingAllowed(choice: string | null): boolean {
+  return choice === "accepted";
+}
+
+export function recorderEligible({ hostname, pathname, choice }: { hostname: string; pathname: string; choice: string | null }): boolean {
+  return hostname.toLowerCase() === TRACKED_DOMAIN && isPublicPath(pathname) && recordingAllowed(choice);
+}
+
+export function loadSessionRecorder(doc: DocumentLike = document as unknown as DocumentLike): void {
+  addScriptOnce(doc, { src: UMAMI_RECORDER_URL, defer: "", "data-website-id": UMAMI_WEBSITE_ID });
 }
