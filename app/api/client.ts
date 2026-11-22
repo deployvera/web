@@ -1881,6 +1881,30 @@ export type AdminProjectTrafficItem = {
   }>;
 };
 
+export type AdminCityDrilldown = {
+  days: number;
+  countryCode: string;
+  city: string;
+  registrations: number;
+  recentRegistrations: number;
+  activeServices: number;
+  requests: number;
+  firstRegisteredAt: string | null;
+  lastRegisteredAt: string | null;
+  plans: { free: number; paid: number };
+  dailyRegistrations: Array<{ day: string; count: number }>;
+  /** En fazla 20 kişi; e-posta API'de maskelenir (j***@gmail.com). */
+  people: Array<{
+    userId: string;
+    displayName: string;
+    registeredAt: string;
+    planId: string | null;
+    isPaid: boolean;
+    liveProjects: number;
+    maskedEmail: string;
+  }>;
+};
+
 export type AdminAudienceReport = {
   days: number;
   summary: {
@@ -3253,6 +3277,12 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  adminAudienceCity: (country: string, city: string, days = 30) =>
+    request<{ report: AdminCityDrilldown }>(
+      `/admin/analytics/audience/city?${new URLSearchParams({ country, city, days: String(days) }).toString()}`,
+      { auth: true, unlock: true },
+    ),
 
   adminDeploymentTraffic: (id: string, days = 30) =>
     request<{ traffic: AdminProjectTrafficItem; days: number }>(`/admin/deployments/${encodeURIComponent(id)}/traffic?days=${days}`, {
