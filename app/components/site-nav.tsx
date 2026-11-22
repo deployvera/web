@@ -42,6 +42,7 @@ import { aiIntegrationPath } from "../company/ai-paths";
 
 export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
   const { t, pick, lang } = usePreferences();
+  const navigationLinks = [...NAV_LINKS.map(link => ({ to: link.to, label: t(link.key), track: link.key === "nav.about" ? "nav-about" : "nav-help" })), { to: `/docs/${lang === "tr" ? "tr" : "en"}/overview`, label: pick({tr:"Dokümanlar",en:"Documentation",de:"Dokumentation",fr:"Documentation",zh:"文档"}), track: "nav-docs" }, { to: aiIntegrationPath(lang), label: pick({ tr: "Yapay zekâ", en: "AI", de: "KI", fr: "IA", zh: "AI" }), track: "nav-ai" }];
   // Girişli ziyaretçiye "Giriş yap / Kayıt ol" göstermek anlamsız — onu
   // doğrudan panele alıyoruz.
   const sessionUser = useSessionHint();
@@ -96,6 +97,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
             <Link viewTransition
               key={category.id}
               to={category.href}
+              data-track={`nav-${category.id}`}
               className="site-nav-link"
               aria-current={isCurrent(category.href) ? "page" : undefined}
             >
@@ -106,6 +108,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
             <Link viewTransition
               key={link.to}
               to={link.to}
+              data-track={link.track}
               className="site-nav-link"
               aria-current={isCurrent(link.to) ? "page" : undefined}
             >
@@ -122,8 +125,10 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
             </Link>
           ) : (
             <>
+              <Link viewTransition to="/login" data-track="nav-login" className="site-nav-login">
                 {t("nav.login")}
               </Link>
+              <Link viewTransition to="/register" data-track="nav-register" className="site-nav-cta">
                 {t("nav.register")}
               </Link>
             </>
@@ -150,6 +155,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
               <Link viewTransition
                 key={category.id}
                 to={category.href}
+                data-track={`nav-${category.id}`}
                 style={{ "--i": index } as CSSProperties}
                 onClick={closeMenu}
                 aria-current={isCurrent(category.href) ? "page" : undefined}
@@ -161,6 +167,7 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
               <Link viewTransition
                 key={link.to}
                 to={link.to}
+                data-track={link.track}
                 style={{ "--i": PRIMARY_PRODUCTS.length + index } as CSSProperties}
                 onClick={closeMenu}
                 aria-current={isCurrent(link.to) ? "page" : undefined}
@@ -177,8 +184,10 @@ export default function SiteNav({ variant = "overlay" }: SiteNavProps) {
               </Link>
             ) : (
               <>
+                <Link viewTransition to="/login" data-track="nav-login" onClick={closeMenu} className="site-nav-ghost">
                   {t("nav.login")}
                 </Link>
+                <Link viewTransition to="/register" data-track="nav-register" onClick={closeMenu} className="site-nav-cta">
                   {t("nav.register")}
                 </Link>
               </>

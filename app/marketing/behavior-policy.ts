@@ -7,6 +7,15 @@ export function behaviorPathAllowed(pathname: string) {
   return !BLOCKED_PATH.test(path);
 }
 
+/** Tek bir sayfa görünümünün kaydedilebilecek en uzun süresi (1 saat). */
+export const MAX_LEAVE_DURATION_MS = 3_600_000;
+
+/** Süreyi güvenli aralığa indirir: negatif, sonsuz veya NaN değerler 0 veya üst sınır olur. */
+export function clampDurationMs(ms: number) {
+  if (!Number.isFinite(ms) || ms < 0) return 0;
+  return Math.min(MAX_LEAVE_DURATION_MS, Math.round(ms));
+}
+
 export const TOKEN = /^[a-z0-9._-]{1,80}$/i;
 const SIMPLE_NAME = /^[a-z][a-z0-9_-]{0,23}$/i;
 

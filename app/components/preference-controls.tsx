@@ -134,6 +134,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
         disabled={revalidator.state !== "idle"}
         aria-haspopup="listbox"
         aria-expanded={open}
+        data-track="lang-switch"
         aria-label={t("prefs.language")}
         className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-elev px-3 py-2 text-xs font-medium text-fg-muted transition-colors hover:text-fg"
       >

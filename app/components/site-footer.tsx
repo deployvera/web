@@ -60,6 +60,19 @@ const NEWSLETTER_COPY = {
   },
 };
 
+/** Footer'da önem sırasına göre izlenen bağlantılar (dilden bağımsız, sabit adlar). */
+const FOOTER_TRACK: Partial<Record<TranslationKey, string>> = {
+  "footer.docker": "footer-docker",
+  "footer.dockerHosting": "footer-docker-hosting",
+  "footer.blog": "footer-blog",
+  "footer.about": "footer-about",
+  "footer.contact": "footer-contact",
+  "footer.helpCenter": "footer-help",
+  "footer.status": "footer-status",
+  "footer.ticket": "footer-ticket",
+  "footer.panel": "footer-panel",
+};
+
 /** lucide bu sürümde marka ikonlarını içermiyor; basit inline SVG'ler kullanıyoruz. */
 type SocialLink = {
   label: string;
@@ -228,6 +241,7 @@ export default function SiteFooter({
                 en: "Manage your code, applications and data in one place.",
               })}
             </p>
+            <Link viewTransition={pathname !== "/"} to="/#plans" data-track="footer-plans" className="site-footer-cta">
               {t("nav.plans")}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
@@ -241,10 +255,14 @@ export default function SiteFooter({
                 <ul>
                   {column.links.map((link) => (
                     <li key={link.to}>
+                      <Link viewTransition={!link.to.startsWith("/clientarea")} to={link.to} data-track={FOOTER_TRACK[link.label]}>{t(link.label)}</Link>
                     </li>
                   ))}
                   {column.title === "footer.colCompany" && <>
+                    <li><Link viewTransition to={trustPath(lang)} data-track="footer-trust">{pick({tr:"Güven ve şeffaflık",en:"Trust and transparency",de:"Vertrauen und Transparenz",fr:"Confiance et transparence",zh:"信任与透明"})}</Link></li>
+                    <li><a href={STATUS_URL} data-track="footer-status-page" target="_blank" rel="noopener noreferrer">{pick({tr:"Canlı durum sayfası",en:"Live status page",de:"Live-Statusseite",fr:"Page d'état en direct",zh:"实时状态页面"})}</a></li>
                   </>}
+                  {column.title === "footer.colPlatform" && <li><Link viewTransition to="/docs" data-track="footer-docs">{pick({tr:"Teknik dokümantasyon",en:"Technical documentation",de:"Technische Dokumentation",fr:"Documentation technique",zh:"技术文档"})}</Link></li>}
                 </ul>
               </FooterLinks>
             ))}

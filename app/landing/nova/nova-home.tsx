@@ -65,6 +65,7 @@ export default function NovaHome() {
       <section id="plans" className="nova-section nova-pricing" aria-labelledby="plans-heading">
         <header className="nova-head nova-head-split" data-reveal>
           <div className="nova-plan-controls">
+            <span data-track="currency-switch" className="contents"><CurrencySelect value={currency} onChange={setCurrency} /></span>
             <div className="nova-billing" role="group" aria-label={t("plans.monthly")}>
               {(["monthly", "yearly"] as const).map((value) => (
                 <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
@@ -99,6 +100,7 @@ export default function NovaHome() {
                     ))}
                   </ul>
                   <Link viewTransition={!session}
+                    data-track={`pricing-${plan.id}-cta`}
                     className={`nova-button ${free || featured ? "nova-button-primary" : "nova-button-ghost"}`}
                     to={`${session ? "/clientarea/order" : "/register"}?category=container&plan=${encodeURIComponent(plan.id)}&period=${period}&currency=${currency}`}
                   >
@@ -127,6 +129,7 @@ export default function NovaHome() {
 
       {/* ───────── Closing ───────── */}
         <div data-reveal>
+          <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
             <i><ArrowRight size={18} /></i>
           </Link>
         </div>

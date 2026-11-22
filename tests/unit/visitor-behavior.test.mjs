@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { behaviorPathAllowed, clampDurationMs, elementIdentifier, MAX_LEAVE_DURATION_MS } from "../../app/marketing/behavior-policy.ts";
 
 const el = (tag, { id, classes = [], track, form = false } = {}) => {
   const self = {
@@ -25,4 +26,12 @@ test("element identifiers use data-track or a short selector, never text", () =>
   assert.equal(elementIdentifier(el("input", { id: "email", form: true })), "input");
   assert.equal(elementIdentifier(el("div", { classes: ["a1234", "ok"] })), "div.ok");
   assert.equal(elementIdentifier(null), "body");
+});
+
+test("durations are clamped to a safe range", () => {
+  assert.equal(clampDurationMs(-5), 0);
+  assert.equal(clampDurationMs(Number.NaN), 0);
+  assert.equal(clampDurationMs(Number.POSITIVE_INFINITY), 0);
+  assert.equal(clampDurationMs(1234.6), 1235);
+  assert.equal(clampDurationMs(9_999_999_999), MAX_LEAVE_DURATION_MS);
 });

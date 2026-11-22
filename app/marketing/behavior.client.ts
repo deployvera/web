@@ -9,6 +9,7 @@
  * Scroll/animasyon davranışına dokunulmaz: yalnız pasif dinleyiciler kullanılır.
  */
 import { apiUrl } from "../api/client";
+import { behaviorPathAllowed, clampDurationMs, elementIdentifier, TOKEN } from "./behavior-policy";
 import { MEASUREMENT_CONSENT_EVENT, measurementAllowed } from "./consent";
 
 export const BEHAVIOR_SESSION_KEY = "deployvera_behavior_session_v1";
@@ -101,6 +102,7 @@ function sendLeave() {
   if (currentPath === null || leaveSent) return;
   accumulateVisible();
   maxDepth = Math.max(maxDepth, scrollDepth());
+  push({ type: "page_leave", path: currentPath, durationMs: clampDurationMs(visibleAccumulated), depth: maxDepth });
   leaveSent = true;
 }
 
@@ -155,6 +157,26 @@ function onVisibility() {
   }
 }
 
+/**
+ * Sayfa kapanışı (mobil tarayıcılar visibilitychange'i atlayabilir). Aynı görünüm için page_leave
+ * yalnız bir kez gider; leaveSent bayrağı visibilitychange ve pagehide tekrarını engeller.
+ */
+function onPageHide() {
+  sendLeave();
+  flush();
+}
+
+/** bfcache'ten geri dönüş: sayfa yeniden görünür, yeni görüntüleme ve süre sayacı başlar. */
+function onPageShow(event: PageTransitionEvent) {
+  if (!event.persisted || currentPath === null) return;
+  leaveSent = false;
+  visibleAccumulated = 0;
+  visibleSince = document.visibilityState === "visible" ? performance.now() : 0;
+  maxDepth = scrollDepth();
+  clicksInView = 0;
+  push({ type: "page_view", path: currentPath });
+}
+
 function onGoal(event: Event) {
   const detail = (event as CustomEvent<{ step: string; state: string }>).detail;
   if (detail?.step === "registration_submit" && detail.state === "completed" && currentPath !== null) {
@@ -184,6 +206,8 @@ export function startBehavior() {
   document.addEventListener("click", onClick, { capture: true, passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("pageshow", onPageShow);
   window.addEventListener("deployvera:journey", onGoal);
   const onConsent = () => { if (!measurementAllowed()) stopBehavior(); };
   window.addEventListener(MEASUREMENT_CONSENT_EVENT, onConsent);
@@ -192,6 +216,8 @@ export function startBehavior() {
     document.removeEventListener("click", onClick, { capture: true });
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("pageshow", onPageShow);
     window.removeEventListener("deployvera:journey", onGoal);
     window.removeEventListener(MEASUREMENT_CONSENT_EVENT, onConsent);
   };
