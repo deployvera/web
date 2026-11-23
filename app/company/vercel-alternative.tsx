@@ -58,6 +58,7 @@ const content = {
     costLink: "Review live plans",
     limitsHeading: "What DeployVera does not promise",
     ctaHeading: "Try DeployVera on a real project.",
+    motto: "Git · Build · Live",
     ctaButton: "Create a free account",
   },
  de: {
@@ -68,6 +69,7 @@ const content = {
     ],
     sources: "Vercel-Quellen:", dockerSource: "Unterstützung von Dockerfiles", pricingSource: "Preisgestaltung", deploymentsSource: "Bereitstellungen",
     limitsHeading: "Was DeployVera nicht verspricht",
+    motto: "Git · Build · Live",
     ctaButton: "Kostenloses Konto erstellen",
   },
  fr: {
@@ -78,6 +80,7 @@ const content = {
     ],
     limitsHeading: "Ce que DeployVera ne promet pas",
     ctaHeading: "Essayez DeployVera sur un vrai projet.",
+    motto: "Git · Build · Live",
     ctaButton: "Créer un compte gratuit",
   },
   zh: {
