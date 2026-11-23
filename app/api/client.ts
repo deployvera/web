@@ -2687,6 +2687,18 @@ export const api = {
       `/managed-databases/${encodeURIComponent(databaseId)}/logs`,
       { auth: true, unlock: true, accountReauthToken },
     ),
+  managedDatabaseBackups: (databaseId: string) =>
+      `/managed-databases/${encodeURIComponent(databaseId)}/backups`,
+      { auth: true, unlock: true },
+    ),
+    request<{ backup: { id: string | null } }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/backups`,
+    ),
+  requestManagedDatabaseRestore: (databaseId: string, backupId: string, note: string) =>
+    request<{ status: string }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/restore-request`,
+      { auth: true, unlock: true, body: { backupId, note } },
+    ),
   managedDatabaseConnection: (databaseId: string, accountReauthToken: string) =>
     request<{ uri: string; variable: string }>(
       `/managed-databases/${databaseId}/connection`,

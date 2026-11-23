@@ -2,6 +2,7 @@ import { DatabaseConnectionHelp } from "./connection-help";
 import { confirmAction } from "../../components/confirmation-dialog";
 import { InternalEndpoint } from "../internal-endpoint";
 import { ManagedDatabaseLogs } from "./database-logs";
+import { ManagedDatabaseBackups } from "./database-backups";
 import { CompassAccess } from "./compass-access";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
