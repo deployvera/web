@@ -216,6 +216,7 @@ export default function PricingPage() {
         {tiers.map((tier) => {
           const priceId = cycle === "year" && tier.priceId.year ? tier.priceId.year : tier.priceId.month;
           const preview = priceId ? previews.get(priceId) : undefined;
+          const popular = tier.name === "Agency";
 
           return (
             <section

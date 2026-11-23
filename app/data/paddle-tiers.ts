@@ -1,5 +1,6 @@
 export interface Tier {
   planId: string;
+  name: "Studio" | "Agency";
   description: { tr: string; en: string; de: string; fr: string; zh: string };
   features: string[];
   priceId: { month: string; year: string };
@@ -8,6 +9,7 @@ export interface Tier {
 export const PADDLE_TIERS: Tier[] = [
   {
     planId: "container-basic",
+    name: "Studio",
     description: {
       de: "Planbarer Einstieg für Apps, APIs und Nebenprojekte.",
       fr: "Offre d'entrée prévisible pour vos apps, API et projets.",
@@ -21,12 +23,16 @@ export const PADDLE_TIERS: Tier[] = [
   },
   {
     planId: "container-standard",
+    name: "Agency",
     description: {
+      tr: "Ajanslar için: müşteri başına ayrı proje, 10 uygulama.",
+      en: "For agencies: a separate project per client, 10 apps.",
       de: "Für produktive Web-Apps, Worker und wachsende Teams.",
       fr: "Pour les applications en production, workers et équipes.",
       zh: "适合生产环境 Web 应用、后台任务与成长型团队。",
     },
     features: [
+      "10 app slots · one project per client",
       "Docker Compose & build cache",
     ],
     priceId: { month: "", year: "" },
