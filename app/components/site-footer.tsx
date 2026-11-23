@@ -1,6 +1,7 @@
 import { blogIndexPath } from "../company/blog-paths";
 import { STATUS_URL, trustPath } from "../company/trust-paths";
 import { Link, useLocation } from "react-router";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { BRAND_NAME, LogoMark } from "./logo";
@@ -8,6 +9,7 @@ import { usePreferences } from "../i18n/context";
 import type { Language } from "../i18n/config";
 import type { TranslationKey } from "../i18n/translations";
 import FooterWordmark from "./footer-wordmark";
+import { TurnstileWidget, turnstileEnabled, type TurnstileHandle } from "../auth/turnstile";
 import "./site-footer.css";
 import { api, HostingApiError } from "../api/client";
 
@@ -18,6 +20,7 @@ const NEWSLETTER_COPY = {
     success: "Onay e-postası gönderdik; bağlantıya tıklayınca abonelik başlar.",
     unreachable: "Bu e-posta adresine posta gönderilemiyor.",
     disposable: "Geçici e-posta adresleri kullanılamıyor. Lütfen her gün kullandığınız bir adresle kaydolun.",
+    captcha: "Doğrulama tamamlanamadı. Lütfen tekrar deneyin.",
     invalid: "Geçerli bir e-posta adresi girin.",
     failed: "Şu anda kaydedemedik. Lütfen tekrar deneyin.",
     privacy: "Abone olarak Gizlilik Politikası'nı kabul edersiniz.",
@@ -28,6 +31,7 @@ const NEWSLETTER_COPY = {
     success: "We sent a confirmation email; your subscription starts when you click the link.",
     unreachable: "We can't deliver email to this address.",
     disposable: "Temporary email addresses can't be used. Please sign up with an address you use every day.",
+    captcha: "We couldn't verify you're human. Please try again.",
     invalid: "Enter a valid email address.",
     failed: "We could not subscribe you right now. Please try again.",
     privacy: "By subscribing, you agree to the Privacy Policy.",
@@ -38,6 +42,7 @@ const NEWSLETTER_COPY = {
     success: "Wir haben eine Bestätigungs-E-Mail gesendet; das Abo beginnt, sobald Sie auf den Link klicken.",
     unreachable: "An diese E-Mail-Adresse können keine Nachrichten zugestellt werden.",
     disposable: "Temporäre E-Mail-Adressen können nicht verwendet werden. Bitte registrieren Sie sich mit einer Adresse, die Sie täglich nutzen.",
+    captcha: "Wir konnten nicht bestätigen, dass Sie ein Mensch sind. Bitte versuchen Sie es erneut.",
     invalid: "Geben Sie eine gültige E-Mail-Adresse ein.",
     failed:
       "Wir konnten Sie jetzt nicht abonnieren. Bitte versuchen Sie es noch einmal.",
@@ -49,6 +54,7 @@ const NEWSLETTER_COPY = {
     success: "Nous avons envoyé un e-mail de confirmation ; l’abonnement commence dès que vous cliquez sur le lien.",
     unreachable: "Impossible d’envoyer des e-mails à cette adresse.",
     disposable: "Les adresses e-mail temporaires ne sont pas acceptées. Inscrivez-vous avec une adresse que vous utilisez tous les jours.",
+    captcha: "Nous n’avons pas pu vérifier que vous êtes humain. Veuillez réessayer.",
     invalid: "Saisissez une adresse e-mail valide.",
     failed: "Nous ne pouvons pas vous abonner maintenant. Veuillez réessayer.",
     privacy:
@@ -60,6 +66,7 @@ const NEWSLETTER_COPY = {
     success: "我们已发送确认邮件，点击邮件中的链接后订阅才会生效。",
     unreachable: "无法向此邮箱地址发送邮件。",
     disposable: "不支持临时邮箱。请使用你日常使用的邮箱注册。",
+    captcha: "无法确认你是真人，请重试。",
     invalid: "请输入有效的电子邮箱。",
     failed: "暂时无法订阅，请重试。",
   },
@@ -200,7 +207,12 @@ export default function SiteFooter({
   const { pathname } = useLocation();
   const newsletter = NEWSLETTER_COPY[lang];
   const [newsletterState, setNewsletterState] = useState<
+    "idle" | "pending" | "success" | "invalid" | "unreachable" | "disposable" | "captcha" | "failed"
   >("idle");
+  // Turnstile yalnızca e-posta alanına odaklanınca yüklenir; her sayfa görüntülemesinde değil.
+  const [captchaWanted, setCaptchaWanted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
 
   const subscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -210,13 +222,25 @@ export default function SiteFooter({
       setNewsletterState("invalid");
       return;
     }
+    if (turnstileEnabled && !turnstileToken) {
+      setCaptchaWanted(true);
+      setNewsletterState("captcha");
+      return;
+    }
     setNewsletterState("pending");
     try {
+      await api.newsletter({ email, lang, ...(turnstileToken ? { turnstileToken } : {}) });
+      captcha.current?.reset();
       setNewsletterState("success");
       form.reset();
     } catch (error) {
       const code = error instanceof HostingApiError ? error.code : undefined;
+      captcha.current?.reset();
       setNewsletterState(
+        code === "EMAIL_DOMAIN_UNREACHABLE" ? "unreachable"
+          : code === "EMAIL_DISPOSABLE" ? "disposable"
+            : code === "CAPTCHA_FAILED" ? "captcha"
+              : "failed",
       );
     }
   };
@@ -300,6 +324,7 @@ export default function SiteFooter({
                 type="email"
                 name="email"
                 onChange={() => setNewsletterState("idle")}
+                onFocus={() => { if (turnstileEnabled) setCaptchaWanted(true); }}
                 autoComplete="email"
                 placeholder={t("auth.emailPlaceholder")}
                 aria-invalid={newsletterState === "invalid" ? true : undefined}
@@ -312,6 +337,7 @@ export default function SiteFooter({
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
+            {turnstileEnabled && captchaWanted && <TurnstileWidget ref={captcha} onToken={setTurnstileToken} />}
             <p
               id="newsletter-message"
               role="status"
@@ -326,6 +352,11 @@ export default function SiteFooter({
                     ? newsletter.unreachable
                     : newsletterState === "disposable"
                       ? newsletter.disposable
+                      : newsletterState === "captcha"
+                        ? newsletter.captcha
+                        : newsletterState === "failed"
+                          ? newsletter.failed
+                          : ""}
             </p>
             <p id="newsletter-privacy" className="site-footer-privacy">
               <Link viewTransition to="/legal/privacy-policy">{newsletter.privacy}</Link>

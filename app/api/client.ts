@@ -894,6 +894,8 @@ export type RegisterInput = {
   landingPath?: string;
   referrerHost?: string;
   referralCode?: string;
+  /** Cloudflare Turnstile token; omitted when no site key is configured. */
+  turnstileToken?: string;
 };
 
 /** Kod gönderimiyle ilgili, register ve resend yanıtlarında ortak alanlar. */
@@ -2331,6 +2333,7 @@ export const api = {
     lang: string;
   }) => request<{ status: string }>("/contact", { body: input }),
 
+  newsletter: (input: { email: string; lang: string; website?: string; turnstileToken?: string }) =>
     request<{ status: string }>("/newsletter", { body: input }),
 
   designPartnerPilot: () =>
@@ -2417,7 +2420,9 @@ export const api = {
   verifyOtp: (email: string, otp: string) =>
     request<VerifyOtpResponse>("/verify-otp", { body: { email, otp } }),
 
+  resendOtp: (email: string, turnstileToken?: string) =>
     request<ResendOtpResponse>("/resend-otp", {
+      body: { email, theme: currentMailTheme(), ...(turnstileToken ? { turnstileToken } : {}) },
     }),
 
   // Refresh token HttpOnly çerezden gider; erişim tokenını da ekleyerek

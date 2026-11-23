@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   /** Hosting API kök adresi, ör. http://localhost:8000/api */
   readonly VITE_API_URL?: string;
+  /** Cloudflare Turnstile site key (public). Unset = no captcha widget, no token sent. */
+  readonly VITE_TURNSTILE_SITE_KEY?: string;
   /** Loaded only after explicit analytics/advertising consent. */
   readonly VITE_GA4_MEASUREMENT_ID?: string;
   readonly VITE_GOOGLE_ADS_ID?: string;

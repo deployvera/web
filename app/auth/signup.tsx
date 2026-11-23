@@ -1,12 +1,14 @@
 import {billingCurrency,currencyForLanguage} from "../data/currency";
 import LegalConsent, { legalAcceptance } from "../legal/consent";
 import { freePlanCopy } from "../data/free-plan";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/signup";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, PasswordField, SubmitButton } from "./form-fields";
 import PasswordStrength from "./password-strength";
+import { TurnstileWidget, turnstileEnabled, type TurnstileHandle } from "./turnstile";
 import { formatPrice } from "../data/plans";
 import { availableTrialPlan, isFreePlan, directPurchaseOffer, offerCopy, planPrice } from "../data/offer-copy";
 import { api, type RegistrationFeedbackReason } from "../api/client";
@@ -90,6 +92,9 @@ export default function Signup() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<ApiMessage | null>(null);
   const [pending, setPending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
+  const resetCaptcha = () => captcha.current?.reset();
 
   useEffect(() => {
     if (!catalog.data || !planId) return;
@@ -112,11 +117,15 @@ export default function Signup() {
     }
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+    }
+    }
     setErrors(nextErrors);
     setFormError(null);
+
+    if (turnstileEnabled && !turnstileToken) {
+      setFormError({ key: "err.captchaFailed" });
+      return;
+    }
 
     setPending(true);
     trackJourney("registration_submit", "attempted");
@@ -134,6 +143,7 @@ export default function Signup() {
         legalAcceptance: internalMode ? undefined : legalAcceptance(acceptedTerms,privacyAcknowledged),
         lang,
         ...(referralCode ? { referralCode } : {}),
+        ...(turnstileToken ? { turnstileToken } : {}),
         ...attribution,
           source: sourceAnswer,
           medium: "self_reported",
@@ -156,6 +166,7 @@ export default function Signup() {
       );
     } catch (caught) {
       trackJourney("registration_submit", "failed");
+      resetCaptcha();
       setPending(false);
     }
   };
@@ -196,11 +207,11 @@ export default function Signup() {
                   </span>
                 </label>
 
-          <Field
           />
 
           <Field
           />
+
         </div>}
 
 

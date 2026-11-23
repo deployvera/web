@@ -142,6 +142,7 @@ export function headers(_: Route.HeadersArgs) {
     // Asıl belge yanıtında istek-başına nonce uygulanır (entry.server).
     // Buradaki güvenli varsayılan özellikle HEAD/hata yanıtlarında inline
     // script çalıştırılmasını engeller.
+    "script-src 'self' https://cdn.paddle.com https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
