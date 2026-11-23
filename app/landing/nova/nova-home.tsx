@@ -30,6 +30,7 @@ export default function NovaHome() {
   });
   const terms = offerCopy(lang);
   const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
+  const catalog = plans.data?.plans;
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
@@ -52,6 +53,7 @@ export default function NovaHome() {
     <main ref={root} className="nova">
       </section>
 
+        <header className="nova-head" data-reveal>
         </header>
         <ol className="nova-steps">
         </ol>
@@ -129,6 +131,7 @@ export default function NovaHome() {
       {/* ───────── Closing ───────── */}
         <div data-reveal>
           <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
+            {session ? t("nav.panel") : startLabel}
             <i><ArrowRight size={18} /></i>
           </Link>
         </div>
