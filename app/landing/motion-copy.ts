@@ -4,8 +4,10 @@ export const motionCopy = {
     role: "IoT Yazılım Geliştirme Takım Lideri",
     faq: [
       [
+        "DeployVera kimler için?",
       ],
       [
+        "Fiyat gerçekten sabit mi?",
       ],
       [
       ],
@@ -19,8 +21,10 @@ export const motionCopy = {
     role: "IoT Software Development Team Lead",
     faq: [
       [
+        "Who is DeployVera for?",
       ],
       [
+        "Is the price really fixed?",
       ],
       [
       ],
@@ -36,8 +40,10 @@ export const motionCopy = {
     disclosure: "Kollegin des Gründers",
     faq: [
       [
+        "Für wen ist DeployVera?",
       ],
       [
+        "Ist der Preis wirklich fest?",
       ],
       [
       ],
@@ -53,8 +59,10 @@ export const motionCopy = {
     role: "Responsable de l’équipe de développement logiciel IoT",
     faq: [
       [
+        "À qui s’adresse DeployVera ?",
       ],
       [
+        "Le prix est-il vraiment fixe ?",
       ],
       [
       ],
@@ -69,8 +77,10 @@ export const motionCopy = {
     disclosure: "创始人的同事",
     faq: [
       [
+        "DeployVera 适合谁？",
       ],
       [
+        "价格真的固定吗？",
       ],
       [
       ],
