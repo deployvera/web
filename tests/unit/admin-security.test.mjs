@@ -196,3 +196,22 @@ test('an action proof broadcast by an older single-slot tab never becomes a view
   assert.equal(a.reauthFor({ method: 'GET', path: '/admin/users/u1/workspace' }), null);
   assert.equal(a.reauthFor(action)?.token, 'old-action');
 });
+
+test('local unlock expires before the server so the UI never shows "open" while the API refuses', async () => {
+  const { unlockLifetimeMs } = await import('../../app/api/admin-security.ts');
+  assert.equal(unlockLifetimeMs(1800), 1800_000 - 60_000, '30 min -> 60 s margin (cap)');
+  assert.equal(unlockLifetimeMs(300), 300_000 - 30_000, '5 min -> 10 %');
+  assert.equal(unlockLifetimeMs(20), 15_000, 'short grants keep a 5 s floor');
+  assert.equal(unlockLifetimeMs(0), 0);
+  let t = 1_000_000;
+  const sec = createAdminSecurity({ channel: null, storage: memoryStorage(), now: () => t });
+  const events = [];
+  sec.subscribe((e) => events.push(e));
+  sec.setUnlock('tok', 1800);
+  assert.equal(sec.unlockMillisRemaining(), 1740_000);
+  t += 1740_000;
+  assert.equal(sec.unlockMillisRemaining(), 0, 'locally expired 60 s before the server');
+  sec.setUnlock('tok2', 1800);
+  sec.rejectUnlock('tok2');
+  assert.deepEqual(events, ['unlocked', 'unlocked', 'locked'], 'a server rejection emits "locked" so the admin layout locks the screen');
+});

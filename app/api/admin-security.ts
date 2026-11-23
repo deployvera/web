@@ -16,6 +16,12 @@
  */
 
 export type ReauthIntent = { method: string; path: string };
+/** Sunucu ömründen düşülen güvenlik payı: ömrün %10'u, en az 5 sn, en çok 60 sn. */
+export const unlockLifetimeMs = (expiresInSeconds: number) => {
+  const ms = Math.max(0, Number(expiresInSeconds) || 0) * 1000;
+  return Math.max(0, ms - Math.min(60_000, Math.max(5_000, ms * 0.1)));
+};
+
 export type AdminGrant = { token: string; expiresAt: number; intent?: ReauthIntent };
 
 type StoredAdminUnlock = AdminGrant & { updatedAt?: number };
@@ -168,6 +174,10 @@ export function createAdminSecurity({
   };
 
   const setUnlock = (token: string | null, expiresInSeconds = 0) => {
+    // Sunucu süreyi isteği işlediği an başlatır; yanıt bize geç ulaşır (yavaş bağlantıda saniyeler).
+    // Yerel kopya sunucudan ÖNCE dolsun diye süreden pay düşülür: ekran "açık" derken API'nin
+    // ADMIN_UNLOCK_REQUIRED döndürdüğü an kalmasın.
+    unlock = token ? { token, expiresAt: now() + unlockLifetimeMs(expiresInSeconds) } : null;
     unlockUpdatedAt = bump(unlockUpdatedAt);
     persistUnlock();
     broadcast();
