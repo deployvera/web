@@ -3414,6 +3414,8 @@ export const api = {
       reauth: true,
     }),
 
+  adminAudit: ({ includeOwn = false, offset = 0, source = "ALL", result = "ALL", search = "", limit = 100 } = {}) =>
+    request<{ entries: ActivityEntry[]; hasMore: boolean }>(`/admin/audit?${new URLSearchParams({limit:String(limit),offset:String(offset),includeOwn:includeOwn?"1":"0",source,result,search})}`, {
       auth: true,
       unlock: true,
     }),
@@ -3435,7 +3437,17 @@ export const api = {
       "/admin/databases", { auth: true, unlock: true },
     ),
 
+  /** `liveOnly` yalnızca yayında olan dağıtımları getirir; `status` + `limit` süzmeyi sunucuda yapar (özet kartları). */
+  adminDeployments: (liveOnly = false, { status, limit }: { status?: string; limit?: number } = {}) => {
+    const q = new URLSearchParams();
+    if (liveOnly) q.set("live", "1");
+    if (status) q.set("status", status);
+    if (limit) q.set("limit", String(limit));
+    return request<{ deployments: AdminDeployment[] }>(
+      `/admin/deployments${q.size ? `?${q}` : ""}`,
       { auth: true, unlock: true },
+    );
+  },
 
   adminDeploymentLogs: (id: string, lines = 300) =>
     request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
