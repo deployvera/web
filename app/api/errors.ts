@@ -66,6 +66,7 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "RESOURCE_RANGE_INVALID": return {key:"ru.error"};
     case "BUILD_SETTINGS_UNSUPPORTED": return { key: "bs.unsupported" };
     case "COMPOSE_INVALID": return { key: "dw.composeRejectedTitle" };
+    case "BUILD_PREFLIGHT_BLOCKED": return { key: "err.buildPreflightBlocked" };
     case "PORT_INVALID": return {key:"bs.portInvalid"};
     case "NODE_VERSION_INVALID":
     case "PHP_VERSION_INVALID": return {key:"bs.versionInvalid"};
