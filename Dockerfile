@@ -17,6 +17,10 @@ WORKDIR /app
 USER node
 # Fast start probe, slow steady probe: during the start period Docker runs the check every second, so the
 # container is "healthy" within ~1-2 s of listening; afterwards it only costs one docker exec per minute.
+# Coolify (healthcheck disabled in its settings) reads this one and sleeps the whole start period before its first
+# docker inspect, so the start period is kept just above the real boot time (react-router-serve listens in ~2 s).
+# Raise it again once the Coolify start-period poll patch (coolify-patches/zero-downtime-swap.py) is installed.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=6s --start-interval=1s --retries=3 \
   CMD curl -fsS http://localhost:3000/api/health >/dev/null || exit 1
 # Exec form without npm: SIGTERM reaches react-router-serve directly, which stops accepting and closes idle keep-alive sockets.
 CMD ["node", "node_modules/@react-router/serve/bin.cjs", "./build/server/index.js"]
