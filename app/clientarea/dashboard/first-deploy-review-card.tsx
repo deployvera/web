@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Rocket, Send, Star, X } from "lucide-react";
 import { api } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
@@ -21,6 +22,8 @@ export function FirstDeployReviewCard({
   const [allowPublic, setAllowPublic] = useState(true);
   const [busy, setBusy] = useState(false);
   const [thanks, setThanks] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const shown = hover || rating;
   const labels = [
@@ -85,6 +88,7 @@ export function FirstDeployReviewCard({
               })
               .then(() => {
                 setThanks(true);
+                timer.current = setTimeout(onChanged, 4000);
               })
               .finally(() => setBusy(false));
           }}
