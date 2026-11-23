@@ -52,7 +52,6 @@ export default function NovaHome() {
     <main ref={root} className="nova">
       </section>
 
-        <header className="nova-head" data-reveal>
         </header>
         <ol className="nova-steps">
         </ol>
