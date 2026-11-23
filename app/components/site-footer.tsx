@@ -17,6 +17,7 @@ const NEWSLETTER_COPY = {
     pending: "Kaydediliyor…",
     success: "Onay e-postası gönderdik; bağlantıya tıklayınca abonelik başlar.",
     unreachable: "Bu e-posta adresine posta gönderilemiyor.",
+    disposable: "Geçici e-posta adresleri kullanılamıyor. Lütfen her gün kullandığınız bir adresle kaydolun.",
     invalid: "Geçerli bir e-posta adresi girin.",
     failed: "Şu anda kaydedemedik. Lütfen tekrar deneyin.",
     privacy: "Abone olarak Gizlilik Politikası'nı kabul edersiniz.",
@@ -26,6 +27,7 @@ const NEWSLETTER_COPY = {
     pending: "Saving…",
     success: "We sent a confirmation email; your subscription starts when you click the link.",
     unreachable: "We can't deliver email to this address.",
+    disposable: "Temporary email addresses can't be used. Please sign up with an address you use every day.",
     invalid: "Enter a valid email address.",
     failed: "We could not subscribe you right now. Please try again.",
     privacy: "By subscribing, you agree to the Privacy Policy.",
@@ -35,6 +37,7 @@ const NEWSLETTER_COPY = {
     pending: "Wird gespeichert…",
     success: "Wir haben eine Bestätigungs-E-Mail gesendet; das Abo beginnt, sobald Sie auf den Link klicken.",
     unreachable: "An diese E-Mail-Adresse können keine Nachrichten zugestellt werden.",
+    disposable: "Temporäre E-Mail-Adressen können nicht verwendet werden. Bitte registrieren Sie sich mit einer Adresse, die Sie täglich nutzen.",
     invalid: "Geben Sie eine gültige E-Mail-Adresse ein.",
     failed:
       "Wir konnten Sie jetzt nicht abonnieren. Bitte versuchen Sie es noch einmal.",
@@ -45,6 +48,7 @@ const NEWSLETTER_COPY = {
     pending: "Enregistrement…",
     success: "Nous avons envoyé un e-mail de confirmation ; l’abonnement commence dès que vous cliquez sur le lien.",
     unreachable: "Impossible d’envoyer des e-mails à cette adresse.",
+    disposable: "Les adresses e-mail temporaires ne sont pas acceptées. Inscrivez-vous avec une adresse que vous utilisez tous les jours.",
     invalid: "Saisissez une adresse e-mail valide.",
     failed: "Nous ne pouvons pas vous abonner maintenant. Veuillez réessayer.",
     privacy:
@@ -55,6 +59,7 @@ const NEWSLETTER_COPY = {
     pending: "保存中…",
     success: "我们已发送确认邮件，点击邮件中的链接后订阅才会生效。",
     unreachable: "无法向此邮箱地址发送邮件。",
+    disposable: "不支持临时邮箱。请使用你日常使用的邮箱注册。",
     invalid: "请输入有效的电子邮箱。",
     failed: "暂时无法订阅，请重试。",
   },
@@ -210,6 +215,9 @@ export default function SiteFooter({
       setNewsletterState("success");
       form.reset();
     } catch (error) {
+      const code = error instanceof HostingApiError ? error.code : undefined;
+      setNewsletterState(
+      );
     }
   };
 
@@ -316,6 +324,8 @@ export default function SiteFooter({
                   ? newsletter.invalid
                   : newsletterState === "unreachable"
                     ? newsletter.unreachable
+                    : newsletterState === "disposable"
+                      ? newsletter.disposable
             </p>
             <p id="newsletter-privacy" className="site-footer-privacy">
               <Link viewTransition to="/legal/privacy-policy">{newsletter.privacy}</Link>

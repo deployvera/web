@@ -57,6 +57,8 @@ function translatedApiMessage(error: unknown): ApiMessage {
 
   switch (error.code) {
     case "EMAIL_DOMAIN_UNREACHABLE": return { key: "err.emailDomainUnreachable" };
+    case "EMAIL_DISPOSABLE": return { key: "err.emailDisposable" };
+    case "EMAIL_DOMAIN_BULK": return { key: "err.emailDomainBulk" };
     case "PREVIEW_AUTH_INVALID": return {key:"pa.invalid"};
     case "PREVIEW_AUTH_UNAVAILABLE": return {key:"pa.unavailable"};
     case "BUILD_BUSY": return {key:"pa.busy"};

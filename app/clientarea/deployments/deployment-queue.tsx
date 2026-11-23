@@ -24,6 +24,7 @@ const copy = {
   );
   useEffect(() => onDeploymentUpdates((updates, path) => {
     if (path === (admin ? "/admin/deployments" : "/deployments")) {state.setData(updates);return;}
+    if (state.data) state.setData(state.data.map(item=>{const update=updates.find(next=>next.id===item.id);return {...item,...update,source_provider:(update?.source_provider ?? item.source_provider) ?? undefined} as QueueDeployment;}));
   }), [admin, state.data, state.setData]);
   return <DeploymentQueuePanel state={state} admin={admin} placement={compact ? "compact" : "rail"} />;
 }
