@@ -2,6 +2,8 @@ import { ResourceSummary } from "../resource-summary";
 import { UpgradeCta } from "../upgrade-link";
 import { SecurityNotices } from "../security-notices";
 import GettingStarted from "./getting-started";
+import { FirstDeployReviewCard } from "./first-deploy-review-card";
+import { ReferralCard } from "./referral-card";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -384,9 +386,12 @@ export default function Dashboard() {
       {initialLoading ? (
         <DashboardSkeleton />
       ) : (
-              <div className="overview-metrics">
-              </div>
+              {servicesState.data && deploymentsState.data && (
+                <GettingStarted services={services} deployments={deployments} />
+              )}
 
+              {!internalMode && feedbackState.data && !feedbackState.data.review && !feedbackState.data.dismissed && (feedbackState.data.eligible || searchParams.get("feedback") === "1") && (
+                <FirstDeployReviewCard firstDeploymentId={feedbackState.data.firstDeploymentId} onChanged={() => void feedbackState.reload()} />
               )}
 
 
@@ -483,6 +488,10 @@ export default function Dashboard() {
                 <Card className="p-8 text-center text-sm text-danger">
                   {t(deploymentsState.error.key, deploymentsState.error.vars)}
                 </Card>
+              )}
+
+              {!internalMode && referralsState.data?.inviteUrl && (
+                <ReferralCard inviteUrl={referralsState.data.inviteUrl} totalInvited={referralsState.data.totalInvited} discountPercent={referralsState.data.discountPercent} />
               )}
 
               {!deploymentsState.error && unlinkedDeployments.length > 0 && (
