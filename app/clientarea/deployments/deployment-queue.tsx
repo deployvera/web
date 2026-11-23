@@ -6,6 +6,7 @@ import { TimeAgo } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import { DeployStatus } from "./status";
 import { onDeploymentUpdates } from "../../api/deployment-updates";
+import { queueRows, attemptCancelled, attemptFailed, attemptActive, attemptBlocked, queueTime } from "./queue-state";
 import { ApiErrorText } from "../../api/error-text";
 
 type QueueDeployment = ApiDeployment | AdminDeployment;
@@ -103,6 +104,7 @@ const copy = {
               {admin&&'user_email' in deployment&&deployment.user_email&&<span className="mt-1 block truncate text-xs text-panel-muted">{deployment.user_email}</span>}
               <span className="mt-1 block truncate font-mono text-xs text-panel-muted">{deployment.branch}{commit&&/^[a-f\d]{7,40}$/i.test(commit)&&` · ${commit.slice(0,7)}`}</span>
               <span className="mt-2 flex flex-wrap items-center gap-2">
+                {cancelled||failed?<span data-attempt-outcome={cancelled?'cancelled':'failed'} className={`inline-flex rounded-full border px-2 py-1 text-xs ${failed?'border-danger/25 text-danger':'border-panel-border text-panel-muted'}`}>{cancelled?c.cancelled:c.failed}</span>:<DeployStatus status={deployment.status} lastError={deployment.last_error} blocked={attemptBlocked(deployment)} compact/>}
                 {observedTime&&<span className="text-[11px] text-panel-muted">{working?(position?c.queued:c.request):c.result} · <TimeAgo value={observedTime}/></span>}
               </span>
               {(cancelled||failed)&&deployment.status==='LIVE'&&<span className="mt-1 block text-xs text-panel-muted">{c.previous}</span>}

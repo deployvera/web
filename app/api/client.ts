@@ -1228,6 +1228,8 @@ export type ApiDeployment = {
   auto_deploy: boolean;
   last_deployed_at: string | null;
   last_error: string | null;
+  /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
+  quarantined_at?: string | null;
   created_at: string;
   /**
    * Bağlı hizmetin durumu/deneme bayrağı. Askıdaki (ödeme gecikmesi ya da
@@ -1633,6 +1635,8 @@ export type AdminDeployment = {
   auto_deploy: boolean;
   last_deployed_at: string | null;
   last_error: string | null;
+  /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
+  quarantined_at?: string | null;
   created_at: string;
   plan_id: string;
   service_label: string | null;

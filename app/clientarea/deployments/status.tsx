@@ -4,6 +4,15 @@ import { BuildFailureNotice } from "./build-failure";
 import type { DeploymentStatus } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
+import { blockReasonFromError, type BlockReason } from "./queue-state";
+
+/** Engellenmiş dağıtım: kuyrukta değil, "Sırada" yerine nedeni gösterilir. */
+export const BLOCK_LABELS: Record<BlockReason, { tr: string; en: string; de: string; fr: string; zh: string }> = {
+  security: { tr: "Güvenlik nedeniyle engellendi", en: "Blocked by security policy", de: "Durch Sicherheitsrichtlinie blockiert", fr: "Bloqué par la politique de sécurité", zh: "因安全策略被阻止" },
+  quarantine: { tr: "Karantinada", en: "Quarantined", de: "In Quarantäne", fr: "En quarantaine", zh: "已隔离" },
+  scan: { tr: "Güvenlik taraması tamamlanamadı", en: "Security scan incomplete", de: "Sicherheitsprüfung unvollständig", fr: "Analyse de sécurité incomplète", zh: "安全扫描未完成" },
+  notStarted: { tr: "Derleme başlatılamadı", en: "Build could not start", de: "Build konnte nicht starten", fr: "Le build n’a pas pu démarrer", zh: "构建未能启动" },
+};
 
 /**
  * Dağıtım durumunun görsel karşılığı.
@@ -31,13 +40,18 @@ export const isTransitional = (status: DeploymentStatus) =>
   status === "QUEUED" || status === "BUILDING" || status === "STARTING";
 
   const { t, pick } = usePreferences();
+  // LIVE/BUILDING gerçek durumdur; engel yalnız bekleyen/başarısız/durdurulmuş satırın etiketini değiştirir.
+  const block = status === "LIVE" || status === "BUILDING" || status === "STARTING" ? null : blocked ?? blockReasonFromError(lastError);
 
   return (
     <span
       title={label}
+      data-tone={block ? "red" : TONES[status]}
+      data-blocked={block ?? undefined}
       className="status-pill"
     >
       {/* Geçiş halindeyken nokta yanıp söner: bir şeyin sürdüğü belli olsun. */}
+      {!block && isTransitional(status) && (
       )}
       <span className="min-w-0 whitespace-normal">{compact && lastError === "runtime_crash_loop" ? pick({ tr: "Başlatma hatası", en: "Startup failure", de: "Startfehler", fr: "Échec au démarrage", zh: "启动失败" }) : label}</span>
     </span>
