@@ -6,6 +6,12 @@ import { usePreferences } from "../i18n/context";
  * bağlanır; site anahtarı yoksa hiçbir şey çizilmez ve jeton gönderilmez.
  * Betik yalnızca istemcide, bileşen bağlandığında yüklenir.
  */
+// Site anahtarı herkese açıktır (sayfaya yazılır). Dockerfile build'i Coolify ortam değişkenlerini almadığı için
+// production build'i "DeployVera signup" widget anahtarına düşer; dev/test build'lerinde değişken yoksa kapalıdır.
+const PRODUCTION_TURNSTILE_SITE_KEY = "";
+export const TURNSTILE_SITE_KEY = (
+  import.meta.env.VITE_TURNSTILE_SITE_KEY ?? (import.meta.env.PROD ? PRODUCTION_TURNSTILE_SITE_KEY : "")
+).trim();
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
