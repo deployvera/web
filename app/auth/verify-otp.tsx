@@ -9,6 +9,7 @@ import { api, HostingApiError } from "../api/client";
 import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
+import { TurnstileWidget, turnstileEnabled, type TurnstileHandle } from "./turnstile";
 import { safeClientPath, withNext } from "./next-path";
 import { trackJourney, trackMarketingEvent } from "../marketing/analytics";
 
@@ -45,6 +46,8 @@ export default function VerifyOtp() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
   const [delivery, setDelivery] = useState<VerifyState>(initial);
   /** Aynı kodun iki kez gönderilmesini engeller (otomatik + elle gönderim). */
   const submittedCode = useRef<string | null>(null);
@@ -105,12 +108,17 @@ export default function VerifyOtp() {
 
   const handleResend = async () => {
     if (cooldown > 0 || pending) return;
+    if (turnstileEnabled && !turnstileToken) {
+      setError({ key: "err.captchaFailed" });
+      return;
+    }
 
     setPending(true);
     setError(null);
     setNotice(null);
 
     try {
+      const response = await api.resendOtp(email, turnstileToken ?? undefined);
       setDelivery({
         sentTo: response.otpSentTo,
         channel: response.otpChannel,
@@ -120,9 +128,11 @@ export default function VerifyOtp() {
       submittedCode.current = null;
       setNotice(t("otp.resendSent"));
       setCooldown(60);
+      captcha.current?.reset();
     } catch (caught) {
       const message = apiMessage(caught);
       setError(message);
+      captcha.current?.reset();
       if (message.key === "err.resendCooldown") {
         setCooldown(Number(message.vars?.seconds ?? 60));
       }
@@ -223,6 +233,7 @@ export default function VerifyOtp() {
           <SubmitButton pending={pending}>{t("otp.verifyButton")}</SubmitButton>
 
           <div className="flex flex-col gap-3 border-t border-line pt-5">
+            <TurnstileWidget ref={captcha} onToken={setTurnstileToken} />
             <button
               type="button"
               onClick={handleResend}

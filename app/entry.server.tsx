@@ -25,6 +25,7 @@ function documentCsp(nonce: string, existingPolicy: string | null) {
     // React Router'ın SSR hydration betikleri nonce alır. strict-dynamic,
     // nonce'lu giriş betiğinin güvenli yüklediği modüllere izin verir;
     // eski tarayıcılar güvenli 'self' geri dönüşünü kullanır.
+    `script-src 'nonce-${nonce}' 'strict-dynamic' 'self' https://cdn.paddle.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
