@@ -1280,7 +1280,24 @@ export type ApiBuild = {
   durationSeconds: number | null;
   trigger: "PUSH" | "MANUAL" | "API";
   forceRebuild: boolean;
+  /** Server-derived phase timeline; absent on older API versions. */
+  phases?: ApiBuildPhases | null;
   log?: string;
+};
+
+export type ApiBuildPhaseId = "queued" | "source" | "build" | "image" | "start" | "health" | "switch" | "live";
+export type ApiBuildPhaseState = "pending" | "running" | "done" | "skipped" | "failed" | "cancelled";
+export type ApiBuildPhases = {
+  /** Phase in progress (or where it stopped); null when the log format was not recognised. */
+  current: ApiBuildPhaseId | null;
+  state: "running" | "done" | "failed" | "cancelled";
+  /** Log not recognised: show a generic "in progress" instead of a guessed phase. */
+  generic: boolean;
+  /** Commit unchanged and image present: the build step was skipped. */
+  reused: boolean;
+  /** Layer cache mostly hit; null when unknown. */
+  cached: boolean | null;
+  phases: Array<{ id: ApiBuildPhaseId; state: ApiBuildPhaseState; startedAt: string | null; seconds: number | null }>;
 };
 
 /** Sunucuda imajı hâlâ tutulan ve yeniden yayına alınabilen commit. */

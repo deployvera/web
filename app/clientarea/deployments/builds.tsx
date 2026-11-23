@@ -17,6 +17,8 @@ import { GitSourceNotice } from "./git-source-notice";
 import { sourceErrorNotice } from "./commit-source-notice";
 import { buildProgress } from "./build-phases";
 import { BuildProgressSteps } from "./build-progress";
+import { DeployPhaseTimeline } from "./deploy-phase-timeline";
+import { currentPhaseLabel, phaseRows } from "./deploy-phases";
 import { cachedSavingsSeconds } from "./build-cache";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
@@ -86,6 +88,9 @@ function BuildRow({
   const [loading, setLoading] = useState(false);
 
   const running = RUNNING.has(build.status);
+  // The row names the real phase instead of calling the whole deployment a build.
+  const phaseLabel = running ? currentPhaseLabel(build.phases) : null;
+  const hasPhases = phaseRows(build.phases) !== null;
   const commitMessage = build.commitMessage?.replace(/\s+/g, " ").trim() || null;
 
   useEffect(() => {
@@ -144,7 +149,9 @@ function BuildRow({
           )}
 
           <span
+            className={`${phaseLabel ? "w-32 sm:w-44" : "w-20"} shrink-0 truncate text-xs font-medium ${TONES[build.status] ?? "text-panel-muted"}`}
           >
+            {phaseLabel ? pick(phaseLabel) : t(`dp.build.${build.status}` as TranslationKey)}
           </span>
 
           <span className="min-w-0 flex-1 overflow-hidden">
@@ -228,6 +235,9 @@ function BuildRow({
 
       {build.startupWarning && <p role="status" className="mt-2 text-xs leading-relaxed text-warning">{t(build.startupWarning === "missing_start" ? "dp.startCommandMissing" : "dp.startCommandDevelopment")}</p>}
 
+      {(running || open) && hasPhases && <DeployPhaseTimeline phases={build.phases} />}
+
+      {open && log !== null && !hasPhases && (
         <BuildProgressSteps progress={buildProgress({ status: build.status, log, diagnosisCode: (diagnosis ?? build.failureDiagnosis)?.code })} />
       )}
 
