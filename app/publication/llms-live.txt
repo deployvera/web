@@ -121,6 +121,7 @@ DeployVera runs a hosted MCP (Model Context Protocol) server. An agent in Claude
 
 Setup packages are optional paid services; self-service setup is always free. Prices are fixed per currency (USD / EUR / TRY) and are not converted.
 
+- Go-live: 149 USD / 149 EUR / 5,490 TRY, 3 business days. We put a bot (voice bot, WhatsApp bot, n8n flow or MCP server) live for you: repository, Dockerfile, domain and SSL, environment variables, live check and a review of the first logs. Requested through the contact form and invoiced manually.
 - Quick setup: 49 USD / 49 EUR / 1,799 TRY. One app: Git repository, Dockerfile or automatic detection, domain and SSL, environment variables, one database connection, live check. 2 business days.
 - Migration: 149 USD / 149 EUR / 5,490 TRY. Up to 3 apps and 1 database moved from Heroku, Vercel, a VPS or a Compose project. 5 business days.
 - Agency starter: 390 USD / 390 EUR / 14,490 TRY. Up to 10 client projects plus an onboarding workshop. 10 business days.

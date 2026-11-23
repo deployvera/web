@@ -18,6 +18,7 @@ const copy = {
     "Mit dem Migrationspaket ziehen wir bis zu 3 Apps und 1 Datenbank (auch Supabase oder Heroku Postgres) zu DeployVera um. Ein einmaliger, optionaler Service; Sie können jederzeit kostenlos selbst migrieren.",
     "Avec le forfait Migration, nous migrons jusqu'à 3 applications et 1 base de données (Supabase ou Heroku Postgres inclus) vers DeployVera. Service ponctuel et facultatif ; vous pouvez toujours migrer vous-même gratuitement.",
   ),
+  primary: L("Canlıya alma iste", "Request go-live", "申请上线服务", "Go-live anfragen", "Demander la mise en ligne"),
   short: {
     quick: L("1 uygulama, alan adı + SSL", "1 app, domain + SSL", "1 个应用，域名 + SSL", "1 App, Domain + SSL", "1 application, domaine + SSL"),
     migration: L("En fazla 3 uygulama + 1 veritabanı", "Up to 3 apps + 1 database", "最多 3 个应用 + 1 个数据库", "Bis zu 3 Apps + 1 Datenbank", "Jusqu'à 3 applications + 1 base de données"),
@@ -42,8 +43,10 @@ export default function MigrationSection({ currency }: { currency: BillingCurren
       </header>
       <ul className="nova-migration-list">
         {SETUP_PACKAGES.map((pkg, i) => (
+          <li key={pkg.id} className={pkg.id === "golive" ? "is-primary" : undefined} data-setup-package={pkg.id} data-reveal style={{ "--i": i } as CSSProperties}>
             <div className="nova-migration-name">
               <strong>{pick(packageCopy[pkg.id].name)}</strong>
+              {pkg.id === "golive" && <span className="nova-migration-tag">{pick(copy.recommended)}</span>}
               <span>{pick(copy.short[pkg.id])}</span>
             </div>
             <p className="nova-migration-price">
@@ -54,6 +57,7 @@ export default function MigrationSection({ currency }: { currency: BillingCurren
         ))}
       </ul>
       <div className="nova-migration-actions" data-reveal>
+        <Link className="nova-button nova-button-primary" to={setupRequestPath("golive")}>{pick(copy.primary)} <i><ArrowRight size={16} aria-hidden="true" /></i></Link>
         <Link className="nova-button nova-button-ghost" to={GUIDE_PATH[lang] ?? GUIDE_PATH.en}>{pick(copy.guide)}</Link>
       </div>
     </section>

@@ -17,9 +17,11 @@ test("/docker shows setup packages in TRY for Turkish visitors and links to /con
   await page.goto("/docker");
   const section = page.getByTestId("setup-packages");
   await expect(section.getByRole("heading", { name: "Kurulum paketleri" })).toBeVisible();
+  await expect(section.locator("[data-setup-package=golive]")).toContainText("₺5.490");
   await expect(section.locator("[data-setup-package=quick]")).toContainText("₺1.799");
   await expect(section.locator("[data-setup-package=migration]")).toContainText("₺5.490");
   await expect(section.locator("[data-setup-package=agency]")).toContainText("₺14.490");
+  await expect(section.getByRole("link", { name: "Kurulum iste" }).nth(2)).toHaveAttribute("href", "/contact?topic=setup&package=migration");
   await expect(page.getByTestId("business-waitlist")).toContainText("8 vCPU, 8 GB RAM, 50 GB disk, 25 uygulama");
   await expect(page.getByRole("link", { name: "Bekleme listesine yazıl" })).toHaveAttribute("href", "/contact?topic=business");
   await expect(page.getByTestId("business-waitlist")).not.toContainText(/[₺$€]\s?\d/);

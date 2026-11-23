@@ -5,6 +5,7 @@ import type { BillingCurrency } from "./currency";
  * prices live here (one place of truth) instead of coming from the plan API.
  * Prices are fixed per currency; nothing is converted in the browser.
  */
+export const SETUP_PACKAGE_IDS = ["golive", "quick", "migration", "agency"] as const;
 export type SetupPackageId = (typeof SETUP_PACKAGE_IDS)[number];
 
 export type SetupPackage = {
@@ -14,6 +15,7 @@ export type SetupPackage = {
 };
 
 export const SETUP_PACKAGES: readonly SetupPackage[] = [
+  { id: "golive", prices: { USD: 149, EUR: 149, TRY: 5490 }, businessDays: 3 },
   { id: "quick", prices: { USD: 49, EUR: 49, TRY: 1799 }, businessDays: 2 },
   { id: "migration", prices: { USD: 149, EUR: 149, TRY: 5490 }, businessDays: 5 },
   { id: "agency", prices: { USD: 390, EUR: 390, TRY: 14490 }, businessDays: 10 },

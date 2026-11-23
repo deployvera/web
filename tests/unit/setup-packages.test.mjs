@@ -4,6 +4,7 @@ import { BUSINESS_WAITLIST_PATH, SETUP_PACKAGES, setupPackagePrice, setupRequest
 import { currencyForLanguage } from "../../app/data/currency.ts";
 
 test("setup package ids are stable", () => {
+  assert.deepEqual(SETUP_PACKAGES.map((p) => p.id), ["golive", "quick", "migration", "agency"]);
 });
 
 test("every package has a positive integer price in all three currencies", () => {
@@ -18,12 +19,15 @@ test("every package has a positive integer price in all three currencies", () =>
 
 test("prices match the published list", () => {
   const byId = Object.fromEntries(SETUP_PACKAGES.map((p) => [p.id, p.prices]));
+  assert.deepEqual(byId.golive, { USD: 149, EUR: 149, TRY: 5490 });
   assert.deepEqual(byId.quick, { USD: 49, EUR: 49, TRY: 1799 });
   assert.deepEqual(byId.migration, { USD: 149, EUR: 149, TRY: 5490 });
   assert.deepEqual(byId.agency, { USD: 390, EUR: 390, TRY: 14490 });
 });
 
 test("currency follows the language like the plan cards do", () => {
+  assert.equal(setupPackagePrice(SETUP_PACKAGES[1], currencyForLanguage("tr")), 1799);
+  assert.equal(setupPackagePrice(SETUP_PACKAGES[1], currencyForLanguage("en")), 49);
   assert.equal(currencyForLanguage("de"), "EUR");
   assert.equal(currencyForLanguage("fr"), "EUR");
   assert.equal(currencyForLanguage("zh"), "USD");

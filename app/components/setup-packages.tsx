@@ -34,6 +34,16 @@ export const setupCopy = {
 };
 
 export const packageCopy: Record<SetupPackageId, { name: Localized; scope: Localized }> = {
+  golive: {
+    name: L("Canlıya alma", "Go-live", "上线服务", "Go-live", "Mise en ligne"),
+    scope: L(
+      "Botunuzu (ses botu, WhatsApp botu, n8n akışı veya MCP sunucusu) sizin yerinize yayına alırız: depo, Dockerfile, alan adı + SSL, ortam değişkenleri, canlı kontrol ve ilk günlük kayıtlarının gözden geçirilmesi.",
+      "We put your bot (voice bot, WhatsApp bot, n8n flow or MCP server) live for you: repository, Dockerfile, domain + SSL, environment variables, a live check and a review of the first logs.",
+      "我们替您将机器人（语音机器人、WhatsApp 机器人、n8n 流程或 MCP 服务器）上线：仓库、Dockerfile、域名 + SSL、环境变量、上线检查并复查首批日志。",
+      "Wir bringen Ihren Bot (Sprachbot, WhatsApp-Bot, n8n-Flow oder MCP-Server) für Sie live: Repository, Dockerfile, Domain + SSL, Umgebungsvariablen, Live-Prüfung und Durchsicht der ersten Logs.",
+      "Nous mettons votre bot (bot vocal, bot WhatsApp, flux n8n ou serveur MCP) en ligne pour vous : dépôt, Dockerfile, domaine + SSL, variables d’environnement, vérification en ligne et revue des premiers journaux.",
+    ),
+  },
   quick: {
     name: L("Hızlı Kurulum", "Quick setup", "快速安装", "Schnelle Einrichtung", "Mise en place rapide"),
     scope: L(
@@ -73,6 +83,7 @@ export default function SetupPackages({ currency }: { currency: BillingCurrency 
     <section id="setup-packages" aria-labelledby="setup-packages-heading" data-testid="setup-packages" className="mx-auto mt-16 max-w-6xl scroll-mt-24">
       <h2 id="setup-packages-heading" className="text-2xl font-semibold tracking-[-0.04em] text-fg sm:text-3xl">{pick(setupCopy.heading)}</h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted">{pick(setupCopy.lead)}</p>
+      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {SETUP_PACKAGES.map((pkg) => (
           <article key={pkg.id} data-setup-package={pkg.id} className="flex flex-col rounded-[20px] border border-line bg-surface p-7">
             <h3 className="text-lg font-semibold text-fg">{pick(packageCopy[pkg.id].name)}</h3>
