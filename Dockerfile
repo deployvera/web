@@ -15,3 +15,8 @@ COPY --from=production-dependencies-env --chown=node:node /app/node_modules /app
 COPY --from=build-env --chown=node:node /app/build /app/build
 WORKDIR /app
 USER node
+# Fast start probe, slow steady probe: during the start period Docker runs the check every second, so the
+# container is "healthy" within ~1-2 s of listening; afterwards it only costs one docker exec per minute.
+  CMD curl -fsS http://localhost:3000/api/health >/dev/null || exit 1
+# Exec form without npm: SIGTERM reaches react-router-serve directly, which stops accepting and closes idle keep-alive sockets.
+CMD ["node", "node_modules/@react-router/serve/bin.cjs", "./build/server/index.js"]
