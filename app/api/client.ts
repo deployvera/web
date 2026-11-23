@@ -179,6 +179,15 @@ export type AgentApproval = {
   decidedAt?: string | null;
 };
 
+/** Derleme ön kontrol bulgusu: mesajı API TR/EN üretir; diğer diller İngilizceye düşer. */
+export type BuildPreflightFinding = {
+  code: string;
+  severity: "block" | "fix" | "warn";
+  message: { tr: string; en: string };
+  fix?: { field: string; from: string | number; to: string | number };
+  applied?: boolean;
+};
+
 export class HostingApiError extends Error {
   httpStatus: number;
   code?: string;
@@ -2955,6 +2964,8 @@ export const api = {
     }),
 
   runtimeDiagnosis: (id:string) => request<{diagnosis:ApiBuild["failureDiagnosis"]}>(`/deployments/${id}/runtime-diagnosis`, {auth:true,unlock:true}),
+  /** Son derleme ön kontrolü (API build-preflight-gate.js); hiç çalışmadıysa null. */
+  deploymentPreflight: (id:string) => request<{preflight:BuildPreflight|null}>(`/deployments/${id}/preflight`, {auth:true,unlock:true}),
 
   setAutoDeploy: (id: string, enabled: boolean) =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/auto-deploy`, {

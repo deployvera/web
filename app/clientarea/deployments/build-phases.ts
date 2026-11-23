@@ -87,6 +87,7 @@ const DIAGNOSIS_PHASE: Record<string, BuildPhase> = {
   missing_start: "start",
   missing_module: "start",
   port: "start",
+  startup_error: "start",
 };
 
 export function buildProgress(input: {
