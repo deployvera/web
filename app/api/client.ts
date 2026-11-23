@@ -771,6 +771,39 @@ async function requestBlob(path: string, options: { unlock?: boolean; retry?: bo
   return response.blob();
 }
 
+async function privilegedBinary(
+  path: string,
+  options: { accountReauthToken: string; body?: Blob; confirmName?: string; retry?: boolean },
+): Promise<Blob> {
+  if (!getAccessToken()) await ensureAccessToken();
+  const unlock = adminSecurity.headerUnlock();
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method: options.body ? "POST" : "GET",
+    credentials: "include",
+    headers: {
+      ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      ...(unlock ? { "X-Admin-Unlock": unlock.token } : {}),
+      "X-Account-Reauth": options.accountReauthToken,
+      ...(options.body ? { "Content-Type": "application/octet-stream" } : {}),
+      ...(options.confirmName ? { "X-Confirm-Database": options.confirmName } : {}),
+    },
+    ...(options.body ? { body: options.body } : {}),
+  });
+  if (response.status === 401 && !options.retry && await ensureAccessToken(true)) {
+    return privilegedBinary(path, { ...options, retry: true });
+  }
+  if (!response.ok) {
+    let payload: Record<string, unknown> = {};
+    try { payload = await response.json(); } catch { /* empty/non-JSON error */ }
+    throw new HostingApiError({
+      httpStatus: response.status,
+      code: typeof payload.code === "string" ? payload.code : undefined,
+      message: typeof payload.status === "string" ? payload.status : `HTTP ${response.status}`,
+    });
+  }
+  return response.blob();
+}
+
 export type AskVeyraInput = {
   message: string;
   conversationId: string;
@@ -2275,6 +2308,8 @@ export const databaseReauthIntent = {
   managedMongoSession: (id: string) => intent("POST", managedToolSessionPath(id, "mongo")),
   managedRedisSession: (id: string) => intent("POST", managedToolSessionPath(id, "redis")),
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
+  managedDump: (id: string) => intent("GET", `/managed-databases/${id}/dump`),
+  managedRestore: (id: string) => intent("POST", `/managed-databases/${id}/restore`),
 };
 
 export type PaddleFounderOffer = {
@@ -2699,6 +2734,12 @@ export const api = {
       `/managed-databases/${encodeURIComponent(databaseId)}/restore-request`,
       { auth: true, unlock: true, body: { backupId, note } },
     ),
+  /** Anlık PostgreSQL yedeği (pg_dump -Fc) indirir; en çok 256 MB. */
+  downloadManagedDatabaseDump: (databaseId: string, accountReauthToken: string) =>
+    privilegedBinary(`/managed-databases/${encodeURIComponent(databaseId)}/dump`, { accountReauthToken }) as Promise<Blob>,
+  /** Dosyayı tek işlemde geri yükler (mevcut verinin üzerine yazar). */
+  restoreManagedDatabase: (databaseId: string, accountReauthToken: string, file: Blob, confirmName: string) =>
+    privilegedBinary(`/managed-databases/${encodeURIComponent(databaseId)}/restore`, { accountReauthToken, body: file, confirmName }) as Promise<Blob>,
   managedDatabaseConnection: (databaseId: string, accountReauthToken: string) =>
     request<{ uri: string; variable: string }>(
       `/managed-databases/${databaseId}/connection`,
