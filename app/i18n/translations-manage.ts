@@ -702,6 +702,8 @@ export const manageTr = {
   "err.githubUnavailable":
     "GitHub'a şu an ulaşılamıyor. Birkaç dakika sonra tekrar deneyin.",
   "err.emailDomainUnreachable": "Bu e-posta adresine posta gönderilemiyor. Adresi kontrol edip tekrar deneyin.",
+  "err.emailDisposable": "Geçici e-posta adresleri kullanılamıyor. Lütfen her gün kullandığınız bir adresle kaydolun.",
+  "err.emailDomainBulk": "Bu alan adıyla kısa sürede çok sayıda hesap açıldı. Destek ekibine yazın, hesabınızı birlikte açalım.",
   "err.githubRateLimited":
     "GitHub şu an istek sınırına ulaştı. Birkaç dakika sonra tekrar deneyin.",
   "err.githubRateLimitedRetry":
@@ -1989,6 +1991,8 @@ export const manageEn: ManageDict = {
   "err.githubUnavailable":
     "GitHub is currently unreachable. Please try again in a few minutes.",
   "err.emailDomainUnreachable": "We can't deliver email to this address. Please check it and try again.",
+  "err.emailDisposable": "Temporary email addresses can't be used. Please sign up with an address you use every day.",
+  "err.emailDomainBulk": "Several accounts were recently created with this email domain. Please contact support and we'll set up your account.",
   "err.githubRateLimited":
     "GitHub has reached its request limit. Please try again in a few minutes.",
   "err.githubRateLimitedRetry":
@@ -3264,6 +3268,8 @@ export const manageDe: ManageDict = {
   "err.githubUnavailable":
     "GitHub ist derzeit nicht erreichbar. Bitte versuchen Sie es in einigen Minuten erneut.",
   "err.emailDomainUnreachable": "An diese E-Mail-Adresse können keine Nachrichten zugestellt werden. Bitte prüfen Sie die Adresse und versuchen Sie es erneut.",
+  "err.emailDisposable": "Temporäre E-Mail-Adressen können nicht verwendet werden. Bitte registrieren Sie sich mit einer Adresse, die Sie täglich nutzen.",
+  "err.emailDomainBulk": "Mit dieser E-Mail-Domain wurden kürzlich mehrere Konten erstellt. Bitte kontaktieren Sie den Support, wir richten Ihr Konto ein.",
   "err.githubRateLimited":
     "GitHub hat das Anfragelimit erreicht. Bitte versuchen Sie es in einigen Minuten erneut.",
   "err.githubRateLimitedRetry":
@@ -4538,6 +4544,8 @@ export const manageFr: ManageDict = {
   "err.githubUnavailable":
     "GitHub est actuellement inaccessible. Veuillez réessayer dans quelques minutes.",
   "err.emailDomainUnreachable": "Impossible d’envoyer des e-mails à cette adresse. Vérifiez-la et réessayez.",
+  "err.emailDisposable": "Les adresses e-mail temporaires ne sont pas acceptées. Inscrivez-vous avec une adresse que vous utilisez tous les jours.",
+  "err.emailDomainBulk": "Plusieurs comptes ont été créés récemment avec ce domaine. Contactez le support et nous créerons votre compte.",
   "err.githubRateLimited":
     "GitHub a atteint sa limite de requêtes. Veuillez réessayer dans quelques minutes.",
   "err.githubRateLimitedRetry":
@@ -5759,6 +5767,8 @@ export const manageZh: ManageDict = {
   "err.githubInstallationUnsupported": "此 GitHub 帐户尚未启用私有仓库部署。",
   "err.githubUnavailable": "暂时无法访问 GitHub，请几分钟后重试。",
   "err.emailDomainUnreachable": "无法向此邮箱地址发送邮件，请检查后重试。",
+  "err.emailDisposable": "不支持临时邮箱。请使用你日常使用的邮箱注册。",
+  "err.emailDomainBulk": "最近已有多个账户使用此邮箱域名注册。请联系客服，我们会为你开通账户。",
   "err.githubRateLimited": "GitHub 当前已达到请求上限，请几分钟后重试。",
   "err.githubRateLimitedRetry": "GitHub 当前已达到请求上限，请约 {minutes} 分钟后重试。",
   "err.githubOauthFailed": "暂时无法完成 GitHub 连接，请重试。",
