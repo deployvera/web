@@ -72,6 +72,7 @@ export function MetricCard({
   detail,
   icon: Icon,
   tone,
+  layout = "stacked",
 }: {
   label: string;
   value: string | number;
@@ -80,6 +81,18 @@ export function MetricCard({
   tone: MetricTone;
   layout?: "stacked" | "horizontal";
 }) {
+  // Yatay düzen: sayı ve etiket aynı satırda; ana sayfadaki alçak istatistik şeridi için.
+  if (layout === "horizontal") return (
+      <div className="flex items-center gap-3">
+        <span className="panel-metric__icon" aria-hidden="true">
+          <Icon size={15} strokeWidth={1.75} />
+        </span>
+        <p className="panel-metric__value shrink-0">{value}</p>
+        <p className="panel-metric__label min-w-0 truncate">{label}</p>
+      </div>
+      {detail && <p className="mt-1 text-xs leading-relaxed text-fg-subtle">{detail}</p>}
+    </Card>
+  );
   return (
       <div className="flex items-start justify-between gap-4">
         <p className="panel-metric__value truncate">{value}</p>

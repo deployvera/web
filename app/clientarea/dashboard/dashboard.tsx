@@ -386,9 +386,21 @@ export default function Dashboard() {
       {initialLoading ? (
         <DashboardSkeleton />
       ) : (
-              {servicesState.data && deploymentsState.data && (
-                <GettingStarted services={services} deployments={deployments} />
-              )}
+              <div className="overview-metrics">
+                <DeploymentQueuePanel
+                  state={deploymentsState}
+                  placement="dashboard"
+                  lead={
+                    <div data-tour="summary" className="overview-metric-grid grid sm:grid-cols-3">
+                      {summary.slice(0, 3).map((item) => (
+                        <Link key={item.label} to={item.to}>
+                          <MetricCard icon={item.icon} label={item.label} value={item.value} tone={item.tone} layout="horizontal" />
+                        </Link>
+                      ))}
+                    </div>
+                  }
+                />
+              </div>
 
               {!internalMode && feedbackState.data && !feedbackState.data.review && !feedbackState.data.dismissed && (feedbackState.data.eligible || searchParams.get("feedback") === "1") && (
                 <FirstDeployReviewCard firstDeploymentId={feedbackState.data.firstDeploymentId} onChanged={() => void feedbackState.reload()} />
@@ -434,22 +446,56 @@ export default function Dashboard() {
                     />
                   </div>
                 ) : (
+                  <div className="service-grid mt-4" data-testid="service-grid">
                     {services.map((service: ApiService) => {
                       const linkedDeployments = deploymentsByService.get(service.id) ?? [];
                       const shownDeployments = linkedDeployments.slice(0, 3);
                       const remaining = Math.max(0, linkedDeployments.length - shownDeployments.length);
 
+                      // Kartın dört satırı (başlık, kaynak, uygulamalar, alt bağlantı) üst
+                      // ızgaranın satırlarına bağlanır; aynı sıradaki kartlarda hepsi aynı hizada durur.
                       return (
+                        <Card key={service.id} data-service-card className="service-card overflow-hidden transition-colors hover:border-line-strong">
+                          <div className="flex items-start justify-between gap-3 px-4 pt-3.5 pb-2.5">
+                            <Link
+                              to={`/clientarea/services/${service.id}`}
+                              className="min-w-0 group"
+                            >
+                              <span className="flex items-center gap-1.5">
+                                <span className="truncate text-sm font-medium text-fg transition-colors group-hover:text-accent">
+                                  {service.label || pick(service.plan_name)}
                                 </span>
+                                <ArrowRight size={13} className="shrink-0 text-panel-muted transition-transform group-hover:translate-x-0.5" />
                               </span>
+                              <span className="block truncate text-[11px] text-panel-muted">
+                                {pick(service.plan_name)}
                               </span>
+                            </Link>
+                            <ServiceStatusBadge status={service.status} />
                           </div>
 
+                          <div className="flex items-center justify-between gap-2 border-t border-panel-border px-4 py-2 text-[11px] text-panel-muted">
+                            <span className="min-w-0 truncate">
+                              {service.cpu_limit && `${Number(service.cpu_limit)} vCPU · `}
+                              {service.memory_mb && `${service.memory_mb} MB · `}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-elev px-2 py-0.5 font-medium text-fg-muted">
+                              {t("panel.linkedDeploymentCount", {
+                                used: linkedDeployments.length,
+                                total: service.app_quota >= 999999 ? "∞" : service.app_quota,
+                              })}
+                            </span>
+                          </div>
+
+                          <div data-tour="deployments" className="border-t border-panel-border bg-panel-bg/35 px-4 pt-2.5">
+                            <div className="mb-1 flex items-center justify-between gap-3">
+                              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-panel-muted">
                                 {t("panel.linkedDeployments")}
                               </p>
                               {service.plan_kind === "CONTAINER" && service.status === "ACTIVE" && (
                                 <Link
                                   to={`/clientarea/deployments/new?service=${service.id}`}
+                                  className="text-[11px] font-medium text-accent hover:underline"
                                 >
                                   + {t("dp.newApp")}
                                 </Link>
@@ -462,19 +508,46 @@ export default function Dashboard() {
                                 <span className="block h-3 w-1/2 rounded bg-elev motion-safe:animate-pulse" />
                               </div>
                             ) : linkedDeployments.length === 0 ? (
+                              <p className="py-2 text-xs text-panel-muted">
                                 {t("panel.noLinkedDeployments")}
                               </p>
                             ) : (
+                              <ul>
                                 {shownDeployments.map((deployment) => (
+                                  <li
                                     key={deployment.id}
+                                    data-service-app-row
+                                    className="service-app-row border-t border-panel-border py-1.5 first:border-t-0"
                                   >
+                                    <span className="min-w-0">
+                                      <Link to={`/clientarea/deployments/${deployment.id}`} className="block truncate text-[13px] leading-5 text-fg hover:text-accent">
                                         {deployment.name}
                                       </Link>
                                       <CommitFreshnessBadge deployment={deployment} />
+                                      <span className="block truncate text-[11px] leading-4 text-panel-muted">
                                         {deployment.exposure === "PRIVATE" ? t("network.private") : deployment.domain?.replace(/^https?:\/\//, "") ?? deployment.branch}
                                       </span>
                                     </span>
+                                    <span data-app-time className="service-app-row__time hidden text-right text-[11px] tabular-nums text-panel-muted sm:block">
+                                      {deployment.last_deployed_at && <TimeAgo value={deployment.last_deployed_at} />}
+                                    </span>
+                                    <span data-app-status className="service-app-row__status flex justify-end">
+                                      <DeployStatus status={deployment.status} lastError={deployment.last_error} />
+                                    </span>
+                                  </li>
                                 ))}
+                              </ul>
+                            )}
+                          </div>
+
+                          <div className="bg-panel-bg/35 px-4 pb-2.5">
+                            {remaining > 0 && (
+                              <Link
+                                to="/clientarea/deployments"
+                                className="block border-t border-panel-border pt-2 text-center text-xs font-medium text-accent hover:underline"
+                              >
+                                {t("panel.moreDeployments", { count: remaining })}
+                              </Link>
                             )}
                           </div>
                         </Card>

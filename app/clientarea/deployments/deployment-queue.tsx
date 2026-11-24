@@ -32,6 +32,8 @@ const copy = {
   state: QueueState;
   admin?: boolean;
   placement: "rail" | "compact" | "dashboard";
+  /** Dashboard only: content placed beside the queue header (the stat strip); stacks above it on narrow screens. */
+  lead?: ReactNode;
 }) {
   const { lang, pick } = usePreferences();const c=copy[lang];
   const location = useLocation();const bodyId=useId();
@@ -82,9 +84,12 @@ const copy = {
   }, [popover, expanded]);
   const lead=state.error?c.unavailable:state.loading&&!state.data?c.loading:active.length?`${running.length} ${c.working.toLocaleLowerCase()} · ${waiting.length} ${c.waiting.toLocaleLowerCase()}`:sorted.length?c.idle:c.empty;
   const surface = dashboard
+    ? ""
     : popover ? "relative w-full rounded-2xl border border-panel-border bg-panel-card shadow-sm sm:w-80"
     : `overflow-hidden rounded-2xl border border-panel-border bg-panel-card shadow-sm ${rail ? (engaged ? "mb-6 2xl:sticky 2xl:top-6 2xl:mb-0" : "mb-6") : "w-full sm:max-w-xs"}`;
   const list = <>
+      <div className={`flex gap-1 border-y border-panel-border p-2 ${dashboard ? "sm:px-4" : ""}`}>
+        {(['active','recent'] as const).map(value=><button key={value} type="button" onClick={()=>setTab(value)} aria-pressed={selectedTab===value} className={`${dashboard ? "min-h-9 px-3 sm:flex-none" : "px-2"} flex-1 rounded-lg py-2 text-xs font-medium ${selectedTab===value?'bg-panel-hover text-fg':'text-panel-muted hover:text-fg'}`}>{value==='active'?c.active:c.recent} <span className="ml-1 font-mono text-panel-muted">{value==='active'?active.length:recent.length}</span></button>)}
       </div>
       {selectedTab==="active"&&waiting.length>0&&<p className="px-4 pt-3 text-[11px] text-panel-muted">{admin?c.global:c.scope}</p>}
       <div className={`${popover ? "" : "max-h-64 overflow-y-auto"} ${rail ? "2xl:max-h-[max(10rem,calc(100svh-28rem))]" : ""}`}>
@@ -96,6 +101,17 @@ const copy = {
           const previousGroup=index>0?(rows[index-1].status==='QUEUED'?c.waiting:c.working):null;
           const commit=deployment.latest_build?.commit;
           const observedTime=working?deployment.latest_build?.createdAt:queueTime(deployment);
+          if(dashboard) return <li key={deployment.id} className="border-b border-panel-border last:border-b-0">
+            {group&&group!==previousGroup&&<p className="px-4 pt-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-panel-muted sm:px-6">{group}</p>}
+            <Link to={`${base}/deployments/${deployment.id}`} data-queue-row title={working?c.open:undefined} className="queue-row px-4 py-2 hover:bg-panel-hover/60 sm:px-6">
+              <span className="flex min-w-0 items-center gap-2"><span className="truncate text-sm text-fg">{deployment.name}</span>
+                {position>0&&<span data-queue-position={position} title={admin?c.global:c.scope} className="shrink-0 text-xs text-warning">#{position}</span>}
+              </span>
+              <span data-queue-branch className="queue-row__branch hidden truncate font-mono text-xs text-panel-muted sm:block">{deployment.branch}{commit&&/^[a-f\d]{7,40}$/i.test(commit)&&` · ${commit.slice(0,7)}`}</span>
+              <span data-queue-status className="flex min-w-0 justify-end" title={(cancelled||failed)&&deployment.status==='LIVE'?c.previous:undefined}>{cancelled||failed?<span data-attempt-outcome={cancelled?'cancelled':'failed'} className={`inline-flex truncate rounded-full border px-2 py-0.5 text-xs ${failed?'border-danger/25 text-danger':'border-panel-border text-panel-muted'}`}>{cancelled?c.cancelled:c.failed}</span>:<DeployStatus status={deployment.status} lastError={deployment.last_error} blocked={attemptBlocked(deployment)} compact/>}</span>
+              <span data-queue-time className="text-right text-[11px] tabular-nums text-panel-muted" title={working?(position?c.queued:c.request):c.result}>{observedTime&&<TimeAgo value={observedTime}/>}</span>
+            </Link>
+          </li>;
           return <li key={deployment.id} style={popover&&index<6?{"--i":index} as React.CSSProperties:undefined} className={`border-b border-panel-border last:border-b-0 ${popover&&index<6?"pop-row":""}`}>
             {group&&group!==previousGroup&&<p className="px-4 pt-3 text-[11px] font-medium uppercase tracking-wider text-panel-muted">{group}</p>}
             <Link to={`${base}/deployments/${deployment.id}`} className="block px-4 py-3 hover:bg-panel-hover/60">
@@ -117,6 +133,7 @@ const copy = {
       </div>
   </>;
   const allLink = <>{!state.loading&&!state.error&&!sorted.length&&!admin?<Link to="/clientarea/deployments/new" className="inline-flex items-center gap-2 text-xs text-accent">{c.create}<ArrowRight size={13}/></Link>:<Link to={`${base}/deployments`} className="inline-flex items-center gap-2 text-xs text-panel-muted hover:text-accent">{selected.length>8?`+${selected.length-8} · `:''}{c.all}<ArrowRight size={13}/></Link>}</>;
+  const header = <div className={`flex items-center gap-3 px-4 ${rail && expanded ? "pt-4" : "py-1"} ${dashboard ? `sm:px-6 ${leadSlot ? "border-t border-panel-border xl:min-w-0 xl:flex-1 xl:border-t-0 xl:border-l" : ""}` : ""}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -135,6 +152,8 @@ const copy = {
         <ChevronDown size={16} className={`shrink-0 text-panel-muted ${popover ? "pop-chevron" : "transition-transform"} ${expanded?'rotate-180':''}`}/>
       </button>
       {(dashboard || expanded || popover) && <button type="button" disabled={state.loading} onClick={()=>void state.reload()} aria-label={c.refresh} className={`shrink-0 rounded-full border border-panel-border text-panel-muted hover:bg-panel-hover hover:text-fg disabled:opacity-50 ${dashboard ? "grid size-11 place-items-center" : "p-2"}`}><RefreshCw size={14} className={state.loading?'motion-safe:animate-spin':undefined}/></button>}
+    </div>;
+  return <aside ref={rootRef} data-deployment-queue data-queue-engaged={rail ? String(engaged) : undefined} aria-labelledby={dashboard ? titleId : undefined} className={surface}>
     {rail && expanded && <div className="flex items-center gap-2 px-3 py-3">
     </div>}
     {popover

@@ -62,6 +62,10 @@
 }
 .client-glass-shell .overview-metric-grid > a { transition: background-color 100ms var(--ease-out); }
 .client-glass-shell .overview-metric-grid > a:hover { background: var(--color-panel-hover); }
+.client-glass-shell .overview-metric-grid > a + a { border-top: 1px solid var(--color-panel-border); }
+@media (min-width: 640px) {
+  .client-glass-shell .overview-metric-grid > a + a { border-top: 0; border-left: 1px solid var(--color-panel-border); }
+}
 .client-glass-shell .panel-metric__icon {
   display: inline-flex;
   width: 36px;
@@ -80,8 +84,12 @@
   color: var(--color-fg);
 }
 .client-glass-shell .panel-metric__label { font-size: 13px; color: var(--color-fg-muted); }
+/* Compact stat strip: value and label share one line. */
+.client-glass-shell .panel-metric--row .panel-metric__icon { width: 28px; height: 28px; border-radius: 8px; }
+.client-glass-shell .panel-metric--row .panel-metric__value { font-size: 22px; }
 @media (max-width: 680px) {
   .client-glass-shell .panel-metric__value { font-size: 26px; }
+  .client-glass-shell .panel-metric--row .panel-metric__value { font-size: 20px; }
 }
 
 /* Status pills */
