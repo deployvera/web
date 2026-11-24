@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import type { Route } from "./+types/vercel-alternative";
+import { ENTRY_SIGNUP_PATH } from "../data/offer-copy";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
 import { usePreferences } from "../i18n/context";
@@ -208,6 +209,7 @@ export function VercelAlternativePage() {
             <p className="mt-5 text-sm text-fg-subtle"><a href="https://yusufcelalcelik.com" rel="author" className="font-medium text-fg hover:text-accent">{migration.author}</a><span aria-hidden="true"> · </span>{REVIEWED_WORD[lang]}: <time dateTime={VERCEL_PAGE_MODIFIED}>{VERCEL_PAGE_MODIFIED}</time></p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link viewTransition to="/docker" className="nv-btn nv-btn-primary">{copy.pricing}</Link>
+              <Link viewTransition to={ENTRY_SIGNUP_PATH} className="nv-btn nv-btn-ghost">{copy.startFree}</Link>
             </div>
           </div>
         </header>
@@ -323,6 +325,7 @@ export function VercelAlternativePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-fg-subtle">{copy.motto}</p>
             <h2 className="mx-auto mt-4 max-w-2xl text-3xl tracking-[-0.04em] sm:text-5xl">{copy.ctaHeading}</h2>
             <p className="mx-auto mt-5 max-w-xl leading-7 text-fg-muted">{copy.ctaBody}</p>
+            <Link viewTransition to={ENTRY_SIGNUP_PATH} className="nv-btn nv-btn-primary mt-8 inline-flex">{copy.ctaButton}</Link>
           </section>
         </div>
       </article>

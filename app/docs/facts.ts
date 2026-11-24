@@ -34,6 +34,12 @@ export const platformFacts = {
   backups: {
     platformOperationalBackups:'Scheduled local backups and encrypted off-site copies.',
     perCustomerDatabaseRestoreGuarantee:false,
+    selfServiceBackupDownload:true,
+    selfServiceBackupDownloadEngines:['postgresql'],
+    selfServiceRestore:true,
+    selfServiceRestoreEngines:['postgresql'],
+    maxDownloadAndRestoreBytes:268435456,
+    restoreFromFileGuards:'Re-authentication and typing the database name; overwrites current data in a single transaction.',
   },
   git: { github:true, gitlab:true, gitea:'Available only to accounts whose Gitea connector DeployVera has enabled; not part of the general self-service flow.', pushTrigger:'Connected branch only.' },
   publicApi: [{method:'GET',url:'https://api.deployvera.com/api/plans',purpose:'Current public product catalog.'}],

@@ -3,6 +3,7 @@ import { Link, redirect } from "react-router";
 import type { Route } from "./+types/blog-post";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
+import { ENTRY_SIGNUP_PATH } from "../data/offer-copy";
 import { freePlanCopy } from "../data/free-plan";
 import { LOCALES } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
@@ -53,6 +54,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
         <p className="mt-8 text-xl leading-9 text-fg-muted">{post.intro}</p>
         <div className="mt-12 space-y-12">
         </div>
+        <aside className="mt-14 rounded-2xl border border-accent/30 bg-accent/5 p-6"><h2 className="text-xl font-semibold text-fg">{t.ctaTitle}</h2><p className="mt-2 text-sm leading-7 text-fg-muted">{t.ctaBody}</p><div className="mt-5 flex flex-wrap gap-3"><Link viewTransition to={ENTRY_SIGNUP_PATH} className="nv-btn nv-btn-primary">{t.trial}</Link><Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">{t.pricing}</Link></div></aside>
       </article>
     </PageShell>
   );

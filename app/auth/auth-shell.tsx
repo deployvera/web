@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useRouteLoaderData } from "react-router";
 import { ArrowLeft, Check } from "lucide-react";
+import { platformOffer } from "../data/offer-copy";
 import "./auth-shell.css";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { usePreferences } from "../i18n/context";

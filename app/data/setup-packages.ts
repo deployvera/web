@@ -32,3 +32,8 @@ export const SETUP_PACKAGES_HREF = "/docker#setup-packages";
 /** Smallest setup price in the given currency, for one-line hints under plan cards. */
 export const quickSetupPrice = (currency: BillingCurrency): number =>
   Math.min(...SETUP_PACKAGES.map((pkg) => setupPackagePrice(pkg, currency)));
+
+/** The primary setup offer (Go-live, for bots); its amount comes from the same table as the setup packages page. */
+export const PRIMARY_SETUP_ID: SetupPackageId = "golive";
+export const primarySetupPrice = (currency: BillingCurrency): number =>
+  setupPackagePrice(SETUP_PACKAGES.find((pkg) => pkg.id === PRIMARY_SETUP_ID) ?? SETUP_PACKAGES[0], currency);

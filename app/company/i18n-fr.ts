@@ -223,6 +223,7 @@ const decision = {
     "vous avez besoin de fonctions serverless ou edge, d’un CDN mondial ou de déploiements de prévisualisation au sein d’une équipe plus large.",
   ] },
   ourLimits: { heading: "Nos limites", items: [
+    "les sauvegardes planifiées existent pour PostgreSQL, MySQL et MongoDB, le téléchargement et la restauration depuis un fichier uniquement pour PostgreSQL ;",
     "les fichiers Docker Compose ne sont pas exécutés tels quels ;",
     "aucun engagement de SLA.",
   ] },

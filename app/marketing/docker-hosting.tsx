@@ -13,6 +13,7 @@ import SetupPackages from "../components/setup-packages";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
 import RelatedLinks from "./related-links";
+import { ENTRY_SIGNUP_PATH, platformOffer } from "../data/offer-copy";
 
 const path = "/tr/docker-hosting";
 const offer = platformOffer("tr");
@@ -39,6 +40,7 @@ export default function DockerHostingLanding() {
   const ssr = useLoaderData() as { catalog: PlanCatalog | null } | undefined;
   const catalog = useApi(() => api.plans(PLAN_QUERY), [], { initialData: ssr?.catalog, keepDataOnError: true });
   const plans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
+  const cta = ENTRY_SIGNUP_PATH;
 
   return (
     <PageShell>
@@ -54,6 +56,7 @@ export default function DockerHostingLanding() {
               <Link viewTransition to={cta} className="nv-btn nv-btn-primary">Ücretsiz başla</Link>
               <Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">Canlı fiyatları gör</Link>
             </div>
+            <p className="mt-3 text-xs text-fg-subtle">{offer.trial}</p>
           </div>
 
           <div aria-label="DeployVera dağıtım akışı" className="rounded-3xl border border-line bg-surface p-6 shadow-2xl shadow-accent/10">

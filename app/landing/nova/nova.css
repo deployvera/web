@@ -56,6 +56,11 @@
 .nova-plans .nova-button { margin-top: auto; width: 100%; justify-content: space-between; }
 .nova-plans .is-featured:hover { border-color: var(--color-accent); }
 .nova-plans .is-featured h3 { color: var(--nv-ink); }
+.nova-note + .nova-note, .nova-notes .nova-note + .nova-note { margin-top: 10px; }
+.nova-plans + .nova-note { margin-top: 24px; }
+.nova-notes { max-width: 70ch; }
+.nova-setup strong { color: var(--nv-ink); font-weight: 600; }
+.nova-setup-link:hover, .nova-foot-links a:hover { text-decoration-color: var(--nv-ink); }
 
 .nova-migration .nova-head { margin-bottom: clamp(28px, 4vw, 48px); }
 .nova-migration-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 24px; }
@@ -95,4 +100,5 @@
   .nova-agents-links .nova-button { width: 100%; }
   .nova-agents-cursor { display: none; }
 }
+
 

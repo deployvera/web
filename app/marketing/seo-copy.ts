@@ -15,6 +15,7 @@ export const seoCopy = {
     "paasHeading": "Managed Docker deployments from GitHub",
     "startFree": freePlanCopy("en").start,
     "reviewPlans": "Review plans and limits",
+    "freeNote": platformOffer("en").trialNote,
     "whatIsPaas": "What is DeployVera PaaS?",
     "paasExplanation": "DeployVera is a platform as a service for running Docker-based web applications without setting up and maintaining the underlying server yourself. It focuses on the path from source code to a managed container—not on selling a raw VPS.",
     "repositoryToContainer": "From GitHub repository to managed container",
@@ -49,6 +50,7 @@ export const seoCopy = {
     "compareLimits": "Compare storage and deployment limits, not only the headline price.",
     "compareOperations": "Confirm which operational tasks and logs the platform provides.",
     "evaluateHeading": "Evaluate the limits on a real deployment",
+    "freeTerms": platformOffer("en").trialNote,
     "capacity": "Capacity"
   },
   "tr": {
@@ -63,6 +65,7 @@ export const seoCopy = {
     "paasHeading": "GitHub'dan yönetilen Docker yayınları",
     "startFree": freePlanCopy("tr").start,
     "reviewPlans": "Paketleri ve sınırları incele",
+    "freeNote": platformOffer("tr").trialNote,
     "whatIsPaas": "DeployVera PaaS nedir?",
     "paasExplanation": "DeployVera, sunucuyu kendiniz kurup bakımını yapmadan Docker tabanlı web uygulamalarını çalıştırmanızı sağlayan bir platformdur. Ham VPS satmak yerine kaynak koddan yönetilen konteynere uzanan sürece odaklanır.",
     "repositoryToContainer": "GitHub deposundan yönetilen konteynere",
@@ -98,6 +101,7 @@ export const seoCopy = {
     "compareLimits": "Yalnızca başlık fiyatını değil, disk ve uygulama sınırlarını da karşılaştırın.",
     "compareOperations": "Platformun sunduğu operasyon işleri ve logları doğrulayın.",
     "evaluateHeading": "Sınırları gerçek bir yayında değerlendirin",
+    "freeTerms": platformOffer("tr").trialNote,
     "capacity": "Kapasite"
   },
   "zh": {
@@ -112,6 +116,7 @@ export const seoCopy = {
     "paasHeading": "从 GitHub 部署托管 Docker 应用",
     "startFree": freePlanCopy("zh").start,
     "reviewPlans": "查看套餐和限制",
+    "freeNote": platformOffer("zh").trialNote,
     "whatIsPaas": "什么是 DeployVera PaaS？",
     "paasExplanation": "DeployVera 是一个运行 Docker Web 应用的平台，无需自行搭建和维护底层服务器。它专注于从源代码到托管容器的过程，而非出售裸 VPS。",
     "repositoryToContainer": "从 GitHub 仓库到托管容器",
@@ -147,6 +152,7 @@ export const seoCopy = {
     "compareLimits": "不仅比较标价，也比较存储和部署限制。",
     "compareOperations": "确认平台提供哪些运维功能和日志。",
     "evaluateHeading": "在真实部署中评估限制",
+    "freeTerms": platformOffer("zh").trialNote,
     "capacity": "容量"
   },
   "de": {
@@ -161,6 +167,7 @@ export const seoCopy = {
     "paasHeading": "Verwaltete Docker-Bereitstellungen von GitHub",
     "startFree": freePlanCopy("de").start,
     "reviewPlans": "Tarife und Limits ansehen",
+    "freeNote": platformOffer("de").trialNote,
     "whatIsPaas": "Was ist DeployVera PaaS?",
     "paasExplanation": "DeployVera ist eine Plattform für Docker-Webanwendungen, bei der Sie den Server nicht selbst einrichten und warten müssen. Im Mittelpunkt steht der Weg vom Quellcode zum verwalteten Container statt der Verkauf eines reinen VPS.",
     "repositoryToContainer": "Vom GitHub-Repository zum verwalteten Container",
@@ -196,6 +203,7 @@ export const seoCopy = {
     "compareLimits": "Vergleichen Sie auch Speicher- und Bereitstellungslimits, nicht nur den beworbenen Preis.",
     "compareOperations": "Prüfen Sie, welche Betriebsaufgaben und Protokolle die Plattform bereitstellt.",
     "evaluateHeading": "Limits bei einer echten Bereitstellung prüfen",
+    "freeTerms": platformOffer("de").trialNote,
     "capacity": "Kapazität"
   },
   "fr": {
@@ -210,6 +218,7 @@ export const seoCopy = {
     "paasHeading": "Déploiements Docker gérés depuis GitHub",
     "startFree": freePlanCopy("fr").start,
     "reviewPlans": "Consulter les offres et les limites",
+    "freeNote": platformOffer("fr").trialNote,
     "whatIsPaas": "Qu’est-ce que DeployVera PaaS ?",
     "paasExplanation": "DeployVera est une plateforme pour exécuter des applications web Docker sans installer ni entretenir vous-même le serveur. Elle se concentre sur le passage du code source au conteneur géré plutôt que sur la vente d’un VPS brut.",
     "repositoryToContainer": "Du dépôt GitHub au conteneur géré",
@@ -245,6 +254,7 @@ export const seoCopy = {
     "compareLimits": "Comparez aussi les limites de stockage et de déploiements, pas seulement le prix affiché.",
     "compareOperations": "Vérifiez les tâches d’exploitation et les journaux fournis par la plateforme.",
     "evaluateHeading": "Évaluez les limites sur un vrai déploiement",
+    "freeTerms": platformOffer("fr").trialNote,
     "capacity": "Capacité"
   }
 } satisfies Record<Language, Record<string, string>>;

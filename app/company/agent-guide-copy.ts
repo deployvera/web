@@ -37,7 +37,6 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     stepsHeading: "Kurulum: iki dakikada bağlayın",
     stepsIntro: "Sunucu adresi herkes için aynıdır. Giriş tarayıcıdan OAuth ile yapılır; tarayıcı akışı olmayan istemciler için panelden kişisel token oluşturulabilir.",
     steps: [
-      { title: "Projeyi hazırlayın", body: "Ajan var olan projeleri dağıtır ve onayınızla yeni proje de oluşturabilir. Paket siparişi panelde kalır; ücretsiz paket kart gerektirmez." },
       { title: "Claude Code’a ekleyin", body: "Terminalde bir kez çalıştırın. İlk araç çağrısında giriş için tarayıcı açılır.", code: `claude mcp add --transport http deployvera ${URL}` },
       { title: "Veya Cursor’a ekleyin", body: `Tek tıkla kurulum bağlantısı: ${CURSOR_LINK} . Elle eklemek için ~/.cursor/mcp.json dosyasına şunu yazın.`, code: CURSOR_JSON },
       { title: "Giriş yapın ve izinleri seçin", body: "Tarayıcıda açılan DeployVera ekranında hangi yetkilerin verileceğini seçin: read (okuma), deploy (dağıtım) ve env (ortam değişkenleri). Token isterseniz panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünde oluşturulur; dvp_ ile başlar ve yalnız bir kez gösterilir." },
@@ -104,7 +103,6 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     stepsHeading: "Install: connect it in two minutes",
     stepsIntro: "The server URL is the same for everyone. Sign-in is browser OAuth; for clients without a browser flow you can create a personal token in the panel.",
     steps: [
-      { title: "Prepare the project", body: "The agent deploys existing projects and, with your approval, can also create a new one. Ordering a plan stays in the panel; the free plan needs no card." },
       { title: "Add it to Claude Code", body: "Run this once in a terminal. The first tool call opens a browser window for sign-in.", code: `claude mcp add --transport http deployvera ${URL}` },
       { title: "Or add it to Cursor", body: `One-click install link: ${CURSOR_LINK} . To add it by hand, put this in ~/.cursor/mcp.json.`, code: CURSOR_JSON },
       { title: "Sign in and choose permissions", body: "On the DeployVera screen that opens, choose which permissions to grant: read, deploy and env (environment variables). If you prefer a token, create it in the panel under Settings > AI agent access; it starts with dvp_ and is shown only once." },

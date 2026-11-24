@@ -32,6 +32,7 @@ const copy = {
     monthlyEquivalent: "aylık karşılığı",
     directOffer: (percent: number, amount: string) => `Doğrudan ücretli siparişte, uygunsan %${percent} indirimle ${amount}/ay (KDV dahil).`,
     directOfferAnnual: (percent: number, amount: string) => `Doğrudan ücretli siparişte, uygunsan %${percent} indirimle yıllık ${amount} (KDV dahil).`,
+    offerTerms: "Kurucu indirimi yalnızca uygun doğrudan ücretli siparişlerde uygulanır. Kesin indirim faturada gösterilir.",
     trialScope: (count: number) => `${count} uygulama dağıtımı. Ayrı yayınlanan frontend ve API, ayrı uygulama kotası kullanır.`,
     trialRenewal: (amount: string) => `Deneme sonrası devam: ${amount}/ay (KDV dahil), standart aylık fiyat. Yıllık seçim ve kurucu indirimi bu denemeye uygulanmaz.`,
     trialPayment: "Kart gerekmez. Deneme sonrası devam faturası ödenmezse hizmet askıya alınır.",
@@ -46,6 +47,7 @@ const copy = {
     monthlyEquivalent: "monthly equivalent",
     directOffer: (percent: number, amount: string) => `If eligible, direct paid orders receive ${percent}% off: ${amount}/month (tax included).`,
     directOfferAnnual: (percent: number, amount: string) => `If eligible, direct paid orders receive ${percent}% off: ${amount}/year (tax included).`,
+    offerTerms: "The founder discount applies only to eligible direct paid orders. Your invoice confirms the discount.",
     trialScope: (count: number) => `${count} application ${count === 1 ? "deployment" : "deployments"}. A separately deployed frontend and API each use an application slot.`,
     trialRenewal: (amount: string) => `After the trial: ${amount}/month (tax included) at the standard monthly price. Annual billing and the founder discount do not apply to this trial.`,
     trialPayment: "No card required. If the continuation invoice is unpaid after the trial, the service is suspended.",
@@ -62,6 +64,7 @@ const copy = {
     monthlyEquivalent: "monatlicher Gegenwert",
     directOffer: (percent: number, amount: string) => `Berechtigte Direktbestellungen erhalten ${percent}% Rabatt: ${amount}/Monat (inkl. Steuern).`,
     directOfferAnnual: (percent: number, amount: string) => `Berechtigte Direktbestellungen erhalten ${percent}% Rabatt: ${amount}/Jahr (inkl. Steuern).`,
+    offerTerms: "Der Gründerrabatt gilt nur für berechtigte Direktbestellungen. Die Rechnung weist den Rabatt aus.",
     trialScope: (count: number) => `${count} Anwendungsbereitstellungen. Ein separat bereitgestelltes Frontend und eine API belegen jeweils einen Anwendungsplatz.`,
     trialRenewal: (amount: string) => `Nach der Testphase: ${amount}/Monat (inkl. Steuern) zum Standardmonatspreis. Jahresabrechnung und Gründerrabatt gelten nicht für diese Testphase.`,
     trialPayment: "Keine Karte erforderlich. Wird die Rechnung für die Fortsetzung nach der Testphase nicht bezahlt, wird der Dienst gesperrt.",
@@ -78,6 +81,7 @@ const copy = {
     monthlyEquivalent: "équivalent mensuel",
     directOffer: (percent: number, amount: string) => `Les commandes directes éligibles bénéficient de ${percent} % de remise : ${amount}/mois TTC.`,
     directOfferAnnual: (percent: number, amount: string) => `Les commandes directes éligibles bénéficient de ${percent} % de remise : ${amount}/an TTC.`,
+    offerTerms: "La remise de lancement s’applique uniquement aux commandes directes éligibles. Votre facture confirme la remise.",
     trialScope: (count: number) => `${count} déploiements d’applications. Un frontend et une API déployés séparément occupent chacun un emplacement d’application.`,
     trialRenewal: (amount: string) => `Après l’essai : ${amount}/mois TTC au tarif mensuel standard. La facturation annuelle et la remise de lancement ne s’appliquent pas à cet essai.`,
     trialPayment: "Aucune carte requise. Si la facture de continuation reste impayée après l’essai, le service est suspendu.",
@@ -91,6 +95,7 @@ const copy = {
     monthlyEquivalent: "月均价格",
     directOffer: (percent: number, amount: string) => `符合条件的直接付费订单可优惠 ${percent}%，价格为每月 ${amount}（含税）。`,
     directOfferAnnual: (percent: number, amount: string) => `符合条件的直接付费订单可优惠 ${percent}%，全年 ${amount}（含税）。`,
+    offerTerms: "创始用户优惠仅适用于符合条件的直接付费订单；具体优惠以账单为准。",
     trialScope: (count: number) => `可部署 ${count} 个应用。独立部署的前端和 API 分别占用一个应用名额。`,
     trialRenewal: (amount: string) => `试用后按标准月费续用：每月 ${amount}（含税）。此试用不适用年付价格或创始用户优惠。`,
     trialPayment: "无需银行卡。试用结束后，如未支付续用账单，服务将被暂停。",
@@ -108,26 +113,43 @@ export function founderDiscountTitle(lang: Language, percent: number) {
 
 /**
  * Single source for the offer sentences that public pages repeat (docs, llms
+ * text, marketing, comparison, blog). Verified against the live catalogue
+ * (two paid plans, one with trial_days = 14, no free plan, founder discount
+ * 0) and host-api (src/lib/trial.js, src/lib/database-backups.js,
+ * src/lib/database-dump.js). Prices and paid-plan limits are deliberately
+ * absent: the live catalog is the only source. The founder discount has no
+ * static sentence; it renders only when the API reports a discount above 0.
  */
+export const ENTRY_SIGNUP_PATH = "/register?category=container&plan=container-basic&period=monthly";
 
 const platform = {
   tr: {
+    founderShort: "Yalnızca uygun doğrudan ücretli siparişlerde uygulanır.",
+    paidPlans: "Ücretli Studio ve Agency paketlerinin fiyatları ve sınırları canlı katalogdan gelir; şirkete özel kurulum için teklifle Private katman vardır.",
     sources: "GitHub ve GitLab depoları",
     compose: "Docker Compose dosyaları olduğu gibi çalıştırılmaz; taşıma rehberi ve ücretsiz Compose denetimi ile uygulamalara ve veritabanlarına bölebilirsiniz.",
   },
   en: {
+    founderShort: "Applies to eligible direct paid orders only.",
+    paidPlans: "Prices and limits of the paid Studio and Agency plans come from the live catalog; a Private tier with a dedicated setup is available by quote.",
     sources: "GitHub and GitLab repositories",
     compose: "Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.",
   },
   de: {
+    founderShort: "Gilt nur für berechtigte direkte kostenpflichtige Bestellungen.",
+    paidPlans: "Preise und Limits der kostenpflichtigen Tarife Studio und Agency stammen aus dem Live-Katalog; für eine dedizierte Einrichtung gibt es auf Anfrage die Private-Stufe.",
     sources: "GitHub- und GitLab-Repositories",
     compose: "Docker-Compose-Dateien werden nicht unverändert ausgeführt; Migrationsleitfaden und kostenloser Compose-Check helfen beim Aufteilen in Anwendungen und Datenbanken.",
   },
   fr: {
+    founderShort: "S’applique uniquement aux commandes directes payantes éligibles.",
+    paidPlans: "Les prix et limites des forfaits payants Studio et Agency proviennent du catalogue en direct ; un niveau Private avec installation dédiée est disponible sur devis.",
     sources: "Dépôts GitHub et GitLab",
     compose: "Les fichiers Docker Compose ne sont pas exécutés tels quels ; le guide de migration et le contrôle Compose gratuit aident à les répartir en applications et bases de données.",
   },
   zh: {
+    founderShort: "仅适用于符合条件的直接付费订单。",
+    paidPlans: "付费 Studio 和 Agency 套餐的价格与限制以实时目录为准；需要专属部署时可通过报价获得 Private 层级。",
     sources: "GitHub 和 GitLab 仓库",
     compose: "Docker Compose 文件不会原样运行；迁移指南和免费 Compose 检查可帮助您拆分为应用和数据库。",
   },

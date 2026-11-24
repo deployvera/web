@@ -31,6 +31,7 @@ export default function NovaHome() {
   const terms = offerCopy(lang);
   const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
   const catalog = plans.data?.plans;
+  const freeOpen = Boolean(catalog?.some((plan) => plan.id === "container-free"));
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
@@ -105,7 +106,6 @@ export default function NovaHome() {
                     className={`nova-button ${free || featured ? "nova-button-primary" : "nova-button-ghost"}`}
                     to={`${session ? "/clientarea/order" : "/register"}?category=container&plan=${encodeURIComponent(plan.id)}&period=${period}&currency=${currency}`}
                   >
-                    {free ? freeCopy.start : t("plans.select")}
                     <i><ArrowUpRight size={17} /></i>
                   </Link>
                 </article>
@@ -113,13 +113,11 @@ export default function NovaHome() {
             })}
           </div>
         )}
-        </p>
       </section>
 
       {/* ───────── FAQ ───────── */}
       <section id="faq" className="nova-section nova-faq" aria-labelledby="faq-heading">
         <div>
-          {c.faq.filter(([q, a]) => q && a).map(([q, a], faqIndex) => (
             <details key={q} className="motion-details" data-reveal style={{ "--i": faqIndex } as CSSProperties}>
               <summary>{q}<span className="nova-faq-icon" aria-hidden="true"><Plus size={20} className="nova-plus" /><Minus size={20} className="nova-minus" /></span></summary>
               <p>{a}</p>

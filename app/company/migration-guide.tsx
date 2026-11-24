@@ -1,5 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import { Link, useLocation } from "react-router";
+import { ENTRY_SIGNUP_PATH } from "../data/offer-copy";
 import PageShell from "../components/page-shell";
 import StructuredData from "../components/structured-data";
 import { MIGRATION_PAGES_MODIFIED } from "./vercel-alternates";
@@ -66,6 +67,7 @@ export type GuideCopy = {
             <p className="mt-5 text-sm text-fg-subtle"><a href="https://yusufcelalcelik.com" rel="author" className="font-medium text-fg hover:text-accent">{copy.author}</a><span aria-hidden="true"> · </span>{copy.reviewed}: <time dateTime={MIGRATION_PAGES_MODIFIED}>{MIGRATION_PAGES_MODIFIED}</time></p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link viewTransition to="/docker" className="nv-btn nv-btn-primary">{copy.pricing}</Link>
+              <Link viewTransition to={ENTRY_SIGNUP_PATH} className="nv-btn nv-btn-ghost">{copy.ctaButton}</Link>
             </div>
           </div>
         </header>
@@ -146,6 +148,7 @@ export type GuideCopy = {
           <section className="mt-24 rounded-3xl bg-fg px-6 py-12 text-center text-bg sm:px-12">
             <h2 className="mx-auto max-w-2xl text-3xl tracking-[-0.04em] sm:text-5xl">{copy.ctaHeading}</h2>
             <p className="mx-auto mt-5 max-w-xl leading-7 opacity-70">{copy.ctaBody}</p>
+            <Link viewTransition to={ENTRY_SIGNUP_PATH} className="nv-btn nv-btn-primary mt-8 inline-flex">{copy.ctaButton}</Link>
           </section>
         </div>
       </article>

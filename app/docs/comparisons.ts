@@ -18,6 +18,7 @@ export const notBestFor = [
   "Applications that depend on a framework-specific platform runtime, serverless or edge functions, or a global CDN.",
   "Teams that need preview deployments across a large team workflow.",
   "Workloads that need a Docker Compose file run as-is (Compose is not supported; services are split into applications and managed databases).",
+  "Workloads that need backup download or restore for databases other than PostgreSQL, a guaranteed public database endpoint, or a contractual SLA (none is offered).",
 ] as const;
 
 export const comparedTo: readonly PlatformComparison[] = [

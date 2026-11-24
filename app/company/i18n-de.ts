@@ -89,7 +89,6 @@ const netlify: GuideCopy = {
     ["Laufen Netlify Functions auf DeployVera?", "Nein. Serverless- und Edge-Funktionen werden nicht unterstützt. Sie können Ihre Funktionen in eine dauerhaft laufende HTTP-Anwendung umbauen und diese mit einem Dockerfile bereitstellen."],
     ["Kann ich in türkischen Lira zahlen?", "DeployVera listet Tarife in TRY. Die Preisseite von Netlify zeigt Beträge in US-Dollar."],
   ],
-  ctaHeading: "Probieren Sie es zuerst im kostenlosen Tarif aus.",
   ctaBody: "Veröffentlichen Sie eine parallele Kopie bei DeployVera, ohne Ihre Netlify-Site abzuschalten, und stellen Sie die Domain um, sobald alles funktioniert.",
   ctaButton: "Kostenloses Konto erstellen",
 };
@@ -144,7 +143,6 @@ const supabase: GuideCopy = {
     ["Wie ziehe ich die Postgres-Daten um?", "Erstellen Sie mit pg_dump einen Dump aus Supabase und laden Sie ihn mit pg_restore in das PostgreSQL, das Sie bei DeployVera anlegen. Da der private Endpunkt aus dem Internet möglicherweise nicht erreichbar ist, erfolgt der Import häufig gemeinsam mit dem Support."],
     ["Werden meine Supabase-Auth-Benutzer mit umgezogen?", "Nein. Benutzersitzungen und das Auth-Schema werden nicht zu DeployVera übertragen. Wenn Sie Auth nutzen, behalten Sie Supabase dafür bei."],
   ],
-  ctaHeading: "Probieren Sie die App zuerst im kostenlosen Tarif aus.",
   ctaBody: "Veröffentlichen Sie die App bei DeployVera, ohne Supabase anzutasten; über die Datenbank entscheiden Sie später.",
   ctaButton: "Kostenloses Konto erstellen",
 };
@@ -171,7 +169,6 @@ const claudeCode: GuideCopy = {
   stepsHeading: "Installation: in zwei Minuten verbunden",
   stepsIntro: "Die Server-URL ist für alle gleich. Die Anmeldung erfolgt per OAuth im Browser; für Clients ohne Browser-Ablauf können Sie im Panel ein persönliches Token erstellen.",
   steps: [
-    { title: "Projekt vorbereiten", body: "Der Agent deployt bestehende Projekte und kann mit Ihrer Freigabe auch ein neues anlegen. Die Bestellung eines Tarifs bleibt im Panel; der kostenlose Tarif benötigt keine Karte." },
     { title: "Zu Claude Code hinzufügen", body: "Führen Sie diesen Befehl einmal im Terminal aus. Beim ersten Tool-Aufruf öffnet sich ein Browserfenster zur Anmeldung.", code: `claude mcp add --transport http deployvera ${MCP_URL}` },
     { title: "Oder zu Cursor hinzufügen", body: `Installationslink mit einem Klick: ${CURSOR_LINK} . Für die manuelle Einrichtung tragen Sie Folgendes in ~/.cursor/mcp.json ein.`, code: CURSOR_JSON },
     { title: "Anmelden und Berechtigungen wählen", body: "Wählen Sie auf dem sich öffnenden DeployVera-Bildschirm, welche Berechtigungen Sie erteilen: read (Lesen), deploy (Bereitstellung) und env (Umgebungsvariablen). Wenn Sie lieber ein Token verwenden, erstellen Sie es im Panel unter Einstellungen > KI-Agent-Zugriff; es beginnt mit dvp_ und wird nur einmal angezeigt." },
@@ -228,6 +225,7 @@ const decision = {
     "Sie Serverless- oder Edge-Funktionen, ein globales CDN oder Vorschau-Bereitstellungen für ein größeres Team benötigen.",
   ] },
   ourLimits: { heading: "Unsere Grenzen", items: [
+    "geplante Backups gibt es für PostgreSQL, MySQL und MongoDB, Download und Wiederherstellung aus einer Datei nur für PostgreSQL;",
     "Docker-Compose-Dateien werden nicht unverändert ausgeführt;",
     "keine SLA-Zusagen.",
   ] },

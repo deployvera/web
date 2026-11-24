@@ -88,7 +88,6 @@ const netlify: GuideCopy = {
     ["Netlify Functions 能在 DeployVera 上运行吗？", "不能。DeployVera 不支持 Serverless 或边缘函数。你可以把函数改写成持续运行的 HTTP 应用，再通过 Dockerfile 部署。"],
     ["可以用土耳其里拉付款吗？", "DeployVera 以 TRY 列出套餐价格。Netlify 的定价页面以美元显示金额。"],
   ],
-  ctaHeading: "先用免费套餐试一试。",
   ctaBody: "无需关闭 Netlify 站点，就能在 DeployVera 上发布一份并行副本；确认一切正常后再切换域名。",
   ctaButton: "创建免费账户",
 };
@@ -141,7 +140,6 @@ const supabase: GuideCopy = {
     ["如何迁移 Postgres 数据？", "用 pg_dump 从 Supabase 导出，再用 pg_restore 加载到你在 DeployVera 上创建的 PostgreSQL 中。由于私有端点可能无法从互联网访问，导入通常需要在支持团队的协助下完成。"],
     ["Supabase Auth 的用户会一起迁移吗？", "不会。用户会话和 Auth schema 不会迁移到 DeployVera。如果你在使用 Auth，请继续使用 Supabase。"],
   ],
-  ctaHeading: "先用免费套餐试一试应用。",
   ctaBody: "不动 Supabase，先在 DeployVera 上发布应用；数据库之后再决定。",
   ctaButton: "创建免费账户",
 };
@@ -168,7 +166,6 @@ const claudeCode: GuideCopy = {
   stepsHeading: "安装：两分钟完成连接",
   stepsIntro: "所有人的服务器地址都相同。登录方式为浏览器 OAuth；对于没有浏览器登录流程的客户端，可以在面板中创建个人令牌。",
   steps: [
-    { title: "准备项目", body: "智能体部署的是已有项目，经你批准后也可以创建新项目。订购套餐仍在面板中完成；免费套餐无需银行卡。" },
     { title: "添加到 Claude Code", body: "在终端中运行一次下面的命令。首次调用工具时会打开浏览器窗口供你登录。", code: `claude mcp add --transport http deployvera ${MCP_URL}` },
     { title: "或者添加到 Cursor", body: `一键安装链接：${CURSOR_LINK} 。如果想手动添加，请将下面的内容放入 ~/.cursor/mcp.json。`, code: CURSOR_JSON },
     { title: "让智能体部署", body: "例如：“部署 api 项目，构建完成后告诉我。”智能体会启动部署并跟踪构建过程。" },
@@ -223,6 +220,7 @@ const decision = {
     "你需要 Serverless 或边缘函数、全球 CDN，或者在较大团队中使用预览部署。",
   ] },
   ourLimits: { heading: "DeployVera 的限制", items: [
+    "定时备份适用于 PostgreSQL、MySQL 和 MongoDB，下载和从文件恢复仅限 PostgreSQL；",
     "Docker Compose 文件不会原样运行；",
     "不提供 SLA 承诺。",
   ] },

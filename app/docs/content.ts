@@ -604,6 +604,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "features",
           "title": "next start altında ISR, next/image ve Proxy",
           "body": [
+            "`next/image` ile Görsel Optimizasyonu, `next start` ile dağıtıldığında kendi sunucunuzda sıfır yapılandırmayla çalışır (self-hosting rehberi). Ayrı bir servis tercih ederseniz görsel yükleyici (loader) yapılandırılabilir. `output` referansı, izleme yerel dosyaları kaçırdığında örnek dahil etme deseni olarak `node_modules/sharp/**/*` verir. Rehber, glibc tabanlı Linux sistemlerinde görsel optimizasyonunun aşırı bellek kullanımını önlemek için ek yapılandırma gerektirebileceğini belirtir; her paketin RAM sınırı canlı katalogdadır, belleği izleyin.",
             "Proxy (istekleri yönlendirmeden önce işleyen dosya kuralı), `next start` ile dağıtıldığında kendi sunucunuzda sıfır yapılandırmayla çalışır; statik dışa aktarmada desteklenmez.",
             "Artımlı Statik Yeniden Oluşturma (ISR) ve önbellek: rehbere göre ISR aynı Next.js sunucu önbelleğini kullanır; önbellek varsayılan olarak her sunucu örneğinin yerel dosya sisteminde tutulur ve kalıcı yerel diski olan tek örnek için otomatik çalışır. DeployVera’da konteynerin yazılabilir katmanı geçicidir; kalıcı depolama bağlamazsanız önbellek yeniden dağıtımdan sonra yeniden oluşur. Birden çok örnek çalıştırmak, rehberde anlatıldığı gibi ortak bir önbellek yöneticisi (cache handler) gerektirir."
           ]
@@ -1389,6 +1390,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "features",
           "title": "ISR, next/image and Proxy under next start",
           "body": [
+            "Image Optimization through `next/image` works self-hosted with zero configuration when deploying using `next start` (self-hosting guide). If you prefer a separate service, an image loader can be configured. The `output` reference lists `node_modules/sharp/**/*` as an example include pattern when tracing misses native files. On glibc-based Linux systems the guide notes that image optimization may need additional configuration to prevent excessive memory usage; each plan’s RAM limit is in the live catalog, so watch memory.",
             "Proxy (the file convention that handles requests before routing) works self-hosted with zero configuration when deploying using `next start`; it is not supported with a static export.",
             "Incremental Static Regeneration and the cache: per the guide, ISR uses the same Next.js server cache, stored by default on the local filesystem of each server instance, and this works automatically for a single instance with persistent local disk. On DeployVera the container’s writable layer is ephemeral, so the cache is rebuilt after a redeploy unless you mount persistent storage; running several instances needs a shared cache handler as described in the guide."
           ]
@@ -1756,6 +1758,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "Veritabanı ve worker ile uygulama",
     summary: "Web uygulaması, PostgreSQL ve arka plan worker'ını DeployVera'da birlikte çalıştırma: kopyalanabilir, adım adım örnek.",
     supported: ["Neler çalışır", [
+      "Fiyat ve kota için canlı paketlere bakın: https://deployvera.com/docker. Her paketin uygulama kotası canlı katalogda yazılıdır; web ve worker iki ayrı uygulama olduğundan en az 2 uygulama hakkı gerekir. Veritabanı ayrı kotadan sayılır.",
     ], [
       "Web uygulaması: internete açık uygulama (erişim modu \"İnternete açık\").",
       "Worker: ikinci bir uygulama, erişim modu \"Yalnız iç ağ\". Aynı hizmetteki uygulama ve veritabanlarından `http://dv-xxxx:PORT` biçimindeki iç adresle ulaşılır. Worker işini veritabanındaki tablodan aldığı için dışarıdan adrese ihtiyaç duymaz.",
@@ -1799,6 +1802,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "App with a database and a worker",
     summary: "Run a web app, PostgreSQL and a background worker together on DeployVera: a copyable, step-by-step example.",
     supported: ["What works", [
+      "For prices and quotas see the live plans: https://deployvera.com/docker. Each plan lists its application slots in the live catalog; the web app and the worker are two applications, so you need at least 2 slots. The database counts against a separate quota.",
     ], [
       "Web app: a public application (access mode \"Public\").",
       "Worker: a second application with access mode \"Internal network only\". Applications and databases in the same service reach it at an internal address like `http://dv-xxxx:PORT`. The worker takes its work from a table in the database, so it needs no outside address.",
@@ -1842,6 +1846,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "App mit Datenbank und Worker",
     summary: "Web-App, PostgreSQL und Hintergrund-Worker gemeinsam auf DeployVera betreiben: ein kopierbares Beispiel Schritt für Schritt.",
     supported: ["Was funktioniert", [
+      "Preise und Kontingente stehen in den Live-Tarifen: https://deployvera.com/docker. Die Anwendungsplätze jedes Tarifs stehen im Live-Katalog; Web-App und Worker sind zwei Anwendungen, Sie brauchen also mindestens 2 Plätze. Die Datenbank zählt zu einem eigenen Kontingent.",
     ], [
       "Web-App: öffentliche Anwendung (Zugriffsmodus \"Öffentlich\").",
       "Worker: zweite Anwendung mit Zugriffsmodus \"Nur internes Netzwerk\". Anwendungen und Datenbanken im selben Dienst erreichen sie über eine interne Adresse wie `http://dv-xxxx:PORT`. Der Worker holt seine Arbeit aus einer Tabelle der Datenbank und braucht keine externe Adresse.",
@@ -1885,6 +1890,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "Application avec base de données et worker",
     summary: "Exécuter ensemble une application web, PostgreSQL et un worker en arrière-plan sur DeployVera : un exemple copiable, pas à pas.",
     supported: ["Ce qui fonctionne", [
+      "Pour les prix et quotas, voir les offres en direct : https://deployvera.com/docker. Les emplacements d'application de chaque offre figurent dans le catalogue en direct ; l'application web et le worker sont deux applications, il en faut donc au moins 2. La base de données compte dans un quota séparé.",
     ], [
       "Application web : application publique (mode d'accès « Public »).",
       "Worker : seconde application en mode d'accès « Réseau interne uniquement ». Les applications et bases du même service l'atteignent par une adresse interne du type `http://dv-xxxx:PORT`. Le worker prend son travail dans une table de la base et n'a pas besoin d'adresse externe.",
@@ -1928,6 +1934,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "带数据库和 worker 的应用",
     summary: "在 DeployVera 上同时运行 Web 应用、PostgreSQL 和后台 worker：可复制的分步示例。",
     supported: ["支持什么", [
+      "价格和配额请查看实时套餐：https://deployvera.com/docker。每个套餐的应用名额见实时目录；Web 应用和 worker 是两个应用，因此至少需要 2 个名额。数据库计入单独的配额。",
     ], [
       "Web 应用：对外公开的应用（访问模式“公开”）。",
       "Worker：第二个应用，访问模式为“仅内部网络”。同一服务中的应用和数据库可通过 `http://dv-xxxx:PORT` 这样的内部地址访问它。Worker 从数据库的表中领取任务，因此不需要外部地址。",

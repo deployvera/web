@@ -27,6 +27,7 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
     eyebrow: "DeployVera PaaS · Ücretsiz Docker hosting",
     author: AUTHOR, reviewed: "Son gözden geçirme", pricing: "Paketleri incele",
     blocks: [
+        "GitHub veya GitLab’dan Dockerfile ya da desteklenen otomatik build ile yayın; deploy’u panelden veya MCP’den başlatabilir, Git push ile otomatik dağıtımı açabilirsiniz.",
         "Boşta uyku ve sıfıra ölçekleme yok: konteyner kesintisiz çalışır.",
       ] },
       { heading: "Bilmeniz gerekenler", tone: "limit", items: [
@@ -60,12 +61,12 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Docker Compose çalışır mı?", "Hayır. Compose dosyaları olduğu gibi çalıştırılmaz; servisleri ayrı uygulamalara bölmeniz gerekir. Ücretsiz /tools/compose-check aracı dosyanızın uyumunu tarayıcıda denetler."],
     ],
     ctaBody: "Kart girmeden hesap açın, deponuzu bağlayın ve uygulamanızı kesintisiz çalışan bir konteynerde yayınlayın.",
-    ctaButton: "Ücretsiz başla",
   },
   en: {
     eyebrow: "DeployVera PaaS · Free Docker hosting",
     author: AUTHOR_EN, reviewed: "Last reviewed", pricing: "See plans",
     blocks: [
+        "Deploys from GitHub or GitLab with a Dockerfile or a supported automatic build; you can start each deploy from the panel or the MCP server, or turn on automatic deploys on git push.",
         "No idle sleep and no scale to zero: the container runs continuously.",
       ] },
       { heading: "What to know", tone: "limit", items: [
@@ -98,9 +99,7 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Does my app sleep when idle?", "No. Containers run continuously; automatic sleep and scale to zero are not used."],
       ["Does Docker Compose work?", "No. Compose files are not run as-is; split services into separate applications. The free /tools/compose-check tool checks your file in the browser."],
     ],
-    ctaHeading: "Deploy your first Docker app on the free plan.",
     ctaBody: "Create an account without a card, connect your repository and run your app in a container that does not sleep.",
-    ctaButton: "Start free",
   },
 };
 
@@ -142,6 +141,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
     mapColumns: ["Heroku", "DeployVera karşılığı", "Not"],
     mapRows: [
       ["Procfile’daki web süreci", "Dockerfile CMD’si veya package.json start komutu", "Heroku belgesine göre web, dış HTTP trafiği alabilen tek süreç türüdür; DeployVera’da uygulama 0.0.0.0 adresinde ve PORT ortam değişkenindeki portta dinlemelidir."],
+      ["Procfile’daki worker süreci", "Ayrı bir uygulama", "Her süreç türü ayrı bir uygulamaya bölünür; her paketin uygulama kotası canlı katalogda yazılıdır."],
       ["release süreci (release phase)", "Başlatma komutu veya elle çalıştırma", "Heroku’da release komutu sürüm aşamasında çalışır; DeployVera’da bunun otomatik karşılığı belgelenmemiştir, migration’ları kendiniz planlayın."],
       ["Config vars", "Ortam değişkenleri", "Heroku belgesine göre config vars uygulamaya ortam değişkeni olarak sunulur; aynı adlarla panelden tanımlanır."],
     ],
@@ -197,6 +197,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
     mapColumns: ["Heroku", "On DeployVera", "Note"],
     mapRows: [
       ["The web process in the Procfile", "The Dockerfile CMD or the package.json start command", "Per Heroku’s documentation, web is the only process type that can receive external HTTP traffic; on DeployVera the app must listen on 0.0.0.0 on the port from the PORT environment variable."],
+      ["The worker process in the Procfile", "A separate application", "Each process type becomes its own application; each plan’s application quota is in the live catalog."],
       ["The release process (release phase)", "The start command or a manual step", "On Heroku the release command runs in the release phase; DeployVera documents no automatic equivalent, so plan migrations yourself."],
       ["Config vars", "Environment variables", "Per Heroku’s documentation, config vars are exposed to the app as environment variables; define the same names in the panel."],
     ],
@@ -205,7 +206,6 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
     steps: [
       { title: "Turn the Procfile into a Dockerfile", body: "Move the command on the web line into the Dockerfile CMD. The app must listen on 0.0.0.0 on the port from the PORT environment variable. Create a separate application for other processes such as a worker.", code: PROCFILE },
       { title: "Move the config vars", body: "On Heroku the heroku config command lists all config vars. Take the secret values through a safe channel and define them as environment variables in the DeployVera panel; keep them out of the repository." },
-      { title: "Connect the repository and deploy", body: "In the panel choose your GitHub or GitLab repository and branch, enter the port and watch the build logs. You can try it on the free plan first." },
       { title: "If you use a database, stop writes", body: "Data must not change while you dump it. Plan a maintenance window; do not delete the Heroku app until the move is verified." },
       { title: "Take a Heroku Postgres backup", body: "Capture and download a backup with the commands from Heroku’s documentation.", code: "heroku pg:backups:capture --app APP_NAME\nheroku pg:backups:download --app APP_NAME   # latest.dump" },
       { title: "Switch DATABASE_URL and verify", body: "Point DATABASE_URL in the application’s runtime environment at the new database and redeploy; compare row counts and critical queries with the old one. Keep the Heroku app until everything is verified." },
@@ -226,7 +226,6 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Does my Procfile work on DeployVera?", "No, the Procfile is not read. You move the web command to the Dockerfile CMD or start command and create a separate application for a worker."],
       ["How do I move my Heroku Postgres data?", "Capture and download a backup with heroku pg:backups and load it into the PostgreSQL you create on DeployVera. Because the private endpoint may not be reachable from the internet, the import often happens with support."],
     ],
-    ctaHeading: "Try the app on the free plan first.",
     ctaBody: "Run the app on DeployVera in parallel without touching Heroku; decide about the data later.",
     ctaButton: "Create a free account",
   },

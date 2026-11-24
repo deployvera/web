@@ -13,6 +13,7 @@ import SetupPackages from "../components/setup-packages";
 import { formatPlanCpu, formatPlanMemory } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
 import RelatedLinks from "./related-links";
+import { ENTRY_SIGNUP_PATH, platformOffer } from "../data/offer-copy";
 
 const path = "/en/docker-hosting";
 const offer = platformOffer("en");
@@ -43,6 +44,7 @@ export default function DockerHostingEnglish() {
   const ssr = useLoaderData() as { catalog: PlanCatalog | null } | undefined;
   const catalog = useApi(() => api.plans(PLAN_QUERY), [], { initialData: ssr?.catalog, keepDataOnError: true });
   const plans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
+  const cta = ENTRY_SIGNUP_PATH;
 
   return (
     <PageShell>
@@ -58,6 +60,7 @@ export default function DockerHostingEnglish() {
               <Link viewTransition to={cta} className="nv-btn nv-btn-primary">Start free</Link>
               <Link viewTransition to="/docker" className="nv-btn nv-btn-ghost">See current plans</Link>
             </div>
+            <p className="mt-3 text-xs text-fg-subtle">{offer.trial}</p>
           </div>
         </header>
         <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">

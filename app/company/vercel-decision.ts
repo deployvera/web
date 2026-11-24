@@ -20,6 +20,7 @@ export const decisionCopy = {
       "you need serverless or edge functions, a global CDN, or preview deployments across a larger team.",
     ] },
     ourLimits: { heading: "Our limits", items: [
+      "scheduled backups cover PostgreSQL, MySQL and MongoDB, and download and restore from a file are PostgreSQL-only;",
       "Docker Compose files are not run as-is;",
       "no SLA claims.",
     ] },
