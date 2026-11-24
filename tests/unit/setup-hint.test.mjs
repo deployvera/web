@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {quickSetupPrice,primarySetupPrice,SETUP_PACKAGES_HREF,SETUP_PACKAGES,PRIMARY_SETUP_ID} from '../../app/data/setup-packages.ts';
 
+test('setup hint shows the primary Go-live offer with the amount from the setup package table',()=>{
+ assert.equal(PRIMARY_SETUP_ID,'golive');
+ for(const c of ['TRY','USD','EUR']) assert.equal(primarySetupPrice(c),SETUP_PACKAGES.find(p=>p.id==='golive').prices[c]);
+});
+test('cheapest setup package price is still computed from the table, never converted setup package in each currency, never a converted price',()=>{
  assert.equal(quickSetupPrice('TRY'),1799);
  assert.equal(quickSetupPrice('USD'),49);
  assert.equal(quickSetupPrice('EUR'),49);

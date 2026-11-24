@@ -6,6 +6,7 @@ test('technical reference is readable without JavaScript or sign-in',async({brow
  await expect(page.getByRole('heading',{level:1,name:'DeployVera technical documentation'})).toBeVisible();
  await expect(page).toHaveTitle('DeployVera technical documentation — DeployVera Docs');
  await expect(page.locator('main')).toContainText('no automatic traffic-based idle sleep');
+ await expect(page.locator('main')).toContainText('restore a backup file');
  await expect(page.locator('main')).toContainText('separate database quota');
  await expect(page.locator('html')).toHaveAttribute('lang','en');
  await context.close();

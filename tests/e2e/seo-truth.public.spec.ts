@@ -17,6 +17,7 @@ test("docker hosting titles and descriptions stay within search display limits a
     expect(title.length).toBeLessThanOrEqual(60);
     expect(meta(html, "description")!.length).toBeLessThanOrEqual(160);
     const visible = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "");
+    expect(visible).not.toMatch(/pilot|first three|ilk üç|permanent free|süresiz ücretsiz/i);
   }
 });
 
@@ -124,6 +125,7 @@ test("llms.txt links the key pages and hard-codes no price", async ({ request })
     expect(text, url).toContain(url);
   }
   expect(text).not.toMatch(/\$\s?\d/);
+  expect(text).not.toMatch(/permanent free|0\.5 vCPU|Starter, Standard/i);
 });
 
 const BLOG_PAIRS = [
@@ -212,6 +214,7 @@ test("new SEO pages: free Docker hosting, Heroku alternative and Next.js docs ha
     }
   }
   const free = await (await request.get("/en/free-docker-hosting")).text();
+  expect(free).not.toContain("0.5 vCPU, 512 MB RAM");
   expect(free).not.toMatch(/\$\s?\d+\s*\/\s*(mo|month)/i);
   const heroku = await (await request.get("/heroku-alternative")).text();
   expect(heroku).toContain("https://www.heroku.com/blog/an-update-on-heroku/");
