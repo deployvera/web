@@ -132,6 +132,17 @@ export default function Login() {
       trackJourney("sign_in", "failed");
       // Hesap doğrulanmamışsa hata göstermek yerine akışı tamamlatıyoruz.
       if (caught instanceof HostingApiError && caught.code === "PENDING_VERIFICATION") {
+        // Sunucu parola doğruyken taze kod yollar; ekran "gönderildi" der ve 60 sn bekletir.
+        // Gönderilmediyse (adres kısıtı) `retryAfterSeconds` kadar bekleme gösterilir.
+        const sent = Boolean(caught.otpSentTo);
+        navigate(withNext(`/verify-otp?email=${encodeURIComponent(email)}`, next), {
+          state: {
+            sentTo: caught.otpSentTo,
+            channel: caught.otpChannel,
+            expiresInSeconds: caught.otpExpiresInSeconds,
+            cooldown: sent ? 60 : caught.retryAfterSeconds,
+          },
+        });
         return;
       }
 

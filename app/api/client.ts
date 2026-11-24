@@ -136,6 +136,10 @@ export type ApiError = {
   /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
   conflicts?: DnsConflict[];
   supportToken?: string;
+  /** PENDING_VERIFICATION girişinde sunucu taze kod yolladıysa teslimat bilgisi. */
+  otpSentTo?: string;
+  otpChannel?: "EMAIL" | "SMS";
+  otpExpiresInSeconds?: number;
 };
 
 export type AccessToken = {
@@ -196,6 +200,9 @@ export class HostingApiError extends Error {
   minLength?: number;
   conflicts?: DnsConflict[];
   supportToken?: string;
+  otpSentTo?: string;
+  otpChannel?: "EMAIL" | "SMS";
+  otpExpiresInSeconds?: number;
   /** COMPOSE_INVALID: sunucunun reddettiği Compose kuralları (kod + servis + parametre). */
   issues?: ComposeIssueDto[];
 
@@ -209,6 +216,9 @@ export class HostingApiError extends Error {
     conflicts,
     issues,
     supportToken,
+    otpSentTo,
+    otpChannel,
+    otpExpiresInSeconds,
   }: ApiError) {
     super(message);
     this.name = "HostingApiError";
@@ -220,6 +230,9 @@ export class HostingApiError extends Error {
     this.conflicts = conflicts;
     this.issues = issues;
     this.supportToken = supportToken;
+    this.otpSentTo = otpSentTo;
+    this.otpChannel = otpChannel;
+    this.otpExpiresInSeconds = otpExpiresInSeconds;
   }
 }
 
@@ -597,6 +610,9 @@ async function rawRequest<T>(
       conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
       issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
       supportToken: typeof payload.supportToken === "string" ? payload.supportToken : undefined,
+      otpSentTo: typeof payload.otpSentTo === "string" ? payload.otpSentTo : undefined,
+      otpChannel: payload.otpChannel === "SMS" || payload.otpChannel === "EMAIL" ? payload.otpChannel : undefined,
+      otpExpiresInSeconds: numberOrUndefined(payload.otpExpiresInSeconds),
     });
   }
 

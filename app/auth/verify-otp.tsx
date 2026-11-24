@@ -29,6 +29,8 @@ type VerifyState = {
   channel?: "SMS" | "EMAIL";
   devOtp?: string;
   expiresInSeconds?: number;
+  /** Girişten gelindiyse yeniden gönderim için kalan bekleme (sn). */
+  cooldown?: number;
 };
 
 
@@ -46,6 +48,7 @@ export default function VerifyOtp() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const [cooldown, setCooldown] = useState(initial.cooldown ?? 0);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const captcha = useRef<TurnstileHandle>(null);
   const [delivery, setDelivery] = useState<VerifyState>(initial);
