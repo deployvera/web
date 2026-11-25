@@ -782,6 +782,7 @@ for (const language of ["de", "fr"] as const) {
     const page = await context.newPage();
     try {
       const vercelAlternativePath = language === "de" ? "/de/vercel-alternative" : "/fr/vercel-alternative";
+      for (const path of ["/", "/blog", vercelAlternativePath, "/login"]) {
         await page.goto(path);
         await expect(page.locator("html")).toHaveAttribute("lang", language);
         await expect(page.locator("h1")).toBeVisible();

@@ -23,6 +23,8 @@ const RELATED = {
       { to: "/docs/en/nextjs", label: "Deploying Next.js", hint: "standalone, PORT and HOSTNAME, ISR and next/image" },
       { to: "/supabase-migration", label: "Moving from Supabase", hint: "Move the app and Postgres data; what happens to Auth and Storage" },
       { to: "/deploy-from-claude-code", label: "Deploy from Claude Code", hint: "MCP server: deploy from an AI agent, rollback with approval" },
+      { to: "/n8n-hosting", label: "n8n hosting", hint: "Run n8n always on with PostgreSQL and your own domain" },
+      { to: "/mcp-server-hosting", label: "MCP server hosting", hint: "Host a remote MCP server (Streamable HTTP) as a Docker app" },
       { to: "/docs/en/overview", label: "Technical documentation", hint: "Scope, databases, persistence and backup limits" },
       { to: "/tools/compose-check", label: "Compose compatibility check", hint: "Free, runs in your browser; nothing is uploaded" },
     ],

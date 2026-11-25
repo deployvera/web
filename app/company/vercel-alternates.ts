@@ -11,6 +11,9 @@ export const VERCEL_PAGE_MODIFIED = "2026-11-16";
 /** Netlify and Supabase pages were written on this date (their own sources are dated in docs/comparisons.ts). */
 export const MIGRATION_PAGES_MODIFIED = "2026-11-16";
 
+/** n8n and MCP-hosting guides, written 2026-11-25 (external sources read the same day). */
+export const GEO_PAGES_MODIFIED = "2026-11-25";
+
 export const VERCEL_ALTERNATES = [
   { hrefLang: "tr", path: "/tr/vercel-alternatifi" },
   { hrefLang: "en", path: "/vercel-alternative" },
@@ -76,6 +79,19 @@ export const HEROKU_ALTERNATES = [
   { hrefLang: "x-default", path: "/heroku-alternative" },
 ] as const;
 
+/** tr + en only. */
+export const N8N_ALTERNATES = [
+  { hrefLang: "tr", path: "/tr/n8n-sunucu" },
+  { hrefLang: "en", path: "/n8n-hosting" },
+  { hrefLang: "x-default", path: "/n8n-hosting" },
+] as const;
+
+/** English only: one self-canonical page, no translated counterpart. */
+export const MCP_HOSTING_ALTERNATES = [
+  { hrefLang: "en", path: "/mcp-server-hosting" },
+  { hrefLang: "x-default", path: "/mcp-server-hosting" },
+] as const;
+
 export function alternateTags(alternates: ReadonlyArray<{ hrefLang: string; path: string }>) {
   return alternates.map(({ hrefLang, path }) => ({ tagName: "link", rel: "alternate", hrefLang, href: `${ORIGIN}${path}` }));
 }
@@ -90,6 +106,7 @@ const TR_EN_PAIRS = [
   { tr: "/tr/ucretsiz-docker-hosting", en: "/en/free-docker-hosting" },
   { tr: "/tr/heroku-alternatifi", en: "/heroku-alternative" },
   { tr: "/tr/yapay-zeka-entegrasyonu", en: "/ai-integration" },
+  { tr: "/tr/n8n-sunucu", en: "/n8n-hosting" },
 ] as const;
 
 /** Language-switcher target for the Netlify, Supabase and Claude Code guides; null for any other path. */

@@ -39,6 +39,7 @@ export type GuideCopy = {
 };
 
 /** Shared layout of the Netlify and Supabase migration pages (tr/en). */
+export function MigrationGuidePage({ copies }: { copies: { en: GuideCopy; tr?: GuideCopy } & Partial<Record<"de" | "fr" | "zh", GuideCopy>> }) {
   const { pathname } = useLocation();
   // The URL pins the language (/tr/..., /de/..., /fr/..., /zh/...; anything else is English).
   const prefix = /^\/(tr|de|fr|zh)\//.exec(pathname)?.[1] as "tr" | "de" | "fr" | "zh" | undefined;

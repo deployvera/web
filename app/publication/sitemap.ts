@@ -19,6 +19,8 @@ const liveSitemap = renderSitemap(
       { modified: MIGRATION_PAGES_MODIFIED, alternates: FREE_HOSTING_ALTERNATES },
       { modified: MIGRATION_PAGES_MODIFIED, alternates: HEROKU_ALTERNATES },
       { modified: MIGRATION_PAGES_MODIFIED, alternates: AI_INTEGRATION_ALTERNATES },
+      { modified: GEO_PAGES_MODIFIED, alternates: N8N_ALTERNATES },
+      { modified: GEO_PAGES_MODIFIED, alternates: MCP_HOSTING_ALTERNATES },
     ],
   }),
 );

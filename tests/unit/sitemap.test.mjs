@@ -144,3 +144,28 @@ test("free hosting, Heroku and Next.js pages are listed as tr/en pairs with reci
     }
   }
 });
+
+test("every URL is listed once (the /blog hreflang self-reference does not duplicate it)", () => {
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(locs.filter((loc, index) => locs.indexOf(loc) !== index), []);
+  assert.equal(locs.filter((loc) => loc === "https://deployvera.com/blog").length, 1);
+});
+
+test("redirected thin pages are not listed", () => {
+  assert.equal(urlBlock("/deployvera-paas"), undefined);
+  assert.equal(urlBlock("/predictable-pricing-paas"), undefined);
+});
+
+test("n8n pair and the English-only MCP hosting page carry the right hreflang", async () => {
+  const { N8N_ALTERNATES, MCP_HOSTING_ALTERNATES } = await import("../../app/company/vercel-alternates.ts");
+  const real = renderSitemap(sitemapEntries({ ...sources, guides: [N8N_ALTERNATES, MCP_HOSTING_ALTERNATES].map((alternates) => ({ modified: "2026-11-25", alternates })) }));
+  const block = (path) => real.split("<url>").find((b) => b.includes(`<loc>https://deployvera.com${path}</loc>`));
+  for (const path of ["/tr/n8n-sunucu", "/n8n-hosting"]) {
+    assert.ok(block(path), path);
+    assert.ok(block(path).includes('hreflang="tr" href="https://deployvera.com/tr/n8n-sunucu"'), path);
+    assert.ok(block(path).includes('hreflang="en" href="https://deployvera.com/n8n-hosting"'), path);
+    assert.ok(block(path).includes('hreflang="x-default" href="https://deployvera.com/n8n-hosting"'), path);
+  }
+  assert.ok(block("/mcp-server-hosting").includes('hreflang="en" href="https://deployvera.com/mcp-server-hosting"'));
+  assert.doesNotMatch(block("/mcp-server-hosting"), /hreflang="tr"/);
+});

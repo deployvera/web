@@ -747,6 +747,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "workflow",
           "title": "Tipik akış",
           "body": [
+            "Kod gönderildikten sonra ajandan projeyi dağıtması istenir. Ajan `deploy`, ardından `wait_seconds` değeri 120 olan `get_build` çağırır. Build başarısız olursa `explain_build_failure` ve `get_build_logs` kullanılır. Geri alma yalnızca istendiğinde önerilir ve tarayıcıda onay bekler. Sık build hataları ve çözümleri /docs/tr/build-errors makalesindedir. Örnek istemlerle kısa bir anlatım https://deployvera.com/tr/claude-code-ile-deploy adresindedir.",
+            "DeployVera üzerinde kendi uzak MCP sunucunuzu barındırmak için: https://deployvera.com/mcp-server-hosting"
           ]
         }
       ]
@@ -1534,6 +1536,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "workflow",
           "title": "Typical workflow",
           "body": [
+            "After the code is pushed, ask the agent to deploy the project. It calls `deploy`, then `get_build` with `wait_seconds` set to 120. If the build fails it calls `explain_build_failure` and `get_build_logs`. A rollback is proposed only when asked, and waits for approval in the browser. Common build errors and fixes are in /docs/en/build-errors. A short walkthrough with example prompts is at https://deployvera.com/deploy-from-claude-code.",
+            "To host your own remote MCP server on DeployVera instead, see https://deployvera.com/mcp-server-hosting"
           ]
         }
       ]

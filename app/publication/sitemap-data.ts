@@ -75,6 +75,8 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
         .map(({ path }) => ({ path, lastmod: guide.modified, alternates: guide.alternates })),
     ),
     { path: "/docker" },
+    // x-default points at /blog, which is also the en entry: list each URL once.
+    ...blogIndex.filter((alternate) => alternate.hrefLang !== "x-default").map(({ path }) => ({ path, alternates: blogIndex })),
     ...sources.blog.flatMap((post) => {
       const alternates: Alternate[] = [
         { hrefLang: "tr", path: `/tr/blog/${post.slug}` },

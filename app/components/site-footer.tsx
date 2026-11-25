@@ -75,6 +75,8 @@ const NEWSLETTER_COPY = {
 /** Footer'da önem sırasına göre izlenen bağlantılar (dilden bağımsız, sabit adlar). */
 const FOOTER_TRACK: Partial<Record<TranslationKey, string>> = {
   "footer.docker": "footer-docker",
+  "footer.n8nHosting": "footer-n8n",
+  "footer.mcpHosting": "footer-mcp-hosting",
   "footer.dockerHosting": "footer-docker-hosting",
   "footer.blog": "footer-blog",
   "footer.about": "footer-about",
@@ -140,6 +142,7 @@ const footerColumns = (
     title: "footer.colPlatform",
     links: [
       { label: "footer.docker", to: "/docker" },
+      { label: "footer.n8nHosting", to: lang === "tr" ? "/tr/n8n-sunucu" : "/n8n-hosting" },
     ],
   },
   {
@@ -160,6 +163,7 @@ const footerColumns = (
                   : "/vercel-alternative",
       },
       { label: "footer.composeCheck", to: "/tools/compose-check" },
+      { label: "footer.mcpHosting", to: "/mcp-server-hosting" },
       { label: "footer.blog", to: blogIndexPath(lang) },
     ],
   },
