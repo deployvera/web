@@ -146,6 +146,7 @@ export function headers(_: Route.HeadersArgs) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
+    "frame-src 'self' https://*.paddle.com https://challenges.cloudflare.com https://veyra.deployvera.com",
     "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
     `connect-src ${connectSources.join(" ")}`,
     "form-action 'self' https://*.iyzipay.com https://*.paddle.com",

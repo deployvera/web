@@ -3541,6 +3541,8 @@ export const api = {
     );
   },
 
+  // Salt okunur Veyra: açık yönetici kilidi yeter, ayrıca şifre+TOTP istenmez (API ile aynı kural).
+  adminVeyraOpen: () => request<{ url: string; expiresAt: string }>("/admin/veyra/open", { method: "POST", body: {}, auth: true, unlock: true }),
 
   adminDeploymentLogs: (id: string, lines = 300) =>
     request<{ logs: { logs?: string } | string }>(`/admin/deployments/${id}/logs?lines=${lines}`, {
