@@ -361,6 +361,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "İsteğe bağlı kurulum paketleri",
           "body": [
             "Hızlı Kurulum (49 USD / 49 EUR / 1.799 TRY, 2 iş günü): Git deposu, Dockerfile veya otomatik algılama, alan adı ve SSL, ortam değişkenleri, bir veritabanı bağlantısı ve canlı kontrol ile tek uygulama. Taşıma (149 USD / 149 EUR / 5.490 TRY, 5 iş günü): Heroku, Vercel, bir VPS veya Compose projesinden en fazla 3 uygulama ve 1 veritabanı. Ajans Başlangıç (390 USD / 390 EUR / 14.490 TRY, 10 iş günü): en fazla 10 müşteri projesi ve bir onboarding çalıştayı.",
+            "Hızlı Kurulum, ilk 10 tasarım ortağının ilk projesi için ücretsizdir. Talep: /contact?topic=setup."
           ]
         },
         {
@@ -1146,6 +1147,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "body": [
             "Setup packages are optional, one-time services. You can always set up your applications yourself at no charge. Prices are fixed per currency (USD / EUR / TRY) and are not converted.",
             "Quick setup (49 USD / 49 EUR / 1,799 TRY, 2 business days): one app with a Git repository, Dockerfile or automatic detection, domain and SSL, environment variables, one database connection and a live check. Migration (149 USD / 149 EUR / 5,490 TRY, 5 business days): up to 3 apps and 1 database moved from Heroku, Vercel, a VPS or a Compose project. Agency starter (390 USD / 390 EUR / 14,490 TRY, 10 business days): up to 10 client projects plus an onboarding workshop.",
+            "Quick setup is free for the first project of the first 10 design partners. Request one at /contact?topic=setup."
           ]
         },
         {
