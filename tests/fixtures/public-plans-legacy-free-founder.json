@@ -1,0 +1,91 @@
+{
+  "status": "ok",
+  "plans": [
+    {
+      "id": "container-free",
+      "category": "container",
+      "kind": "CONTAINER",
+      "name": {
+        "tr": "Konteyner Ücretsiz",
+        "en": "Container Free",
+        "de": "Container Kostenlos",
+        "fr": "Conteneur Gratuit",
+        "zh": "免费容器"
+      },
+      "monthly_price": "0.00",
+      "yearly_price": "0.00",
+      "currency": "TRY",
+      "cpu_limit": "0.50",
+      "memory_mb": 512,
+      "disk_gb": 2,
+      "app_quota": 1,
+      "active": true,
+      "trial_days": null
+    },
+    {
+      "id": "container-basic",
+      "category": "container",
+      "kind": "CONTAINER",
+      "name": {
+        "tr": "Konteyner Eko",
+        "en": "Container Starter",
+        "de": "Container Einstieg",
+        "fr": "Conteneur Essentiel",
+        "zh": "容器入门版"
+      },
+      "monthly_price": "249.00",
+      "yearly_price": "199.00",
+      "currency": "TRY",
+      "cpu_limit": "1.00",
+      "memory_mb": 1024,
+      "disk_gb": 5,
+      "app_quota": 3,
+      "active": true,
+      "trial_days": null
+    },
+    {
+      "id": "container-standard",
+      "category": "container",
+      "kind": "CONTAINER",
+      "name": {
+        "en": "Container Standard",
+        "tr": "Konteyner Standart",
+        "zh": "容器标准版"
+      },
+      "monthly_price": "699.00",
+      "yearly_price": "559.00",
+      "currency": "TRY",
+      "cpu_limit": "2.00",
+      "memory_mb": 2048,
+      "disk_gb": 10,
+      "app_quota": 6,
+      "active": true,
+      "trial_days": null
+    },
+    {
+      "id": "container-pro",
+      "category": "container",
+      "kind": "CONTAINER",
+      "name": {
+        "en": "Container Pro",
+        "tr": "Konteyner Pro",
+        "zh": "容器专业版"
+      },
+      "monthly_price": "1499.00",
+      "yearly_price": "1199.00",
+      "currency": "TRY",
+      "cpu_limit": "4.00",
+      "memory_mb": 4096,
+      "disk_gb": 20,
+      "app_quota": 10,
+      "active": true,
+      "trial_days": null
+    }
+  ],
+  "founderOffer": {
+    "total": 10,
+    "claimed": 1,
+    "remaining": 9,
+    "discount_percent": "50"
+  }
+}

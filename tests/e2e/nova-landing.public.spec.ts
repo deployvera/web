@@ -3,6 +3,9 @@ import fs from "node:fs";
 
 // Complements motion-release.public.spec.ts (hero heading and primary CTA, live product visual,
 // section ids, 390px overflow) and public.spec.ts (theme toggle). Only gaps are covered here.
+const catalog = JSON.parse(fs.readFileSync(new URL("../fixtures/public-plans-live.json", import.meta.url), "utf8"));
+// Code-path coverage for the free plan and sub-gigabyte limits keeps its own clearly named fixture.
+const legacyCatalog = JSON.parse(fs.readFileSync(new URL("../fixtures/public-plans-legacy-free-founder.json", import.meta.url), "utf8"));
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", "rejected"));
@@ -23,6 +26,9 @@ test("in-page anchors from the hero and footer resolve to real sections", async 
   await page.locator(".nova-hero").getByRole("link", { name: "Paketler", exact: true }).click();
   await expect(page).toHaveURL(/#plans$/);
   await expect(page.locator("#plans")).toBeInViewport();
+  // The landing's closing section is its single call to action: the shared footer hides its own CTA block here.
+  await expect(page.locator("footer .site-footer-brand h2")).toBeHidden();
+  await expect(page.locator('[data-track="closing-start"]')).toBeVisible();
 });
 
 test("pricing cards come from the API fixture and every CTA keeps plan, period and currency", async ({ page }) => {
@@ -46,6 +52,22 @@ test("pricing cards come from the API fixture and every CTA keeps plan, period a
 
   await page.goto("/tr");
   const cards = page.locator("#plans .nova-plans article");
+  const studio = cards.filter({ has: page.getByRole("heading", { name: "Studio", exact: true }) });
+  await expect(studio.getByText("2 vCPU", { exact: true })).toBeVisible();
+  await expect(studio.getByText("2 GB RAM", { exact: true })).toBeVisible();
+  const agency = cards.filter({ has: page.getByRole("heading", { name: "Agency", exact: true }) });
+  await expect(agency.getByText("3 vCPU", { exact: true })).toBeVisible();
+  await expect(agency.getByText("4 GB RAM", { exact: true })).toBeVisible();
+  await expect(page.locator(".nova-founder")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/Konteyner (Ücretsiz|Eko|Standart|Pro)/);
+  await page.goto("/en");
+});
+
+test("legacy catalogue with an open free plan: sub-gigabyte RAM in MB and fractional vCPU in the reader's locale", async ({ page }) => {
+  await page.route((url) => url.pathname.startsWith("/api/"), (route) => route.fulfill({ json: new URL(route.request().url()).pathname.endsWith("/plans") ? legacyCatalog : {} }));
+  await page.goto("/tr");
+  const cards = page.locator("#plans .nova-plans article");
+  const free = cards.filter({ has: page.getByRole("heading", { name: legacyCatalog.plans[0].name.tr, exact: true }) });
   await expect(free.getByText("0,5 vCPU", { exact: true })).toBeVisible();
   await expect(free.getByText("512 MB RAM", { exact: true })).toBeVisible();
   await page.goto("/en");

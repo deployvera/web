@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';import fs from 'node:fs';
+const catalog=JSON.parse(fs.readFileSync(new URL('../fixtures/public-plans-legacy-free-founder.json',import.meta.url),'utf8'));
 test.use({bypassCSP:true,reducedMotion:"reduce"});
 test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setItem('deployvera_measurement_consent','rejected'))});
 test('permanent free activation needs no billing profile and never posts a paid order',async({page,baseURL})=>{

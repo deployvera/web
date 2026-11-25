@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
+const catalog=JSON.parse(fs.readFileSync(new URL('../fixtures/public-plans-live.json',import.meta.url),'utf8'));
 test.use({bypassCSP:true});
 test('mobile hero prioritizes its action and footer disclosures keep legal links accessible',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('deployvera_measurement_consent','rejected'));

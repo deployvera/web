@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs';
+const catalog=JSON.parse(fs.readFileSync(new URL('../fixtures/public-plans-legacy-free-founder.json',import.meta.url),'utf8'));
 async function account(page:Page,baseURL:string){
  const user={id:'fixture',name:'Fixture',surname:'User',email:'fixture@example.invalid',role:'user',status:'ACTIVE',email_verified:true};
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL}]);

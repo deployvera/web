@@ -24,6 +24,7 @@ test('audit groups customers and opens details only on request',async({page,base
  await page.screenshot({path:'/tmp/deployvera-audit-compact.png'});
 });
 test('founder offer shows both prices, and all favicons use the versioned brand identity',async({page})=>{
+ const catalog=JSON.parse(fs.readFileSync(new URL('../fixtures/public-plans-legacy-free-founder.json',import.meta.url),'utf8'));catalog.founderOffer={total:10,claimed:1,remaining:9,discount_percent:'50'};
  const links=await page.locator('link[rel~="icon"],link[rel="apple-touch-icon"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));expect(links.length).toBeGreaterThan(2);expect(links.every(h=>h?.includes('/brand/identity/folio-'))).toBe(true);
 });
 

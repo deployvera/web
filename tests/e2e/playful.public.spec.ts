@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 
+const catalog = JSON.parse(fs.readFileSync(new URL("../fixtures/public-plans-legacy-free-founder.json", import.meta.url), "utf8"));
 const quiet = (page: import("@playwright/test").Page) =>
   page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", "rejected"));
 

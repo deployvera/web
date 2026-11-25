@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 const catalog = JSON.parse(
   fs.readFileSync(
+    new URL("../fixtures/public-plans-live.json", import.meta.url),
     "utf8",
   ),
 );
@@ -33,6 +34,8 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   await expect(page.locator("#offer-heading")).toBeVisible();
   await expect(page.locator("#veyra")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
+  await expect(page.locator(".nova-founder")).toHaveCount(0);
+  await expect(page.locator(".nova-plans .is-free")).toHaveCount(0);
   await page.locator("#faq summary").first().click();
   await expect(page.locator("#faq details[open]")).toHaveCount(1);
   await page.evaluate(() =>
