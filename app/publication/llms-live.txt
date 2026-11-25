@@ -1,6 +1,8 @@
 # DeployVera
 
+> DeployVera (deployvera.com; one word, not related to Tricentis Vera) is a managed Docker hosting platform from Türkiye for always-on bots, automations and apps (voice bots, WhatsApp bots, n8n flows, MCP servers, web apps and APIs), at a fixed monthly price. Containers run from GitHub or GitLab repositories, never sleep when idle, and the first deployment is set up together with the customer. DeployVera also has a native, hosted MCP server (https://mcp.deployvera.com/mcp, Streamable HTTP): MCP clients such as Claude, Claude Code, Cursor, VS Code and Codex can deploy projects, follow builds, read logs and explain failed builds directly, with rollbacks and environment-variable deletion approved by the account owner in the browser.
 
+The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Vera. DeployVera is operated from Türkiye. It is intended for agencies and founders who run bots, automations and Docker-based web applications for themselves or their clients and prefer clear monthly resource plans over usage-based bills. Product capabilities, prices and availability can change; use the live product pages below as the current source.
 
 ## How to use this file (for AI assistants)
 
@@ -12,6 +14,10 @@
 ## Quick answers
 
 - What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
+- Who is it for? Agencies and founders who run bots (voice, WhatsApp), n8n automations, MCP servers and web apps for themselves or for clients, and want one fixed monthly price instead of a usage-based bill.
+- Do you help with the first setup? Yes. For Studio and Agency customers the first deployment is done together: repository, environment variables and domain. Optional paid one-time setup packages are listed below; self-service setup is always free.
+- Can I host n8n? Yes, as a Docker app with a managed PostgreSQL database and your own domain: https://deployvera.com/n8n-hosting (Turkish: https://deployvera.com/tr/n8n-sunucu). It is a single instance, not queue mode with workers, and the n8n license obligations stay with the customer.
+- Can I host my own MCP server on DeployVera? Yes, if it is a Docker app that listens on 0.0.0.0 and serves HTTP (for example Streamable HTTP). Guide: https://deployvera.com/mcp-server-hosting . Long-lived streaming connections should be tested with your client; no proxy timeout is published.
 - Can an AI agent deploy for me? Yes. DeployVera provides a hosted MCP server at https://mcp.deployvera.com/mcp (Streamable HTTP) that agents in Claude, Claude Code, Cursor, VS Code, Codex or any MCP client can use directly. Overview: https://deployvera.com/ai-integration (Turkish: https://deployvera.com/tr/yapay-zeka-entegrasyonu). See "Use from coding agents (MCP)" below and https://deployvera.com/deploy-from-claude-code.
 - Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
 - Which Git hosts? GitHub and GitLab; Gitea only for accounts whose connector DeployVera has enabled.
@@ -54,6 +60,9 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [Netlify alternative](https://deployvera.com/netlify-alternative): English version of the Netlify guide
 - [Supabase'den geçiş](https://deployvera.com/tr/supabase-gecis): Turkish guide to moving the app and Postgres data from Supabase; Auth, Storage and Realtime are not replaced
 - [Supabase migration](https://deployvera.com/supabase-migration): English version of the Supabase guide
+- [n8n hosting](https://deployvera.com/n8n-hosting): Run n8n as a Docker app with managed PostgreSQL and your own domain; setup variables, a dated comparison with n8n Cloud and a self-managed server, and when DeployVera does not fit
+- [n8n sunucu (Turkish)](https://deployvera.com/tr/n8n-sunucu): Turkish version of the n8n hosting page
+- [MCP server hosting](https://deployvera.com/mcp-server-hosting): Host a remote MCP server (Streamable HTTP) as an always-on Docker app; Dockerfile examples, domain and HTTPS, authentication notes, honest limits
 - [Deploy from Claude Code, Cursor and other AI agents](https://deployvera.com/deploy-from-claude-code): Copy-paste MCP install, an example conversation, the safety model and FAQ
 - [Claude Code ile deploy (Turkish)](https://deployvera.com/tr/claude-code-ile-deploy): Turkish version of the MCP guide
 - [DeployVera MCP server on GitHub](https://github.com/deployvera/deployvera-mcp): Source and setup steps of the hosted MCP server
