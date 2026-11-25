@@ -11,6 +11,7 @@ const RELATED = {
       { to: "/tr/supabase-gecis", label: "Supabase’den geçiş", hint: "Uygulamayı ve Postgres verisini taşıma; Auth ve Storage’ın durumu" },
       { to: "/tr/claude-code-ile-deploy", label: "Claude Code ile deploy", hint: "MCP sunucusu: AI ajanından yayın, onaylı geri alma" },
       { to: "/tr/ajanslar-icin", label: "Ajanslar için hosting", hint: "Müşteri botları tek sabit faturada, müşterinin alan adında" },
+      { to: "/tr/n8n-sunucu", label: "n8n sunucu", hint: "n8n’i PostgreSQL ve kendi alan adınızla kesintisiz çalıştırma" },
       { to: "/docs/tr/overview", label: "Teknik dokümantasyon", hint: "Kapsam, veritabanları, kalıcılık ve yedek sınırları" },
       { to: "/tools/compose-check", label: "Compose uyumluluk denetimi", hint: "Ücretsiz, tarayıcıda çalışır; hiçbir şey yüklenmez" },
     ],

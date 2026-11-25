@@ -316,6 +316,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
     blocks: [
       { heading: "Agency paketi neyi kapsar?", tone: "fit", items: [
         "Bir hizmette birden çok uygulama, örneğin müşteri ya da bot başına bir uygulama. Bir hizmetin uygulamaları ve veritabanları kaynakları paylaşır.",
+        "Boşta uykuya geçmeyen, sürekli çalışan konteynerler; webhook’lar ile ses ve WhatsApp botları her saat yanıt verir.",
         "GitHub veya GitLab’dan dağıtım, build ve çalışma logları, geri alma ve barındırılan MCP sunucusuyla Claude Code veya Cursor’dan yayın.",
       ] },
       { heading: "Müşteri alan adları", tone: "fit", items: [
