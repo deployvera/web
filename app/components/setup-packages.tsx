@@ -20,6 +20,7 @@ export const setupCopy = {
   days: L("{n} iş günü", "{n} business days", "{n} 个工作日", "{n} Werktage", "{n} jours ouvrés"),
   request: L("Kurulum iste", "Request setup", "申请安装", "Einrichtung anfragen", "Demander la mise en place"),
   notes: [
+    L("Canlıya alma hizmeti fatura ile ödenir; talebin ardından fatura ve ödeme bilgileri e-postayla gönderilir.", "The Go-live service is paid by invoice; payment details are emailed after your request.", "上线服务通过发票支付；提交申请后将通过电子邮件发送发票和付款信息。", "Der Go-live-Service wird per Rechnung bezahlt; Zahlungsdetails folgen nach Ihrer Anfrage per E-Mail.", "Le service de mise en ligne est réglé sur facture ; les détails de paiement sont envoyés par e-mail après votre demande."),
     L("İsteğe bağlı; kurulumu her zaman ücretsiz olarak kendin yapabilirsin.", "Optional; you can always set up yourself for free.", "可选；您始终可以免费自行安装。", "Optional; Sie können jederzeit kostenlos selbst einrichten.", "Facultatif ; vous pouvez toujours le faire vous-même gratuitement."),
     L("İlk 10 tasarım ortağımızın ilk projesi için ücretsiz.", "Free for the first project of our first 10 design partners.", "前 10 位设计合作伙伴的第一个项目免费。", "Kostenlos für das erste Projekt unserer ersten 10 Design-Partner.", "Gratuit pour le premier projet de nos 10 premiers partenaires de conception."),
   ],
