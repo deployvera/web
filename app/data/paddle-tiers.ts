@@ -11,6 +11,8 @@ export const PADDLE_TIERS: Tier[] = [
     planId: "container-basic",
     name: "Studio",
     description: {
+      tr: "Tek kurucu için: botların ve uygulamaların sabit fiyatla, uyku moduna alınmadan çalışır.",
+      en: "For a solo founder: your bots and apps keep running at a fixed price, with no idle sleep.",
       de: "Planbarer Einstieg für Apps, APIs und Nebenprojekte.",
       fr: "Offre d'entrée prévisible pour vos apps, API et projets.",
       zh: "适合小型应用、API 与个人项目的稳定起步方案。",

@@ -17,18 +17,23 @@ type MetaText = Record<Language, { title: string; description?: string }>;
 export const META: Record<string, MetaText> = {
   home: {
     tr: {
+      title: "DeployVera — Botlar, otomasyonlar ve uygulamalar için hosting",
       description:
     },
     en: {
+      title: "DeployVera — Hosting for bots, automations and apps",
       description:
     },
  de: {
+      title: "DeployVera — Hosting für Bots, Automationen und Apps",
       description:
     },
  fr: {
+      title: "DeployVera — Hébergement de bots, automatisations et applications",
       description:
     },
     zh: {
+      title: "DeployVera — 机器人、自动化与应用托管",
       description:
     },
   },
@@ -282,6 +287,7 @@ export function ogTags({
  * bırakılırsa hepsi sunucunun varsayılan diline (tr) düşerdi. Kural basit:
  * Dile sabitlenmiş yollar her zaman kendi kart dilini kullanır.
  */
+  const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
   if (entry.description) {
   }
   const cardLang: Language = path === "/tr" || path?.startsWith("/tr/")

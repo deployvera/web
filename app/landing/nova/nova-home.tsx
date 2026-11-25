@@ -60,8 +60,9 @@ export default function NovaHome() {
         </ol>
       </section>
 
+      {/* ───────── Deploy from a coding assistant (MCP) ───────── */}
+      <AiAgentsSection />
 
-      </section>
 
       {/* ───────── Pricing (amounts always come from the API) ───────── */}
       <section id="plans" className="nova-section nova-pricing" aria-labelledby="plans-heading">

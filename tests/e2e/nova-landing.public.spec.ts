@@ -70,6 +70,7 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
 
   await page.goto("/en");
   await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");
+  for (let i = 1; i < order.length; i++) expect(order[i - 1]).toBeLessThan(order[i]);
 });
 
   await page.goto("/tr");
