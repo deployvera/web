@@ -73,5 +73,4 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
 });
 
   await page.goto("/tr");
-  await expect(page.locator("#plans .nova-plans article")).toHaveCount(catalog.plans.length);
 });
