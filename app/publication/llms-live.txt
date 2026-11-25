@@ -62,6 +62,8 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [Supabase migration](https://deployvera.com/supabase-migration): English version of the Supabase guide
 - [n8n hosting](https://deployvera.com/n8n-hosting): Run n8n as a Docker app with managed PostgreSQL and your own domain; setup variables, a dated comparison with n8n Cloud and a self-managed server, and when DeployVera does not fit
 - [n8n sunucu (Turkish)](https://deployvera.com/tr/n8n-sunucu): Turkish version of the n8n hosting page
+- [Hosting for agencies](https://deployvera.com/for-agencies): Client bots and apps on one fixed plan, client domains, honest limits
+- [Ajanslar için hosting (Turkish)](https://deployvera.com/tr/ajanslar-icin): Turkish version of the agencies page
 - [MCP server hosting](https://deployvera.com/mcp-server-hosting): Host a remote MCP server (Streamable HTTP) as an always-on Docker app; Dockerfile examples, domain and HTTPS, authentication notes, honest limits
 - [Deploy from Claude Code, Cursor and other AI agents](https://deployvera.com/deploy-from-claude-code): Copy-paste MCP install, an example conversation, the safety model and FAQ
 - [Claude Code ile deploy (Turkish)](https://deployvera.com/tr/claude-code-ile-deploy): Turkish version of the MCP guide

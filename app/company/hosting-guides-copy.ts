@@ -255,3 +255,103 @@ export const mcpHostingCopy: { en: GuideCopy } = {
     ctaButton: "Get started",
   },
 };
+
+export const AGENCY_PATHS = { tr: "/tr/ajanslar-icin", en: "/for-agencies" } as const;
+
+export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
+  en: {
+    description: "Host your clients' voice bots, WhatsApp bots, n8n flows and apps on one fixed monthly plan, on your client's domain, with the first deployment set up together.",
+    eyebrow: "DeployVera · for agencies",
+    heading: "Host your clients' bots and apps on one fixed bill",
+    intro: "If you build bots and automations for clients, the hard part is keeping them running after the handover. DeployVera runs each client's app as an always-on Docker container, on a domain you or the client owns, inside a plan with a fixed monthly price. The first deployment is set up together with you; after that the process is repeatable.",
+    author: "Yusuf Celal Çelik · DeployVera founder", reviewed: "Last reviewed", pricing: "See plans",
+    blocks: [
+      { heading: "What the Agency plan covers", tone: "fit", items: [
+        "Several applications in one service, for example one app per client or per bot. Applications and databases of a service share its resources.",
+        "Always-on containers with no idle sleep, so webhooks and voice or WhatsApp bots answer at any hour.",
+        "Deployments from GitHub or GitLab, build and runtime logs, rollback, and deploys from Claude Code or Cursor through the hosted MCP server.",
+      ] },
+      { heading: "Client domains", tone: "fit", items: [
+        "Verify a domain once in the account, then publish apps under subdomains of it (label.your-domain) without repeating the verification for each app.",
+        "Or attach each client's own domain to its app: the panel shows the DNS records, and HTTPS is issued once DNS is verified.",
+      ] },
+        "Resources are one shared pool per service. A heavy client app can slow the others in the same service; put demanding clients in their own plan.",
+        "One bill per account: DeployVera does not split an invoice per client.",
+        "No contractual SLA, no serverless or edge functions and no global CDN.",
+        "Docker Compose files are not run as written; each service becomes its own application.",
+      ] },
+    ],
+    stepsHeading: "How an agency usually starts",
+    stepsIntro: "A suggested order, not a required one.",
+    steps: [
+      { title: "Put the first client bot online together", body: "Start with the entry plan. For Studio and Agency customers the first deployment is done together: repository, environment variables and domain. Describe the bot (voice, WhatsApp, n8n or MCP server) in the contact form or a support ticket." },
+      { title: "Repeat for each client", body: "Create one repository and one application per client or bot, give each its own environment variables and domain, and read each app's logs on its own page." },
+      { title: "Move a client out when needed", body: "Because every app is a plain Docker container built from a Git repository, a client can take the repository and run it elsewhere." },
+    ],
+    notesHeading: "Related",
+    notes: [
+    ],
+    sourcesLabel: "", retrieved: "", sources: [],
+    related: [
+      { to: "/n8n-hosting", label: "n8n hosting" },
+      { to: "/mcp-server-hosting", label: "MCP server hosting" },
+      { to: "/en/docker-hosting", label: "Docker hosting" },
+      { to: "/en/trust", label: "Trust and commitments" },
+    ],
+    faqHeading: "Frequently asked questions",
+    faq: [
+      ["Can I host several clients on one plan?", "Yes, up to the application limit of the plan, which is in the live catalog. The clients share the plan's CPU, RAM and disk."],
+      ["Can each client use their own domain?", "Yes. Attach the client's domain to its app, create the DNS records the panel shows, and HTTPS is issued after verification. You can also publish apps under subdomains of one domain you own."],
+      ["Who sets up the first deployment?", "For Studio and Agency customers the first deployment is done together. Optional paid setup packages exist for go-live, migration and agency starts."],
+      ["Is there an SLA?", "No contractual SLA is offered. Do not promise your clients one on the strength of DeployVera."],
+    ],
+    ctaHeading: "Put your first client bot online",
+    ctaButton: "Get started",
+  },
+  tr: {
+    description: "Müşterilerinizin ses botunu, WhatsApp botunu, n8n akışını ve uygulamasını tek sabit aylık pakette, müşterinin alan adında barındırın; ilk kurulum birlikte yapılır.",
+    eyebrow: "DeployVera · ajanslar için",
+    intro: "Müşterileriniz için bot ve otomasyon kuruyorsanız zor kısım, teslimden sonra onları ayakta tutmaktır. DeployVera her müşterinin uygulamasını sizin ya da müşterinin sahip olduğu alan adında, aylık fiyatı sabit bir pakette hep açık bir Docker konteyneri olarak çalıştırır. İlk dağıtım sizinle birlikte yapılır; sonrası tekrarlanabilir bir süreçtir.",
+    author: "Yusuf Celal Çelik · DeployVera kurucusu", reviewed: "Son gözden geçirme", pricing: "Paketleri incele",
+    blocks: [
+      { heading: "Agency paketi neyi kapsar?", tone: "fit", items: [
+        "Bir hizmette birden çok uygulama, örneğin müşteri ya da bot başına bir uygulama. Bir hizmetin uygulamaları ve veritabanları kaynakları paylaşır.",
+        "GitHub veya GitLab’dan dağıtım, build ve çalışma logları, geri alma ve barındırılan MCP sunucusuyla Claude Code veya Cursor’dan yayın.",
+      ] },
+      { heading: "Müşteri alan adları", tone: "fit", items: [
+        "Hesapta bir alan adını bir kez doğrulayın, sonra uygulamaları onun alt alan adlarında (etiket.alan-adiniz) her uygulama için doğrulamayı tekrarlamadan yayınlayın.",
+        "Ya da her müşterinin kendi alan adını uygulamasına bağlayın: panel DNS kayıtlarını gösterir, DNS doğrulanınca HTTPS düzenlenir.",
+      ] },
+        "Kaynaklar hizmet başına tek ortak havuzdur. Ağır bir müşteri uygulaması aynı hizmetteki diğerlerini yavaşlatabilir; yoğun müşterileri ayrı pakete alın.",
+        "Hesap başına tek fatura: DeployVera faturayı müşteri bazında bölmez.",
+        "Sözleşmeli SLA, sunucusuz ya da uç fonksiyonlar ve global CDN yoktur.",
+        "Docker Compose dosyaları olduğu gibi çalıştırılmaz; her servis ayrı bir uygulama olur.",
+      ] },
+    ],
+    stepsHeading: "Bir ajans genellikle nasıl başlar?",
+    stepsIntro: "Önerilen bir sıradır, zorunlu değildir.",
+    steps: [
+      { title: "İlk müşteri botunu birlikte yayına alın", body: "Giriş paketiyle başlayın. Studio ve Agency müşterilerinde ilk dağıtım birlikte yapılır: depo, ortam değişkenleri ve alan adı. Botu (ses, WhatsApp, n8n ya da MCP sunucusu) iletişim formunda ya da destek talebinde anlatın." },
+      { title: "Her müşteri için tekrarlayın", body: "Müşteri ya da bot başına bir depo ve bir uygulama oluşturun; her birine kendi ortam değişkenlerini ve alan adını verin, logları uygulamanın kendi sayfasında okuyun." },
+      { title: "Gerekirse müşteriyi taşıyın", body: "Her uygulama Git deposundan derlenen düz bir Docker konteyneri olduğundan müşteri depoyu alıp başka yerde çalıştırabilir." },
+    ],
+    notesHeading: "İlgili",
+    notes: [
+    ],
+    sourcesLabel: "", retrieved: "", sources: [],
+    related: [
+      { to: "/tr/n8n-sunucu", label: "n8n sunucu" },
+      { to: "/tr/docker-hosting", label: "Docker hosting" },
+      { to: "/tr/guven", label: "Güven ve taahhütler" },
+    ],
+    faqHeading: "Sık sorulan sorular",
+    faq: [
+      ["Birkaç müşteriyi tek pakette barındırabilir miyim?", "Evet, paketin canlı katalogda yazan uygulama sınırına kadar. Müşteriler paketin CPU, RAM ve diskini paylaşır."],
+      ["Her müşteri kendi alan adını kullanabilir mi?", "Evet. Müşterinin alan adını uygulamasına bağlayın, panelin gösterdiği DNS kayıtlarını oluşturun; doğrulamadan sonra HTTPS düzenlenir. Sahip olduğunuz tek bir alan adının alt alan adlarında da uygulama yayınlayabilirsiniz."],
+      ["İlk dağıtımı kim kurar?", "Studio ve Agency müşterilerinde ilk dağıtım birlikte yapılır. Yayına alma, taşıma ve ajans başlangıcı için isteğe bağlı ücretli kurulum paketleri vardır."],
+      ["SLA var mı?", "Sözleşmeli SLA sunulmaz. Müşterilerinize DeployVera’ya dayanarak SLA vaat etmeyin."],
+    ],
+    ctaHeading: "İlk müşteri botunu yayına alın",
+    ctaButton: "Başlayın",
+  },
+};

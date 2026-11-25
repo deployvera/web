@@ -37,6 +37,8 @@
   route("tr/ucretsiz-docker-hosting", "marketing/ucretsiz-docker-hosting.tsx"),
   route("n8n-hosting", "marketing/n8n-hosting.tsx"),
   route("tr/n8n-sunucu", "marketing/n8n-sunucu.tsx"),
+  route("for-agencies", "marketing/for-agencies.tsx"),
+  route("tr/ajanslar-icin", "marketing/ajanslar-icin.tsx"),
   route("mcp-server-hosting", "marketing/mcp-server-hosting.tsx"),
   route("ai-integration", "marketing/ai-integration.tsx"),
   route("tr/yapay-zeka-entegrasyonu", "marketing/yapay-zeka-entegrasyonu.tsx"),

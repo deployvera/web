@@ -86,6 +86,13 @@ export const N8N_ALTERNATES = [
   { hrefLang: "x-default", path: "/n8n-hosting" },
 ] as const;
 
+/** tr + en only. */
+export const AGENCY_ALTERNATES = [
+  { hrefLang: "tr", path: "/tr/ajanslar-icin" },
+  { hrefLang: "en", path: "/for-agencies" },
+  { hrefLang: "x-default", path: "/for-agencies" },
+] as const;
+
 /** English only: one self-canonical page, no translated counterpart. */
 export const MCP_HOSTING_ALTERNATES = [
   { hrefLang: "en", path: "/mcp-server-hosting" },
@@ -107,6 +114,7 @@ const TR_EN_PAIRS = [
   { tr: "/tr/heroku-alternatifi", en: "/heroku-alternative" },
   { tr: "/tr/yapay-zeka-entegrasyonu", en: "/ai-integration" },
   { tr: "/tr/n8n-sunucu", en: "/n8n-hosting" },
+  { tr: "/tr/ajanslar-icin", en: "/for-agencies" },
 ] as const;
 
 /** Language-switcher target for the Netlify, Supabase and Claude Code guides; null for any other path. */

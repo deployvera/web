@@ -10,6 +10,7 @@ const jsonLd = (html: string) =>
 const types = (html: string) => jsonLd(html).map((node) => node["@type"]);
 
 const pages = [
+  { path: "/for-agencies", lang: "en", h1: "Host your clients' bots and apps on one fixed bill", hreflang: ["tr=https://deployvera.com/tr/ajanslar-icin", "en=https://deployvera.com/for-agencies", "x-default=https://deployvera.com/for-agencies"] },
   { path: "/n8n-hosting", lang: "en", h1: "Managed n8n hosting at a fixed monthly price", hreflang: ["tr=https://deployvera.com/tr/n8n-sunucu", "en=https://deployvera.com/n8n-hosting", "x-default=https://deployvera.com/n8n-hosting"] },
   { path: "/tr/n8n-sunucu", lang: "tr", h1: "Yönetilen n8n sunucusu, sabit aylık fiyat", hreflang: ["tr=https://deployvera.com/tr/n8n-sunucu", "en=https://deployvera.com/n8n-hosting", "x-default=https://deployvera.com/n8n-hosting"] },
   { path: "/mcp-server-hosting", lang: "en", h1: "Host your remote MCP server, always on", hreflang: ["en=https://deployvera.com/mcp-server-hosting", "x-default=https://deployvera.com/mcp-server-hosting"] },
