@@ -166,6 +166,7 @@ export type OAuthGrant = {
 
 /** GET /oauth/authorize/preview yanıtı (sözleşme v2). */
 export type OAuthPreview = {
+  client: { name: string; host_of_redirect?: string; redirectHost?: string; logo?: string | null; verified?: boolean; verified_domain?: string };
   scopes?: string[];
   resourceName?: string;
 };

@@ -60,6 +60,27 @@ export function safeRedirectTarget(value: unknown): string | null {
   return url.href;
 }
 
+/** Ekranda gösterilecek hesap e-postası: yerel kısmın ilk iki karakteri kalır, alan adı açık ("yu***@gmail.com"). */
+export function maskAccountEmail(email: string | null | undefined): string {
+  const value = typeof email === "string" ? email.trim() : "";
+  const at = value.lastIndexOf("@");
+  if (at < 1 || at === value.length - 1) return "";
+  const local = value.slice(0, at);
+  const keep = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return `${keep}***${value.slice(at)}`;
+}
+
+/** {email} gibi yer tutucuları doldurur. */
+export function fillCopy(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? values[key] : match));
+}
+
+/** API'nin alan adıyla doğruladığı istemci (yalnız CIMD + aynı https ana makinesi); değilse null. */
+export function verifiedDomainOf(client: { verified?: boolean; verified_domain?: string } | undefined | null): string | null {
+  const domain = client?.verified === true && typeof client.verified_domain === "string" ? client.verified_domain.trim() : "";
+  return /^[a-z0-9.-]{1,253}$/i.test(domain) ? domain : null;
+}
+
 export function redirectHostOf(client: { host_of_redirect?: string; redirectHost?: string } | undefined | null): string {
   return client?.host_of_redirect ?? client?.redirectHost ?? "";
 }
@@ -203,6 +224,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     apprTitle: "Ajan işlemi onayı", apprIntro: "Bir ajan aşağıdaki işlemi yapmak istiyor.", project: "Proje", action: "İşlem", requestedBy: "İsteyen", requestedAt: "İstek zamanı", expiresIn: "Kalan süre",
     approve: "Onayla", approvedTitle: "Onaylandı", approvedText: "Ajan işlemi şimdi tamamlayabilir, bu sekmeyi kapatabilirsiniz.",
     deniedTitle: "Reddedildi", deniedText: "Bu işlem reddedildi; ajan işlemi yapamaz.", expiredTitle: "Süresi doldu", expiredText: "Bu onay isteğinin süresi doldu. Gerekirse ajandan işlemi yeniden başlatmasını isteyin.",
+    usedTitle: "Zaten kullanıldı", usedText: "Bu onay daha önce kullanıldı.", verifiedBadge: "Doğrulandı: {host}", verifiedNote: "Bu uygulamanın kimliği {host} alan adı üzerinden doğrulandı.", signedInAs: "{email} hesabıyla giriş yaptınız.", switchAccount: "Başka hesapla bağla", notFoundAccount: "Şu an {email} hesabıyla giriş yaptınız; bu onay başka bir hesaba ait olabilir.", changeAccount: "Hesap değiştir", notFoundTitle: "Onay isteği bulunamadı", notFoundText: "Bağlantı geçersiz olabilir ya da başka bir hesaba ait.",
     unknownApp: "Bilinmeyen ajan", loadFailed: "Onay isteği yüklenemedi.",
     act_rollback: "Önceki sürüme geri dönülecek", act_envDelete: "Ortam değişkeni silinecek", act_commitDeploy: "Seçilen commit dağıtılacak", act_deploy: "Dağıtım başlatılacak", act_createProject: "Yeni proje oluşturulacak", act_setDomain: "Alan adı bağlanacak", act_removeDomain: "Alan adı kaldırılacak", act_other: "Bilinmeyen işlem",
     service: "Hizmet", repository: "Depo", branch: "Dal", domain: "Alan adı",
@@ -224,6 +246,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     apprTitle: "Agent action approval", apprIntro: "An agent wants to perform the action below.", project: "Project", action: "Action", requestedBy: "Requested by", requestedAt: "Requested", expiresIn: "Time left",
     approve: "Approve", approvedTitle: "Approved", approvedText: "The agent can now finish the action; you can close this tab.",
     deniedTitle: "Denied", deniedText: "This action was denied; the agent cannot perform it.", expiredTitle: "Expired", expiredText: "This approval request has expired. If needed, ask the agent to start the action again.",
+    usedTitle: "Already used", usedText: "This approval has already been used.", verifiedBadge: "Verified: {host}", verifiedNote: "This app’s identity was verified through the {host} domain.", signedInAs: "Signed in as {email}.", switchAccount: "Connect a different account", notFoundAccount: "You are signed in as {email}; this approval may belong to another account.", changeAccount: "Switch account", notFoundTitle: "Approval request not found", notFoundText: "The link may be invalid or belong to another account.",
     unknownApp: "Unknown agent", loadFailed: "The approval request could not be loaded.",
     act_rollback: "Roll back to an earlier version", act_envDelete: "Delete environment variable", act_commitDeploy: "Deploy the selected commit", act_deploy: "Start a deployment", act_createProject: "Create a new project", act_setDomain: "Attach a custom domain", act_removeDomain: "Remove the custom domain", act_other: "Unknown action",
     service: "Service", repository: "Repository", branch: "Branch", domain: "Domain",
@@ -245,6 +268,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     apprTitle: "Freigabe einer Agent-Aktion", apprIntro: "Ein Agent möchte die folgende Aktion ausführen.", project: "Projekt", action: "Aktion", requestedBy: "Angefragt von", requestedAt: "Angefragt", expiresIn: "Verbleibende Zeit",
     approve: "Freigeben", approvedTitle: "Freigegeben", approvedText: "Der Agent kann die Aktion jetzt abschließen; Sie können diesen Tab schließen.",
     deniedTitle: "Abgelehnt", deniedText: "Diese Aktion wurde abgelehnt; der Agent kann sie nicht ausführen.", expiredTitle: "Abgelaufen", expiredText: "Diese Freigabeanfrage ist abgelaufen. Bitten Sie den Agenten bei Bedarf, die Aktion erneut zu starten.",
+    usedTitle: "Bereits verwendet", usedText: "Diese Freigabe wurde bereits verwendet.", verifiedBadge: "Verifiziert: {host}", verifiedNote: "Die Identität dieser App wurde über die Domain {host} verifiziert.", signedInAs: "Angemeldet als {email}.", switchAccount: "Mit anderem Konto verbinden", notFoundAccount: "Sie sind als {email} angemeldet; diese Freigabe gehört möglicherweise zu einem anderen Konto.", changeAccount: "Konto wechseln", notFoundTitle: "Freigabeanfrage nicht gefunden", notFoundText: "Der Link ist möglicherweise ungültig oder gehört zu einem anderen Konto.",
     unknownApp: "Unbekannter Agent", loadFailed: "Die Freigabeanfrage konnte nicht geladen werden.",
     act_rollback: "Auf eine frühere Version zurücksetzen", act_envDelete: "Umgebungsvariable löschen", act_commitDeploy: "Ausgewählten Commit bereitstellen", act_deploy: "Bereitstellung starten", act_createProject: "Neues Projekt wird erstellt", act_setDomain: "Eigene Domain wird verbunden", act_removeDomain: "Eigene Domain wird entfernt", act_other: "Unbekannte Aktion",
     service: "Dienst", repository: "Repository", branch: "Branch", domain: "Domain",
@@ -266,6 +290,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     apprTitle: "Approbation d’une action d’agent", apprIntro: "Un agent souhaite effectuer l’action ci-dessous.", project: "Projet", action: "Action", requestedBy: "Demandé par", requestedAt: "Demandé", expiresIn: "Temps restant",
     approve: "Approuver", approvedTitle: "Approuvé", approvedText: "L’agent peut maintenant terminer l’action ; vous pouvez fermer cet onglet.",
     deniedTitle: "Refusé", deniedText: "Cette action a été refusée ; l’agent ne peut pas l’effectuer.", expiredTitle: "Expiré", expiredText: "Cette demande d’approbation a expiré. Si besoin, demandez à l’agent de relancer l’action.",
+    usedTitle: "Déjà utilisée", usedText: "Cette approbation a déjà été utilisée.", verifiedBadge: "Vérifiée : {host}", verifiedNote: "L’identité de cette application a été vérifiée via le domaine {host}.", signedInAs: "Connecté en tant que {email}.", switchAccount: "Connecter un autre compte", notFoundAccount: "Vous êtes connecté en tant que {email} ; cette approbation appartient peut-être à un autre compte.", changeAccount: "Changer de compte", notFoundTitle: "Demande d’approbation introuvable", notFoundText: "Le lien est peut-être invalide ou appartient à un autre compte.",
     unknownApp: "Agent inconnu", loadFailed: "La demande d’approbation n’a pas pu être chargée.",
     act_rollback: "Revenir à une version antérieure", act_envDelete: "Supprimer la variable d’environnement", act_commitDeploy: "Déployer le commit sélectionné", act_deploy: "Lancer un déploiement", act_createProject: "Créer un nouveau projet", act_setDomain: "Connecter un domaine personnalisé", act_removeDomain: "Supprimer le domaine personnalisé", act_other: "Action inconnue",
     service: "Service", repository: "Dépôt", branch: "Branche", domain: "Domaine",
@@ -287,6 +312,7 @@ export const oauthCopy: Record<OAuthLang, OAuthCopy> = {
     apprTitle: "代理操作确认", apprIntro: "有代理请求执行以下操作。", project: "项目", action: "操作", requestedBy: "请求方", requestedAt: "请求时间", expiresIn: "剩余时间",
     approve: "确认", approvedTitle: "已确认", approvedText: "代理现在可以完成该操作，您可以关闭此标签页。",
     deniedTitle: "已拒绝", deniedText: "该操作已被拒绝，代理无法执行。", expiredTitle: "已过期", expiredText: "此确认请求已过期。如有需要，请让代理重新发起该操作。",
+    usedTitle: "已使用", usedText: "此确认已被使用。", verifiedBadge: "已验证：{host}", verifiedNote: "此应用的身份已通过 {host} 域名验证。", signedInAs: "当前登录账户：{email}。", switchAccount: "连接其他账户", notFoundAccount: "您当前以 {email} 登录；此确认可能属于其他账户。", changeAccount: "切换账户", notFoundTitle: "未找到确认请求", notFoundText: "链接可能无效，或属于其他账户。",
     unknownApp: "未知代理", loadFailed: "无法加载确认请求。",
     act_rollback: "回退到先前版本", act_envDelete: "删除环境变量", act_commitDeploy: "部署所选提交", act_deploy: "开始部署", act_createProject: "将创建新项目", act_setDomain: "将绑定自定义域名", act_removeDomain: "将移除自定义域名", act_other: "未知操作",
     service: "服务", repository: "代码仓库", branch: "分支", domain: "域名",

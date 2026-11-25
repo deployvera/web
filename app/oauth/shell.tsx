@@ -1,5 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import { HostingApiError } from "../api/client";
+import { RequireSession, useAuth } from "../api/auth";
+import { fillCopy, maskAccountEmail } from "./oauth";
 import { LogoWordmark } from "../components/logo";
 import { Card } from "../clientarea/ui";
 import "../clientarea/com.css";
@@ -40,4 +43,30 @@ export function useLoad<T>(fetcher: () => Promise<T>, key: string): Loaded<T> & 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yeniden yükleme yalnız anahtar/tik ile.
   }, [key, tick]);
   return { ...state, reload: () => setTick((value) => value + 1) };
+}
+
+/**
+ * Giriş yapılan hesabı (maskeli e-posta) ve hesap değiştirme bağlantısını gösterir.
+ * Bağlantı çıkış yapar ve giriş ekranından aynı ajan sayfasına (sorgu dizisiyle) döner.
+ * `template` `{email}` yer tutucusu içerir; yalnız oturumdaki kullanıcının kendi adresi gösterilir.
+ */
+export function AccountSwitch({ template, linkText, className = "" }: { template: string; linkText: string; className?: string }) {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const [busy, setBusy] = useState(false);
+  const email = maskAccountEmail(user?.email);
+  if (!email) return null;
+  return (
+    <p className={`text-xs text-panel-muted ${className}`} data-testid="account-switch">
+      <span>{fillCopy(template, { email })}</span>{" "}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => { setBusy(true); void logout(`${location.pathname}${location.search}`); }}
+        className="text-accent underline disabled:opacity-50"
+      >
+        {linkText}
+      </button>
+    </p>
+  );
 }

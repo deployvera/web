@@ -5,17 +5,20 @@ import { api, databaseReauthIntent, HostingApiError, type AgentApproval } from "
 import { usePreferences } from "../i18n/context";
 import { DateText } from "../components/datetime";
 import { DatabaseReauthDialog } from "../clientarea/databases/database-reauth";
+import { AccountSwitch, AgentPageShell, useLoad } from "./shell";
 import { actionLabel, approvalRows, approvalState, describeAction, formatCountdown, oauthCopy, oauthErrorKey, type ApprovalState, type OAuthCopy } from "./oauth";
 
 export function meta() {
 }
 
+function Notice({ tone, title, text, copy, children }: { tone: "ok" | "bad" | "muted"; title: string; text: string; copy: OAuthCopy; children?: React.ReactNode }) {
   const Icon = tone === "ok" ? CheckCircle2 : tone === "bad" ? XCircle : Clock3;
   const color = tone === "ok" ? "text-success" : tone === "bad" ? "text-danger" : "text-panel-muted";
   return (
     <div role="status" className="space-y-2">
       <div className="flex items-center gap-2.5"><Icon size={18} className={color} aria-hidden="true" /><h1 className="text-base font-semibold text-fg">{title}</h1></div>
       <p className="text-sm text-panel-muted">{text}</p>
+      {children}
       <p className="pt-2 text-xs"><Link to="/clientarea" className="text-fg-muted underline">{copy.backToPanel}</Link></p>
     </div>
   );
@@ -112,6 +115,12 @@ function Loader({ id, copy }: { id: string; copy: OAuthCopy }) {
   if (state.loading) return <p role="status" className="text-sm text-panel-muted">{copy.loading}</p>;
   if (state.error) {
     const status = state.error.status;
+    if (status === 404 || state.error.code === "APPROVAL_NOT_FOUND") return (
+      <Notice tone="muted" title={copy.notFoundTitle} text={copy.notFoundText} copy={copy}>
+        {/* Yalnız oturumdaki hesabın adresi; onayın sahibi hakkında hiçbir bilgi verilmez. */}
+        <AccountSwitch template={copy.notFoundAccount} linkText={copy.changeAccount} className="pt-1" />
+      </Notice>
+    );
     return (
       <div role="alert" className="space-y-2">
         <div className="flex items-center gap-2.5"><ShieldAlert size={17} className="text-danger" aria-hidden="true" /><h1 className="text-sm font-semibold text-fg">{copy.loadFailed}</h1></div>

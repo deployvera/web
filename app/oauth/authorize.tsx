@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { BadgeCheck, Bot, ShieldAlert } from "lucide-react";
 import { api, databaseReauthIntent, HostingApiError } from "../api/client";
 import { usePreferences } from "../i18n/context";
 import { DatabaseReauthDialog } from "../clientarea/databases/database-reauth";
+import { AccountSwitch, AgentPageShell, useLoad } from "./shell";
 import {
   DEFAULT_GRANT_DAYS, GRANT_DAY_OPTIONS, buildGrantScopes, consentBody, denyBody, initialScopeChoice, offeredScopes,
+  fillCopy, knownClientHost, oauthCopy, oauthErrorKey, redirectHostOf, safeRedirectTarget, verifiedDomainOf, type OAuthCopy,
 } from "./oauth";
 
 export function meta() {
@@ -25,6 +28,7 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
   );
 }
 
+function Consent({ copy, query, clientName, host, verifiedDomain }: { copy: OAuthCopy; query: URLSearchParams; clientName: string; host: string; verifiedDomain: string | null }) {
   const initial = useMemo(() => initialScopeChoice(query.get("scope")), [query]);
   const offered = useMemo(() => offeredScopes(query.get("scope")), [query]);
   const [deploy, setDeploy] = useState(initial.deploy);
@@ -33,6 +37,8 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
   const [requireApproval, setRequireApproval] = useState(false);
   const [reauth, setReauth] = useState(false);
   const known = useMemo(() => knownClientHost(query.get("redirect_uri")), [query]);
+  // API yalnız CIMD belgesi ve dönüş aynı https alan adındaysa doğrular (ör. claude.ai); uyarı gösterilmez.
+  const trusted = verifiedDomain !== null;
   const [acknowledged, setAcknowledged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -63,9 +69,16 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
           {known && <p className="mt-1 text-xs text-panel-muted">{copy.viaApp.replace("{app}", known === "local" ? copy.localApp : known)}</p>}
         </div>
       </div>
+      <AccountSwitch template={copy.signedInAs} linkText={copy.switchAccount} className="rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5" />
       <div className="rounded-xl border border-panel-border bg-panel-bg px-3.5 py-3 text-xs">
         <p className="text-panel-muted">{copy.redirectsTo}</p>
         <p className="mt-1 break-all font-mono text-fg">{host}</p>
+        {trusted ? (
+          <>
+            <p className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-[11px] text-fg"><BadgeCheck size={12} className="text-success" aria-hidden="true" />{fillCopy(copy.verifiedBadge, { host: verifiedDomain ?? "" })}</p>
+            <p className="mt-2 text-panel-muted">{fillCopy(copy.verifiedNote, { host: verifiedDomain ?? "" })}</p>
+          </>
+        ) : known ? (
           <>
             <p className="mt-2.5 inline-flex rounded-full border border-panel-border px-2.5 py-1 text-[11px] text-panel-muted">{copy.unverified}</p>
             <p className="mt-2 text-panel-muted">{copy.unverifiedKnownNote}</p>
@@ -77,6 +90,7 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
           </>
         )}
       </div>
+      {!known && !trusted && (
         <div role="alert" className="space-y-2.5 rounded-xl border border-danger/50 bg-danger/10 px-3.5 py-3">
           <div className="flex items-center gap-2"><ShieldAlert size={17} className="shrink-0 text-danger" aria-hidden="true" /><p className="text-sm font-semibold text-fg">{copy.unknownTitle}</p></div>
           <p className="text-sm text-fg">{copy.unknownWarn}</p>
@@ -117,6 +131,7 @@ function ErrorView({ copy, code, status }: { copy: OAuthCopy; code?: string; sta
       {error && <ErrorView copy={copy} code={error.code} status={error.status} />}
       <div className="flex justify-end gap-2">
         <button type="button" disabled={busy} onClick={() => void deny()} className="rounded-full border border-panel-border px-4 py-2 text-xs text-fg-muted hover:bg-panel-hover disabled:opacity-50">{copy.deny}</button>
+        <button type="button" disabled={busy || (!known && !trusted && !acknowledged)} onClick={() => { setError(null); setReauth(true); }} className="nv-btn nv-btn-primary">{copy.allow}</button>
       </div>
       {reauth && (
         <DatabaseReauthDialog
@@ -152,4 +167,5 @@ function Preview({ copy, query }: { copy: OAuthCopy; query: URLSearchParams }) {
   const state = useLoad(() => api.oauthPreview(query.toString()), query.toString());
   if (state.loading) return <p role="status" className="text-sm text-panel-muted">{copy.loading}</p>;
   if (state.error) return <ErrorView copy={copy} code={state.error.code} status={state.error.status} />;
+  return <Consent copy={copy} query={query} clientName={state.data.client.name} host={redirectHostOf(state.data.client)} verifiedDomain={verifiedDomainOf(state.data.client)} />;
 }

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useLocation, useNavigate, useRouteLoaderData } from "react-router";
 import { usePreferences } from "../i18n/context";
+import { withNext } from "../auth/next-path";
 import {
   api,
   clearAdminSecurity,
@@ -42,6 +43,8 @@ type SessionStatus = "checking" | "authenticated" | "anonymous";
 type AuthValue = {
   status: SessionStatus;
   user: SessionUser | null;
+  /** `next` verilirse çıkıştan sonra giriş ekranı aynı (güvenli) yola döner: ajan ekranlarında hesap değiştirme. */
+  logout: (next?: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -135,6 +138,7 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `next` yalnızca locationRef üzerinden okunur.
   }, [navigate]);
 
+  const logout = useCallback(async (next?: string) => {
     leaving.current = true;
     try {
       // Sunucudaki refresh token'ı düşürür; yapılmazsa jeton çerez silinse
@@ -145,6 +149,7 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
     }
     clearAdminSecurity();
     forgetSession();
+    navigate(next ? withNext("/login", next) : "/login", { replace: true });
   }, [navigate]);
 
   const value = useMemo<AuthValue>(

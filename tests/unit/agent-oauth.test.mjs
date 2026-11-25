@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { safeClientPath, withNext } from "../../app/auth/next-path.ts";
 import { publicationFor } from "../../app/publication/publication.server.ts";
 import * as o from "../../app/oauth/oauth.ts";
 
@@ -164,4 +165,43 @@ test("approval rows: create_project shows service, repo and branch; domain actio
   assert.deepEqual(o.approvalRows({ kind: "remove_domain", projectName: "shop", domain: "shop.example.com" }, o.oauthCopy.en).map((r) => r.label), ["Project", "Domain"]);
   assert.deepEqual(o.approvalRows({ kind: "rollback", projectName: "shop", domain: "x.com", repoUrl: "https://x" }, tr).map((r) => r.key), ["project"]);
   assert.deepEqual(o.approvalRows(undefined, tr), []);
+});
+
+test("account email is masked: two local chars kept, domain visible", () => {
+  assert.equal(o.maskAccountEmail("yusuf@example.com"), "yu***@example.com");
+  assert.equal(o.maskAccountEmail("ab@x.io"), "a***@x.io");
+  assert.equal(o.maskAccountEmail("a@x.io"), "a***@x.io");
+  assert.equal(o.maskAccountEmail("  first.last@sub.example.org "), "fi***@sub.example.org");
+  for (const bad of ["", "nobody", "@x.io", "x@", null, undefined]) assert.equal(o.maskAccountEmail(bad), "", String(bad));
+  assert.ok(!o.maskAccountEmail("yusuf@example.com").includes("yusuf"));
+});
+
+test("account switch copy: every locale has the placeholders, fillCopy replaces only known keys", () => {
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    for (const key of ["signedInAs", "switchAccount", "notFoundAccount", "changeAccount"]) assert.ok(o.oauthCopy[lang][key], `${lang}/${key}`);
+    assert.ok(o.oauthCopy[lang].signedInAs.includes("{email}"), lang);
+    assert.ok(o.oauthCopy[lang].notFoundAccount.includes("{email}"), lang);
+  }
+  assert.equal(o.fillCopy(o.oauthCopy.tr.notFoundAccount, { email: "yu***@x.io" }),
+    "Şu an yu***@x.io hesabıyla giriş yaptınız; bu onay başka bir hesaba ait olabilir.");
+  assert.equal(o.fillCopy("{email} {other}", { email: "a" }), "a {other}");
+});
+
+test("switch-account return path survives login: authorize query and approval id are kept, nothing else", () => {
+  const authorize = "/oauth/authorize?response_type=code&client_id=https%3A%2F%2Fclaude.ai%2Foauth%2Fmcp-oauth-client-metadata&redirect_uri=https%3A%2F%2Fclaude.ai%2Fapi%2Fmcp%2Fauth_callback&state=s&code_challenge=x&code_challenge_method=S256";
+  const login = withNext("/login", authorize);
+  assert.equal(new URL(login, "https://deployvera.com").searchParams.get("next"), authorize);
+  assert.equal(new URL(withNext("/login", "/approve/apr_abc"), "https://deployvera.com").searchParams.get("next"), "/approve/apr_abc");
+  assert.equal(new URL(withNext("/login", "https://evil.example/x"), "https://deployvera.com").searchParams.get("next"), "/clientarea");
+});
+
+test("verified client domain: only an explicit API verdict with a plain host", () => {
+  assert.equal(o.verifiedDomainOf({ verified: true, verified_domain: "claude.ai" }), "claude.ai");
+  assert.equal(o.verifiedDomainOf({ verified: false, verified_domain: "claude.ai" }), null);
+  assert.equal(o.verifiedDomainOf({ verified: true }), null);
+  assert.equal(o.verifiedDomainOf({ verified: true, verified_domain: "claude.ai/<script>" }), null);
+  assert.equal(o.verifiedDomainOf(null), null);
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    for (const key of ["verifiedBadge", "verifiedNote"]) assert.ok(o.oauthCopy[lang][key].includes("{host}"), `${lang}/${key}`);
+  }
 });
