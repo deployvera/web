@@ -12,6 +12,7 @@ import { useApi } from "../../api/use-api";
 import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
 import AiAgentsSection from "./ai-agents-section";
+import HeroLoop from "./hero-loop";
 
 
 
@@ -48,12 +49,14 @@ export default function NovaHome() {
     const host = root.current;
     if (!host) return;
     host.dataset.motionReady = "true";
+    return () => { delete host.dataset.motionReady; };
   }, []);
 
   return (
     <main ref={root} className="nova">
       </section>
 
+      <section id="docker" className="nova-section nova-pipeline" aria-labelledby="process-heading">
         <header className="nova-head" data-reveal>
         </header>
         <ol className="nova-steps">
@@ -61,7 +64,6 @@ export default function NovaHome() {
       </section>
 
       {/* ───────── Deploy from a coding assistant (MCP) ───────── */}
-      <AiAgentsSection />
 
 
       {/* ───────── Pricing (amounts always come from the API) ───────── */}
@@ -94,6 +96,7 @@ export default function NovaHome() {
               const free = Number(plan.monthly_price) === 0 && Number(plan.yearly_price) === 0;
               const featured = plan.id === "container-standard";
               return (
+                <article key={plan.id} className={free ? "is-free" : featured ? "is-featured" : ""} data-reveal style={{ "--i": planIndex } as CSSProperties}>
                   <h3>{typeof plan.name === "string" ? plan.name : plan.name[lang] || plan.name.en}</h3>
                   <p className="nova-plan-cycle">
                     {free ? freeCopy.permanent : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}
@@ -128,6 +131,7 @@ export default function NovaHome() {
       </section>
 
       {/* ───────── Closing ───────── */}
+      <section className="nova-closing">
         <div data-reveal>
           <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
             {session ? t("nav.panel") : startLabel}

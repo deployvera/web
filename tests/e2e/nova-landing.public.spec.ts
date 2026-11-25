@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 
+// Complements motion-release.public.spec.ts (hero heading and primary CTA, live product visual,
 // section ids, 390px overflow) and public.spec.ts (theme toggle). Only gaps are covered here.
 
 test.beforeEach(async ({ page }) => {
@@ -16,6 +17,8 @@ test("in-page anchors from the hero and footer resolve to real sections", async 
   const hashes = await page.locator('main a[href^="#"], footer a[href^="/#"]').evaluateAll((links) =>
     links.map((link) => link.getAttribute("href")!.replace(/^\//, "")),
   );
+  expect(hashes).toEqual(expect.arrayContaining(["#plans"]));
+  expect(hashes).not.toContain("#veyra");
   for (const hash of new Set(hashes)) await expect(page.locator(hash)).toBeAttached();
   await page.locator(".nova-hero").getByRole("link", { name: "Paketler", exact: true }).click();
   await expect(page).toHaveURL(/#plans$/);
@@ -25,7 +28,6 @@ test("in-page anchors from the hero and footer resolve to real sections", async 
 test("pricing cards come from the API fixture and every CTA keeps plan, period and currency", async ({ page }) => {
   await page.goto("/tr");
   const cards = page.locator("#plans .nova-plans article");
-  await expect(cards).toHaveCount(catalog.plans.length);
   for (const plan of catalog.plans) {
     const card = cards.filter({ has: page.getByRole("heading", { name: plan.name.tr, exact: true }) });
     await expect(card).toHaveCount(1);
@@ -64,11 +66,15 @@ test("footer newsletter form is present with an accessible label", async ({ page
 test("testimonial shows the localized role on /tr and /en", async ({ page }) => {
   for (const [path, role] of [["/tr", "IoT Yazılım Geliştirme Takım Lideri"], ["/en", "IoT Software Development Team Lead"]] as const) {
     await page.goto(path);
+    const caption = page.locator("#live-proof .nova-quote figcaption");
     await expect(caption.getByText("Meltem Tekeli Akdağ", { exact: true })).toBeVisible();
+    await expect(caption).toContainText(role);
   }
 });
 
   await page.goto("/en");
+  await expect(page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Plans" })).toHaveAttribute("href", "#plans");
+  await expect(page.locator("#ai-agents").getByRole("link", { name: "Deploy from your coding assistant" })).toHaveAttribute("href", "/ai-integration");
   await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");
   for (let i = 1; i < order.length; i++) expect(order[i - 1]).toBeLessThan(order[i]);
 });

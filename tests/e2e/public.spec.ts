@@ -158,6 +158,7 @@ test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yaz
   await expect(page.locator("footer").getByRole("link", { name: "Blog" }).first()).toHaveAttribute("href", "/tr/blog");
 
   await page.goto("/en");
+  expect(await page.locator("#faq summary").count()).toBeGreaterThanOrEqual(5);
 });
 
 test("İngilizce Docker hosting sayfası İngilizce içerik ve karşılıklı hreflang sunar", async ({ page }) => {
@@ -338,6 +339,9 @@ test("landing yalnız sunulan Docker ürününü gösterir ve sık sorulan sorul
   await expect(page.getByText("12.400+")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sunucular" })).toHaveCount(0);
 
+  // The Veyra introduction is not part of the landing for now.
+  await expect(page.locator("#veyra")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Veyra ile tanış" })).toHaveCount(0);
 
 });
 
@@ -545,6 +549,8 @@ test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveAttribute("id", "offer-heading");
+  const hero = page.locator(".nova-hero");
+  await expect(hero.locator(".nova-button-primary")).toHaveCount(1);
 });
 
 test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, context }) => {
@@ -552,6 +558,7 @@ test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, co
   await mockCatalog(page);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/tr");
+  const hero = page.locator("main.nova");
   await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
   const lightColor = await heading.evaluate((el) => getComputedStyle(el).color);
   await page.getByRole("radio", { name: "Koyu", exact: true }).click();
@@ -569,6 +576,7 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await page.goto("/tr");
   await expect(page.getByRole("button", { name: /Akıcı kaydırma/ })).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  await expect(page.locator("main canvas")).toHaveCount(0);
   for (const width of [1440, 390, 375]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator("h1")).toBeVisible();
@@ -899,11 +907,11 @@ test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara s
   }
 });
 
+test("hero başlığı ve ürün görseli mobilde de taşmadan çalışır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(stage).not.toBeNull();
     await expect(page.locator("#offer-heading")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

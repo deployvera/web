@@ -28,8 +28,10 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   await expect(
   ).toBeVisible();
   await expect(
+    page.locator("#live-proof .nova-quote").getByText("Meltem Tekeli Akdağ", { exact: true }),
   ).toBeVisible();
   await expect(page.locator("#offer-heading")).toBeVisible();
+  await expect(page.locator("#veyra")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
   await page.locator("#faq summary").first().click();
   await expect(page.locator("#faq details[open]")).toHaveCount(1);
@@ -44,6 +46,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
     animations: "disabled",
   });
   await page.goto("/tr");
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "/tmp/deployvera-motion-hero.png",
     animations: "disabled",
@@ -66,6 +69,7 @@ test("all languages work on narrow screens with reduced motion", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    expect(await page.locator("#faq summary").count()).toBeGreaterThanOrEqual(5);
     expect(await page.locator("main").textContent()).not.toMatch(
       /undefined|footer\.description|plans\.month/,
     );
@@ -78,9 +82,11 @@ test("all languages work on narrow screens with reduced motion", async ({
   });
 });
 
+test('native page scroll moves the hero away; nothing pins the viewport and no WebGL is mounted',async({page})=>{
  await page.setViewportSize({width:1440,height:960});await page.goto('/tr');
  const titleTop=await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top);
  expect(await page.locator('.nova-hero').evaluate(e=>getComputedStyle(e).position)).not.toBe('sticky');
+ await expect(page.locator('#veyra')).toHaveCount(0);
  await page.locator('#docker').scrollIntoViewIfNeeded();
  expect(await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(titleTop-100);
  await expect(page.locator('#docker .nova-steps li').first()).toBeVisible();

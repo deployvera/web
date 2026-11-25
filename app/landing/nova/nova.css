@@ -7,6 +7,8 @@
   --nv-accent: var(--color-brand); --nv-accent-ink: var(--color-brand-ink); --nv-blue: var(--color-blue);
   --nv-sans: "Inter", system-ui, sans-serif;
   --nv-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --nv-wrap: 1210px;
+  --nv-gutter: max(5vw, 24px);
 }
 .nova-landing { background: var(--nv-bg); }
 .nova { background: var(--nv-bg); color: var(--nv-ink); overflow-x: clip; font-family: var(--nv-sans); -webkit-font-smoothing: antialiased; }
@@ -14,17 +16,28 @@
 
 /* ───────── Shared pieces ───────── */
 .nova section[id], .nova-landing section[id] { scroll-margin-top: 96px; }
+:where(.nova) :is(h1, h2, h3, p, figure, blockquote, ol, ul) { margin: 0; padding: 0; }
+/* a second heading line continues the sentence: one tone, no accent colour */
+.nova h2 em { font-style: normal; color: inherit; }
+.nova h2 em::before { content: " "; white-space: pre; }
+:lang(zh) .nova h2 em::before { content: none; }
 :where(.nova a) { color: inherit; text-decoration: none; }
 
+.nova-dot { position: relative; display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); }
+.nova-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-accent) 60%, transparent); animation: nova-pulse 2.4s infinite; }
+@keyframes nova-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
 
-
+.nova-step-number { font: 500 12px/1 var(--nv-mono); letter-spacing: .08em; color: var(--nv-mute); }
 
 .nova-button-primary { background: var(--nv-accent); color: var(--nv-accent-ink); }
 @media (hover: hover) and (pointer: fine) {
+  .nova-button-primary:hover { transform: translateY(-1px); }
+  .nova-button-primary:hover i { transform: translate(2px, -2px); }
   .nova-button-ghost:hover { border-color: var(--nv-ink); }
 }
 
 @media (hover: hover) and (pointer: fine) { .nova-link:hover { border-bottom-color: var(--color-accent); } }
+@media (hover: hover) and (pointer: fine) { .nova-textlink:hover { text-decoration-color: var(--color-accent); } }
 
 .nova [data-reveal] {
 }
@@ -32,25 +45,66 @@
 
 .nova-free strong { color: var(--nv-ink); font-weight: 600; }
 
+.hero-loop { display: grid; gap: 14px; min-width: 0; }
+.hero-loop-dots { display: flex; gap: 6px; }
+.hero-loop-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--nv-line-strong); }
+.hero-loop-title { font-size: 12.5px; color: var(--nv-mute); }
+.hero-loop-pill { margin-left: auto; display: inline-grid; place-items: center; height: 24px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--nv-line-strong); font: 600 12px/1 var(--nv-sans); color: var(--nv-mute); transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
+.hero-loop-pill > span { grid-area: 1 / 1; transition: opacity var(--dur-base) var(--ease-out); }
+.hero-loop-pill-b { opacity: 0; }
+.hero-loop-pill.is-live { background: var(--nv-accent); border-color: transparent; color: var(--nv-accent-ink); }
+.hero-loop-pill.is-live .hero-loop-pill-a { opacity: 0; }
+.hero-loop-pill.is-live .hero-loop-pill-b { opacity: 1; }
+.hero-loop-log { list-style: none; display: grid; gap: 7px; padding: 20px 20px 14px; font-size: 13px; line-height: 1.4; }
+.hero-loop-log li, .hero-loop-url, .hero-loop-clock, .hero-loop-chat p { opacity: 0; translate: 0 5px; transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out); }
+.hero-loop .is-on { opacity: 1; translate: 0 0; }
+.hero-loop-log li { display: flex; align-items: center; gap: 10px; color: var(--nv-ink); }
+.hero-loop-log svg { flex: none; color: var(--color-accent); }
+.hero-loop-push { color: var(--nv-mute) !important; }
+.hero-loop-push span { color: var(--color-accent); margin-right: 2px; }
+.hero-loop-url { display: flex; align-items: center; gap: 10px; margin: 0 20px; padding: 12px 0 18px; font-size: 14px; font-weight: 600; font-family: var(--nv-sans); letter-spacing: -.01em; border-bottom: 1px dashed var(--nv-line-strong); }
+.hero-loop-url i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); }
+.hero-loop-night { padding: 20px 20px 22px; display: grid; gap: 18px; }
+.hero-loop-clock { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; }
+.hero-loop-clock b { font: 500 clamp(40px, 4vw, 56px)/1 var(--nv-mono); letter-spacing: -.05em; }
+.hero-loop-clock em { font-style: normal; animation: hero-colon 1.1s steps(1) infinite; }
+.hero-loop[data-paused="true"] .hero-loop-clock em { animation-play-state: paused; }
+@keyframes hero-colon { 50% { opacity: .25; } }
+.hero-loop-lid, .hero-loop-run { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--nv-mute); }
+.hero-loop-run { color: var(--nv-ink); }
+.hero-loop-run i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); }
+.hero-loop-chat { display: grid; gap: 10px; font: 500 14px/1.35 var(--nv-sans); }
+.hero-loop-chat p { width: fit-content; max-width: 80%; padding: 10px 16px; border-radius: 16px; }
+.hero-loop-chat .is-ask { border: 1px solid var(--nv-line-strong); border-top-left-radius: 4px; color: var(--nv-mute); }
+.hero-loop-chat .is-reply { justify-self: end; background: var(--nv-accent); color: var(--nv-accent-ink); font-weight: 600; border-top-right-radius: 4px; }
+.hero-loop figcaption { font-size: 13px; line-height: 1.4; color: var(--nv-mute); }
 
+/* quiet stack line */
 
 
 
 /* ───────── Live proof ───────── */
 @keyframes nova-blink { 50% { opacity: 0; } }
+@keyframes nova-line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.nova-quote figcaption strong { color: var(--nv-ink); font-weight: 600; }
 
+.nova-card-icon { flex: none; color: var(--color-accent); }
 
+/* ───────── Included: two lead items, four supporting ───────── */
+@media (max-width: 760px) {
 }
 
 @media (hover: hover) and (pointer: fine) { .nova .story-tabs button:hover { color: var(--nv-ink); } }
 @media (max-width: 680px) {
 }
 
+
 .nova-plan-controls label { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1 var(--nv-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--nv-mute); }
 .nova-plan-controls select option { background: var(--nv-panel-solid); color: var(--nv-ink); }
 .nova-billing button[aria-pressed="true"] { background: var(--nv-ink); color: var(--nv-bg); }
 @media (max-width: 680px) { .nova-founder span { display: block; margin: 4px 0 0; } }
 .nova-regular-price { font-size: 14px; color: var(--nv-mute); text-decoration: line-through; }
+.nova-plans:has(.nova-regular-price) :is(.is-free, .is-private) .nova-price { margin-top: 27px; }
 .nova-plans li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
 .nova-plans li svg { flex: none; color: var(--color-accent); }
 .nova-plans .nova-button { margin-top: auto; width: 100%; justify-content: space-between; }
@@ -74,6 +128,7 @@
 }
 
 /* ───────── FAQ ───────── */
+.nova-pricing { padding-bottom: clamp(24px, 3vw, 40px); }
 .nova-faq summary::-webkit-details-marker { display: none; }
 .nova-faq summary svg { flex: none; color: var(--nv-mute); }
 .nova-faq-icon { position: relative; flex: none; width: 20px; height: 20px; }
@@ -82,9 +137,15 @@
 .nova-faq details[open] .nova-plus { opacity: 0; rotate: 90deg; }
 .nova-faq details[open] .nova-minus { opacity: 1; rotate: 0deg; }
 
+.nova-closing h2 span { display: block; }
+.nova .nova-closing-trial { margin: 16px auto 0; text-align: center; text-wrap: balance; }
 
 /* ───────── Accessibility preferences ───────── */
 @media (prefers-reduced-motion: reduce) {
+  .nova [data-reveal] { translate: 0 0; transition: opacity 150ms linear; }
+  .nova-dot::after, .nova-console-line::after { animation: none; }
+  .hero-loop-clock em { animation: none; }
+  .hero-loop-log li, .hero-loop-url, .hero-loop-clock, .hero-loop-chat p { transition: none; }
   .nova-button-primary:hover, .nova-button-primary:hover i { transform: none; }
   .nova-faq-icon svg { transition: opacity var(--dur-fast) linear; rotate: 0deg !important; }
 }
@@ -92,6 +153,7 @@
   .nova a:focus-visible, .nova button:focus-visible, .nova summary:focus-visible { outline-width: 3px; }
 }
 
+.nova-agents h2 { margin-bottom: 18px; }
 /* Agent turns: left-aligned, no bubble. */
 @media (max-width: 680px) {
 }
@@ -100,5 +162,6 @@
   .nova-agents-links .nova-button { width: 100%; }
   .nova-agents-cursor { display: none; }
 }
+
 
 

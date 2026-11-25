@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
+test.use({bypassCSP:true});
 test('mobile hero prioritizes its action and footer disclosures keep legal links accessible',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('deployvera_measurement_consent','rejected'));
  await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
@@ -18,8 +19,10 @@ test('mobile hero prioritizes its action and footer disclosures keep legal links
 test('hero and footer follow automatic light and explicit dark themes',async({page})=>{
  await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
  await page.emulateMedia({colorScheme:'light'});await page.goto('/tr');
+ expect(await page.locator('main.nova').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(243, 244, 240)');
  expect(await page.locator('footer').evaluate(el=>getComputedStyle(el).getPropertyValue('--color-bg').trim())).toBe('#f3f4f0');
  await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+ expect(await page.locator('main.nova').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(6, 8, 11)');
  await expect(page.locator('.nova-hero h1')).toBeVisible();await page.screenshot({path:'/tmp/deployvera-airy-after-desktop.png'});
 });
 test('trial context shares the priority region and secondary counts stay available',async({page,baseURL})=>{
@@ -34,6 +37,9 @@ test('trial context shares the priority region and secondary counts stay availab
  await page.screenshot({path:'/tmp/deployvera-airy-after-dashboard.png'});
 });
 
+test('landing no longer renders the Veyra introduction and never loads a 3D mesh',async({page})=>{
  const meshes:string[]=[];page.on('request',r=>{if(/\.glb(?:\?|$)/.test(r.url()))meshes.push(r.url());});
  await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
+ await page.goto('/tr?veyra=3d');
+ await expect(page.getByRole('heading',{name:'Veyra ile tanış.',exact:true})).toHaveCount(0);
 });
