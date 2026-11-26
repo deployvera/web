@@ -13,6 +13,7 @@ export const platformFacts = {
   billing: {
     apiHosting:'Uses one application slot and the service resource pool; no separate API-hosting product.',
     resourcesSharedWithinService:true,
+    freePlan:'Restricted free plan (one application, no custom domain, one per verified account) only while container-free is listed in the live catalog; otherwise none.',
     authoritativePrices:'Live catalog and pre-payment invoice; no price in this document is a checkout quote.',
   },
   postgresql: {
