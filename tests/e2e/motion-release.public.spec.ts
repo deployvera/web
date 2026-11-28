@@ -98,6 +98,8 @@ test('native page scroll moves the hero away; nothing pins the viewport and no W
 
  await page.setViewportSize({width:390,height:844});await page.goto('/tr');
   await page.setViewportSize({width,height:844});
+  const art=await stage.boundingBox(),copy=await page.locator('.nova-hero-copy').boundingBox();
+  expect(art!.x).toBeGreaterThanOrEqual(-1);expect(art!.x+art!.width).toBeLessThanOrEqual(width+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
 });

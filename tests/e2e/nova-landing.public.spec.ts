@@ -95,6 +95,7 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
 });
 
   await page.goto("/en");
+  await expect(page.locator(".nova-hero .nova-button-primary")).toHaveCount(1);
   await expect(page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Plans" })).toHaveAttribute("href", "#plans");
   await expect(page.locator("#ai-agents").getByRole("link", { name: "Deploy from your coding assistant" })).toHaveAttribute("href", "/ai-integration");
   await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");

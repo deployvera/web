@@ -552,6 +552,7 @@ test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır
   await expect(page.locator("h1")).toHaveAttribute("id", "offer-heading");
   const hero = page.locator(".nova-hero");
   await expect(hero.locator(".nova-button-primary")).toHaveCount(1);
+  await expect(page.locator('a[href="#veyra"]')).toHaveCount(0); // the Veyra section is not rendered, so the cue is a label
 });
 
 test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, context }) => {
@@ -881,6 +882,17 @@ test("service reference, temporary Compass access and PHP selection are discover
   await page.goto("/tr");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
+  await expect(page.locator("main canvas")).toHaveCount(0);
+});
+
+  await mockCatalog(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/tr");
+  await page.locator(".nova-closing").scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.locator(".nova-closing").scrollIntoViewIfNeeded();
 });
 
 test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara sığar", async ({ page }) => {
@@ -913,6 +925,8 @@ test("hero başlığı ve ürün görseli mobilde de taşmadan çalışır", asy
   await page.goto("/tr");
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
+    expect(stage).not.toBeNull();
+    expect(stage!.x).toBeGreaterThanOrEqual(-1);
     await expect(page.locator("#offer-heading")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
