@@ -3376,6 +3376,7 @@ export const api = {
   },
 
   adminProductJourney: (days: 7 | 14 | 30 | 90) =>
+    request<{ report: ProductJourneyReport; generatedAt?: string; refreshing?: boolean }>(`/admin/product-journey?days=${days}`, {
       auth: true,
       unlock: true,
     }),
@@ -3386,6 +3387,7 @@ export const api = {
     }),
 
   adminAudience: (days: 7 | 14 | 30 | 90) =>
+    request<{ report: AdminAudienceReport; generatedAt?: string; refreshing?: boolean }>(`/admin/analytics/audience?days=${days}`, {
       auth: true,
       unlock: true,
     }),
