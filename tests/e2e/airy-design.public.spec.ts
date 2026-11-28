@@ -42,5 +42,6 @@ test('landing no longer renders the Veyra introduction and never loads a 3D mesh
  const meshes:string[]=[];page.on('request',r=>{if(/\.glb(?:\?|$)/.test(r.url()))meshes.push(r.url());});
  await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
  await page.goto('/tr?veyra=3d');
+ await expect(page.locator('#veyra')).toHaveCount(0);await expect(page.locator('a[href="#veyra"]')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Veyra ile tanış.',exact:true})).toHaveCount(0);
 });

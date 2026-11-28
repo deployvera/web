@@ -12,13 +12,13 @@ import { useApi } from "../../api/use-api";
 import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
 import AiAgentsSection from "./ai-agents-section";
-import HeroLoop from "./hero-loop";
 
 
 
 export default function NovaHome() {
   const { lang, t, pick } = usePreferences();
   const c = motionCopy[lang];
+  const hero = classicHeroCopy[lang];
   const freeCopy = freePlanCopy(lang);
   const session = useSessionHint();
   const root = useRef<HTMLElement>(null);
@@ -131,7 +131,6 @@ export default function NovaHome() {
       </section>
 
       {/* ───────── Closing ───────── */}
-      <section className="nova-closing">
         <div data-reveal>
           <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
             {session ? t("nav.panel") : startLabel}
