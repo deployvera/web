@@ -42,3 +42,13 @@ test("every slug has exactly one label", () => {
     labels.set(source, label);
   }
 });
+
+test("free-text self-reported source finds the assistant by whole word", async () => {
+  const { aiAssistantInText } = await import("../../app/marketing/ai-referrers.ts");
+  assert.equal(aiAssistantInText("Claude")?.label, "Claude");
+  assert.equal(aiAssistantInText("claude'dan buldum")?.label, "Claude");
+  assert.equal(aiAssistantInText("Meta AI önerdi")?.label, "Meta AI");
+  assert.equal(aiAssistantInText("l.meta.ai")?.label, "Meta AI");
+  assert.equal(aiAssistantInText("Grok tavsiye etti")?.label, "Grok");
+  for (const text of ["claudette", "bir arkadaş", "", null, undefined]) assert.equal(aiAssistantInText(text), null, String(text));
+});

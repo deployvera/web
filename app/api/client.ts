@@ -2200,6 +2200,7 @@ export type AdminUser = {
   isp?: string | null;
   source?: string | null;
   medium?: string | null;
+  campaign?: string | null;
   referrer_host?: string | null;
   last_seen_ip?: string | null;
 };

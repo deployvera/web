@@ -28,3 +28,35 @@ export function aiAssistantFor(value: string | null | undefined): { source: stri
   );
   return found ? { source: found.source, label: found.label } : null;
 }
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Kayıtta "Diğer" seçilip serbest metinle yazılan kaynaktaki (ör. "Claude", "claude'dan buldum") yapay zekâ asistanını bulur.
+ * Yalnız ayrı kelime olarak yazılan ad sayılır ("claudette" Claude değildir).
+ */
+export function aiAssistantInText(text: string | null | undefined): { source: string; label: string } | null {
+  const normalized = String(text ?? "").trim().toLowerCase();
+  if (!normalized) return null;
+  const direct = aiAssistantFor(normalized);
+  if (direct) return direct;
+  const found = AI_ASSISTANT_SOURCES.find((entry) =>
+    [entry.source, entry.label.toLowerCase()].some((name) => new RegExp(`(^|[^a-z0-9])${escapeRegExp(name)}([^a-z0-9]|$)`).test(normalized)),
+  );
+  return found ? { source: found.source, label: found.label } : null;
+}
+
+export type SelfReportedSource = { kind: "assistant" | "note"; label: string };
+
+/**
+ * Kayıt formunda "Diğer" seçilip adı yazılan kaynak: ortam `self_reported`, kaynak `other`, ad kampanya alanında durur.
+ * Bir yapay zekâ asistanıysa onun adıyla, değilse yazılan metinle gösterilir; başka durumda null (rozet olduğu gibi kalır).
+ */
+export function selfReportedSource(source: string | null | undefined, medium: string | null | undefined, campaign: string | null | undefined): SelfReportedSource | null {
+  if (String(medium ?? "").trim().toLowerCase() !== "self_reported") return null;
+  if (String(source ?? "").trim().toLowerCase() !== "other") return null;
+  const note = String(campaign ?? "").trim();
+  if (!note) return null;
+  const assistant = aiAssistantInText(note);
+  return assistant ? { kind: "assistant", label: assistant.label } : { kind: "note", label: `Diğer: ${note.slice(0, 40)}` };
+}
