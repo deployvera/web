@@ -1,4 +1,6 @@
 
+// Herkese açık rota eklerken API'deki site_page_group() listesini de (yeni migration) güncelleyin: yönetim kitle sayfasındaki
+// "gezilen sayfalar" tablosu yalnız o listedekileri gösterir (API src/lib/site-pages.smoke.mjs bu dosyayı okuyup denetler).
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
   route("robots.txt", "publication/robots.ts"),

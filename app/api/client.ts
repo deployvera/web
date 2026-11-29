@@ -2094,10 +2094,14 @@ export type AdminAudienceReport = {
     }>;
     topPages: Array<{
       path: string;
+      /** db/206: yalnız panelin gerçek sayfaları listelenir; eski API'de alan yoktur. */
+      page_group?: string;
       visitor_ips: number;
       unregistered_ips: number;
       total_views: number;
     }>;
+    pageGroups?: Array<{ page_group: string; pages: number; visitor_ips: number; unregistered_ips: number }>;
+    otherPages?: { paths: number; visitor_ips: number; unregistered_ips: number };
     unregisteredVisitors: Array<{
       ip: string;
       country_code: string;
@@ -2111,6 +2115,8 @@ export type AdminAudienceReport = {
       referrer_host: string | null;
       landing_path: string;
       visited_paths: string[];
+      /** Gerçek sayfa olmayan (404/bot) adres sayısı; eski API'de yoktur. */
+      other_path_count?: number;
       page_views: number;
       api_requests: number;
       first_seen_at: string;
