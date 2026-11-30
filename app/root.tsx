@@ -81,8 +81,11 @@ export function loader({ request }: Route.LoaderArgs) {
   const { pathname } = url;
   const sessionUser = parseSessionHint(rawSession ?? undefined) ?? null;
 
+  // Yönetim yolunun istemcide 404 görünmesi yetmez: yetkisiz doğrudan
   // istekler HTTP seviyesinde de gerçekten "bulunamadı" dönsün. Böylece
   // tarayıcı, bot ve gözlem araçları yanıltıcı bir 200 kaydetmez.
+  // Yönetici olmayan oturum da aynı yanıtı alır: bu alanın varlığına dair hiçbir şey görmesin.
+  if ((pathname === "/tiramisu" || pathname.startsWith("/tiramisu/")) && sessionUser?.role !== "admin") {
     throw new Response(null, { status: 404, statusText: "Not Found" });
   }
 
