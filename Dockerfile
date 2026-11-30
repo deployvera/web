@@ -1,5 +1,10 @@
 WORKDIR /app
 COPY package.json package-lock.json ./
+# Güvenlik kapısı: izinsiz kritik/yüksek üretim açığı varsa build burada durur ve Coolify çalışan önceki sürümü olduğu gibi bırakır
+# (docs/dependency-security-gate.md). Önceki sürüme dönmek için Coolify'da Rollback kullan: yeniden build etmez, kapıya takılmaz.
+COPY scripts/security ./scripts/security
+COPY security ./security
+RUN node scripts/security/audit-gate.mjs --mode=build
 RUN --mount=type=cache,id=deployvera-web-npm,target=/root/.npm,sharing=locked npm ci --no-audit --no-fund
 
 FROM dependencies-env AS production-dependencies-env
@@ -10,6 +15,10 @@ COPY . .
 RUN npm run build
 
 RUN apk add --no-cache curl
+# Çalışma zamanında npm/corepack/yarn gerekmez (CMD doğrudan node çalıştırır). İmajla gelen gömülü npm bağımlılıkları
+# (tar, glob…) imaj taramalarında uyarı üretmesin ve saldırı yüzeyi olmasın diye kaldırılır; apk upgrade Alpine yamalarını alır.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY --chown=node:node ./package.json package-lock.json /app/
 COPY --from=production-dependencies-env --chown=node:node /app/node_modules /app/node_modules
 COPY --from=build-env --chown=node:node /app/build /app/build

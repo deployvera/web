@@ -1,0 +1,25 @@
+# CI (ci.yml) Actions kotası yüzünden kapalıdır; bu iş akışı tek bir ucuz denetim çalıştırır:
+# yalnızca üretim bağımlılıklarında yüksek/kritik açık varsa kırmızı olur. Başka iş yoktur.
+name: npm audit
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          node-version: 24
+      - run: node scripts/security/audit-gate.mjs --mode=build
