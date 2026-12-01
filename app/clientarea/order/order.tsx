@@ -204,6 +204,7 @@ function PaidOrder() {
 
   if (trialPlaced) {
     return (
+      <div className="mx-auto max-w-2xl space-y-6 py-10 text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-success/25 bg-success/12">
           <CheckCircle2 size={30} className="text-success" />
         </span>
