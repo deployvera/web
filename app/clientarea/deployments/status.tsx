@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { api } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { BuildFailureNotice } from "./build-failure";
@@ -5,6 +6,7 @@ import type { DeploymentStatus } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
 import { blockReasonFromError, type BlockReason } from "./queue-state";
+import { failureHelpPath } from "../support/ticket-prefill";
 
 /** Engellenmiş dağıtım: kuyrukta değil, "Sırada" yerine nedeni gösterilir. */
 export const BLOCK_LABELS: Record<BlockReason, { tr: string; en: string; de: string; fr: string; zh: string }> = {
