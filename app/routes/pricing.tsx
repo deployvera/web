@@ -9,8 +9,18 @@ import { usePreferences } from "../i18n/context";
 import LegalConsent from "../legal/consent";
 import { extractCountryCodeFromHeaders } from "../lib/paddle";
 import { currencyForCountry } from "../data/plans";
+import { canonicalTag } from "../i18n/meta";
 import { mergePaddleTierConfig, PADDLE_TIERS } from "../data/paddle-tiers";
 import { getPaddleClient, openPaddleOverlayCheckout, previewPaddlePrices, type PaddlePricePreviewEntry } from "../lib/paddle.client";
+
+// Paddle checkout page: plans and prices are read from the API at runtime. The indexable plan
+// summary lives on the landing (#plans) and /docker, so this page is kept out of the index.
+export function meta(_: Route.MetaArgs) {
+  return [
+    { name: "robots", content: "noindex, follow" },
+    canonicalTag("/pricing"),
+  ];
+}
 
 export async function loader({ request }: Route.LoaderArgs) {
   const countryCode = extractCountryCodeFromHeaders(request.headers);
