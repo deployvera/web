@@ -5,6 +5,8 @@ import { RepositoryPicker } from "./repository-picker";
 import type { DeploymentForm } from "./use-deployment-form";
 
 const connectButtonClass = "mt-4 inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2 text-sm font-medium text-fg hover:border-fg";
+/** One-click provider connection: the first thing an agency with private repositories has to do. */
+const primaryConnectClass = "nv-btn nv-btn-primary mt-4 inline-flex items-center gap-2";
 const disconnectClass = "inline-flex items-center gap-1.5 text-xs text-panel-muted transition-colors hover:text-danger disabled:opacity-50";
 
 /** Repository address input shared by every provider panel (paste a URL instead of picking). */
@@ -37,6 +39,7 @@ function GitHubPanel({ form }: { form: DeploymentForm }) {
       <div className="rounded-xl border border-panel-border bg-panel-bg p-5">
         <p className="text-sm text-panel-muted">{state.data?.configured ? t("dp.githubConnectLead") : t("dp.githubNotConfigured")}</p>
         {state.data?.configured && (
+          <button type="button" onClick={() => void connectGitHub()} className={primaryConnectClass}>
             <GitBranch size={16} /> {t("dp.githubConnect")}
           </button>
         )}
@@ -78,6 +81,7 @@ function GitLabPanel({ form }: { form: DeploymentForm }) {
       <div className="rounded-xl border border-panel-border bg-panel-bg p-5">
         <p className="text-sm text-panel-muted">{state.data?.configured ? t("dp.gitlabConnectLead") : t("dp.gitlabNotConfigured")}</p>
         {state.data?.configured && (
+          <button type="button" onClick={() => void connectGitLab()} className={primaryConnectClass}>
             <GitBranch size={16} /> {t("dp.gitlabConnect")}
           </button>
         )}
