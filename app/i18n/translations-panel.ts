@@ -15,6 +15,7 @@ export const panelTr = {
 "bs.failed":"Ayarlar doğrulanamadı; yeniden dağıtmadan önce ayarları yenileyip kontrol edin.",
 
 "ru.title": "Kaynak kullanımı",
+"ru.lead": "Müşteri, hizmet ve proje bazında CPU/RAM; Coolify Sentinel’in dakikalık ölçümleri.",
 "ru.range": "Dönem",
 "ru.customer": "Müşteri",
 "ru.project": "Proje / veritabanı",
@@ -39,6 +40,8 @@ export const panelTr = {
 "ru.trial": "Deneme",
 "ru.free": "Ücretsiz / test hizmeti",
 "ru.empty": "Bu dönem için kayıt bulunamadı.",
+"ru.error": "Kaynak ölçümleri şu anda alınamıyor. Mevcut kayıtlar korunur; biraz sonra yenileyin.",
+"ru.notConfigured": "Kaynak izleme henüz yapılandırılmadı.",
 "ru.resources": "Projeler ve veritabanları",
 "ru.customers": "Müşteri toplamları",
 
@@ -372,6 +375,7 @@ export const panelEn: PanelDict = {
 "bs.failed":"Settings could not be confirmed; refresh and check before redeploying.",
 
 "ru.title": "Resource usage",
+"ru.lead": "CPU/RAM by customer, service and project, from Coolify Sentinel’s per-minute samples.",
 "ru.range": "Period",
 "ru.customer": "Customer",
 "ru.project": "Project / database",
@@ -396,6 +400,8 @@ export const panelEn: PanelDict = {
 "ru.trial": "Trial",
 "ru.free": "Complimentary / test service",
 "ru.empty": "No records for this period.",
+"ru.error": "Resource measurements are currently unavailable. Existing records remain stored; refresh later.",
+"ru.notConfigured": "Resource monitoring has not been configured yet.",
 "ru.resources": "Projects and databases",
 "ru.customers": "Customer totals",
 
@@ -714,6 +720,7 @@ export const panelDe: PanelDict = {
 "bs.failed":"Einstellungen konnten nicht bestätigt werden; vor erneutem Deployment aktualisieren und prüfen.",
 
 "ru.title": "Ressourcennutzung",
+"ru.lead": "CPU/RAM nach Kunde, Dienst und Projekt aus den minütlichen Coolify-Sentinel-Messungen.",
 "ru.range": "Zeitraum",
 "ru.customer": "Kunde",
 "ru.project": "Projekt / Datenbank",
@@ -738,6 +745,8 @@ export const panelDe: PanelDict = {
 "ru.trial": "Testphase",
 "ru.free": "Kostenloser / Test-Dienst",
 "ru.empty": "Keine Daten für diesen Zeitraum.",
+"ru.error": "Ressourcenmessungen sind derzeit nicht verfügbar. Daten bleiben gespeichert; später aktualisieren.",
+"ru.notConfigured": "Ressourcen-Monitoring ist noch nicht konfiguriert.",
 "ru.resources": "Projekte und Datenbanken",
 "ru.customers": "Kundensummen",
 
@@ -1056,6 +1065,7 @@ export const panelFr: PanelDict = {
 "bs.failed":"Réglages non confirmés ; actualisez et vérifiez avant de redéployer.",
 
 "ru.title": "Utilisation des ressources",
+"ru.lead": "CPU/RAM par client, service et projet, à partir des mesures minute par minute de Coolify Sentinel.",
 "ru.range": "Période",
 "ru.customer": "Client",
 "ru.project": "Projet / base de données",
@@ -1080,6 +1090,8 @@ export const panelFr: PanelDict = {
 "ru.trial": "Essai",
 "ru.free": "Service gratuit / test",
 "ru.empty": "Aucun relevé pour cette période.",
+"ru.error": "Les mesures de ressources sont indisponibles. Les relevés restent conservés ; actualisez plus tard.",
+"ru.notConfigured": "La surveillance des ressources n’est pas encore configurée.",
 "ru.resources": "Projets et bases de données",
 "ru.customers": "Totaux clients",
 
@@ -1399,6 +1411,7 @@ export const panelZh: PanelDict = {
 "bs.failed":"无法确认设置。请刷新并检查后再重新部署。",
 
 "ru.title": "资源使用情况",
+"ru.lead": "按客户、服务和项目查看 CPU/RAM，数据来自 Coolify Sentinel 的每分钟采样。",
 "ru.range": "时间范围",
 "ru.customer": "客户",
 "ru.project": "项目 / 数据库",
@@ -1423,6 +1436,8 @@ export const panelZh: PanelDict = {
 "ru.trial": "试用",
 "ru.free": "免费 / 测试服务",
 "ru.empty": "此时间范围暂无记录。",
+"ru.error": "暂时无法获取资源测量值。已有记录会保留，请稍后刷新。",
+"ru.notConfigured": "尚未配置资源监控。",
 "ru.resources": "项目和数据库",
 "ru.customers": "客户总量",
 
