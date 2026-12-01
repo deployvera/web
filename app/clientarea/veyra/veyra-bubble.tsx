@@ -47,6 +47,8 @@ function VeyraChat() {
         onSubmit={submit}
         onStop={chat.stop}
         onReset={chat.reset}
+        onConfirmAction={(id) => void chat.confirmAction(id)}
+        onCancelAction={chat.cancelAction}
         onClose={() => setOpen(false)}
         inputRef={inputRef}
       />

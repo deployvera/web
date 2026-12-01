@@ -1,4 +1,5 @@
 import type { Language } from "../../i18n/config";
+import type { ChatState, DeployErrorKind, ProjectResult } from "./model";
 
 /**
  * Veyra sohbet balonunun metinleri (özelliğe özgü beş dil). Türkçe referanstır;
@@ -10,6 +11,7 @@ const tr = {
   open: "Veyra ile sohbet et",
   close: "Sohbeti kapat",
   panelLabel: "Veyra sohbeti",
+  intro: "Merhaba, ben Veyra. Projelerinizin durumu hakkında soru sorabilirsiniz. Onayınız olmadan hiçbir şeyi değiştirmem.",
   inputLabel: "Veyra’ya mesaj",
   placeholder: "Veyra’ya sorun…",
   send: "Gönder",
@@ -37,6 +39,22 @@ const tr = {
   errTruncated: "Yanıt yarıda kesildi. Soruyu daha dar tutup tekrar deneyin.",
   errInterrupted: "Yanıt yarıda kesildi. Tekrar deneyin.",
   errGeneric: "Bir sorun oluştu. Biraz sonra tekrar deneyin.",
+  actionTitle: "Dağıtım başlatılsın mı?",
+  actionProjects: "Dağıtılacak projeler",
+  actionConfirm: "Dağıtımı başlat",
+  actionCancel: "Vazgeç",
+  actionRunning: "Başlatılıyor…",
+  actionQueued: "Sırada",
+  actionOk: "Dağıtım başlatıldı",
+  actionErrForbidden: "Yetki yok ya da yönetici kilidi gerekiyor",
+  actionErrRateLimited: "Çok fazla istek, sonra deneyin",
+  actionErrConflict: "Zaten derleniyor ya da eşzamanlı derleme sınırına ulaşıldı",
+  actionErrGeneric: "Başlatılamadı",
+  actionDone: "Tüm dağıtımlar başlatıldı.",
+  actionPartial: "Bazı dağıtımlar başlatılamadı.",
+  actionFailed: "Dağıtım başlatılamadı.",
+  actionCancelled: "Vazgeçildi, hiçbir şey dağıtılmadı.",
+  actionExpired: "Bu önerinin süresi doldu. Veyra’dan yeniden isteyin.",
 };
 
 export type VeyraChatCopy = Record<keyof typeof tr, string>;
@@ -46,6 +64,7 @@ const en: VeyraChatCopy = {
   open: "Chat with Veyra",
   close: "Close chat",
   panelLabel: "Veyra chat",
+  intro: "Hi, I’m Veyra. Ask me about the status of your projects. I never change anything without your approval.",
   inputLabel: "Message to Veyra",
   placeholder: "Ask Veyra…",
   send: "Send",
@@ -73,6 +92,22 @@ const en: VeyraChatCopy = {
   errTruncated: "The reply was cut short. Try a narrower question.",
   errInterrupted: "The reply was cut short. Please try again.",
   errGeneric: "Something went wrong. Please try again shortly.",
+  actionTitle: "Start a deployment?",
+  actionProjects: "Projects to deploy",
+  actionConfirm: "Start deployment",
+  actionCancel: "Cancel",
+  actionRunning: "Starting…",
+  actionQueued: "Queued",
+  actionOk: "Deployment started",
+  actionErrForbidden: "Not permitted or admin unlock required",
+  actionErrRateLimited: "Too many requests, try later",
+  actionErrConflict: "Already building or concurrent build limit reached",
+  actionErrGeneric: "Could not start",
+  actionDone: "All deployments started.",
+  actionPartial: "Some deployments could not be started.",
+  actionFailed: "The deployment could not be started.",
+  actionCancelled: "Cancelled, nothing was deployed.",
+  actionExpired: "This proposal has expired. Ask Veyra again.",
 };
 
 const de: VeyraChatCopy = {
@@ -80,6 +115,7 @@ const de: VeyraChatCopy = {
   open: "Mit Veyra chatten",
   close: "Chat schließen",
   panelLabel: "Veyra-Chat",
+  intro: "Hallo, ich bin Veyra. Fragen Sie mich nach dem Status Ihrer Projekte. Ohne Ihre Zustimmung ändere ich nichts.",
   inputLabel: "Nachricht an Veyra",
   placeholder: "Veyra fragen…",
   send: "Senden",
@@ -107,6 +143,22 @@ const de: VeyraChatCopy = {
   errTruncated: "Die Antwort wurde abgebrochen. Stellen Sie eine engere Frage.",
   errInterrupted: "Die Antwort wurde abgebrochen. Bitte versuchen Sie es erneut.",
   errGeneric: "Etwas ist schiefgelaufen. Bitte versuchen Sie es gleich erneut.",
+  actionTitle: "Bereitstellung starten?",
+  actionProjects: "Zu startende Projekte",
+  actionConfirm: "Bereitstellung starten",
+  actionCancel: "Abbrechen",
+  actionRunning: "Wird gestartet…",
+  actionQueued: "Wartet",
+  actionOk: "Bereitstellung gestartet",
+  actionErrForbidden: "Nicht erlaubt oder Admin-Entsperrung nötig",
+  actionErrRateLimited: "Zu viele Anfragen, später erneut versuchen",
+  actionErrConflict: "Wird bereits gebaut oder Limit paralleler Builds erreicht",
+  actionErrGeneric: "Start nicht möglich",
+  actionDone: "Alle Bereitstellungen wurden gestartet.",
+  actionPartial: "Einige Bereitstellungen konnten nicht gestartet werden.",
+  actionFailed: "Die Bereitstellung konnte nicht gestartet werden.",
+  actionCancelled: "Abgebrochen, es wurde nichts bereitgestellt.",
+  actionExpired: "Dieser Vorschlag ist abgelaufen. Fragen Sie Veyra erneut.",
 };
 
 const fr: VeyraChatCopy = {
@@ -114,6 +166,7 @@ const fr: VeyraChatCopy = {
   open: "Discuter avec Veyra",
   close: "Fermer la discussion",
   panelLabel: "Discussion avec Veyra",
+  intro: "Bonjour, je suis Veyra. Posez-moi vos questions sur l’état de vos projets. Je ne modifie rien sans votre accord.",
   inputLabel: "Message à Veyra",
   placeholder: "Demandez à Veyra…",
   send: "Envoyer",
@@ -141,6 +194,22 @@ const fr: VeyraChatCopy = {
   errTruncated: "La réponse a été interrompue. Posez une question plus précise.",
   errInterrupted: "La réponse a été interrompue. Veuillez réessayer.",
   errGeneric: "Un problème est survenu. Réessayez dans un instant.",
+  actionTitle: "Lancer un déploiement ?",
+  actionProjects: "Projets à déployer",
+  actionConfirm: "Lancer le déploiement",
+  actionCancel: "Annuler",
+  actionRunning: "Lancement…",
+  actionQueued: "En attente",
+  actionOk: "Déploiement lancé",
+  actionErrForbidden: "Non autorisé ou déverrouillage admin requis",
+  actionErrRateLimited: "Trop de requêtes, réessayez plus tard",
+  actionErrConflict: "Déjà en cours de build ou limite de builds simultanés atteinte",
+  actionErrGeneric: "Lancement impossible",
+  actionDone: "Tous les déploiements ont été lancés.",
+  actionPartial: "Certains déploiements n’ont pas pu être lancés.",
+  actionFailed: "Le déploiement n’a pas pu être lancé.",
+  actionCancelled: "Annulé, rien n’a été déployé.",
+  actionExpired: "Cette proposition a expiré. Redemandez à Veyra.",
 };
 
 const zh: VeyraChatCopy = {
@@ -148,6 +217,7 @@ const zh: VeyraChatCopy = {
   open: "与 Veyra 聊天",
   close: "关闭聊天",
   panelLabel: "Veyra 聊天",
+  intro: "你好，我是 Veyra。您可以向我询问项目的状态。未经您的确认，我不会更改任何内容。",
   inputLabel: "发送给 Veyra 的消息",
   placeholder: "向 Veyra 提问…",
   send: "发送",
@@ -175,6 +245,22 @@ const zh: VeyraChatCopy = {
   errTruncated: "回复被中断。请尝试更具体的问题。",
   errInterrupted: "回复被中断，请重试。",
   errGeneric: "出现问题，请稍后再试。",
+  actionTitle: "要开始部署吗？",
+  actionProjects: "待部署的项目",
+  actionConfirm: "开始部署",
+  actionCancel: "取消",
+  actionRunning: "正在启动…",
+  actionQueued: "排队中",
+  actionOk: "部署已开始",
+  actionErrForbidden: "无权限或需要管理员解锁",
+  actionErrRateLimited: "请求过多，请稍后再试",
+  actionErrConflict: "已在构建中或已达并发构建上限",
+  actionErrGeneric: "无法启动",
+  actionDone: "所有部署均已开始。",
+  actionPartial: "部分部署无法启动。",
+  actionFailed: "无法启动部署。",
+  actionCancelled: "已取消，未部署任何内容。",
+  actionExpired: "此建议已过期，请重新向 Veyra 提出。",
 };
 
 const COPY: Record<Language, VeyraChatCopy> = { tr, en, de, fr, zh };
@@ -202,6 +288,18 @@ const ERROR_KEYS = {
 export function errorText(c: VeyraChatCopy, kind: keyof typeof ERROR_KEYS, retryAfterSeconds?: number): string {
   if (kind === "rateLimited" && retryAfterSeconds) return fill(c.errRateLimitedWait, { seconds: retryAfterSeconds });
   return c[ERROR_KEYS[kind]];
+}
+
+const DEPLOY_ERROR_KEYS = {
+  forbidden: "actionErrForbidden",
+  rateLimited: "actionErrRateLimited",
+  conflict: "actionErrConflict",
+  generic: "actionErrGeneric",
+} as const satisfies Record<DeployErrorKind, keyof VeyraChatCopy>;
+
+/** Proje başına dağıtım sonucunun (ok ya da hata sınıfı) yerelleştirilmiş kısa metni. */
+export function projectResultText(c: VeyraChatCopy, result: ProjectResult): string {
+  return result === "ok" ? c.actionOk : c[DEPLOY_ERROR_KEYS[result]];
 }
 
 /** Ekran okuyucu duyurusunun üst sınırı; uzun yanıtın tamamı listede okunabilir. */

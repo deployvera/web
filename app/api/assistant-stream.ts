@@ -4,14 +4,37 @@
  *
  * Sözleşme: POST /assistant/ask `text/event-stream` döner; her olay `data: {json}` satırıdır ve
  * Veyra'nın kendi olay adlarını taşır. İstemci yalnızca `text_delta`, `tool_start`, `tool_end`,
+ * `notice`, `action_proposed`, `error` ve `done` olaylarını tanır; başka her şey yok sayılır.
  * Araç adı/kimliği/proje adı bilerek okunmaz: arayüz yalnızca genel bir "bakıyor" durumu gösterir.
+ *
+ * `action_proposed` yalnızca bir ÖNERİDİR: Veyra dağıtımı kendisi çalıştırmaz. Arayüz onay kartı
+ * gösterir; kullanıcı onaylayınca panel, kendi oturumuyla mevcut dağıtım uç noktasını çağırır.
+ * Şekil burada sıkı doğrulanır (uuid, 1..10 proje, metin uzunlukları); uymayan olay atılır.
  */
+
+/** Veyra'nın önerebildiği eylem türleri (şimdilik yalnızca dağıtım). */
+export type ProposedActionKind = "deploy";
+
+export type ProposedProject = { id: string; name: string };
+
+export type ProposedActionEvent = {
+  id: string;
+  kind: ProposedActionKind;
+  projects: ProposedProject[];
+  reason: string;
+  expiresAt: string;
+};
+
+export const MAX_PROPOSED_PROJECTS = 10;
+export const MAX_PROPOSED_NAME_LENGTH = 120;
+export const MAX_PROPOSED_REASON_LENGTH = 300;
 
 /** Tanınan olayların istemci içi biçimi. */
 export type VeyraEvent =
   | { type: "text"; text: string }
   | { type: "tool"; active: boolean }
   | { type: "notice"; code: string }
+  | { type: "action"; action: ProposedActionEvent }
   | { type: "error"; code: string }
   | { type: "done" };
 
@@ -19,6 +42,32 @@ export type VeyraEvent =
 export const MAX_EVENT_CHARS = 256 * 1024;
 
 const MAX_CODE_LENGTH = 64;
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** `action_proposed` gövdesini sıkı doğrular; herhangi bir sapmada `null`. */
+function toProposedAction(value: unknown): ProposedActionEvent | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const action = value as Record<string, unknown>;
+  if (action.kind !== "deploy") return null;
+  if (typeof action.id !== "string" || !UUID_SHAPE.test(action.id)) return null;
+  if (typeof action.reason !== "string" || action.reason.length > MAX_PROPOSED_REASON_LENGTH) return null;
+  if (typeof action.expiresAt !== "string" || action.expiresAt.length > 40 || Number.isNaN(Date.parse(action.expiresAt))) return null;
+  if (!Array.isArray(action.projects) || action.projects.length < 1 || action.projects.length > MAX_PROPOSED_PROJECTS) return null;
+  const projects: ProposedProject[] = [];
+  const seen = new Set<string>();
+  for (const item of action.projects) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const { id, name } = item as Record<string, unknown>;
+    if (typeof id !== "string" || !UUID_SHAPE.test(id)) return null;
+    if (typeof name !== "string" || name.trim() === "" || name.length > MAX_PROPOSED_NAME_LENGTH) return null;
+    // Aynı proje iki kez gelirse tek sefer dağıtılır.
+    const key = id.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    projects.push({ id, name });
+  }
+  return { id: action.id, kind: "deploy", projects, reason: action.reason, expiresAt: action.expiresAt };
+}
 
 /** Ayrıştırılmış JSON değerini tanınan bir olaya çevirir; bilinmeyen/bozuk şekil `null`. */
 export function toVeyraEvent(value: unknown): VeyraEvent | null {
@@ -33,6 +82,10 @@ export function toVeyraEvent(value: unknown): VeyraEvent | null {
       return { type: "tool", active: false };
     case "notice":
       return typeof record.code === "string" ? { type: "notice", code: record.code.slice(0, MAX_CODE_LENGTH) } : null;
+    case "action_proposed": {
+      const action = toProposedAction(record.action);
+      return action ? { type: "action", action } : null;
+    }
     case "error": {
       const code = typeof record.code === "string" ? record.code : typeof record.error === "string" ? record.error : "";
       return { type: "error", code: code.slice(0, MAX_CODE_LENGTH) };

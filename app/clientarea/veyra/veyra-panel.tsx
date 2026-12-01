@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type RefObject } from "react";
+import { Check, CircleAlert, LoaderCircle, RotateCcw, SendHorizontal, Square, X } from "lucide-react";
 import { MessageText } from "./message-text";
+import { errorText, fill, projectResultText, type VeyraChatCopy } from "./copy";
+import { MAX_MESSAGE_LENGTH, isBusy, type ChatMessage, type ChatState, type ProposedAction } from "./model";
 
 /** Sayaç, sınıra yaklaşınca görünür (ilk %80'de gürültü yapmaz). */
 const COUNTER_FROM = Math.floor(MAX_MESSAGE_LENGTH * 0.8);
@@ -13,10 +16,65 @@ type Props = {
   onSubmit: () => void;
   onStop: () => void;
   onReset: () => void;
+  onConfirmAction: (id: string) => void;
+  onCancelAction: (id: string) => void;
   onClose: () => void;
   inputRef: RefObject<HTMLTextAreaElement | null>;
 };
 
+type ActionHandlers = { onConfirm: (id: string) => void; onCancel: (id: string) => void };
+
+/** Veyra'nın önerdiği dağıtım için onay kartı. Tüm metinler React metin düğümüdür (HTML yorumlanmaz). */
+function ActionCard({ action, c, onConfirm, onCancel }: { action: ProposedAction; c: VeyraChatCopy } & ActionHandlers) {
+  const running = action.status === "running";
+  const started = action.status !== "pending" && action.status !== "cancelled" && action.status !== "expired";
+  const summary =
+    action.status === "done" ? c.actionDone
+    : action.status === "partial" ? c.actionPartial
+    : action.status === "failed" ? c.actionFailed
+    : action.status === "cancelled" ? c.actionCancelled
+    : action.status === "expired" ? c.actionExpired
+    : null;
+  return (
+    <section aria-label={c.actionTitle} aria-busy={running} className="mt-2 rounded-xl border border-panel-border bg-panel-card p-3">
+      <h3 className="text-sm font-semibold">{c.actionTitle}</h3>
+      <ul aria-label={c.actionProjects} className="mt-1.5 space-y-1">
+        {action.projects.map((project) => {
+          const result = action.results[project.id];
+          return (
+            <li key={project.id} className="flex items-start gap-2 text-xs leading-5">
+              <span className="mt-0.5 shrink-0" aria-hidden="true">
+                {result === "ok" ? <Check size={14} className="text-accent" /> : result ? <CircleAlert size={14} className="text-danger" /> : running ? <LoaderCircle size={14} className="text-panel-muted motion-safe:animate-spin" /> : null}
+              </span>
+              <span className="min-w-0 break-words">
+                <span className="font-medium">{project.name}</span>
+                {started && (
+                  <span className={result && result !== "ok" ? "block text-danger" : "block text-panel-muted"}>
+                    {result ? projectResultText(c, result) : running ? c.actionRunning : c.actionQueued}
+                  </span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {action.reason !== "" && <p className="mt-2 text-xs text-panel-muted">{action.reason}</p>}
+      {action.status === "pending" && (
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => onConfirm(action.id)} className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:bg-brand-dark">
+            {c.actionConfirm}
+          </button>
+          <button type="button" onClick={() => onCancel(action.id)} className="rounded-lg border border-panel-border px-3 py-1.5 text-xs font-medium hover:bg-panel-hover">
+            {c.actionCancel}
+          </button>
+        </div>
+      )}
+      {summary && <p className={`mt-2 text-xs ${action.status === "failed" || action.status === "partial" ? "text-danger" : "text-panel-muted"}`}>{summary}</p>}
+    </section>
+  );
+}
+
+function Bubble({ message, c, working, last, onConfirm, onCancel }: { message: ChatMessage; c: VeyraChatCopy; working: string | null; last: boolean } & ActionHandlers) {
   const mine = message.role === "user";
   const pending = !mine && message.text === "" && !message.error && !message.stopped;
   return (
@@ -30,6 +88,9 @@ type Props = {
             {working}
           </p>
         )}
+        {message.actions?.map((action) => (
+          <ActionCard key={action.id} action={action} c={c} onConfirm={onConfirm} onCancel={onCancel} />
+        ))}
         {message.notice && <p className="mt-1 text-xs text-panel-muted">{c.noticeHistoryReset}</p>}
         {message.stopped && <p className="mt-1 text-xs text-panel-muted">{c.stopped}</p>}
         {message.error && <p className="mt-1 text-xs text-danger">{errorText(c, message.error, message.retryAfterSeconds)}</p>}
@@ -38,6 +99,7 @@ type Props = {
   );
 }
 
+export function VeyraPanel({ c, open, state, draft, onDraft, onSubmit, onStop, onReset, onConfirmAction, onCancelAction, onClose, inputRef }: Props) {
   const titleId = useId();
   const counterId = useId();
   const listRef = useRef<HTMLDivElement>(null);
@@ -105,6 +167,7 @@ type Props = {
         ) : (
           <ul className="space-y-3">
             {state.messages.map((message, index) => (
+              <Bubble key={message.id} message={message} c={c} working={busy ? working : null} last={index === state.messages.length - 1} onConfirm={onConfirmAction} onCancel={onCancelAction} />
             ))}
           </ul>
         )}

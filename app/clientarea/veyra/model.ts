@@ -1,3 +1,4 @@
+import type { ProposedActionEvent, VeyraErrorKind } from "../../api/assistant-stream";
 
 /**
  * Veyra sohbet balonunun saf modeli: çalışma zamanı içe aktarması yok, yalnızca tür
@@ -12,6 +13,20 @@ export const MAX_KEPT_MESSAGES = 60;
 
 export type ChatErrorKind = VeyraErrorKind;
 
+/** Dağıtım isteği sınıfları (HostingApiError'dan kaba indirgeme; metinler copy.ts'te). */
+export type DeployErrorKind = "forbidden" | "rateLimited" | "conflict" | "generic";
+/** Proje başına sonuç: `ok` ya da hata sınıfı. */
+export type ProjectResult = "ok" | DeployErrorKind;
+
+/** Eylem durumu: pending → running → done | partial | failed; ya da cancelled / expired. */
+export type ActionStatus = "pending" | "running" | "done" | "partial" | "failed" | "cancelled" | "expired";
+
+export type ProposedAction = ProposedActionEvent & {
+  readonly status: ActionStatus;
+  /** Proje kimliği → sonuç; yalnızca işlenmiş projeler bulunur. */
+  readonly results: Readonly<Record<string, ProjectResult>>;
+};
+
 export type ChatMessage = {
   readonly id: string;
   readonly role: "user" | "assistant";
@@ -23,6 +38,8 @@ export type ChatMessage = {
   readonly notice?: "history_reset";
   /** Yalnızca yanıt mesajında: kullanıcı durdurdu. */
   readonly stopped?: boolean;
+  /** Yalnızca yanıt mesajında: Veyra'nın onay bekleyen eylem önerileri. */
+  readonly actions?: readonly ProposedAction[];
 };
 
 export type ChatPhase = "idle" | "waiting" | "streaming" | "done" | "stopped" | "error";
@@ -42,6 +59,11 @@ export type ChatAction =
   | { type: "text"; text: string }
   | { type: "tool"; active: boolean }
   | { type: "notice"; code: string }
+  | { type: "action"; action: ProposedActionEvent }
+  | { type: "actionStart"; id: string; now: number }
+  | { type: "actionResult"; id: string; projectId: string; result: ProjectResult }
+  | { type: "actionFinish"; id: string }
+  | { type: "actionCancel"; id: string }
   | { type: "fail"; kind: ChatErrorKind; retryAfterSeconds?: number }
   | { type: "done" }
   | { type: "stop" }
@@ -57,6 +79,51 @@ function updateLastAssistant(state: ChatState, change: (message: ChatMessage) =>
   const last = state.messages[state.messages.length - 1];
   if (!last || last.role !== "assistant") return state.messages;
   return [...state.messages.slice(0, -1), change(last)];
+}
+
+/** Önerinin son geçerlilik anı geçti mi? Çözümlenemeyen tarih süresi dolmuş sayılır. */
+export function isActionExpired(action: Pick<ProposedActionEvent, "expiresAt">, now: number): boolean {
+  const at = Date.parse(action.expiresAt);
+  return Number.isNaN(at) || at <= now;
+}
+
+export function findAction(state: ChatState, id: string): ProposedAction | undefined {
+  for (const message of state.messages) {
+    const found = message.actions?.find((action) => action.id === id);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** Tek bir eylemi yeni kopyayla değiştirir; bulunamazsa durum aynen döner. */
+function updateAction(state: ChatState, id: string, change: (action: ProposedAction) => ProposedAction): ChatState {
+  const current = findAction(state, id);
+  if (!current || change(current) === current) return state; // değişiklik yoksa aynı durum döner
+  return {
+    ...state,
+    messages: state.messages.map((message) =>
+      message.actions?.some((action) => action.id === id)
+        ? { ...message, actions: message.actions.map((action) => (action.id === id ? change(action) : action)) }
+        : message,
+    ),
+  };
+}
+
+/** Dağıtım isteği hatasının (HTTP durumu + sunucu kodu) kaba sınıfı. */
+export function deployErrorKind(status: number | undefined, code: string | undefined): DeployErrorKind {
+  const upper = code?.toUpperCase();
+  if (upper === "BUILD_IN_PROGRESS" || status === 409) return "conflict";
+  if (upper === "RATE_LIMITED" || status === 429) return "rateLimited";
+  if (upper === "ADMIN_UNLOCK_REQUIRED" || upper === "REAUTH_REQUIRED" || status === 401 || status === 403) return "forbidden";
+  return "generic";
+}
+
+/** Tüm projeler işlendikten sonraki özet durum. */
+export function summarizeResults(action: ProposedAction): "done" | "partial" | "failed" {
+  const values = action.projects.map((project) => action.results[project.id]);
+  const ok = values.filter((value) => value === "ok").length;
+  if (ok === values.length) return "done";
+  return ok === 0 ? "failed" : "partial";
 }
 
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
@@ -86,6 +153,30 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       // Yalnızca bilinen kodlar gösterilir; bilinmeyen bilgilendirme yok sayılır.
       if (!isBusy(state) || action.code !== "history_reset") return state;
       return { ...state, messages: updateLastAssistant(state, (message) => ({ ...message, notice: "history_reset" })) };
+    case "action":
+      // Öneri yalnızca yanıt akarken kabul edilir; aynı kimlik ikinci kez eklenmez.
+      if (!isBusy(state) || findAction(state, action.action.id)) return state;
+      return {
+        ...state,
+        messages: updateLastAssistant(state, (message) => ({
+          ...message,
+          actions: [...(message.actions ?? []), { ...action.action, status: "pending", results: {} }],
+        })),
+      };
+    case "actionStart":
+      return updateAction(state, action.id, (item) =>
+        item.status !== "pending" ? item : { ...item, status: isActionExpired(item, action.now) ? "expired" : "running", results: {} },
+      );
+    case "actionResult":
+      return updateAction(state, action.id, (item) =>
+        item.status !== "running" || !item.projects.some((project) => project.id === action.projectId)
+          ? item
+          : { ...item, results: { ...item.results, [action.projectId]: action.result } },
+      );
+    case "actionFinish":
+      return updateAction(state, action.id, (item) => (item.status === "running" ? { ...item, status: summarizeResults(item) } : item));
+    case "actionCancel":
+      return updateAction(state, action.id, (item) => (item.status === "pending" ? { ...item, status: "cancelled" } : item));
     case "fail":
       if (!isBusy(state)) return state;
       return {

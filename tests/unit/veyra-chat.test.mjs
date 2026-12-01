@@ -234,3 +234,115 @@ test("the ask request sends exactly the contract fields", () => {
   assert.match(ASK_SECTION, /`\$\{BASE_URL\}\/assistant\/ask`/);
   assert.doesNotMatch(ASK_SECTION, /focusProjectId|userId|role/);
 });
+
+// ------------------------------------------------------------------ actions ---
+
+const AID = "0b9d8c7e-6f5a-4b3c-a2d1-0e9f8a7b6c5d";
+const P1 = "3f0c2d8e-5b1a-4c7e-9d2f-1a2b3c4d5e6f";
+const P2 = "7a1b9c3d-2e4f-4a6b-8c0d-9e8f7a6b5c4d";
+const proposed = (overrides = {}) => ({
+  id: AID,
+  kind: "deploy",
+  projects: [{ id: P1, name: "atlas-api" }, { id: P2, name: "web" }],
+  reason: "Sebep.",
+  expiresAt: "2026-12-01T12:10:00.000Z",
+  ...overrides,
+});
+const T0 = Date.parse("2026-12-01T12:00:00.000Z");
+const withProposal = () => run([{ type: "send", text: "dağıt" }, { type: "text", text: "Öneri:" }, { type: "action", action: proposed() }]);
+const act = (state) => last(state).actions[0];
+
+test("a proposal attaches to the last assistant message as pending", () => {
+  const state = withProposal();
+  assert.equal(last(state).role, "assistant");
+  assert.equal(last(state).text, "Öneri:");
+  assert.equal(last(state).actions.length, 1);
+  assert.equal(act(state).status, "pending");
+  assert.deepEqual(act(state).results, {});
+  assert.equal(act(state).projects.length, 2);
+  assert.equal(state.messages[0].actions, undefined);
+});
+
+test("proposals are ignored when not busy and duplicate ids are not added twice", () => {
+  assert.equal(run([{ type: "action", action: proposed() }]), model.initialChatState);
+  const finished = run([{ type: "done" }], withProposal());
+  assert.equal(run([{ type: "action", action: proposed({ id: "9b9d8c7e-6f5a-4b3c-a2d1-0e9f8a7b6c5d" }) }], finished), finished);
+  const twice = run([{ type: "action", action: proposed() }], withProposal());
+  assert.equal(last(twice).actions.length, 1);
+  const two = run([{ type: "action", action: proposed({ id: "9b9d8c7e-6f5a-4b3c-a2d1-0e9f8a7b6c5d" }) }], withProposal());
+  assert.equal(last(two).actions.length, 2);
+});
+
+test("start, per-project results and finish move through running to done", () => {
+  let state = run([{ type: "done" }], withProposal());
+  state = run([{ type: "actionStart", id: AID, now: T0 }], state);
+  assert.equal(act(state).status, "running");
+  state = run([{ type: "actionResult", id: AID, projectId: P1, result: "ok" }], state);
+  assert.deepEqual(act(state).results, { [P1]: "ok" });
+  assert.equal(act(state).status, "running");
+  state = run([{ type: "actionResult", id: AID, projectId: P2, result: "ok" }, { type: "actionFinish", id: AID }], state);
+  assert.equal(act(state).status, "done");
+});
+
+test("finish yields partial or failed from the results", () => {
+  const base = run([{ type: "done" }, { type: "actionStart", id: AID, now: T0 }], withProposal());
+  const partial = run([{ type: "actionResult", id: AID, projectId: P1, result: "ok" }, { type: "actionResult", id: AID, projectId: P2, result: "conflict" }, { type: "actionFinish", id: AID }], base);
+  assert.equal(act(partial).status, "partial");
+  const failed = run([{ type: "actionResult", id: AID, projectId: P1, result: "forbidden" }, { type: "actionResult", id: AID, projectId: P2, result: "rateLimited" }, { type: "actionFinish", id: AID }], base);
+  assert.equal(act(failed).status, "failed");
+});
+
+test("start after expiry marks the action expired and never runs it", () => {
+  let state = run([{ type: "done" }, { type: "actionStart", id: AID, now: Date.parse("2026-12-01T12:10:00.000Z") }], withProposal());
+  assert.equal(act(state).status, "expired");
+  state = run([{ type: "actionResult", id: AID, projectId: P1, result: "ok" }, { type: "actionFinish", id: AID }], state);
+  assert.equal(act(state).status, "expired");
+  assert.deepEqual(act(state).results, {});
+  assert.equal(model.isActionExpired({ expiresAt: "bozuk" }, T0), true);
+  assert.equal(model.isActionExpired({ expiresAt: "2026-12-01T12:10:00.000Z" }, T0), false);
+});
+
+test("cancel only works while pending; a second start is ignored", () => {
+  const cancelled = run([{ type: "done" }, { type: "actionCancel", id: AID }], withProposal());
+  assert.equal(act(cancelled).status, "cancelled");
+  assert.equal(run([{ type: "actionStart", id: AID, now: T0 }], cancelled), cancelled);
+  const running = run([{ type: "actionStart", id: AID, now: T0 }], withProposal());
+  assert.equal(run([{ type: "actionCancel", id: AID }, { type: "actionStart", id: AID, now: T0 }], running), running);
+});
+
+test("results for unknown actions or projects are ignored and reducer never mutates", () => {
+  const state = run([{ type: "actionStart", id: AID, now: T0 }], withProposal());
+  const frozen = JSON.stringify(state);
+  const before = state.messages;
+  assert.equal(run([{ type: "actionResult", id: "00000000-0000-4000-8000-000000000000", projectId: P1, result: "ok" }], state), state);
+  assert.equal(run([{ type: "actionResult", id: AID, projectId: "00000000-0000-4000-8000-000000000000", result: "ok" }], state), state);
+  run([{ type: "actionResult", id: AID, projectId: P1, result: "ok" }, { type: "actionFinish", id: AID }], state);
+  assert.equal(JSON.stringify(state), frozen);
+  assert.equal(state.messages, before);
+});
+
+test("reset drops pending cards with the conversation", () => {
+  const state = run([{ type: "reset" }], withProposal());
+  assert.deepEqual(state, model.initialChatState);
+  assert.equal(model.findAction(state, AID), undefined);
+});
+
+test("deploy errors are classified coarsely", () => {
+  assert.equal(model.deployErrorKind(409, "BUILD_IN_PROGRESS"), "conflict");
+  assert.equal(model.deployErrorKind(409, undefined), "conflict");
+  assert.equal(model.deployErrorKind(429, "RATE_LIMITED"), "rateLimited");
+  assert.equal(model.deployErrorKind(429, undefined), "rateLimited");
+  assert.equal(model.deployErrorKind(403, "ADMIN_UNLOCK_REQUIRED"), "forbidden");
+  assert.equal(model.deployErrorKind(401, undefined), "forbidden");
+  assert.equal(model.deployErrorKind(500, undefined), "generic");
+  assert.equal(model.deployErrorKind(undefined, "SOMETHING"), "generic");
+});
+
+test("action copy exists for every result kind in every language", () => {
+  for (const lang of ["tr", "en", "de", "fr", "zh"]) {
+    const copy = copyModule.veyraChatCopy(lang);
+    const texts = ["ok", "forbidden", "rateLimited", "conflict", "generic"].map((kind) => copyModule.projectResultText(copy, kind));
+    assert.equal(new Set(texts).size, 5, lang);
+    for (const text of texts) assert.ok(text.length > 0, lang);
+  }
+});

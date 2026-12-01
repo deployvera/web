@@ -199,3 +199,66 @@ test("VeyraAskError carries the kind and wait time but no message text", () => {
   assert.equal(error.retryAfterSeconds, 12);
   assert.equal(error.message, "veyra_rateLimited");
 });
+
+// ------------------------------------------------------------ action_proposed ---
+
+const ID_A = "3f0c2d8e-5b1a-4c7e-9d2f-1a2b3c4d5e6f";
+const ID_B = "7a1b9c3d-2e4f-4a6b-8c0d-9e8f7a6b5c4d";
+const ID_ACTION = "0b9d8c7e-6f5a-4b3c-a2d1-0e9f8a7b6c5d";
+const proposal = (overrides = {}) => ({
+  type: "action_proposed",
+  action: {
+    id: ID_ACTION,
+    kind: "deploy",
+    projects: [{ id: ID_A, name: "atlas-api" }],
+    reason: "Son commit yayında değil.",
+    expiresAt: "2026-12-01T12:10:00.000Z",
+    ...overrides,
+  },
+});
+
+test("a valid action_proposed event becomes an action event", () => {
+  const event = stream.toVeyraEvent(proposal());
+  assert.deepEqual(event, {
+    type: "action",
+    action: { id: ID_ACTION, kind: "deploy", projects: [{ id: ID_A, name: "atlas-api" }], reason: "Son commit yayında değil.", expiresAt: "2026-12-01T12:10:00.000Z" },
+  });
+  assert.deepEqual(parseAll([frame(proposal())]), [event]);
+});
+
+test("action_proposed arrives between text deltas and keeps order", () => {
+  const events = parseAll([frame({ type: "text", text: "a" }) + frame(proposal()) + frame({ type: "text", text: "b" }) + frame({ type: "done" })]);
+  assert.deepEqual(events.map((e) => e.type), ["text", "action", "text", "done"]);
+});
+
+test("ten projects are accepted and duplicate project ids collapse to one", () => {
+  const ten = Array.from({ length: 10 }, (_, i) => ({ id: `3f0c2d8e-5b1a-4c7e-9d2f-1a2b3c4d5e${String(i).padStart(2, "0")}`, name: `p${i}` }));
+  assert.equal(stream.toVeyraEvent(proposal({ projects: ten })).action.projects.length, 10);
+  const dup = stream.toVeyraEvent(proposal({ projects: [{ id: ID_A, name: "a" }, { id: ID_A.toUpperCase(), name: "a2" }, { id: ID_B, name: "b" }] }));
+  assert.deepEqual(dup.action.projects.map((p) => p.id), [ID_A, ID_B]);
+});
+
+test("malformed action_proposed events are rejected", () => {
+  const eleven = Array.from({ length: 11 }, (_, i) => ({ id: `3f0c2d8e-5b1a-4c7e-9d2f-1a2b3c4d5e${String(i).padStart(2, "0")}`, name: `p${i}` }));
+  const bad = [
+    proposal({ id: "not-a-uuid" }),
+    proposal({ projects: [{ id: "123", name: "x" }] }),
+    proposal({ projects: [] }),
+    proposal({ projects: eleven }),
+    proposal({ projects: "atlas" }),
+    proposal({ projects: [{ id: ID_A, name: "" }] }),
+    proposal({ projects: [{ id: ID_A, name: "x".repeat(121) }] }),
+    proposal({ projects: [{ id: ID_A }] }),
+    proposal({ kind: "delete" }),
+    proposal({ kind: undefined }),
+    proposal({ reason: "x".repeat(301) }),
+    proposal({ reason: 5 }),
+    proposal({ expiresAt: "yarın" }),
+    proposal({ expiresAt: undefined }),
+    { type: "action_proposed" },
+    { type: "action_proposed", action: [] },
+    { type: "action_proposed", action: null },
+  ];
+  for (const event of bad) assert.equal(stream.toVeyraEvent(event), null, JSON.stringify(event).slice(0, 80));
+  assert.equal(stream.toVeyraEvent(proposal({ reason: "x".repeat(300) })).type, "action");
+});
