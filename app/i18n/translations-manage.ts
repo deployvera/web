@@ -81,6 +81,7 @@ export const manageTr = {
   "sv.trialStartedLead":
     "{plan} {days} gün boyunca ücretsiz kullanımınıza açıldı. Süre dolmadan ödeme yaparsanız hizmet kesintisiz devam eder.",
   "sv.goToServices": "Hizmetlerime git",
+  "sv.deployFirstApp": "İlk uygulamanı yayına al",
   "sv.serversTitle": "Sunucular",
   "sv.serversLeadA": "Projenizi",
   "sv.serversLeadB": "Docker ile dağıtın",
@@ -1383,6 +1384,7 @@ export const manageEn: ManageDict = {
   "sv.trialStartedLead":
     "{plan} is free to use for {days} days. Pay before it ends and the service continues without interruption.",
   "sv.goToServices": "Go to my services",
+  "sv.deployFirstApp": "Deploy your first app",
   "sv.serversTitle": "Servers",
   "sv.serversLeadA": "Deploy your project",
   "sv.serversLeadB": "with Docker",
@@ -2662,6 +2664,7 @@ export const manageDe: ManageDict = {
   "sv.trialStartedLead":
     "{plan} ist frei zu verwenden für {days} zahlen, bevor es endet und der Service ohne Unterbrechung weitergeht.",
   "sv.goToServices": "Gehen Sie zu meinen Diensten",
+  "sv.deployFirstApp": "Erste Anwendung bereitstellen",
   "sv.serversTitle": "Server",
   "sv.serversLeadA": "Stellen Sie Ihr Projekt bereit",
   "sv.serversLeadB": "mit Docker",
@@ -3940,6 +3943,7 @@ export const manageFr: ManageDict = {
   "sv.trialStartedLead":
     "{plan} est libre d'utilisation pour {days} Payez avant qu'il ne se termine et le service se poursuit sans interruption.",
   "sv.goToServices": "Allez à mes services",
+  "sv.deployFirstApp": "Déployer votre première application",
   "sv.serversTitle": "Serveurs",
   "sv.serversLeadA": "Déployez votre projet",
   "sv.serversLeadB": "avec Docker",
@@ -5214,6 +5218,7 @@ export const manageZh: ManageDict = {
   "sv.trialStartedTitle": "您的试用已开始",
   "sv.trialStartedLead": "{plan} 可免费使用 {days} 天。到期前完成付款，服务将不间断继续。",
   "sv.goToServices": "前往我的服务",
+  "sv.deployFirstApp": "部署您的第一个应用",
   "sv.serversTitle": "服务器",
   "sv.serversLeadA": "用 Docker",
   "sv.serversLeadB": "部署您的项目",

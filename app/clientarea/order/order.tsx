@@ -219,6 +219,12 @@ function PaidOrder() {
           <Link
             className="nv-btn nv-btn-primary "
           >
+            {t("sv.deployFirstApp")}
+          </Link>
+          <Link
+            to="/clientarea/services"
+            className="nv-btn nv-btn-ghost "
+          >
             {t("sv.goToServices")}
           </Link>
           <button
