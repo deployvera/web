@@ -142,6 +142,7 @@ function PaidOrder() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [placed, setPlaced] = useState<(OrderResponse & { planName: string }) | null>(null);
   const [trialing, setTrialing] = useState<string | null>(null);
+  const [trialPlaced, setTrialPlaced] = useState<{ planName: string; days: number; serviceId?: string } | null>(null);
 
   const categoryPlans = (state.data?.plans ?? []).filter((plan) => plan.category === categoryId);
   const trialPlan = categoryId === "container" ? availableTrialPlan(categoryPlans) : undefined;
@@ -185,6 +186,7 @@ function PaidOrder() {
   // identity and contact requirements as a paid order.
   const startTrial = async (planId: string, planName: string, days: number) => {
     if (!canPurchase) {
+      navigate(`/clientarea/profile?returnTo=${encodeURIComponent(`/clientarea/order${searchParams.size ? `?${searchParams}` : ""}`)}`);
       return;
     }
     setTrialing(planId);
@@ -192,8 +194,10 @@ function PaidOrder() {
     trackJourney("plan_selection", "completed");
     trackJourney("service_creation", "attempted");
     try {
+      const { service } = await api.startTrial({ planId });
       trackJourney("service_creation", "completed");
       trackMarketingEvent("trial_started", { plan_id: planId });
+      setTrialPlaced({ planName, days, serviceId: service?.id });
     } catch (caught) {
       trackJourney("service_creation", "failed");
       setError(apiMessage(caught));
@@ -218,6 +222,7 @@ function PaidOrder() {
         </div>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
           <Link
+            to={trialPlaced.serviceId ? `/clientarea/deployments/new?service=${trialPlaced.serviceId}` : "/clientarea/deployments/new"}
             className="nv-btn nv-btn-primary "
           >
             {t("sv.deployFirstApp")}

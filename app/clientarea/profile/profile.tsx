@@ -38,6 +38,12 @@ const initialForm = (profile: ApiProfile): UpdateProfileInput => ({
   socialSecurityNumber: profile.social_security_number ?? "",
 });
 
+/** Currency the order page was opened with (`?currency=`); it decides which profile rule that page applies. */
+const returnCurrency = (returnTo: string) => {
+  const value = new URL(returnTo, "https://deployvera.com").searchParams.get("currency");
+  return value === "TRY" || value === "USD" || value === "EUR" ? value : null;
+};
+
 function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (profile: ApiProfile) => void }) {
   const { t, pick } = usePreferences();
   const RequiredMark = () => <><span aria-hidden="true" className="ml-0.5 text-danger">*</span><span className="sr-only"> {pick({ tr: "zorunlu", en: "required", de: "erforderlich", fr: "obligatoire", zh: "必填" })}</span></>;
@@ -85,6 +91,7 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
     if (!changed.socialSecurityNumber || !rawIdentity) delete payload.socialSecurityNumber;
     if (!Object.keys(payload).length) {
       setSaved(true);
+      onSaved(profile);
       return;
     }
     if (rawIdentity) {
@@ -142,6 +149,7 @@ export default function Profile() {
   const state = useApi(() => api.me().then((result) => result.user), []);
   const onSaved = (user: ApiProfile) => {
     state.setData(user);
+    if (returnTo && purchaseProfileComplete(user, returnCurrency(returnTo) ?? currencyForCountry(user.country))) navigate(returnTo);
   };
   return (
     <div className="space-y-8">

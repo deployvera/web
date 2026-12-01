@@ -115,6 +115,8 @@ test("a runtime failure offers a support request prefilled with the deployment a
   await page.route((url) => url.pathname.startsWith("/api/") && (url.pathname.endsWith("/fixture-failed") || url.pathname.endsWith("/fixture-failed/sync")), (route) => route.fulfill({ json: { deployment } }));
   await page.goto("/clientarea/deployments/fixture-failed");
   await expect(page.getByText("Database credentials are missing or invalid", { exact: true })).toBeVisible();
+  const help = page.getByRole("link", { name: "Get help with this error" });
+  await expect(help).toHaveCount(1);
   await expect(help).toBeVisible();
   const target = new URL((await help.getAttribute("href"))!, "https://deployvera.com");
   expect(target.pathname).toBe("/clientarea/support");
