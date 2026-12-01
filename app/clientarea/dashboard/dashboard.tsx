@@ -439,6 +439,7 @@ export default function Dashboard() {
                       action={
                         <Link
                           to="/clientarea/order"
+                          className="nv-btn nv-btn-primary"
                         >
                           {internalMode ? pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" }) : t("sv.orderTitle")}
                         </Link>

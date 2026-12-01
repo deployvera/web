@@ -3,10 +3,14 @@ import { Check, ArrowRight } from "lucide-react";
 import type { ApiService, ApiDeployment } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+import { ticketPrefillPath } from "../support/ticket-prefill";
   tr: {
     lead: "Bir sonraki adımı buradan takip edebilirsin.",
     steps: ["Paketini etkinleştir", "Uygulamanı ekle", "İlk dağıtımını izle"],
     next: "Sıradaki adım",
+    help: "İlk dağıtımı seninle birlikte yapalım mı?",
+    helpCta: "Yardım iste",
+    helpSubject: "İlk dağıtımı birlikte yapalım",
   },
   en: {
     lead: "Follow your next step here.",
@@ -16,6 +20,9 @@ import { Card } from "../ui";
       "Follow the first deployment",
     ],
     next: "Next step",
+    help: "Want us to do the first deployment with you?",
+    helpCta: "Ask for help",
+    helpSubject: "First deployment together",
   },
   de: {
     lead: "Hier findest du den nächsten Schritt.",
@@ -25,6 +32,9 @@ import { Card } from "../ui";
       "Erstes Deployment verfolgen",
     ],
     next: "Nächster Schritt",
+    help: "Sollen wir das erste Deployment gemeinsam mit Ihnen machen?",
+    helpCta: "Hilfe anfragen",
+    helpSubject: "Erstes Deployment gemeinsam",
   },
   fr: {
     lead: "Retrouvez ici votre prochaine étape.",
@@ -34,11 +44,17 @@ import { Card } from "../ui";
       "Suivre le premier déploiement",
     ],
     next: "Prochaine étape",
+    help: "On fait le premier déploiement avec vous ?",
+    helpCta: "Demander de l’aide",
+    helpSubject: "Premier déploiement ensemble",
   },
   zh: {
     lead: "在这里找到下一步。",
     steps: ["启用套餐", "添加应用", "跟踪首次部署"],
     next: "下一步",
+    help: "需要我们陪您完成首次部署吗？",
+    helpCta: "请求协助",
+    helpSubject: "一起完成首次部署",
   },
 };
 export default function GettingStarted({
@@ -83,6 +99,17 @@ export default function GettingStarted({
             </li>
           ))}
         </ol>
+        {offersFirstSetup && (
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-panel-muted">
+            <span>{c.help}</span>
+            <Link
+              to={ticketPrefillPath({ department: "TECHNICAL", subject: c.helpSubject })}
+              className="nv-btn nv-btn-ghost panel-btn-sm"
+            >
+              {c.helpCta}
+            </Link>
+          </p>
+        )}
       </details>
     </Card>
   );
