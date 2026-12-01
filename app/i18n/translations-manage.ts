@@ -2432,6 +2432,7 @@ export const manageEn: ManageDict = {
 
   "auth.optional": "optional",
   "auth.phone": "Phone",
+  "auth.phonePlaceholder": "+1 555 123 4567",
   "auth.phoneHint": "Add it and we'll send the code by SMS.",
   "auth.phoneError": "Phone number must be at least 10 digits.",
   "auth.nationalId": "National ID",
@@ -3711,6 +3712,7 @@ export const manageDe: ManageDict = {
 
   "auth.optional": "fakultativ",
   "auth.phone": "Telefon",
+  "auth.phonePlaceholder": "+49 151 12345678",
   "auth.phoneHint": "Fügen Sie es hinzu und wir senden den Code per SMS.",
   "auth.phoneError": "Die Telefonnummer muss mindestens 10 Stellen betragen.",
   "auth.nationalId": "Nationale Kennziffer",
@@ -4990,6 +4992,7 @@ export const manageFr: ManageDict = {
 
   "auth.optional": "facultatif",
   "auth.phone": "Téléphone",
+  "auth.phonePlaceholder": "+33 6 12 34 56 78",
   "auth.phoneHint": "Ajoutez-le et nous enverrons le code par SMS.",
   "auth.phoneError": "Le numéro de téléphone doit être d'au moins 10 chiffres.",
   "auth.nationalId": "Numéro d'identification national",
@@ -6195,6 +6198,7 @@ export const manageZh: ManageDict = {
 
   "auth.optional": "选填",
   "auth.phone": "手机号",
+  "auth.phonePlaceholder": "+86 138 0013 8000",
   "auth.phoneHint": "填写后验证码将通过短信发送。",
   "auth.phoneError": "手机号至少 10 位。",
   "auth.nationalId": "身份证号",
