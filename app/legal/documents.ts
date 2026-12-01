@@ -499,6 +499,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Prohibited uses and resource limits on our shared infrastructure.",
       "共享架构上禁止的使用方式与资源限制。", "Verbotene Nutzungen und Ressourcengrenzen für unsere gemeinsame Infrastruktur.", "Les utilisations interdites et les limites de ressources de notre infrastructure partagée.",
     ),
+    updated: "1 Aralık 2026",
     sections: [
       {
         heading: "1. Yasaklı İçerik ve Faaliyetler",
@@ -508,6 +509,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "Zararlı yazılım, oltalama (phishing) sayfası veya komuta-kontrol altyapısı barındırmak.",
           "Üçüncü sistemlere yönelik izinsiz tarama veya saldırı gerçekleştirmek.",
           "Kripto para madenciliği ve benzeri sürekli yoğun işlemci kullanımı.",
+          "Trafik aktaran proxy, VPN veya tünel servisi barındırmak (ör. VLESS, VMess, Trojan, Shadowsocks, Hysteria ya da VPN çıkış noktaları). Bu yasak; şifre veya anahtarla korunan, tek kullanıcılı ve yalnızca kendi trafiğinizi taşıyan kurulumları da kapsar. Kendi uygulamanızın önünde çalışan ters proxy ve API ağ geçitleri (ör. nginx, Caddy, Traefik) bu kapsamda değildir. Meşru bir amaçla istisna gerekiyorsa yayından önce destek ekibinden yazılı onay alınmalıdır; her talep ayrı değerlendirilir ve verilen onay geri alınabilir.",
         ],
       },
       {
