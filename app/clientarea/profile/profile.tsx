@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/profile";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { api, databaseReauthIntent, type ApiProfile, type UpdateProfileInput } from "../../api/client";
@@ -8,6 +9,8 @@ import { DateText } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import { Card, PageHeader, AsyncSection, RefreshButton } from "../ui";
 import { currencyForCountry } from "../../data/plans";
+import { returnToPath } from "../../auth/next-path";
+import { purchaseProfileComplete } from "../order/purchase-profile";
 import { LEGAL_DOCUMENTS } from "../../legal/documents";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 import { isValidTurkishNationalId } from "../../lib/turkish-national-id";
@@ -131,7 +134,15 @@ function ProfileForm({ profile, onSaved }: { profile: ApiProfile; onSaved: (prof
 
 export default function Profile() {
   const { t, pick } = usePreferences();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // The order page sends a customer here when starting a trial needs more profile details; saving them
+  // must take the customer back to where they were instead of leaving them on a saved form.
+  const returnTo = returnToPath(searchParams);
   const state = useApi(() => api.me().then((result) => result.user), []);
+  const onSaved = (user: ApiProfile) => {
+    state.setData(user);
+  };
   return (
     <div className="space-y-8">
       <PageHeader
@@ -139,6 +150,11 @@ export default function Profile() {
         description={t("pa.profileLead")}
         action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
+
+        <Card data-testid="profile-return-notice" className="border-accent/30 bg-accent/10 p-5 sm:p-6">
+          <p className="mt-2 text-xs leading-relaxed text-panel-muted">{pick({ tr: "Faturanın doğru kesilmesi için * ile işaretli alanları doldurun. Kaydettiğinizde kaldığınız yere döneceksiniz.", en: "Fill in the fields marked * so we can invoice you correctly. When you save, you go straight back to where you were.", de: "Füllen Sie die mit * markierten Felder aus, damit wir korrekt abrechnen können. Nach dem Speichern geht es direkt dorthin zurück, wo Sie waren.", fr: "Remplissez les champs marqués * pour que nous puissions facturer correctement. Après l’enregistrement, vous revenez directement là où vous étiez.", zh: "请填写标有 * 的字段，以便我们正确开具发票。保存后将直接返回您刚才所在的页面。" })}</p>
+        </Card>
+      )}
 
         <p className="mt-2 text-xs leading-relaxed text-panel-muted">{t("pa.profilePrivacyDesc")}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -155,6 +171,7 @@ export default function Profile() {
           <div data-tour="profile-details" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)]">
             <Card className="p-5 sm:p-6">
               <h2 className="text-sm font-semibold text-fg">{t("pa.accountInfo")}</h2>
+              <ProfileForm key={profile.id} profile={profile} onSaved={onSaved} />
             </Card>
             <Card className="h-fit p-5 sm:p-6">
               <h2 className="text-sm font-semibold text-fg">{t("pa.accountSummary")}</h2>
