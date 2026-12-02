@@ -1,3 +1,4 @@
+import { internalMode } from "../../lib/internal-mode";
 import type { Route } from "./+types/settings";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Link } from "react-router";
@@ -133,7 +134,6 @@ export default function Settings() {
         <MfaCard />
         <PasswordCard />
         <SessionsCard />
-        <AgentAccessCard />
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">

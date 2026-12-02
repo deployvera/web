@@ -94,6 +94,10 @@ export default function Login() {
     if (sessionChecking) return;
 
     const nextErrors: typeof errors = {};
+    // Internal kurulumunda e-posta yerine kullanıcı adı da girilebilir; çözümleme API'de yapılır.
+    if (internalMode ? email.trim().length < 2 : !/^\S+@\S+\.\S+$/.test(email)) {
+      nextErrors.email = internalMode ? t("auth.identifierError") : t("auth.emailError");
+    }
     if (password.length < 6) nextErrors.password = t("auth.passwordErrorShort");
     setErrors(nextErrors);
     setFormError(null);
@@ -423,8 +427,13 @@ export default function Login() {
         )}
 
         <Field
+          label={internalMode ? t("auth.identifier") : t("auth.email")}
           name="email"
+          type={internalMode ? "text" : "email"}
+          autoComplete={internalMode ? "username" : "email"}
+          autoCapitalize={internalMode ? "none" : undefined}
           maxLength={254}
+          placeholder={internalMode ? "" : t("auth.emailPlaceholder")}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={errors.email}

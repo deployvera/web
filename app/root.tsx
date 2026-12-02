@@ -36,8 +36,17 @@ import Memorial from "./memorial/memorial";
 import { isMemorialActive, memorialAnniversary } from "./memorial/date";
 import ComingSoon from "./publication/coming-soon";
 import { NOINDEX, publicationFor } from "./publication/publication.server";
+import { internalGuard } from "./lib/internal-guard";
+import { brandName } from "./lib/brand";
 
 export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next) => {
+  // Internal kurulumunda tek merkezi koruma: herkese açık sayfalar girişe, makine dosyaları 404'e gider.
+  if (internalMode) {
+    const url = new URL(request.url);
+    const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": NOINDEX };
+    if (decision.action === "notfound") return new Response("Not Found", { status: 404, headers });
+    if (decision.action === "redirect") return redirectDocument(decision.to, { status: 302, headers });
+  }
   const publication = publicationFor(new URL(request.url));
   if (publication.destination) {
     return redirectDocument(publication.destination, {
@@ -50,6 +59,11 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
   return response;
 }];
 
+const internalLinks = [
+  { rel: "icon", href: "/brand/internal/mark.svg", type: "image/svg+xml" },
+];
+
+export const links: Route.LinksFunction = () => internalMode ? internalLinks : [
   { rel:"icon",href:brandAssets.svg,type:"image/svg+xml" },
   { rel:"icon",href:brandAssets.png32,type:"image/png",sizes:"32x32" },
   // Google Search favicons must be a multiple of 48px; offer 48/96/192 so it picks the current mark.
@@ -122,6 +136,7 @@ export function loader({ request }: Route.LoaderArgs) {
 export function headers(_: Route.HeadersArgs) {
   const internalPanel = process.env.INTERNAL_PANEL_ONLY === "true";
   const configuredApi = import.meta.env.VITE_API_URL;
+  let apiOrigin = internalMode ? "" : "https://api.deployvera.com";
   try {
     if (configuredApi) apiOrigin = new URL(configuredApi).origin;
   } catch {
@@ -138,6 +153,20 @@ export function headers(_: Route.HeadersArgs) {
     connectSources.push("*:8000");
   }
 
+  const contentSecurityPolicy = (internalMode ? [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "img-src 'self' data:",
+    "frame-src 'none'",
+    "media-src 'self'",
+    `connect-src ${connectSources.join(" ")}`,
+    "form-action 'self'",
+  ] : [
     "default-src 'self'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
@@ -153,9 +182,11 @@ export function headers(_: Route.HeadersArgs) {
     "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
     `connect-src ${connectSources.join(" ")}`,
     "form-action 'self' https://*.iyzipay.com https://*.paddle.com",
+  ]).concat([
     // Internal kurulumu yerel HTTP adresinde çalışır; bu direktif JS ve API
     // isteklerini erişilemeyen HTTPS adresine yükseltip uygulamayı kilitler.
     ...(process.env.NODE_ENV === "production" && !internalPanel ? ["upgrade-insecure-requests"] : []),
+  ]).join("; ");
 
   return {
     Vary: "Cookie, Accept-Language",
@@ -192,6 +223,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="theme-color" content={data?.memorial ? "#000000" : "#06080b"} />
         {/* Paint SSR content without a second render-blocking request for base styles. */}
         <style dangerouslySetInnerHTML={{ __html: appStyles }} />
+        {data?.publication.comingSoon ? <title>{brandName()} — {lang === "tr" ? "Çok yakında" : lang === "de" ? "Demnächst" : lang === "fr" ? "Bientôt disponible" : lang === "zh" ? "即将上线" : "Coming soon"}</title> : <Meta />}
         {/* Tek robots meta: route meta (i18n/meta.ts) artık robots üretmez; stricter set X-Robots-Tag başlığında. */}
         {data?.publication.noindex && <meta name="robots" content="noindex, nofollow" />}
         <Links />
@@ -203,6 +235,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <PreferencesProvider initialLang={lang} initialTheme={theme} dictionary={data?.dictionary}>
           <ConfirmationProvider>{data?.publication.comingSoon ? <ComingSoon /> : children}</ConfirmationProvider>
           {data?.memorial ? <Memorial years={data.memorial} /> : null}
+          {!internalMode && !data?.publication.comingSoon && !data?.documentation && <><MarketingMeasurement/><MeasurementChoicePanel/></>}
+          {!internalMode && !data?.publication.comingSoon && <VisitorAnalytics />}
         </PreferencesProvider>
         <ScrollRestoration />
         <Scripts />
@@ -218,6 +252,11 @@ export default function App() {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const { lang } = usePreferences();
   const copy = {
+    tr: { error: "Bir sorun oluştu", detail: "Beklenmeyen bir hata meydana geldi.", notFound: "Aradığınız sayfa bulunamadı.", home: "Ana sayfaya dön", title: `Sayfa bulunamadı — ${brandName()}` },
+    en: { error: "Something went wrong", detail: "An unexpected error occurred.", notFound: "The page you requested could not be found.", home: "Back to home", title: `Page not found — ${brandName()}` },
+ de: { error: "Irgendetwas ist schiefgelaufen.", detail: "Ein unerwarteter Fehler ist aufgetreten.", notFound: "Die von Ihnen angeforderte Seite konnte nicht gefunden werden.", home: "Zur Startseite", title: `Seite nicht gefunden — ${brandName()}` },
+ fr: { error: "Quelque chose s'est mal passé.", detail: "Une erreur inattendue s'est produite.", notFound: "La page que vous avez demandée n'a pas pu être trouvée.", home: "Retour à l’accueil", title: `Page introuvable — ${brandName()}` },
+    zh: { error: "出现问题", detail: "发生了意外错误。", notFound: "找不到您请求的页面。", home: "返回首页", title: `页面未找到 — ${brandName()}` },
   }[lang];
   let message = copy.error;
   let details = copy.detail;
@@ -238,7 +277,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <PageShell>
+      <title>{notFound ? copy.title : `${copy.error} — ${brandName()}`}</title>
       <section className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
+        <p className="nv-mono font-medium text-accent">{brandName()}</p>
         <h1 className="mt-4 text-6xl tracking-[-0.05em] text-fg">{message}</h1>
         <p className="mt-4 text-fg-muted">{details}</p>
         <Link viewTransition

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Link, useRouteLoaderData } from "react-router";
 import { ArrowLeft, Check } from "lucide-react";
+import Logo, { BRAND_NAME, LogoMark } from "../components/logo";
+import { internalMode } from "../lib/internal-mode";
 import { platformOffer } from "../data/offer-copy";
 import "./auth-shell.css";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
@@ -35,11 +37,13 @@ export default function AuthShell({
           <Logo wordmarkClassName="text-xl" size={32} />
           <div className="flex items-center gap-2">
             <LanguageSelect />
+            {!internalMode && <Link viewTransition
               to={root?.publication.panel ? "https://deployvera.com" : "/"}
               className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg transition-colors"
             >
               <ArrowLeft size={15} />
               <span className="hidden sm:inline">{t("auth.backHome")}</span>
+            </Link>}
           </div>
         </div>
 
@@ -62,6 +66,7 @@ export default function AuthShell({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {!internalMode && LEGAL_DOCUMENTS.slice(0, 3).map((doc) => (
             <Link viewTransition
               key={doc.slug}
               to={`/legal/${doc.slug}`}
@@ -79,6 +84,7 @@ export default function AuthShell({
           <div className="auth-glass-plane auth-glass-front">
             <LogoMark size={220} />
           </div>
+          <span>{BRAND_NAME}</span>
         </div>
         <div className="auth-brand-copy">
           <blockquote>

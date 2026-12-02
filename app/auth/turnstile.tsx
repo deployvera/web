@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { usePreferences } from "../i18n/context";
+import { internalMode } from "../lib/internal-mode";
 
 /**
  * Cloudflare Turnstile (Managed). Yalnızca kayıt, kod yeniden gönderme ve bülten formunda
@@ -12,6 +13,8 @@ const PRODUCTION_TURNSTILE_SITE_KEY = "";
 export const TURNSTILE_SITE_KEY = (
   import.meta.env.VITE_TURNSTILE_SITE_KEY ?? (import.meta.env.PROD ? PRODUCTION_TURNSTILE_SITE_KEY : "")
 ).trim();
+// Internal kurulumunda dış betik yüklenmez (CSP de izin vermez).
+export const turnstileEnabled = !internalMode && TURNSTILE_SITE_KEY.length > 0;
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 

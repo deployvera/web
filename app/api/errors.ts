@@ -58,6 +58,9 @@ function translatedApiMessage(error: unknown): ApiMessage {
   switch (error.code) {
     case "EMAIL_DOMAIN_UNREACHABLE": return { key: "err.emailDomainUnreachable" };
     case "CAPTCHA_FAILED": return { key: "err.captchaFailed" };
+    case "ACCOUNT_EXPIRED": return { key: "err.accountExpired" };
+    case "ACCOUNT_DISABLED": return { key: "err.accountDisabled" };
+    case "SIGNUP_DISABLED": return { key: "err.signupDisabled" };
     case "EMAIL_UNDELIVERABLE": return { key: "err.emailUndeliverable" };
     case "EMAIL_DISPOSABLE": return { key: "err.emailDisposable" };
     case "EMAIL_DOMAIN_BULK": return { key: "err.emailDomainBulk" };

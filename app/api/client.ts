@@ -1791,6 +1791,31 @@ export type AdminPlan = {
   active: boolean;
 };
 
+export type InternalAccountStatus = "ACTIVE" | "EXPIRED" | "DISABLED";
+export type InternalAccount = {
+  id: string;
+  username: string;
+  email: string | null;
+  name: string;
+  status: InternalAccountStatus;
+  createdAt: string;
+  lastLoginAt: string | null;
+  projectCount: number;
+};
+
+export type Pm2Action = "restart" | "reload" | "stop" | "start";
+export type Pm2Process = {
+  name: string;
+  pmId: number;
+  status: string;
+  cpu: number;
+  memoryBytes: number;
+  uptimeMs: number;
+  restarts: number;
+  mode: string;
+  instances: number;
+};
+
 export type AdminLoginEvent = {
   id: string;
   user_id: string | null;
@@ -3747,6 +3772,12 @@ export const api = {
       unlock: true,
       reauth: true,
     }),
+
+  // --- Internal Workspace: geçici hesaplar ve PM2 (yalnız Internal kurulumunda çağrılır) ---
+
+  adminInternalAccounts: () =>
+    request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
+  adminResetInternalAccountPassword: (id: string) =>
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>

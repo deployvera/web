@@ -1,3 +1,5 @@
+import { brandText } from "../../lib/brand";
+import { internalMode } from "../../lib/internal-mode";
 import { Link } from "react-router";
 import { Check, ArrowRight } from "lucide-react";
 import type { ApiService, ApiDeployment } from "../../api/client";
@@ -53,15 +55,20 @@ export default function GettingStarted({
     <Card className="getting-started p-5 sm:p-6">
       <details open>
         <summary className="flex cursor-pointer list-none items-center gap-3">
+          {!internalMode && <img src={sculpture} alt="" width="72" height="48" loading="lazy" className="vera-portrait h-12 w-18 shrink-0 object-contain"/>}
           <span>
             <strong className="block text-sm font-semibold text-fg">
+              {brandText(c.title)}
             </strong>
             <span className="mt-1 block text-xs text-panel-muted">
+              {brandText(c.lead)}
             </span>
           </span>
         </summary>
         <ol className="mt-5 grid gap-2 sm:grid-cols-3">
+          {c.steps.map((raw, i) => (
             <li
+              key={raw}
               className={i === step ? "is-next" : i < step ? "is-done" : ""}
             >
               <Link
@@ -77,6 +84,7 @@ export default function GettingStarted({
                       {c.next}
                     </span>
                   )}
+                  {brandText(raw)}
                 </span>
                 {i === step && <ArrowRight size={15} />}
               </Link>

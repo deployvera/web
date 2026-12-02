@@ -1,3 +1,6 @@
+// Node birim testlerinde import.meta.env yoktur; bu dosya Vite dışında da yüklenebilmeli.
+const internalMode = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {}).VITE_INTERNAL_MODE === "true";
+
 export const MAIN_ORIGIN = "https://deployvera.com";
 export const PANEL_ORIGIN = MAIN_ORIGIN;
 export const LANDING_ORIGIN = MAIN_ORIGIN;
@@ -44,6 +47,7 @@ export function publicationFor(
   const nonProductionApp = url.hostname.endsWith(".apps.deployvera.com") && !legacy;
   return {
     comingSoon: false,
+    noindex: account || nonProductionApp || internalMode,
     panel: account,
     destination,
     redirectStatus: account ? 302 : 308,

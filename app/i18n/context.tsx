@@ -19,6 +19,7 @@ import {
 import type { Dictionary, TranslationKey } from "./translations";
 import { tr as fallback } from "./base-tr";
 import { formatDuration } from "./datetime";
+import { brandText } from "../lib/brand";
 
 type PreferencesValue = {
   lang: Language;
@@ -110,8 +111,8 @@ export function PreferencesProvider({
             text = text.replaceAll(`{${name}}`, String(replacement));
           }
         }
-        return text;
       },
+      pick: (localized) => brandText(localized[lang] ?? (lang === "de" || lang === "fr" ? localized.en : localized.tr)),
     };
   }, [lang, theme, setLang, setTheme, dictionary]);
 

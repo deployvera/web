@@ -31,6 +31,7 @@ import { internalMode } from "../lib/internal-mode";
 import { isInternalBlockedPath } from "../lib/internal-access";
 import { VeyraBubble } from "./veyra/veyra-bubble";
 
+const LANDING_HOME = internalMode ? "/clientarea" : "https://deployvera.com/";
 
 const NAV_SECTIONS: Array<{
   title: TranslationKey;

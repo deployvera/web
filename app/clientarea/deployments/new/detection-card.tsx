@@ -1,3 +1,4 @@
+import { internalMode } from "../../../lib/internal-mode";
 import { useState } from "react";
 import { CheckCircle2, Info } from "lucide-react";
 import { usePreferences } from "../../../i18n/context";
@@ -35,8 +36,10 @@ function ComposeNotice({ method, enabled }: { method: ProjectMethod; enabled: bo
     <div role="note" data-testid="compose-notice" className="rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm leading-relaxed text-panel-muted">
       <p className="flex items-center gap-2 font-medium text-fg"><Info size={16} aria-hidden="true" />{t("dw.composeTitle")}</p>
       <p className="mt-2">{enabled ? t("dw.composeOnBody") : `${t("dw.composeBody")} ${t(instead)}`}</p>
+      {!internalMode && <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <a href={`/docs/${lang === "tr" ? "tr" : "en"}/compose-migration`} target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">{t("dw.composeDocs")}</a>
         <a href="/tools/compose-check" target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">{t("dw.composeCheck")}</a>
+      </span>}
     </div>
   );
 }

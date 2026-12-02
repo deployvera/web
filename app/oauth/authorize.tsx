@@ -1,3 +1,4 @@
+import { brandCopy, brandName } from "../lib/brand";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { BadgeCheck, Bot, ShieldAlert } from "lucide-react";
@@ -11,6 +12,7 @@ import {
 } from "./oauth";
 
 export function meta() {
+  return [{ title: brandName() }, { name: "robots", content: "noindex, nofollow" }];
 }
 
 const selectClass =
@@ -154,6 +156,7 @@ function Consent({ copy, query, clientName, host, verifiedDomain }: { copy: OAut
 
 export default function OAuthAuthorize() {
   const { lang } = usePreferences();
+  const copy = brandCopy(oauthCopy[lang]);
   const [params] = useSearchParams();
   const query = useMemo(() => new URLSearchParams(params.toString()), [params]);
   return (
