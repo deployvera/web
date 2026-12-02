@@ -230,6 +230,7 @@ function BuildRow({
         <BuildFailureNotice
           diagnosis={diagnosis || build.failureDiagnosis || { code: "unknown", confidence: "possible" }}
           onRetry={onRetry ? () => void onRetry() : undefined}
+          deploymentId={deploymentId}
         />
       )}
 

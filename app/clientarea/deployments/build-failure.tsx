@@ -1,5 +1,7 @@
+import { Link } from "react-router";
 import type { ApiBuild } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
+import { failureHelpPath } from "../support/ticket-prefill";
 
 type Diagnosis = NonNullable<ApiBuild["failureDiagnosis"]>;
 const COPY = {
@@ -59,11 +61,35 @@ const COPY = {
   },
 } satisfies Record<Diagnosis["code"], { title: Record<"tr"|"en"|"de"|"fr"|"zh", string>; body: Record<"tr"|"en"|"de"|"fr"|"zh", string> }>;
 
+export function BuildFailureNotice({ diagnosis, onRetry, expanded=false, deploymentId }: { diagnosis: Diagnosis; onRetry?: () => void; expanded?:boolean; deploymentId?: string }) {
   const { pick } = usePreferences();
   return (
     <details open={expanded||undefined} className="mt-2 rounded-xl border border-warning/25 bg-warning/5 px-3 py-2 text-xs">
       <summary className="cursor-pointer font-medium text-warning">{pick(copy.title)}</summary>
       <p className="mt-2 leading-relaxed text-panel-muted">{pick(copy.body)}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {diagnosis.code === "source_transfer" && onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="nv-btn nv-btn-ghost panel-btn-sm"
+          >
+            {pick({ tr: "Tekrar başlat", en: "Start again", de: "Erneut starten", fr: "Relancer", zh: "重新启动" })}
+          </button>
+        )}
+        {deploymentId && (
+          <Link
+            to={failureHelpPath({
+              deploymentId,
+              prefix: pick({ tr: "Dağıtım sorunu", en: "Deployment problem", de: "Bereitstellungsproblem", fr: "Problème de déploiement", zh: "部署问题" }),
+              cause: pick(copy.title),
+            })}
+            className="nv-btn nv-btn-ghost panel-btn-sm"
+          >
+            {pick({ tr: "Bu hata için yardım iste", en: "Get help with this error", de: "Hilfe zu diesem Fehler", fr: "Obtenir de l'aide pour cette erreur", zh: "就此错误寻求帮助" })}
+          </Link>
+        )}
+      </div>
     </details>
   );
 }
