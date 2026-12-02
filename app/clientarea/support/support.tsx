@@ -13,12 +13,15 @@ import { formatTicketNumber } from "../../lib/ticket-number";
 import type { TranslationKey } from "../../i18n/translations";
 import { AttachmentPicker } from "./ticket-attachments";
 import { parseTicketPrefill } from "./ticket-prefill";
+import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) { return metaFor("support", langFromMatches(matches)); }
 
 const DEPARTMENTS: Array<[TicketDepartment, TranslationKey]> = [
   ["TECHNICAL", "pa.deptTechnical"], ["SALES", "pa.deptSales"], ["BILLING", "pa.deptBilling"],
 ];
+/** Dahili kurulumda satış ve faturalama birimi yoktur; yalnız teknik destek seçilebilir (eski kayıtlar gösterim için DEPARTMENTS'te kalır). */
+const SELECTABLE_DEPARTMENTS = internalMode ? DEPARTMENTS.filter(([item]) => item === "TECHNICAL") : DEPARTMENTS;
 const PRIORITIES: Array<[TicketPriority, TranslationKey]> = [
   ["LOW", "pa.priorityLow"], ["NORMAL", "pa.priorityNormal"], ["HIGH", "pa.priorityHigh"],
 ];
@@ -47,6 +50,7 @@ export default function Support() {
   const [composing, setComposing] = useState(() => searchParams.get("new") === "1");
   // Başka sayfalardan önceden doldurma: `?department=`, `?subject=` ve `?deployment=` (yalnız `?new=1` ile).
   const prefill = parseTicketPrefill(searchParams);
+  const [department, setDepartment] = useState<TicketDepartment>(internalMode ? "TECHNICAL" : prefill.department);
   const [priority, setPriority] = useState<TicketPriority>("NORMAL");
   const [projectName, setProjectName] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
@@ -121,6 +125,7 @@ export default function Support() {
         <label className="block text-xs font-medium text-panel-muted">{pilotCopy.repo}<input type="url" placeholder="https://github.com/owner/repository.git" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} required className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label>
         <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium text-panel-muted">{pilotCopy.stack}<input maxLength={500} value={stack} onChange={(event) => setStack(event.target.value)} placeholder="Next.js, Node.js" className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label><label className="text-xs font-medium text-panel-muted">{pilotCopy.launch}<input type="date" value={targetLaunchDate} onChange={(event) => setTargetLaunchDate(event.target.value)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label></div>
       </> : <>
+      <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium text-panel-muted">{t("pa.department")}<select value={department} onChange={(event) => setDepartment(event.target.value as TicketDepartment)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70">{SELECTABLE_DEPARTMENTS.map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}</select></label><label className="text-xs font-medium text-panel-muted">{t("pa.priority")}<select value={priority} onChange={(event) => setPriority(event.target.value as TicketPriority)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70">{PRIORITIES.map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}</select></label></div>
       <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium text-panel-muted">{t("pa.relatedService")} <span className="font-normal">({t("pa.optional")})</span><select value={serviceId} onChange={(event) => { setServiceId(event.target.value); setDeploymentId(""); }} disabled={resources.loading} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70 disabled:opacity-50"><option value="">{t("pa.noService")}</option>{services.map((service) => <option key={service.id} value={service.id}>{serviceName(service)}</option>)}</select></label><label className="text-xs font-medium text-panel-muted">{t("pa.relatedDeployment")} <span className="font-normal">({t("pa.optional")})</span><select value={deploymentId} onChange={(event) => setDeploymentId(event.target.value)} disabled={!serviceId || resources.loading} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70 disabled:opacity-50"><option value="">{t("pa.noDeployment")}</option>{deployments.map((deployment: ApiDeployment) => <option key={deployment.id} value={deployment.id}>{deployment.name}{deployment.domain ? ` · ${deployment.domain}` : ""}</option>)}</select></label></div>
       <label className="block text-xs font-medium text-panel-muted">{t("pa.subject")}<input minLength={3} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} required placeholder={t("pa.subjectPlaceholder")} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label>
       <label className="block text-xs font-medium text-panel-muted">{t("pa.message")}<textarea maxLength={10000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} required placeholder={t("pa.messagePlaceholder")} className="mt-2 w-full resize-y rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label>

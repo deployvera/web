@@ -6,6 +6,7 @@ import { Field, inputClass } from "./form-field";
 import { SourcePanel } from "./source-panels";
 import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
+import { internalMode } from "../../../lib/internal-mode";
 import { InspectionProgress } from "./inspection-progress";
 
 const tabClass = (active: boolean) =>
@@ -13,12 +14,15 @@ const tabClass = (active: boolean) =>
 
 function serviceLabel(service: ApiService, pick: ReturnType<typeof usePreferences>["pick"]) {
   const label = service.label?.trim();
+  const plan = internalMode ? "" : pick(service.plan_name);
   const serviceNumber = `DV-${service.id.slice(0, 8).toUpperCase()}`;
   const resources = [
     service.cpu_limit ? `${Number(service.cpu_limit)} vCPU` : null,
     service.memory_mb ? `${service.memory_mb} MB RAM` : null,
     service.disk_gb ? `${service.disk_gb} GB disk` : null,
   ].filter(Boolean).join(" · ");
+  const name = label ? (plan ? `${label} — ${plan}` : label) : plan;
+  return `${name ? `${name} · ` : ""}${serviceNumber}${resources ? ` · ${resources}` : ""}`;
 }
 
 function BranchField({ form }: { form: DeploymentForm }) {

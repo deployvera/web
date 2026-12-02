@@ -165,6 +165,7 @@ export default function Settings() {
             <AsyncSection state={profileState}>
               {(profile) => <BuildFailureToggle profile={profile} onChanged={profileState.setData} />}
             </AsyncSection>
+            {!internalMode && <>
             <StatusLine status="planned"
               label={t("pa.autoRenew")}
               description={t("pa.autoRenewDesc")}
@@ -173,6 +174,7 @@ export default function Settings() {
               label={t("pa.invoiceReminders")}
               description={t("pa.invoiceRemindersDesc")}
             />
+            </>}
             <StatusLine status="planned"
               label={t("pa.usageAlerts")}
               description={t("pa.usageAlertsDesc")}

@@ -5,6 +5,14 @@ import { Check, ArrowRight } from "lucide-react";
 import type { ApiService, ApiDeployment } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
+/** Dahili kurulumda paket/plan kavramı yoktur; ilk adım proje oluşturmaktır. */
+const INTERNAL_FIRST_STEP: Record<string, string> = {
+  tr: "Projeni oluştur",
+  en: "Create your project",
+  de: "Projekt erstellen",
+  fr: "Créer votre projet",
+  zh: "创建项目",
+};
   tr: {
     lead: "Bir sonraki adımı buradan takip edebilirsin.",
     steps: ["Paketini etkinleştir", "Uygulamanı ekle", "İlk dağıtımını izle"],
@@ -50,6 +58,9 @@ export default function GettingStarted({
   services: ApiService[];
   deployments: ApiDeployment[];
 }) {
+  const c = internalMode
+    ? { ...base, steps: [INTERNAL_FIRST_STEP[lang] ?? INTERNAL_FIRST_STEP.en, base.steps[1], base.steps[2]] }
+    : base;
   if (deployments.some((d) => d.status === "LIVE")) return null;
   return (
     <Card className="getting-started p-5 sm:p-6">

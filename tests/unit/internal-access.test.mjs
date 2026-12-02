@@ -21,3 +21,10 @@ test("Internal keeps operational routes available and respects path boundaries",
   assert.equal(isInternalBlockedPath("/tiramisu"), false);
   assert.equal(isInternalBlockedPath("/tiramisu/deployments"), false);
 });
+
+test("Internal blocks every billing, plan, upgrade, checkout, domain-sales and marketing-analytics route", () => {
+  for (const path of [
+    "/clientarea/billing", "/clientarea/checkout", "/clientarea/upgrade", "/clientarea/plans", "/clientarea/payment",
+    "/clientarea/domains/register", "/tiramisu/domains", "/tiramisu/audience", "/tiramisu/visitors", "/tiramisu/sales", "/tiramisu/billing",
+  ]) assert.equal(isInternalBlockedPath(path), true, path);
+});

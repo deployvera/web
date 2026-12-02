@@ -128,8 +128,10 @@ export default function Services() {
                       {service.shared_access&&<span className="rounded-full border border-accent/30 px-2.5 py-1 text-xs text-accent">{pick({tr:"Paylaşılan · Tam yetki",en:"Shared · Full access",de:"Geteilt · Vollzugriff",fr:"Partagé · Accès complet",zh:"共享 · 完全管理权限"})}</span>}
                     </div>
                     <p className="mt-1.5 text-sm text-panel-muted">
+                      {!internalMode && pick(service.plan_name)}
                       {service.plan_kind === "CONTAINER" && (
                         <>
+                          {!internalMode && " · "}
                           {t("svc.apps", {
                             used: service.deployment_count ?? 0,
                             total: service.app_quota,
@@ -142,8 +144,11 @@ export default function Services() {
                   </div>
 
                   <div className="shrink-0 lg:text-right">
+                    {!internalMode && <p className="text-sm text-fg">
                       {formatPrice(Number(service.unit_price), lang, service.currency)}
                       <span className="text-panel-muted"> {t("pa.perMonth")}</span>
+                    </p>}
+                    {!internalMode && service.period_ends_at && (
                       <p className="mt-1 text-xs text-panel-muted">
                       </p>
                     )}

@@ -27,6 +27,10 @@ export default function AuthShell({
   footer,
 }: AuthShellProps) {
   const { t, pick, lang } = usePreferences();
+  // Dahili kurulumda deneme, iade ve fiyat vaadi yoktur; yalnızca ürün güvenceleri gösterilir.
+  const proof = internalMode
+    ? [t("auth.proof2"), t("auth.proof3")]
+    : [platformOffer(lang).trialNote, t("auth.proof2"), t("auth.proof3")];
   const root = useRouteLoaderData<{ publication: { panel: boolean } }>("root");
 
   return (

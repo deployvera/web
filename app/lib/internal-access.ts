@@ -1,5 +1,15 @@
 const INTERNAL_BLOCKED_PATHS = [
   "/clientarea/invoices",
+  "/clientarea/billing",
+  "/clientarea/checkout",
+  "/clientarea/upgrade",
+  "/clientarea/plans",
+  "/clientarea/payment",
+  "/tiramisu/domains", // alan adı satışı: kayıt fiyatları ve siparişleri
+  "/tiramisu/audience", // herkese açık site ziyaretçi/dönüşüm analitiği: ücretsiz→ücretli huni, plan dağılımı
+  "/tiramisu/visitors",
+  "/tiramisu/sales",
+  "/tiramisu/billing",
   "/tiramisu/invoices",
   "/tiramisu/plans",
   "/clientarea/settings/veyra-tokens",

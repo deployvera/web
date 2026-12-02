@@ -2,6 +2,7 @@ import { DICTIONARIES } from "./translations";
 import type { Language } from "./config";
 import { internalBrandName, internalMode } from "../lib/internal-mode";
 import { sanitizeBrandText } from "../lib/brand-text";
+import { applyInternalCopy } from "./internal-copy";
 
 const cleaned = new Map<Language, (typeof DICTIONARIES)[Language]>();
 
@@ -14,6 +15,7 @@ export function dictionaryFor(lang: Language) {
   let result = cleaned.get(lang);
   if (!result) {
     result = Object.fromEntries(
+      Object.entries(applyInternalCopy(dictionary, lang)).map(([key, value]) => [key, typeof value === "string" ? sanitizeBrandText(value, internalBrandName, true) : value]),
     ) as typeof dictionary;
     cleaned.set(lang, result);
   }
