@@ -1278,6 +1278,8 @@ export type ApiDeployment = {
   /** API'nin doğruladığı, commit listesinden yeniden dağıtılabilen kaynak. */
   commit_deploy_supported?: boolean;
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
+  /** Internal: yönetici tarafından mevcut bir kaynağa bağlanan kayıt; kullanıcı silemez, kota tüketmez. */
+  adopted?: boolean;
   branch: string;
   build_pack: string | null;
   port: number;
@@ -1801,6 +1803,31 @@ export type InternalAccount = {
   createdAt: string;
   lastLoginAt: string | null;
   projectCount: number;
+};
+
+export type AdoptKind = "APPLICATION" | "SERVICE";
+export type AdoptableResource = {
+  uuid: string;
+  name: string;
+  kind: AdoptKind;
+  type: string | null;
+  status: string;
+  server: string | null;
+  fqdn: string | null;
+  project: string | null;
+  environment: string | null;
+};
+export type AdoptedResource = {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userName: string | null;
+  name: string;
+  status: string;
+  domain: string | null;
+  kind: AdoptKind;
+  coolifyUuid: string;
+  createdAt: string | null;
 };
 
 export type Pm2Action = "restart" | "reload" | "stop" | "start";
@@ -3789,6 +3816,12 @@ export const api = {
   adminInternalAccounts: () =>
     request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
   adminResetInternalAccountPassword: (id: string) =>
+  adminAdoptable: () =>
+    request<{ adoptable: AdoptableResource[]; adopted: AdoptedResource[] }>("/admin/adoptable", { auth: true, unlock: true }),
+  adminAdopt: (input: { coolify_uuid: string; kind: AdoptKind; user_id: string; name?: string }) =>
+    request<{ deployment: { id: string; name: string } }>("/admin/adopt", { method: "POST", body: input, auth: true, unlock: true }),
+  adminDetachAdopted: (deploymentId: string) =>
+    request<{ status: string; id: string }>(`/admin/adopt/${encodeURIComponent(deploymentId)}`, { method: "DELETE", auth: true, unlock: true }),
   adminPm2Hosts: () =>
     request<{ hosts: Pm2Host[] }>("/admin/pm2/hosts", { auth: true, unlock: true }),
   adminPm2Processes: (host: string) =>
