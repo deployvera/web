@@ -3474,7 +3474,9 @@ export const api = {
       unlock: true,
     }),
 
+  adminUsers: (search?: string, scope: "VERIFIED" | "PENDING" | "ALL" = "VERIFIED", limit?: number) => {
     const query = new URLSearchParams({ scope });
+    if (limit) query.set("limit", String(limit));
     if (search) query.set("q", search);
     return (
     request<{ users: AdminUser[] }>(
