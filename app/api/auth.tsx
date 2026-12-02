@@ -56,6 +56,11 @@ export function useAuth(): AuthValue {
   return value;
 }
 
+/** Fırlatmayan sürüm: <RequireSession> dışındaki (ör. /tiramisu) sayfalar için; sağlayıcı yoksa null. */
+export function useOptionalAuth(): AuthValue | null {
+  return useContext(AuthContext);
+}
+
 /** Oturum koptuğunda giriş ekranında gösterilecek nedeni URL'e taşır. */
 
 export function RequireSession({ children }: { children: React.ReactNode }) {
