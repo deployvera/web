@@ -22,8 +22,10 @@ const MACHINE_FILES = new Set(["/sitemap.xml", "/llms.txt", "/llms-full.txt", "/
 
 const isUnder = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
+export function internalGuard(pathname: string): InternalGuardDecision {
   const path = (pathname.replace(/\.data$/, "") || "/").replace(/\/+$/, "") || "/";
   if (MACHINE_FILES.has(path) || (path.startsWith("/docs/") && path.endsWith(".md"))) return { action: "notfound" };
+  // Kayıt yolları (/register, /signup, /verify-otp ...) yoktur: izinli listede olmayan her yol girişe gider.
   if (ALLOWED_EXACT.has(path) || isUnder(path, "/clientarea") || isUnder(path, "/tiramisu") || path.startsWith("/approve/")) {
     return { action: "allow" };
   }

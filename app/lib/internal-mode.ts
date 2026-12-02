@@ -14,3 +14,4 @@ export const isAllowedInternalEmail = (email: string) =>
 export const internalBrandName =
   String(env.VITE_INTERNAL_BRAND_NAME || "").trim() || "Internal Workspace";
 
+/** Internal Workspace'de kendi kendine kayıt yoktur ve ayarla açılamaz; hesapları yalnız yönetici açar. */

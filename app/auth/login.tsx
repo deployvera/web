@@ -19,6 +19,7 @@ import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
 import { trackJourney } from "../marketing/analytics";
+import { internalMode } from "../lib/internal-mode";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -266,6 +267,17 @@ export default function Login() {
           : passwordChange ? t("pc.title") : challenge ? t("mfa.title") : t("auth.loginSubtitle")
       }
       footer={
+        internalMode ? (
+          <span data-testid="admin-opens-accounts">
+            {pick({
+              tr: "Hesabı yöneticiniz açar.",
+              en: "Your administrator creates your account.",
+              de: "Ihr Konto wird von Ihrem Administrator angelegt.",
+              fr: "Votre compte est créé par votre administrateur.",
+              zh: "账户由管理员创建。",
+            })}
+          </span>
+        ) : <>
           {t("auth.noAccount")}{" "}
           <Link viewTransition
             to={withNext("/register", next)}

@@ -40,6 +40,7 @@ import { installStaleAssetReload, reloadOnceForChunkError } from "./stale-asset-
 import { PanelErrorShell } from "./components/panel-error-shell";
 import ComingSoon from "./publication/coming-soon";
 import { NOINDEX, publicationFor } from "./publication/publication.server";
+import { internalBrandName, internalMode } from "./lib/internal-mode";
 import { internalGuard } from "./lib/internal-guard";
 import { brandName } from "./lib/brand";
 
@@ -47,6 +48,7 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
   // Internal kurulumunda tek merkezi koruma: herkese açık sayfalar girişe, makine dosyaları 404'e gider.
   if (internalMode) {
     const url = new URL(request.url);
+    const decision = internalGuard(url.pathname);
     const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": NOINDEX };
     if (decision.action === "notfound") return new Response("Not Found", { status: 404, headers });
     if (decision.action === "redirect") return redirectDocument(decision.to, { status: 302, headers });

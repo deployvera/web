@@ -1808,6 +1808,11 @@ export type InternalAccount = {
   username: string;
   email: string | null;
   name: string;
+  role: "user" | "admin";
+  /** true: geçici şifre henüz değiştirilmedi (ilk girişte yeni şifre belirlenecek). */
+  passwordPending: boolean;
+  /** null: süresiz. */
+  expiresAt: string | null;
   status: InternalAccountStatus;
   createdAt: string;
   lastLoginAt: string | null;
@@ -3854,6 +3859,8 @@ export const api = {
 
   adminInternalAccounts: () =>
     request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
+  adminCreateInternalAccount: (input: { username: string; name: string; role: "user" | "admin"; email?: string; durationDays?: number; expiresAt?: string }) =>
+  adminUpdateInternalAccount: (id: string, patch: { extendDays: number } | { expiresAt: string | null } | { disabled: boolean } | { role: "user" | "admin" }) =>
   adminResetInternalAccountPassword: (id: string) =>
   /** Internal: uygulamayı dış ağa açar/kapatır (yalnız yönetici; işlem kanıtı gerekir). */
   adminSetPublicAccess: (id: string, input: { enabled: boolean; subdomain?: string }) =>
