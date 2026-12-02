@@ -65,6 +65,8 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "PM2_INVALID_ACTION": return { key: "err.pm2InvalidAction" };
     case "PM2_INVALID_LINES": return { key: "err.pm2InvalidLines" };
     case "PM2_PROCESS_NOT_FOUND": return { key: "err.pm2NotFound" };
+    case "HOST_SERVICE_NOT_FOUND": return { key: "err.hostServiceNotFound" };
+    case "USER_NOT_ACTIVE": return { key: "err.ownerNotActive" };
     case "PM2_PROCESS_NOT_ALLOWED": return { key: "err.pm2NotAllowed" };
     case "PM2_INVALID_HOST": return { key: "err.pm2InvalidHost" };
     case "PM2_INVALID_KIND": return { key: "err.pm2InvalidKind" };

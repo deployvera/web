@@ -29,12 +29,14 @@ import PanelTour, { PANEL_TOUR_EVENT } from "./panel-tour";
 import { DeploymentQueue } from "./deployments/deployment-queue";
 import { internalMode } from "../lib/internal-mode";
 import { isInternalBlockedPath } from "../lib/internal-access";
+import { HOST_SERVICES_NAV_ITEM } from "./host-services/host-services";
 import { VeyraBubble } from "./veyra/veyra-bubble";
 
 const LANDING_HOME = internalMode ? "/clientarea" : "https://deployvera.com/";
 
 const NAV_SECTIONS: Array<{
   title: TranslationKey;
+  items: Array<{ to: string; label: TranslationKey; icon: typeof Server; end: boolean; copy?: Record<"tr" | "en" | "de" | "fr" | "zh", string> }>;
 }> = [
   {
     title: "panel.general",
@@ -55,7 +57,13 @@ const NAV_SECTIONS: Array<{
   },
 ];
 
+// "Sunucu servislerim" yalnız Internal kenar çubuğunda bulunur (NAV_SECTIONS'ta yok); "Genel" bölümünün sonuna eklenir.
+const INTERNAL_NAV_SECTIONS: typeof NAV_SECTIONS = NAV_SECTIONS.map((section, index) => ({
   ...section,
+  items: [
+    ...section.items.filter((item) => item.to !== "/clientarea/invoices"),
+    ...(index === 0 ? [{ ...HOST_SERVICES_NAV_ITEM, label: "panel.services" as TranslationKey, icon: Server }] : []),
+  ],
 })).filter((section) => section.items.length > 0);
 
   const { t, pick } = usePreferences();

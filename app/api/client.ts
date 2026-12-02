@@ -1873,6 +1873,21 @@ export type Pm2Process = {
   mode: string;
   instances: number;
 };
+export type Pm2Item = (Pm2Process | WinService) & { owner?: Pm2Owner | null };
+/** Internal: bir pm2 süreci / Windows servisinin atanmış sahibi. */
+export type Pm2Owner = { id: string; name: string | null; email: string | null };
+/** Kullanıcıya atanmış öğe (canlı durumla). Makineye ulaşılamıyorsa status "unknown" olur. */
+export type HostServiceItem = {
+  kind: Pm2Kind;
+  name: string;
+  status: string;
+  displayName?: string | null;
+  cpu?: number | null;
+  memoryBytes?: number | null;
+  uptimeMs?: number | null;
+  restarts?: number | null;
+};
+export type HostServiceHost = { id: string; name: string; reachable: boolean; items: HostServiceItem[] };
 
 export type AdminLoginEvent = {
   id: string;
@@ -3857,6 +3872,16 @@ export const api = {
   adminPm2Processes: (host: string) =>
     request<{ host: string; processes: Pm2Item[] }>(`/admin/pm2/processes?host=${encodeURIComponent(host)}`, { auth: true, unlock: true }),
   adminPm2Action: (host: string, kind: Pm2Kind, name: string, action: Pm2Action) =>
+  adminPm2SetOwner: (host: string, kind: Pm2Kind, name: string, userId: string | null) =>
+    request<{ host: string; kind: Pm2Kind; name: string; owner: { id: string } | null }>("/admin/pm2/owner", { method: "PUT", body: { host, kind, name, user_id: userId }, auth: true, unlock: true }),
+  adminPm2BulkOwner: (host: string, kind: Pm2Kind, userId: string) =>
+    request<{ host: string; kind: Pm2Kind; count: number }>("/admin/pm2/owner/bulk", { method: "POST", body: { host, kind, user_id: userId }, auth: true, unlock: true }),
+  myHostServices: () =>
+    request<{ hosts: HostServiceHost[] }>("/my/host-services", { auth: true }),
+  myHostServiceAction: (host: string, kind: Pm2Kind, name: string, action: Pm2Action) =>
+    request<{ ok: true }>("/my/host-services/action", { method: "POST", body: { host, kind, name, action }, auth: true }),
+  myHostServiceLogs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
+    request<{ out: string[]; err: string[] }>(`/my/host-services/logs?host=${encodeURIComponent(host)}&kind=${kind}&name=${encodeURIComponent(name)}&lines=${lines}`, { auth: true }),
   adminPm2Logs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
     request<{ out: string[]; err: string[] }>(`/admin/pm2/processes/${encodeURIComponent(name)}/logs?host=${encodeURIComponent(host)}&kind=${kind}&lines=${lines}`, { auth: true, unlock: true }),
 
