@@ -27,4 +27,7 @@ test("Internal blocks every billing, plan, upgrade, checkout, domain-sales and m
     "/clientarea/billing", "/clientarea/checkout", "/clientarea/upgrade", "/clientarea/plans", "/clientarea/payment",
     "/clientarea/domains/register", "/tiramisu/domains", "/tiramisu/audience", "/tiramisu/visitors", "/tiramisu/sales", "/tiramisu/billing",
   ]) assert.equal(isInternalBlockedPath(path), true, path);
+  // Özel alan adı: dış ağa yalnız yönetici açar (API: 403 PUBLIC_EXPOSURE_ADMIN_ONLY).
+  assert.equal(isInternalBlockedPath("/clientarea/domains"), true);
+  assert.equal(isInternalBlockedPath("/clientarea/domains/connect"), true);
 });

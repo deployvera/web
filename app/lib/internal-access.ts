@@ -5,6 +5,8 @@ const INTERNAL_BLOCKED_PATHS = [
   "/clientarea/upgrade",
   "/clientarea/plans",
   "/clientarea/payment",
+  // Özel alan adı: Dahili kurulumda uygulamayı dış ağa yalnız yönetici açar (dış adres app.example.com altında).
+  "/clientarea/domains",
   "/tiramisu/domains", // alan adı satışı: kayıt fiyatları ve siparişleri
   "/tiramisu/audience", // herkese açık site ziyaretçi/dönüşüm analitiği: ücretsiz→ücretli huni, plan dağılımı
   "/tiramisu/visitors",

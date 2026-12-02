@@ -133,6 +133,8 @@ export type ApiError = {
   /** PASSWORD_TOO_SHORT'ta sunucunun dayattığı asgari uzunluk. */
   minLength?: number;
   issues?: ComposeIssueDto[];
+  /** PUBLIC_SUBDOMAIN_TAKEN: sunucunun önerdiği boş alt alan adı. */
+  suggestion?: string;
   /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
   conflicts?: DnsConflict[];
   supportToken?: string;
@@ -206,6 +208,7 @@ export class HostingApiError extends Error {
   otpExpiresInSeconds?: number;
   /** COMPOSE_INVALID: sunucunun reddettiği Compose kuralları (kod + servis + parametre). */
   issues?: ComposeIssueDto[];
+  suggestion?: string;
 
   constructor({
     httpStatus,
@@ -216,6 +219,7 @@ export class HostingApiError extends Error {
     minLength,
     conflicts,
     issues,
+    suggestion,
     supportToken,
     otpSentTo,
     otpChannel,
@@ -230,6 +234,7 @@ export class HostingApiError extends Error {
     this.minLength = minLength;
     this.conflicts = conflicts;
     this.issues = issues;
+    this.suggestion = suggestion;
     this.supportToken = supportToken;
     this.otpSentTo = otpSentTo;
     this.otpChannel = otpChannel;
@@ -610,6 +615,7 @@ async function rawRequest<T>(
       minLength: numberOrUndefined(payload.minLength),
       conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
       issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
+      suggestion: payload.code === "PUBLIC_SUBDOMAIN_TAKEN" && typeof payload.suggestion === "string" ? payload.suggestion : undefined,
       supportToken: typeof payload.supportToken === "string" ? payload.supportToken : undefined,
       otpSentTo: typeof payload.otpSentTo === "string" ? payload.otpSentTo : undefined,
       otpChannel: payload.otpChannel === "SMS" || payload.otpChannel === "EMAIL" ? payload.otpChannel : undefined,
@@ -1287,6 +1293,9 @@ export type ApiDeployment = {
   custom_domain: string | null;
   /** Özel alan adıyla birlikte www adresi de yayında mı (API: custom_domain_www). */
   custom_domain_www?: boolean;
+  /** Internal: yöneticinin dış ağa açtığı tam ana bilgisayar adı (örn. erp.app.example.com); yoksa yalnız şirket içi. */
+  public_domain?: string | null;
+  public_exposed_at?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
   last_deployed_at: string | null;
@@ -1817,6 +1826,17 @@ export type AdoptableResource = {
   project: string | null;
   environment: string | null;
 };
+export type PublicApp = {
+  id: string;
+  name: string;
+  owner: { id: string; email: string };
+  internalUrl: string | null;
+  publicUrl: string | null;
+  publicDomain: string;
+  exposedAt: string | null;
+  exposedBy: { id: string; email: string | null } | null;
+  status: string;
+};
 export type AdoptedResource = {
   id: string;
   userId: string;
@@ -2325,6 +2345,7 @@ export const adminActionIntent = {
   deploymentBuildSettings: (id: string) =>
     intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/build-settings`),
   customerDeploymentCreate: (userId: string) => intent("POST", `/admin/users/${userId}/deployments`),
+  deploymentPublicAccess: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/public`),
   deploymentSourceUpdate: (id: string) => intent("PATCH", `/admin/deployments/${id}/source`),
   deploymentSourceMigrationStart: (id: string) => intent("POST", `/admin/deployments/${id}/source-migrations`),
   deploymentSourceMigrationCutover: (id: string) => intent("POST", `/admin/deployments/${id}/source-migration/cutover`),
@@ -3818,6 +3839,13 @@ export const api = {
   adminInternalAccounts: () =>
     request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
   adminResetInternalAccountPassword: (id: string) =>
+  /** Internal: uygulamayı dış ağa açar/kapatır (yalnız yönetici; işlem kanıtı gerekir). */
+  adminSetPublicAccess: (id: string, input: { enabled: boolean; subdomain?: string }) =>
+    request<{ status: string; publicUrl: string | null; deployment: ApiDeployment }>(`/admin/deployments/${encodeURIComponent(id)}/public`, {
+      method: "POST", body: input, auth: true, unlock: true, reauth: true,
+    }),
+  adminPublicApps: () =>
+    request<{ apps: PublicApp[] }>("/admin/public-apps", { auth: true, unlock: true }),
   adminAdoptable: () =>
     request<{ adoptable: AdoptableResource[]; adopted: AdoptedResource[] }>("/admin/adoptable", { auth: true, unlock: true }),
   adminAdopt: (input: { coolify_uuid: string; kind: AdoptKind; user_id: string; name?: string }) =>
