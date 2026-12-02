@@ -1889,6 +1889,7 @@ export type HostServiceItem = {
 };
 export type HostServiceHost = { id: string; name: string; reachable: boolean; items: HostServiceItem[] };
 
+
 export type AdminLoginEvent = {
   id: string;
   user_id: string | null;
@@ -3867,6 +3868,12 @@ export const api = {
     request<{ deployment: { id: string; name: string } }>("/admin/adopt", { method: "POST", body: input, auth: true, unlock: true }),
   adminDetachAdopted: (deploymentId: string) =>
     request<{ status: string; id: string }>(`/admin/adopt/${encodeURIComponent(deploymentId)}`, { method: "DELETE", auth: true, unlock: true }),
+  adminAccessSummary: (range: AccessRange) =>
+    request<AccessSummary>(`/admin/access/summary?range=${range}`, { auth: true, unlock: true }),
+  adminAccessProject: (deploymentId: string, range: AccessRange) =>
+    request<AccessProjectDetail>(`/admin/access/project/${encodeURIComponent(deploymentId)}?range=${range}`, { auth: true, unlock: true }),
+  adminAccessConnections: (range: AccessRange) =>
+    request<AccessConnections>(`/admin/access/connections?range=${range}`, { auth: true, unlock: true }),
   adminPm2Hosts: () =>
     request<{ hosts: Pm2Host[] }>("/admin/pm2/hosts", { auth: true, unlock: true }),
   adminPm2Processes: (host: string) =>

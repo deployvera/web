@@ -26,6 +26,7 @@ export function isInternalBlockedPath(pathname: string) {
   );
 }
 
+const INTERNAL_ONLY_PATHS = ["/tiramisu/temporary-accounts", "/tiramisu/pm2", "/tiramisu/adopt", "/tiramisu/public-apps", "/tiramisu/access"] as const;
 
 /** Yalnızca Internal kurulumunda var olan yönetim sayfaları; diğer derlemelerde engellenir (engelli yolun tersi). */
 export function isInternalOnlyPath(pathname: string) {
