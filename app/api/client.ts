@@ -1804,7 +1804,18 @@ export type InternalAccount = {
 };
 
 export type Pm2Action = "restart" | "reload" | "stop" | "start";
+export type Pm2Kind = "pm2" | "winsvc";
+export type Pm2Host = { id: string; name: string; kinds: Pm2Kind[]; reachable: boolean };
+/** Windows servisi: cpu/bellek/çalışma süresi yoktur. */
+export type WinService = {
+  kind: "winsvc";
+  name: string;
+  displayName: string;
+  status: string;
+  startType: string;
+};
 export type Pm2Process = {
+  kind?: "pm2";
   name: string;
   pmId: number;
   status: string;
@@ -3778,6 +3789,13 @@ export const api = {
   adminInternalAccounts: () =>
     request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
   adminResetInternalAccountPassword: (id: string) =>
+  adminPm2Hosts: () =>
+    request<{ hosts: Pm2Host[] }>("/admin/pm2/hosts", { auth: true, unlock: true }),
+  adminPm2Processes: (host: string) =>
+    request<{ host: string; processes: Pm2Item[] }>(`/admin/pm2/processes?host=${encodeURIComponent(host)}`, { auth: true, unlock: true }),
+  adminPm2Action: (host: string, kind: Pm2Kind, name: string, action: Pm2Action) =>
+  adminPm2Logs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
+    request<{ out: string[]; err: string[] }>(`/admin/pm2/processes/${encodeURIComponent(name)}/logs?host=${encodeURIComponent(host)}&kind=${kind}&lines=${lines}`, { auth: true, unlock: true }),
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>

@@ -66,6 +66,10 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "PM2_INVALID_LINES": return { key: "err.pm2InvalidLines" };
     case "PM2_PROCESS_NOT_FOUND": return { key: "err.pm2NotFound" };
     case "PM2_PROCESS_NOT_ALLOWED": return { key: "err.pm2NotAllowed" };
+    case "PM2_INVALID_HOST": return { key: "err.pm2InvalidHost" };
+    case "PM2_INVALID_KIND": return { key: "err.pm2InvalidKind" };
+    case "PM2_ACTION_FAILED": return { key: "err.pm2ActionFailed" };
+    case "PM2_BRIDGE_UNAVAILABLE": return { key: "err.pm2HostUnavailable" };
     case "ACCOUNT_EXPIRED": return { key: "err.accountExpired" };
     case "ACCOUNT_DISABLED": return { key: "err.accountDisabled" };
     case "SIGNUP_DISABLED": return { key: "err.signupDisabled" };
