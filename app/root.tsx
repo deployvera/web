@@ -27,6 +27,8 @@ import {
   type Theme,
 } from "./i18n/config";
 import { PreferencesProvider, usePreferences } from "./i18n/context";
+import { parseSessionHint, readSessionHint, SESSION_HINT_COOKIE } from "./api/session";
+import { useEffect, useState } from "react";
 import PageShell from "./components/page-shell";
 import MarketingMeasurement from "./marketing/analytics";
 import MeasurementChoicePanel from "./marketing/measurement-choice";
@@ -34,6 +36,8 @@ import VisitorAnalytics from "./marketing/visitor-analytics-loader";
 import { UMAMI_ORIGIN } from "./marketing/visitor-analytics";
 import Memorial from "./memorial/memorial";
 import { isMemorialActive, memorialAnniversary } from "./memorial/date";
+import { installStaleAssetReload, reloadOnceForChunkError } from "./stale-asset-reload";
+import { PanelErrorShell } from "./components/panel-error-shell";
 import ComingSoon from "./publication/coming-soon";
 import { NOINDEX, publicationFor } from "./publication/publication.server";
 import { internalGuard } from "./lib/internal-guard";
@@ -273,6 +277,23 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
+  }
+
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    setSignedIn(Boolean(readSessionHint()));
+    let store: Storage | undefined;
+    try { store = window.sessionStorage; } catch { store = undefined; }
+    reloadOnceForChunkError(error, store, Date.now(), () => window.location.reload());
+  }, [error]);
+
+  if (internalMode) {
+    return (
+      <>
+        <title>{notFound ? `404 — ${brandName()}` : `${copy.error} — ${brandName()}`}</title>
+        <PanelErrorShell brand={brandName()} lang={lang} notFound={notFound} signedIn={signedIn} detail={stack ? details : undefined} stack={stack} />
+      </>
+    );
   }
 
   return (
