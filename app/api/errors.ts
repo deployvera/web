@@ -58,6 +58,14 @@ function translatedApiMessage(error: unknown): ApiMessage {
   switch (error.code) {
     case "EMAIL_DOMAIN_UNREACHABLE": return { key: "err.emailDomainUnreachable" };
     case "CAPTCHA_FAILED": return { key: "err.captchaFailed" };
+    case "INVALID_NAME": return { key: "err.invalidName" };
+    case "INVALID_EMAIL": return { key: "err.invalidEmail" };
+    case "EMAIL_TAKEN": return { key: "err.emailTaken" };
+    case "PM2_INVALID_NAME": return { key: "err.pm2InvalidName" };
+    case "PM2_INVALID_ACTION": return { key: "err.pm2InvalidAction" };
+    case "PM2_INVALID_LINES": return { key: "err.pm2InvalidLines" };
+    case "PM2_PROCESS_NOT_FOUND": return { key: "err.pm2NotFound" };
+    case "PM2_PROCESS_NOT_ALLOWED": return { key: "err.pm2NotAllowed" };
     case "ACCOUNT_EXPIRED": return { key: "err.accountExpired" };
     case "ACCOUNT_DISABLED": return { key: "err.accountDisabled" };
     case "SIGNUP_DISABLED": return { key: "err.signupDisabled" };
