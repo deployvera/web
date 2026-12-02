@@ -167,6 +167,15 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "INTERNAL_GIT_ACCESS_FORBIDDEN":
     case "ADMIN_PRIVATE_SOURCE_FORBIDDEN":
       return { key: "err.repoHostForbidden" };
+    case "PUBLIC_GIT_HOST_FORBIDDEN":
+      return { key: "err.repoHostForbidden" };
+    case "PUBLIC_GIT_UNREACHABLE":
+    case "PUBLIC_GIT_TIMEOUT":
+      return { key: "err.publicGitUnreachable" };
+    case "PUBLIC_GIT_AUTH_REQUIRED":
+      return { key: "err.publicGitAuth" };
+    case "PUBLIC_GIT_BRANCH_NOT_FOUND":
+      return { key: "err.publicGitBranch" };
     case "GITEA_NOT_CONFIGURED":
     case "GITEA_SCOPES_UNSUPPORTED":
     case "GITEA_AUTODEPLOY_UNAVAILABLE":

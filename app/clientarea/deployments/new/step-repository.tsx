@@ -8,6 +8,7 @@ import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
 import { internalMode } from "../../../lib/internal-mode";
 import { InspectionProgress } from "./inspection-progress";
+import { INTERNAL_PUBLIC_LABEL, sourceOptions } from "./source-options";
 
 const tabClass = (active: boolean) =>
   `flex items-center gap-2 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${active ? "border-accent bg-accent/10 text-fg" : "border-panel-border text-panel-muted hover:bg-panel-hover"}`;
@@ -62,6 +63,14 @@ function BranchField({ form }: { form: DeploymentForm }) {
 export function StepRepository({ form, usable, selectedId }: { form: DeploymentForm; usable: ApiService[]; selectedId: string }) {
   const { t, pick } = usePreferences();
   const { values, update, chooseSource, formError, inspecting } = form;
+  const { giteaConnectorAvailable, githubState, gitlabState } = form.connections;
+  const labels: Record<SourceKind, string> = {
+    public: internalMode ? pick(INTERNAL_PUBLIC_LABEL) : t("dp.publicRepository"),
+    github: t("dp.githubRepository"),
+    gitlab: t("dp.gitlabRepository"),
+    gitea: t("dp.giteaRepository"),
+  };
+    .map((option) => ({ ...option, label: labels[option.source] }));
 
   return (
     <div className="space-y-6">
