@@ -159,6 +159,7 @@ export default function Profile() {
         action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
 
+      {returnTo && !internalMode && (
         <Card data-testid="profile-return-notice" className="border-accent/30 bg-accent/10 p-5 sm:p-6">
           <p className="mt-2 text-xs leading-relaxed text-panel-muted">{pick({ tr: "Faturanın doğru kesilmesi için * ile işaretli alanları doldurun. Kaydettiğinizde kaldığınız yere döneceksiniz.", en: "Fill in the fields marked * so we can invoice you correctly. When you save, you go straight back to where you were.", de: "Füllen Sie die mit * markierten Felder aus, damit wir korrekt abrechnen können. Nach dem Speichern geht es direkt dorthin zurück, wo Sie waren.", fr: "Remplissez les champs marqués * pour que nous puissions facturer correctement. Après l’enregistrement, vous revenez directement là où vous étiez.", zh: "请填写标有 * 的字段，以便我们正确开具发票。保存后将直接返回您刚才所在的页面。" })}</p>
         </Card>

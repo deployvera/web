@@ -133,6 +133,8 @@ export type ApiError = {
   /** PASSWORD_TOO_SHORT'ta sunucunun dayattığı asgari uzunluk. */
   minLength?: number;
   issues?: ComposeIssueDto[];
+  /** PUBLIC_SUBDOMAIN_TAKEN: sunucunun önerdiği boş alt alan adı. */
+  suggestion?: string;
   /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
   conflicts?: DnsConflict[];
   supportToken?: string;
@@ -206,6 +208,7 @@ export class HostingApiError extends Error {
   otpExpiresInSeconds?: number;
   /** COMPOSE_INVALID: sunucunun reddettiği Compose kuralları (kod + servis + parametre). */
   issues?: ComposeIssueDto[];
+  suggestion?: string;
 
   constructor({
     httpStatus,
@@ -216,6 +219,7 @@ export class HostingApiError extends Error {
     minLength,
     conflicts,
     issues,
+    suggestion,
     supportToken,
     otpSentTo,
     otpChannel,
@@ -230,6 +234,7 @@ export class HostingApiError extends Error {
     this.minLength = minLength;
     this.conflicts = conflicts;
     this.issues = issues;
+    this.suggestion = suggestion;
     this.supportToken = supportToken;
     this.otpSentTo = otpSentTo;
     this.otpChannel = otpChannel;
@@ -610,6 +615,7 @@ async function rawRequest<T>(
       minLength: numberOrUndefined(payload.minLength),
       conflicts: payload.code === "DNS_RECORD_CONFLICT" ? parseDnsConflicts(payload.conflicts) : undefined,
       issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
+      suggestion: payload.code === "PUBLIC_SUBDOMAIN_TAKEN" && typeof payload.suggestion === "string" ? payload.suggestion : undefined,
       supportToken: typeof payload.supportToken === "string" ? payload.supportToken : undefined,
       otpSentTo: typeof payload.otpSentTo === "string" ? payload.otpSentTo : undefined,
       otpChannel: payload.otpChannel === "SMS" || payload.otpChannel === "EMAIL" ? payload.otpChannel : undefined,
@@ -1278,6 +1284,8 @@ export type ApiDeployment = {
   /** API'nin doğruladığı, commit listesinden yeniden dağıtılabilen kaynak. */
   commit_deploy_supported?: boolean;
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
+  /** Internal: yönetici tarafından mevcut bir kaynağa bağlanan kayıt; kullanıcı silemez, kota tüketmez. */
+  adopted?: boolean;
   branch: string;
   build_pack: string | null;
   port: number;
@@ -1285,6 +1293,9 @@ export type ApiDeployment = {
   custom_domain: string | null;
   /** Özel alan adıyla birlikte www adresi de yayında mı (API: custom_domain_www). */
   custom_domain_www?: boolean;
+  /** Internal: yöneticinin dış ağa açtığı tam ana bilgisayar adı (örn. erp.app.example.com); yoksa yalnız şirket içi. */
+  public_domain?: string | null;
+  public_exposed_at?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
   last_deployed_at: string | null;
@@ -1791,6 +1802,99 @@ export type AdminPlan = {
   active: boolean;
 };
 
+export type InternalAccountStatus = "ACTIVE" | "EXPIRED" | "DISABLED";
+export type InternalAccount = {
+  id: string;
+  username: string;
+  email: string | null;
+  name: string;
+  role: "user" | "admin";
+  /** true: geçici şifre henüz değiştirilmedi (ilk girişte yeni şifre belirlenecek). */
+  passwordPending: boolean;
+  /** null: süresiz. */
+  expiresAt: string | null;
+  status: InternalAccountStatus;
+  createdAt: string;
+  lastLoginAt: string | null;
+  projectCount: number;
+};
+
+export type AdoptKind = "APPLICATION" | "SERVICE";
+export type AdoptableResource = {
+  uuid: string;
+  name: string;
+  kind: AdoptKind;
+  type: string | null;
+  status: string;
+  server: string | null;
+  fqdn: string | null;
+  project: string | null;
+  environment: string | null;
+};
+export type PublicApp = {
+  id: string;
+  name: string;
+  owner: { id: string; email: string };
+  internalUrl: string | null;
+  publicUrl: string | null;
+  publicDomain: string;
+  exposedAt: string | null;
+  exposedBy: { id: string; email: string | null } | null;
+  status: string;
+};
+export type AdoptedResource = {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userName: string | null;
+  name: string;
+  status: string;
+  domain: string | null;
+  kind: AdoptKind;
+  coolifyUuid: string;
+  createdAt: string | null;
+};
+
+export type Pm2Action = "restart" | "reload" | "stop" | "start";
+export type Pm2Kind = "pm2" | "winsvc";
+export type Pm2Host = { id: string; name: string; kinds: Pm2Kind[]; reachable: boolean };
+/** Windows servisi: cpu/bellek/çalışma süresi yoktur. */
+export type WinService = {
+  kind: "winsvc";
+  name: string;
+  displayName: string;
+  status: string;
+  startType: string;
+};
+export type Pm2Process = {
+  kind?: "pm2";
+  name: string;
+  pmId: number;
+  status: string;
+  cpu: number;
+  memoryBytes: number;
+  uptimeMs: number;
+  restarts: number;
+  mode: string;
+  instances: number;
+};
+export type Pm2Item = (Pm2Process | WinService) & { owner?: Pm2Owner | null };
+/** Internal: bir pm2 süreci / Windows servisinin atanmış sahibi. */
+export type Pm2Owner = { id: string; name: string | null; email: string | null };
+/** Kullanıcıya atanmış öğe (canlı durumla). Makineye ulaşılamıyorsa status "unknown" olur. */
+export type HostServiceItem = {
+  kind: Pm2Kind;
+  name: string;
+  status: string;
+  displayName?: string | null;
+  cpu?: number | null;
+  memoryBytes?: number | null;
+  uptimeMs?: number | null;
+  restarts?: number | null;
+};
+export type HostServiceHost = { id: string; name: string; reachable: boolean; items: HostServiceItem[] };
+
+
 export type AdminLoginEvent = {
   id: string;
   user_id: string | null;
@@ -2262,6 +2366,7 @@ export const adminActionIntent = {
   deploymentBuildSettings: (id: string) =>
     intent("PATCH", `/admin/deployments/${encodeURIComponent(id)}/build-settings`),
   customerDeploymentCreate: (userId: string) => intent("POST", `/admin/users/${userId}/deployments`),
+  deploymentPublicAccess: (id: string) => intent("POST", `/admin/deployments/${encodeURIComponent(id)}/public`),
   deploymentSourceUpdate: (id: string) => intent("PATCH", `/admin/deployments/${id}/source`),
   deploymentSourceMigrationStart: (id: string) => intent("POST", `/admin/deployments/${id}/source-migrations`),
   deploymentSourceMigrationCutover: (id: string) => intent("POST", `/admin/deployments/${id}/source-migration/cutover`),
@@ -2279,6 +2384,10 @@ export const adminActionIntent = {
   mobileDevicePairing: () => intent("POST", "/admin/mobile-devices/pairing"),
   domainPrice: (tld: string) => intent("PUT", `/admin/domain-prices/${encodeURIComponent(tld)}`),
   domainRetry: (id: string) => intent("POST", `/admin/domain-registrations/${encodeURIComponent(id)}/retry`),
+  internalAccountCreate: () => intent("POST", "/admin/internal-accounts"),
+  internalAccountUpdate: (id: string) => intent("PATCH", `/admin/internal-accounts/${encodeURIComponent(id)}`),
+  internalAccountReset: (id: string) => intent("POST", `/admin/internal-accounts/${encodeURIComponent(id)}/reset-password`),
+  pm2Action: (name: string, action: string) => intent("POST", `/admin/pm2/processes/${encodeURIComponent(name)}/${action}`),
 };
 
 export type ApiAssistantToken = {
@@ -3431,7 +3540,9 @@ export const api = {
       unlock: true,
     }),
 
+  adminUsers: (search?: string, scope: "VERIFIED" | "PENDING" | "ALL" = "VERIFIED", limit?: number) => {
     const query = new URLSearchParams({ scope });
+    if (limit) query.set("limit", String(limit));
     if (search) query.set("q", search);
     return (
     request<{ users: AdminUser[] }>(
@@ -3767,6 +3878,53 @@ export const api = {
       unlock: true,
       reauth: true,
     }),
+
+  // --- Internal Workspace: geçici hesaplar ve PM2 (yalnız Internal kurulumunda çağrılır) ---
+
+  adminInternalAccounts: () =>
+    request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
+  adminCreateInternalAccount: (input: { username: string; name: string; role: "user" | "admin"; email?: string; durationDays?: number; expiresAt?: string }) =>
+    request<{ account: InternalAccount; temporaryPassword: string }>("/admin/internal-accounts", { method: "POST", body: input, auth: true, unlock: true, reauth: true }),
+  adminUpdateInternalAccount: (id: string, patch: { extendDays: number } | { expiresAt: string | null } | { disabled: boolean } | { role: "user" | "admin" }) =>
+    request<{ account: InternalAccount }>(`/admin/internal-accounts/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, auth: true, unlock: true, reauth: true }),
+  adminResetInternalAccountPassword: (id: string) =>
+    request<{ temporaryPassword: string }>(`/admin/internal-accounts/${encodeURIComponent(id)}/reset-password`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
+  /** Internal: uygulamayı dış ağa açar/kapatır (yalnız yönetici; işlem kanıtı gerekir). */
+  adminSetPublicAccess: (id: string, input: { enabled: boolean; subdomain?: string }) =>
+    request<{ status: string; publicUrl: string | null; deployment: ApiDeployment }>(`/admin/deployments/${encodeURIComponent(id)}/public`, {
+      method: "POST", body: input, auth: true, unlock: true, reauth: true,
+    }),
+  adminPublicApps: () =>
+    request<{ apps: PublicApp[] }>("/admin/public-apps", { auth: true, unlock: true }),
+  adminAdoptable: () =>
+    request<{ adoptable: AdoptableResource[]; adopted: AdoptedResource[] }>("/admin/adoptable", { auth: true, unlock: true }),
+  adminAdopt: (input: { coolify_uuid: string; kind: AdoptKind; user_id: string; name?: string }) =>
+    request<{ deployment: { id: string; name: string } }>("/admin/adopt", { method: "POST", body: input, auth: true, unlock: true }),
+  adminDetachAdopted: (deploymentId: string) =>
+    request<{ status: string; id: string }>(`/admin/adopt/${encodeURIComponent(deploymentId)}`, { method: "DELETE", auth: true, unlock: true }),
+  adminAccessSummary: (range: AccessRange) =>
+    request<AccessSummary>(`/admin/access/summary?range=${range}`, { auth: true, unlock: true }),
+  adminAccessProject: (deploymentId: string, range: AccessRange) =>
+    request<AccessProjectDetail>(`/admin/access/project/${encodeURIComponent(deploymentId)}?range=${range}`, { auth: true, unlock: true }),
+  adminAccessConnections: (range: AccessRange) =>
+    request<AccessConnections>(`/admin/access/connections?range=${range}`, { auth: true, unlock: true }),
+  adminPm2Hosts: () =>
+    request<{ hosts: Pm2Host[] }>("/admin/pm2/hosts", { auth: true, unlock: true }),
+  adminPm2Processes: (host: string) =>
+    request<{ host: string; processes: Pm2Item[] }>(`/admin/pm2/processes?host=${encodeURIComponent(host)}`, { auth: true, unlock: true }),
+  adminPm2Action: (host: string, kind: Pm2Kind, name: string, action: Pm2Action) =>
+    request<{ ok: true }>(`/admin/pm2/processes/${encodeURIComponent(name)}/${action}`, { method: "POST", body: { host, kind }, auth: true, unlock: true, reauth: true }),
+  adminPm2SetOwner: (host: string, kind: Pm2Kind, name: string, userId: string | null) =>
+    request<{ host: string; kind: Pm2Kind; name: string; owner: { id: string } | null }>("/admin/pm2/owner", { method: "PUT", body: { host, kind, name, user_id: userId }, auth: true, unlock: true }),
+  adminPm2BulkOwner: (host: string, kind: Pm2Kind, userId: string) =>
+    request<{ host: string; kind: Pm2Kind; count: number }>("/admin/pm2/owner/bulk", { method: "POST", body: { host, kind, user_id: userId }, auth: true, unlock: true }),
+  myHostServices: () =>
+    request<{ hosts: HostServiceHost[] }>("/my/host-services", { auth: true }),
+  myHostServiceAction: (host: string, kind: Pm2Kind, name: string, action: Pm2Action) =>
+    request<{ ok: true }>("/my/host-services/action", { method: "POST", body: { host, kind, name, action }, auth: true }),
+  myHostServiceLogs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
+    request<{ out: string[]; err: string[] }>(`/my/host-services/logs?host=${encodeURIComponent(host)}&kind=${kind}&name=${encodeURIComponent(name)}&lines=${lines}`, { auth: true }),
+  adminPm2Logs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>

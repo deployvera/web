@@ -19,6 +19,7 @@ import { adoptSession } from "../api/session";
 import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
 import { trackJourney } from "../marketing/analytics";
+import { internalMode } from "../lib/internal-mode";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -94,6 +95,10 @@ export default function Login() {
     if (sessionChecking) return;
 
     const nextErrors: typeof errors = {};
+    // Internal kurulumunda e-posta yerine kullanıcı adı da girilebilir; çözümleme API'de yapılır.
+    if (internalMode ? email.trim().length < 2 : !/^\S+@\S+\.\S+$/.test(email)) {
+      nextErrors.email = internalMode ? t("auth.identifierError") : t("auth.emailError");
+    }
     if (password.length < 6) nextErrors.password = t("auth.passwordErrorShort");
     setErrors(nextErrors);
     setFormError(null);
@@ -262,6 +267,17 @@ export default function Login() {
           : passwordChange ? t("pc.title") : challenge ? t("mfa.title") : t("auth.loginSubtitle")
       }
       footer={
+        internalMode ? (
+          <span data-testid="admin-opens-accounts">
+            {pick({
+              tr: "Hesabı yöneticiniz açar.",
+              en: "Your administrator creates your account.",
+              de: "Ihr Konto wird von Ihrem Administrator angelegt.",
+              fr: "Votre compte est créé par votre administrateur.",
+              zh: "账户由管理员创建。",
+            })}
+          </span>
+        ) : <>
           {t("auth.noAccount")}{" "}
           <Link viewTransition
             to={withNext("/register", next)}
@@ -423,8 +439,13 @@ export default function Login() {
         )}
 
         <Field
+          label={internalMode ? t("auth.identifier") : t("auth.email")}
           name="email"
+          type={internalMode ? "text" : "email"}
+          autoComplete={internalMode ? "username" : "email"}
+          autoCapitalize={internalMode ? "none" : undefined}
           maxLength={254}
+          placeholder={internalMode ? "" : t("auth.emailPlaceholder")}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={errors.email}

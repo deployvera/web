@@ -6,6 +6,7 @@ import { api, type PaddleClientConfig } from "../api/client";
 import { useSessionHint } from "../api/auth";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
+import { brandName } from "../lib/brand";
 import LegalConsent from "../legal/consent";
 import { extractCountryCodeFromHeaders } from "../lib/paddle";
 import { currencyForCountry } from "../data/plans";
@@ -17,6 +18,8 @@ import { getPaddleClient, openPaddleOverlayCheckout, previewPaddlePrices, type P
 // summary lives on the landing (#plans) and /docker, so this page is kept out of the index.
 export function meta(_: Route.MetaArgs) {
   return [
+    { title: `Plans and checkout — ${brandName()}` },
+    { name: "description", content: `Choose a ${brandName()} container hosting plan and pay with Paddle. Prices come from the live catalog.` },
     { name: "robots", content: "noindex, follow" },
     canonicalTag("/pricing"),
   ];
@@ -123,6 +126,7 @@ export default function PricingPage() {
     <main className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+          {brandName()}
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-fg sm:text-5xl">
           {pick({

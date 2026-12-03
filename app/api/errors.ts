@@ -58,6 +58,23 @@ function translatedApiMessage(error: unknown): ApiMessage {
   switch (error.code) {
     case "EMAIL_DOMAIN_UNREACHABLE": return { key: "err.emailDomainUnreachable" };
     case "CAPTCHA_FAILED": return { key: "err.captchaFailed" };
+    case "INVALID_NAME": return { key: "err.invalidName" };
+    case "INVALID_EMAIL": return { key: "err.invalidEmail" };
+    case "EMAIL_TAKEN": return { key: "err.emailTaken" };
+    case "PM2_INVALID_NAME": return { key: "err.pm2InvalidName" };
+    case "PM2_INVALID_ACTION": return { key: "err.pm2InvalidAction" };
+    case "PM2_INVALID_LINES": return { key: "err.pm2InvalidLines" };
+    case "PM2_PROCESS_NOT_FOUND": return { key: "err.pm2NotFound" };
+    case "HOST_SERVICE_NOT_FOUND": return { key: "err.hostServiceNotFound" };
+    case "USER_NOT_ACTIVE": return { key: "err.ownerNotActive" };
+    case "PM2_PROCESS_NOT_ALLOWED": return { key: "err.pm2NotAllowed" };
+    case "PM2_INVALID_HOST": return { key: "err.pm2InvalidHost" };
+    case "PM2_INVALID_KIND": return { key: "err.pm2InvalidKind" };
+    case "PM2_ACTION_FAILED": return { key: "err.pm2ActionFailed" };
+    case "PM2_BRIDGE_UNAVAILABLE": return { key: "err.pm2HostUnavailable" };
+    case "ACCOUNT_EXPIRED": return { key: "err.accountExpired" };
+    case "ACCOUNT_DISABLED": return { key: "err.accountDisabled" };
+    case "SIGNUP_DISABLED": return { key: "err.signupDisabled" };
     case "EMAIL_UNDELIVERABLE": return { key: "err.emailUndeliverable" };
     case "EMAIL_DISPOSABLE": return { key: "err.emailDisposable" };
     case "EMAIL_DOMAIN_BULK": return { key: "err.emailDomainBulk" };
@@ -150,6 +167,15 @@ function translatedApiMessage(error: unknown): ApiMessage {
     case "INTERNAL_GIT_ACCESS_FORBIDDEN":
     case "ADMIN_PRIVATE_SOURCE_FORBIDDEN":
       return { key: "err.repoHostForbidden" };
+    case "PUBLIC_GIT_HOST_FORBIDDEN":
+      return { key: "err.repoHostForbidden" };
+    case "PUBLIC_GIT_UNREACHABLE":
+    case "PUBLIC_GIT_TIMEOUT":
+      return { key: "err.publicGitUnreachable" };
+    case "PUBLIC_GIT_AUTH_REQUIRED":
+      return { key: "err.publicGitAuth" };
+    case "PUBLIC_GIT_BRANCH_NOT_FOUND":
+      return { key: "err.publicGitBranch" };
     case "GITEA_NOT_CONFIGURED":
     case "GITEA_SCOPES_UNSUPPORTED":
     case "GITEA_AUTODEPLOY_UNAVAILABLE":

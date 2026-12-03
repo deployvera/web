@@ -6,19 +6,24 @@ import { Field, inputClass } from "./form-field";
 import { SourcePanel } from "./source-panels";
 import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
+import { internalMode } from "../../../lib/internal-mode";
 import { InspectionProgress } from "./inspection-progress";
+import { INTERNAL_PUBLIC_LABEL, sourceOptions } from "./source-options";
 
 const tabClass = (active: boolean) =>
   `flex items-center gap-2 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${active ? "border-accent bg-accent/10 text-fg" : "border-panel-border text-panel-muted hover:bg-panel-hover"}`;
 
 function serviceLabel(service: ApiService, pick: ReturnType<typeof usePreferences>["pick"]) {
   const label = service.label?.trim();
+  const plan = internalMode ? "" : pick(service.plan_name);
   const serviceNumber = `DV-${service.id.slice(0, 8).toUpperCase()}`;
   const resources = [
     service.cpu_limit ? `${Number(service.cpu_limit)} vCPU` : null,
     service.memory_mb ? `${service.memory_mb} MB RAM` : null,
     service.disk_gb ? `${service.disk_gb} GB disk` : null,
   ].filter(Boolean).join(" · ");
+  const name = label ? (plan ? `${label} — ${plan}` : label) : plan;
+  return `${name ? `${name} · ` : ""}${serviceNumber}${resources ? ` · ${resources}` : ""}`;
 }
 
 function BranchField({ form }: { form: DeploymentForm }) {
@@ -58,6 +63,15 @@ function BranchField({ form }: { form: DeploymentForm }) {
 export function StepRepository({ form, usable, selectedId }: { form: DeploymentForm; usable: ApiService[]; selectedId: string }) {
   const { t, pick } = usePreferences();
   const { values, update, chooseSource, formError, inspecting } = form;
+  const { giteaConnectorAvailable, githubState, gitlabState } = form.connections;
+  const labels: Record<SourceKind, string> = {
+    public: internalMode ? pick(INTERNAL_PUBLIC_LABEL) : t("dp.publicRepository"),
+    github: t("dp.githubRepository"),
+    gitlab: t("dp.gitlabRepository"),
+    gitea: t("dp.giteaRepository"),
+  };
+    .map((option) => ({ ...option, label: labels[option.source] }));
+  const sourceHint = internalMode ? undefined : pick({
     tr: "Özel depolar için GitHub veya GitLab'ı bir kez bağla, listeden seç. Herkese açık bir depoyu URL olarak da ekleyebilirsin.",
     en: "Private repositories: connect GitHub or GitLab once and choose from your list. A public repository can be added as a URL.",
     de: "Private Repositories: GitHub oder GitLab einmal verbinden und aus der Liste wählen. Ein öffentliches Repository fügst du als URL hinzu.",

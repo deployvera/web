@@ -62,6 +62,7 @@ export default function Signup() {
       if (saved) setReferralCode(saved);
     }
   }, [urlRef]);
+  const catalog = useApi(() => internalMode ? Promise.resolve({ plans: [], founderOffer: undefined } as unknown as Awaited<ReturnType<typeof api.plans>>) : api.plans({ category: "container", currency: billingCurrency(searchParams.get("currency"),currencyForLanguage(lang)) }), [lang,searchParams.get("currency")]);
   const signupPlans = (catalog.data?.plans ?? []).filter((plan) => plan.active);
   const offer = catalog.data?.founderOffer;
   const copy = offerCopy(lang);

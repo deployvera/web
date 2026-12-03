@@ -3,6 +3,8 @@ import { usePreferences } from "../../../i18n/context";
 import { Field, inputClass } from "./form-field";
 import { RepositoryPicker } from "./repository-picker";
 import type { DeploymentForm } from "./use-deployment-form";
+import { internalMode } from "../../../lib/internal-mode";
+import { INTERNAL_PUBLIC_HINT, INTERNAL_PUBLIC_PLACEHOLDER } from "./source-options";
 
 const connectButtonClass = "mt-4 inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2 text-sm font-medium text-fg hover:border-fg";
 /** One-click provider connection: the first thing an agency with private repositories has to do. */
@@ -29,6 +31,10 @@ function RepositoryUrlField({ form, placeholder, hint, label }: { form: Deployme
 }
 
 function PublicPanel({ form }: { form: DeploymentForm }) {
+  const { t, pick } = usePreferences();
+  return internalMode
+    ? <RepositoryUrlField form={form} hint={pick(INTERNAL_PUBLIC_HINT)} placeholder={INTERNAL_PUBLIC_PLACEHOLDER} />
+    : <RepositoryUrlField form={form} hint={t("dp.repoHint")} placeholder={t("dp.repoPlaceholder")} />;
 }
 
 function GitHubPanel({ form }: { form: DeploymentForm }) {

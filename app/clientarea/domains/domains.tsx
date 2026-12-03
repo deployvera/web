@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { internalMode } from "../../lib/internal-mode";
 import { Link } from "react-router";
 import { Ban, CheckCircle2, CircleDot, Clock3, FolderGit2, Globe2, Layers, Plus, ShoppingCart, XCircle } from "lucide-react";
 import type { Route } from "./+types/domains";
@@ -180,6 +181,7 @@ function RegistrationRow({ registration, projectName }: { registration: DomainRe
           )}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
+          {!internalMode && registration.status === "PENDING_PAYMENT" && registration.invoiceId && (
             <Link to={`/clientarea/invoices/${registration.invoiceId}/pay`} className="nv-btn nv-btn-primary panel-btn-sm">
               {t("dm.payNow")}
             </Link>
@@ -269,6 +271,7 @@ export default function Domains() {
   const [error, setError] = useState<ApiMessage | null>(null);
 
   // Satın alma yalnızca API "available" derse görünür; hata da "yok" sayılır.
+  const canBuy = !internalMode && registrar.data?.available === true;
   const visibleRegistrations = (registrations.data ?? []).filter((item) => item.status !== "CANCELLED");
 
   const check = async (deploymentId: string) => {

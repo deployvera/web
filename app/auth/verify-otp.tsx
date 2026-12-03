@@ -12,6 +12,7 @@ import { usePreferences } from "../i18n/context";
 import { TurnstileWidget, turnstileEnabled, type TurnstileHandle } from "./turnstile";
 import { safeClientPath, withNext } from "./next-path";
 import { trackJourney, trackMarketingEvent } from "../marketing/analytics";
+import { internalMode } from "../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("verifyOtp", langFromMatches(matches));
@@ -152,6 +153,7 @@ export default function VerifyOtp() {
         subtitle={t("otp.missingLead")}
         footer={
           <Link viewTransition
+            to={internalMode ? "/login" : withNext("/register", next)}
             className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
@@ -187,6 +189,7 @@ export default function VerifyOtp() {
         <>
           {t("otp.wrongEmail")}{" "}
           <Link viewTransition
+            to={internalMode ? "/login" : withNext("/register", next)}
             className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}

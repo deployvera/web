@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { ApiBuild } from "../../api/client";
+import { internalMode } from "../../lib/internal-mode";
 import { usePreferences } from "../../i18n/context";
 import { failureHelpPath } from "../support/ticket-prefill";
 
@@ -61,8 +62,19 @@ const COPY = {
   },
 } satisfies Record<Diagnosis["code"], { title: Record<"tr"|"en"|"de"|"fr"|"zh", string>; body: Record<"tr"|"en"|"de"|"fr"|"zh", string> }>;
 
+/** Dahili kurulumda paket kavramı yoktur: bellek uyarısı yalnızca nötr, kaynak odaklı öneri verir. */
+const INTERNAL_MEMORY_BODY = {
+  tr: "Derleme süreci bellek yetersizliği nedeniyle kapanmış olabilir. Derleme boyutunu, eşzamanlı işleri ve Node heap ayarını inceleyin. Sorun sürerse yöneticinizden projenin kaynaklarını artırmasını isteyin.",
+  en: "The build process may have stopped due to memory pressure. Check build size, parallel jobs and Node heap settings. If this keeps failing, ask your administrator to raise the project's resources.",
+  de: "Der Build könnte durch Speicherdruck beendet worden sein. Prüfen Sie Build-Größe, parallele Aufgaben und Node-Heap. Wenn der Fehler bleibt, bitten Sie Ihre Administration, die Ressourcen des Projekts zu erhöhen.",
+  fr: "La compilation a peut-être été arrêtée par manque de mémoire. Vérifiez sa taille, les tâches parallèles et le tas Node. Si l’erreur persiste, demandez à votre administrateur d’augmenter les ressources du projet.",
+  zh: "构建进程可能因内存不足而结束。请检查构建规模、并行任务和 Node 堆设置。如问题持续，请联系管理员为项目增加资源。",
+};
+
 export function BuildFailureNotice({ diagnosis, onRetry, expanded=false, deploymentId }: { diagnosis: Diagnosis; onRetry?: () => void; expanded?:boolean; deploymentId?: string }) {
   const { pick } = usePreferences();
+  const base = COPY[diagnosis.code] || COPY.unknown;
+  const copy = internalMode && diagnosis.code === "memory" ? { ...base, body: INTERNAL_MEMORY_BODY } : base;
   return (
     <details open={expanded||undefined} className="mt-2 rounded-xl border border-warning/25 bg-warning/5 px-3 py-2 text-xs">
       <summary className="cursor-pointer font-medium text-warning">{pick(copy.title)}</summary>

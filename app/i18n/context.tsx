@@ -19,6 +19,7 @@ import {
 import type { Dictionary, TranslationKey } from "./translations";
 import { tr as fallback } from "./base-tr";
 import { formatDuration } from "./datetime";
+import { brandText } from "../lib/brand";
 
 type PreferencesValue = {
   lang: Language;
@@ -102,6 +103,8 @@ export function PreferencesProvider({
       theme,
       setTheme,
       t: (key, vars) => {
+        // Marka değişimi yalnız şablona uygulanır; {değişken} olarak gelen kullanıcı verisi (ad, proje adı) korunur.
+        let text = brandText(texts[key] ?? (fallback as Partial<Dictionary>)[key] ?? key);
         if (key === "err.rateLimited" && typeof vars?.seconds === "number") {
           vars = { ...vars, duration: formatDuration(vars.seconds, lang) };
         }
@@ -112,6 +115,7 @@ export function PreferencesProvider({
         }
         return text;
       },
+      pick: (localized) => brandText(localized[lang] ?? (lang === "de" || lang === "fr" ? localized.en : localized.tr)),
     };
   }, [lang, theme, setLang, setTheme, dictionary]);
 

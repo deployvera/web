@@ -41,7 +41,11 @@ const ALL_TOUR_STEPS: TourStep[] = [
   { route: "/clientarea/settings", target: "settings-notifications", title: "tour.settingsNotificationsTitle", body: "tour.settingsNotificationsBody" },
 ];
 
+/** Dahili kurulumda paket/plan seçimi yoktur; ilgili tur adımları gösterilmez. */
+const INTERNAL_HIDDEN_TOUR_TARGETS = new Set(["order-category", "order-plans"]);
+
 const TOUR_STEPS = internalMode
+  ? ALL_TOUR_STEPS.filter((item) => !isInternalBlockedPath(item.route) && !INTERNAL_HIDDEN_TOUR_TARGETS.has(item.target))
   : ALL_TOUR_STEPS;
 
 /** Layout seviyesinde yaşar; rota değişirken kapanmadan bütün paneli tanıtır. */

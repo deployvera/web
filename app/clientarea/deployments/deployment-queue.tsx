@@ -1,3 +1,5 @@
+import { brandName } from "../../lib/brand";
+import { internalMode } from "../../lib/internal-mode";
 import { ArrowRight, ChevronDown, ListOrdered, RefreshCw } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { api, type AdminDeployment, type ApiDeployment } from "../../api/client";
@@ -155,6 +157,8 @@ const copy = {
     </div>;
   return <aside ref={rootRef} data-deployment-queue data-queue-engaged={rail ? String(engaged) : undefined} aria-labelledby={dashboard ? titleId : undefined} className={surface}>
     {rail && expanded && <div className="flex items-center gap-2 px-3 py-3">
+      {!internalMode && <img src={sculpture} alt="" width="104" height="70" className="vera-portrait h-[70px] w-[104px] shrink-0 object-contain" loading="lazy"/>}
+      <div className="min-w-0"><p className="text-sm font-medium text-fg">{brandName()}</p><p role="status" aria-live="polite" className="mt-1 text-xs leading-relaxed text-panel-muted">{lead}</p></div>
     </div>}
     {popover
         {list}

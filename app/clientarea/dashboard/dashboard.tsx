@@ -479,6 +479,7 @@ export default function Dashboard() {
                             <span className="min-w-0 truncate">
                               {service.cpu_limit && `${Number(service.cpu_limit)} vCPU · `}
                               {service.memory_mb && `${service.memory_mb} MB · `}
+                              {!internalMode && `${formatPrice(Number(service.unit_price), lang, service.currency)} ${t("plans.perMonth")}`}
                             </span>
                             <span className="shrink-0 rounded-full bg-elev px-2 py-0.5 font-medium text-fg-muted">
                               {t("panel.linkedDeploymentCount", {

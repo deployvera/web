@@ -97,6 +97,7 @@ function InternalProjectCreator() {
   }
 
   return <div className="space-y-8">
+    <PageHeader title={pick({ tr: "Proje oluştur", en: "Create project", de: "Projekt erstellen", fr: "Créer un projet", zh: "创建项目" })} description={pick({ tr: "Projenizin CPU, RAM ve disk kaynağını seçin.", en: "Choose CPU, RAM and disk resources for your project.", de: "Wählen Sie CPU, RAM und Speicher für Ihr Projekt.", fr: "Choisissez le CPU, la RAM et le disque de votre projet.", zh: "请选择项目的 CPU、内存和磁盘资源。" })} />
     <Card className="p-5 sm:p-6"><label className="text-sm font-medium text-fg">{pick({ tr: "Proje adı", en: "Project name", de: "Projektname", fr: "Nom du projet", zh: "项目名称" })}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="ERP API" className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label><p className="mt-3 flex items-center gap-2 text-xs text-panel-muted"><FolderGit2 size={14} />{pick({ tr: "Her proje için 10 repo/uygulama hakkı", en: "10 repositories/apps per project", de: "10 Repositorys/Apps pro Projekt", fr: "10 dépôts/applications par projet", zh: "每个项目 10 个仓库/应用" })}</p></Card>
     {error && <p className="text-sm text-danger">{error.key}</p>}
   </div>;

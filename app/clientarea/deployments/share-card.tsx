@@ -6,12 +6,14 @@ import { api, HostingApiError, type DeploymentAccess, type ShareRole } from "../
 import { useApi } from "../../api/use-api";
 import { confirmAction } from "../../components/confirmation-dialog";
 import { usePreferences } from "../../i18n/context";
+import { internalMode } from "../../lib/internal-mode";
 import { Card } from "../ui";
 import { ROLE_HINT, ROLE_LABEL, SHARE_ROLES, isValidShareEmail, shareErrorText } from "./share-roles";
 
 const copy = {
   title: { tr: "Paylaşım", en: "Sharing", de: "Freigabe", fr: "Partage", zh: "共享" },
   ownerLead: { tr: "Bu projeyi başka bir hesapla, seçtiğiniz rolle paylaşın. Sahiplik ve faturalama sizde kalır; diğer projeleriniz görünmez.", en: "Share this project with another account under the role you choose. Ownership and billing stay with you; your other projects stay hidden.", de: "Teilen Sie dieses Projekt mit einem anderen Konto in der gewählten Rolle. Eigentum und Abrechnung bleiben bei Ihnen; andere Projekte bleiben verborgen.", fr: "Partagez ce projet avec un autre compte selon le rôle choisi. La propriété et la facturation restent à vous ; vos autres projets restent masqués.", zh: "以所选角色与其他账户共享此项目。所有权和计费仍归您，其他项目不会显示。" },
+  ownerLeadInternal: { tr: "Bu projeyi başka bir hesapla, seçtiğiniz rolle paylaşın. Proje sizde kalır; diğer projeleriniz görünmez.", en: "Share this project with another account under the role you choose. The project stays yours; your other projects stay hidden.", de: "Teilen Sie dieses Projekt mit einem anderen Konto in der gewählten Rolle. Das Projekt bleibt Ihres; andere Projekte bleiben verborgen.", fr: "Partagez ce projet avec un autre compte selon le rôle choisi. Le projet reste le vôtre ; vos autres projets restent masqués.", zh: "以所选角色与其他账户共享此项目。项目仍归您所有，其他项目不会显示。" },
   memberLead: { tr: "Bu proje sizinle paylaşıldı. Rolünüz:", en: "This project was shared with you. Your role:", de: "Dieses Projekt wurde mit Ihnen geteilt. Ihre Rolle:", fr: "Ce projet a été partagé avec vous. Votre rôle :", zh: "此项目已与您共享。您的角色：" },
   email: { tr: "E-posta", en: "Email", de: "E-Mail", fr: "E-mail", zh: "邮箱" },
   role: { tr: "Rol", en: "Role", de: "Rolle", fr: "Rôle", zh: "角色" },
@@ -81,6 +83,7 @@ export function ShareCard({ deploymentId, access }: { deploymentId: string; acce
         <span className="rounded-xl bg-accent/10 p-2 text-accent"><Users size={18} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-medium text-fg">{pick(copy.title)}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-panel-muted">{pick(internalMode ? copy.ownerLeadInternal : copy.ownerLead)}</p>
         </div>
       </div>
       <form className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]" onSubmit={(event) => void submit(event)}>

@@ -1,3 +1,4 @@
+import { brandCopy, brandName } from "../lib/brand";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { CheckCircle2, Clock3, ShieldAlert, XCircle } from "lucide-react";
@@ -9,6 +10,7 @@ import { AccountSwitch, AgentPageShell, useLoad } from "./shell";
 import { actionLabel, approvalRows, approvalState, describeAction, formatCountdown, oauthCopy, oauthErrorKey, type ApprovalState, type OAuthCopy } from "./oauth";
 
 export function meta() {
+  return [{ title: brandName() }, { name: "robots", content: "noindex, nofollow" }];
 }
 
 function Notice({ tone, title, text, copy, children }: { tone: "ok" | "bad" | "muted"; title: string; text: string; copy: OAuthCopy; children?: React.ReactNode }) {
@@ -102,6 +104,7 @@ function ApprovalView({ approval, copy, onChanged }: { approval: AgentApproval; 
 
 export default function ApprovePage() {
   const { lang } = usePreferences();
+  const copy = brandCopy(oauthCopy[lang]);
   const { id = "" } = useParams();
   return (
     <AgentPageShell>

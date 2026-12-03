@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { internalMode } from "../../lib/internal-mode";
 import { UpgradeLink } from "../upgrade-link";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, Check, CheckCircle2, FolderGit2, Layers, Link2 } from "lucide-react";
@@ -145,6 +146,7 @@ function CandidateOption({
               ? t("dm.wiz.hasDomain", { hostname: candidate.customDomain })
               : null}
         </span>
+        {!internalMode && !candidate.eligible && candidate.reason === "FREE_PLAN" && (
           <UpgradeLink
             onClick={(event) => event.stopPropagation()}
             className="mt-1.5 inline-block text-xs font-medium text-brand hover:underline"

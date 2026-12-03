@@ -9,6 +9,7 @@ import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
 import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
 import { formatPrice } from "../../data/plans";
+import { internalMode } from "../../lib/internal-mode";
 import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
@@ -110,6 +111,7 @@ export default function ServiceDetail() {
 
               />
 
+                  {!internalMode && service.period_ends_at && (
                   )}
 
 

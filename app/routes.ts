@@ -4,6 +4,7 @@
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
   route("robots.txt", "publication/robots.ts"),
+  route("internal.webmanifest", "publication/internal-manifest.ts"),
   route("sitemap.xml", "publication/sitemap.ts"),
   route("llms.txt", "publication/llms.ts"),
   route("llms-full.txt", "docs/llms-full.ts"),
@@ -119,6 +120,7 @@
 
     route("support", "clientarea/support/support.tsx"),
     route("support/:id", "clientarea/support/ticket-detail.tsx"),
+    route("host-services", "clientarea/host-services/host-services.tsx"),
     route("settings", "clientarea/settings/settings.tsx"),
     route("settings/git-connections", "clientarea/settings/git-connections.tsx"),
     route("settings/veyra-tokens", "clientarea/settings/veyra-tokens.tsx"),
