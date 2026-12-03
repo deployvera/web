@@ -55,3 +55,18 @@ test("çalışan yoksa ilk üye birincil; sahip ortak/karışık", () => {
   assert.equal(groupOwnerValue(mixed), "");
   assert.equal(groupOwnersDiffer(mixed), true);
 });
+
+test("unsuffixed blue process pairs with its _green sibling (field naming: api_user + api_user_green)", () => {
+  const groups = groupBlueGreen([pm2("api_adds"), pm2("api_ayar", "stopped"), pm2("api_ayar_green"), pm2("api_live"), pm2("api_live_green", "stopped"), pm2("gitea_runner")]);
+  assert.deepEqual(groups.map((g) => [g.baseName, g.members.map((m) => `${m.item.name}:${m.color}`)]), [
+    ["api_adds", ["api_adds:null"]],
+    ["api_ayar", ["api_ayar:blue", "api_ayar_green:green"]],
+    ["api_live", ["api_live:blue", "api_live_green:green"]],
+    ["gitea_runner", ["gitea_runner:null"]],
+  ]);
+  // Açık -blue üyesi varsa eksiz ad ayrı kalır; farklı tür birleşmez.
+  assert.equal(groupBlueGreen([pm2("x"), pm2("x-blue"), pm2("x-green")]).length, 2);
+  assert.equal(groupBlueGreen([win("svc"), pm2("svc_green")]).length, 2);
+  // Genel tip: sunucu servislerim öğeleri ({name, kind}) de gruplanır.
+  assert.equal(groupBlueGreen([{ name: "api_sms", kind: "pm2", status: "stopped" }, { name: "api_sms_green", kind: "pm2", status: "online" }]).length, 1);
+});
