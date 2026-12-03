@@ -15,6 +15,7 @@ const ALLOWED_EXACT = new Set([
   "/oauth/authorize",
   "/api/health",
   "/robots.txt",
+  "/internal.webmanifest",
   "/__manifest",
 ]);
 

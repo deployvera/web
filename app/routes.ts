@@ -4,6 +4,7 @@
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
   route("robots.txt", "publication/robots.ts"),
+  route("internal.webmanifest", "publication/internal-manifest.ts"),
   route("sitemap.xml", "publication/sitemap.ts"),
   route("llms.txt", "publication/llms.ts"),
   route("llms-full.txt", "docs/llms-full.ts"),

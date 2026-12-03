@@ -2384,6 +2384,10 @@ export const adminActionIntent = {
   mobileDevicePairing: () => intent("POST", "/admin/mobile-devices/pairing"),
   domainPrice: (tld: string) => intent("PUT", `/admin/domain-prices/${encodeURIComponent(tld)}`),
   domainRetry: (id: string) => intent("POST", `/admin/domain-registrations/${encodeURIComponent(id)}/retry`),
+  internalAccountCreate: () => intent("POST", "/admin/internal-accounts"),
+  internalAccountUpdate: (id: string) => intent("PATCH", `/admin/internal-accounts/${encodeURIComponent(id)}`),
+  internalAccountReset: (id: string) => intent("POST", `/admin/internal-accounts/${encodeURIComponent(id)}/reset-password`),
+  pm2Action: (name: string, action: string) => intent("POST", `/admin/pm2/processes/${encodeURIComponent(name)}/${action}`),
 };
 
 export type ApiAssistantToken = {
@@ -3860,8 +3864,11 @@ export const api = {
   adminInternalAccounts: () =>
     request<{ accounts: InternalAccount[] }>("/admin/internal-accounts", { auth: true, unlock: true }),
   adminCreateInternalAccount: (input: { username: string; name: string; role: "user" | "admin"; email?: string; durationDays?: number; expiresAt?: string }) =>
+    request<{ account: InternalAccount; temporaryPassword: string }>("/admin/internal-accounts", { method: "POST", body: input, auth: true, unlock: true, reauth: true }),
   adminUpdateInternalAccount: (id: string, patch: { extendDays: number } | { expiresAt: string | null } | { disabled: boolean } | { role: "user" | "admin" }) =>
+    request<{ account: InternalAccount }>(`/admin/internal-accounts/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, auth: true, unlock: true, reauth: true }),
   adminResetInternalAccountPassword: (id: string) =>
+    request<{ temporaryPassword: string }>(`/admin/internal-accounts/${encodeURIComponent(id)}/reset-password`, { method: "POST", body: {}, auth: true, unlock: true, reauth: true }),
   /** Internal: uygulamayı dış ağa açar/kapatır (yalnız yönetici; işlem kanıtı gerekir). */
   adminSetPublicAccess: (id: string, input: { enabled: boolean; subdomain?: string }) =>
     request<{ status: string; publicUrl: string | null; deployment: ApiDeployment }>(`/admin/deployments/${encodeURIComponent(id)}/public`, {
@@ -3886,6 +3893,7 @@ export const api = {
   adminPm2Processes: (host: string) =>
     request<{ host: string; processes: Pm2Item[] }>(`/admin/pm2/processes?host=${encodeURIComponent(host)}`, { auth: true, unlock: true }),
   adminPm2Action: (host: string, kind: Pm2Kind, name: string, action: Pm2Action) =>
+    request<{ ok: true }>(`/admin/pm2/processes/${encodeURIComponent(name)}/${action}`, { method: "POST", body: { host, kind }, auth: true, unlock: true, reauth: true }),
   adminPm2SetOwner: (host: string, kind: Pm2Kind, name: string, userId: string | null) =>
     request<{ host: string; kind: Pm2Kind; name: string; owner: { id: string } | null }>("/admin/pm2/owner", { method: "PUT", body: { host, kind, name, user_id: userId }, auth: true, unlock: true }),
   adminPm2BulkOwner: (host: string, kind: Pm2Kind, userId: string) =>
@@ -3897,7 +3905,6 @@ export const api = {
   myHostServiceLogs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
     request<{ out: string[]; err: string[] }>(`/my/host-services/logs?host=${encodeURIComponent(host)}&kind=${kind}&name=${encodeURIComponent(name)}&lines=${lines}`, { auth: true }),
   adminPm2Logs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
-    request<{ out: string[]; err: string[] }>(`/admin/pm2/processes/${encodeURIComponent(name)}/logs?host=${encodeURIComponent(host)}&kind=${kind}&lines=${lines}`, { auth: true, unlock: true }),
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>

@@ -103,6 +103,8 @@ export function PreferencesProvider({
       theme,
       setTheme,
       t: (key, vars) => {
+        // Marka değişimi yalnız şablona uygulanır; {değişken} olarak gelen kullanıcı verisi (ad, proje adı) korunur.
+        let text = brandText(texts[key] ?? (fallback as Partial<Dictionary>)[key] ?? key);
         if (key === "err.rateLimited" && typeof vars?.seconds === "number") {
           vars = { ...vars, duration: formatDuration(vars.seconds, lang) };
         }
@@ -111,6 +113,7 @@ export function PreferencesProvider({
             text = text.replaceAll(`{${name}}`, String(replacement));
           }
         }
+        return text;
       },
       pick: (localized) => brandText(localized[lang] ?? (lang === "de" || lang === "fr" ? localized.en : localized.tr)),
     };

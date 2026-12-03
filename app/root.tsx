@@ -67,6 +67,7 @@ export const middleware: Route.MiddlewareFunction[] = [async ({ request }, next)
 
 const internalLinks = [
   { rel: "icon", href: "/brand/internal/mark.svg", type: "image/svg+xml" },
+  { rel: "manifest", href: "/internal.webmanifest" },
 ];
 
 export const links: Route.LinksFunction = () => internalMode ? internalLinks : [
@@ -139,6 +140,12 @@ export function loader({ request }: Route.LoaderArgs) {
  * React Router'ın miras mekanizmasıyla (bkz. `getDocumentHeadersImpl`)
  * tüm rotalara aktarılır.
  */
+/**
+ * Workspace derlemesinde `VITE_API_URL` yoksa istemci API'yi `<sayfa-host>:<VITE_API_PORT|8000>` adresinde arar
+ * (app/api/client.ts resolveBaseUrl). headers() isteği görmediği için CSP yalnız o portu, sayfanın şemasıyla açar.
+ */
+export const internalDefaultApiSource = (port: string = import.meta.env.VITE_API_PORT ?? "8000") => `*:${port}`;
+
 export function headers(_: Route.HeadersArgs) {
   const internalPanel = process.env.INTERNAL_PANEL_ONLY === "true";
   const configuredApi = import.meta.env.VITE_API_URL;
@@ -157,6 +164,8 @@ export function headers(_: Route.HeadersArgs) {
   // `import.meta.env.DEV` false olduğundan bundan etkilenmiyor.
   if (import.meta.env.DEV && !configuredApi) {
     connectSources.push("*:8000");
+  } else if (internalMode && !configuredApi) {
+    connectSources.push(internalDefaultApiSource());
   }
 
   const contentSecurityPolicy = (internalMode ? [
