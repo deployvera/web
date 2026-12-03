@@ -19,6 +19,8 @@ import {
 } from "../ui";
 import { DeployStatus, RuntimeNotice, isTransitional } from "./status";
 import { safeExternalUrl } from "../../lib/safe-external-url";
+import { internalMode } from "../../lib/internal-mode";
+import { HostServiceCards } from "../host-services/host-service-cards";
 
 type DeploymentFilter = "all" | "live" | "progress" | "failed";
 
@@ -240,6 +242,8 @@ export default function Deployments() {
           </div>;
         }}
       </AsyncSection>
+      {/* Internal Workspace: atanmış PM2 süreçleri ve Windows servisleri de uygulama kartlarıyla aynı görünümde. */}
+      {internalMode && filter === "all" && <HostServiceCards query={query} />}
       <SharedWithMe />
     </div>
   );

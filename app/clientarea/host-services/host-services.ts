@@ -44,3 +44,47 @@ export const logsLabel = (kind: Pm2Kind, labels: { logs: Localized; events: Loca
 
 /** Makineye göre gruplanmış liste boşsa (hiç öğe atanmamış) true. */
 export const hasNoItems = (hosts: { items: unknown[] }[]): boolean => hosts.every((host) => host.items.length === 0);
+
+/** Dağıtım kartlarıyla aynı durum rozeti: renk tonu ve 5 dilde etiket. */
+export const STATUS_PILL: Record<StatusTone, { tone: string; label: Localized }> = {
+  ok: { tone: "green", label: { tr: "Çalışıyor", en: "Running", de: "Läuft", fr: "En marche", zh: "运行中" } },
+  bad: { tone: "red", label: { tr: "Hatalı", en: "Errored", de: "Fehler", fr: "En erreur", zh: "出错" } },
+  unknown: { tone: "amber", label: STATUS_UNKNOWN_LABEL },
+  neutral: { tone: "neutral", label: { tr: "Durdu", en: "Stopped", de: "Gestoppt", fr: "Arrêté", zh: "已停止" } },
+};
+
+/** Mavi/yeşil grubun tek kart durumu: biri çalışıyorsa çalışıyor, hepsi bilinmiyorsa bilinmiyor; yoksa hatalı > durdu. */
+export function groupTone(statuses: string[]): StatusTone {
+  const tones = statuses.map(statusTone);
+  if (tones.includes("ok")) return "ok";
+  if (tones.length && tones.every((tone) => tone === "unknown")) return "unknown";
+  if (tones.includes("bad")) return "bad";
+  return "neutral";
+}
+
+/** Kart değerleri: boş değer "—"; bellek MB/GB, çalışma süresi en büyük iki birim. */
+export function formatMemory(bytes: number | null | undefined): string {
+  if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes < 0) return "—";
+  const mb = bytes / 1024 / 1024;
+  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+}
+
+export function formatCpu(cpu: number | null | undefined): string {
+  return typeof cpu === "number" && Number.isFinite(cpu) && cpu >= 0 ? `${Math.round(cpu * 10) / 10}%` : "—";
+}
+
+export type UptimeUnits = { d: string; h: string; m: string };
+export const UPTIME_UNITS: Record<keyof Localized, UptimeUnits> = {
+  tr: { d: "g", h: "sa", m: "dk" }, en: { d: "d", h: "h", m: "m" }, de: { d: "T", h: "Std", m: "Min" }, fr: { d: "j", h: "h", m: "min" }, zh: { d: "天", h: "小时", m: "分" },
+};
+
+export function formatUptime(ms: number | null | undefined, units: UptimeUnits = UPTIME_UNITS.tr): string {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) return "—";
+  const minutes = Math.floor(ms / 60_000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  if (days > 0) return `${days}${units.d} ${hours}${units.h}`;
+  if (hours > 0) return `${hours}${units.h} ${mins}${units.m}`;
+  return `${Math.max(mins, 1)}${units.m}`;
+}
