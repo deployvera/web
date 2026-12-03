@@ -89,6 +89,13 @@ export default function Login() {
   const reasonKey =
     reason === "revoked"
       ? ("err.sessionRevoked" as const)
+      : reason === "account-disabled"
+        ? ("err.accountDisabled" as const)
+        : reason === "account-expired"
+          ? ("err.accountExpired" as const)
+          : reason === "expired"
+            ? ("err.sessionExpired" as const)
+            : null;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

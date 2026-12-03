@@ -62,6 +62,12 @@ export function useOptionalAuth(): AuthValue | null {
 }
 
 /** Oturum koptuğunda giriş ekranında gösterilecek nedeni URL'e taşır. */
+export const reasonFor = (code: string) =>
+  code === "REFRESH_REUSED" ? "revoked"
+  // Workspace geçici hesabı: yenilemede hesap durumu kodu gelir; giriş ekranı doğrudan girişteki iletiyi gösterir.
+  : code === "ACCOUNT_DISABLED" ? "account-disabled"
+  : code === "ACCOUNT_EXPIRED" ? "account-expired"
+  : "expired";
 
 export function RequireSession({ children }: { children: React.ReactNode }) {
   const { t } = usePreferences();
