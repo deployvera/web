@@ -1,4 +1,5 @@
 import { CommitFreshnessBadge, refreshCommitFreshness } from "./commit-freshness-badge";
+import { SharedWithMe } from "./shared-with-me";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -239,6 +240,7 @@ export default function Deployments() {
           </div>;
         }}
       </AsyncSection>
+      <SharedWithMe />
     </div>
   );
 }

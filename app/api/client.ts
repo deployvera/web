@@ -2385,6 +2385,11 @@ export type PaddleCheckoutSession = {
   customData: Record<string, string>;
 };
 
+/** Proje paylaşımı rolleri: Görüntüleyen, Geliştirici, Yönetici. */
+export type ShareRole = "VIEWER" | "DEVELOPER" | "MANAGER";
+export type DeploymentAccess = { role: ShareRole | "OWNER"; view: boolean; deploy: boolean; manage: boolean; share: boolean; delete: boolean };
+export type DeploymentShare = { userId: string; email: string; name: string | null; role: ShareRole; createdAt: string; updatedAt: string };
+export type SharedDeployment = { id: string; name: string; status: DeploymentStatus; domain: string | null; role: ShareRole; ownerEmail: string; sharedAt: string };
 export const api = {
   workspaceAuthorize: (id: string, accountReauthToken: string) => request<{token:string;expiresInSeconds:number}>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,accountReauthToken,invalidateReadCache:false,body:{action:"authorize"}}),
   workspaceAction: <T = Record<string,unknown>>(id:string,workspaceToken:string,action:string,payload:Record<string,unknown>={})=>request<T>(`/deployments/${id}/workspace`,{method:"POST",auth:true,unlock:true,invalidateReadCache:false,body:{...payload,action,workspaceToken}}),
@@ -3268,6 +3273,21 @@ export const api = {
         accountReauthToken,
       },
     ),
+
+  /** Proje paylaşımı (API migration 208): isteği yapanın bu projedeki rolü ve yetenekleri. */
+  deploymentAccess: (id: string) =>
+    request<DeploymentAccess>(`/deployments/${id}/access`, { auth: true, unlock: true }),
+  /** Benimle paylaşılan projeler. */
+  sharedDeployments: () =>
+    request<{ deployments: SharedDeployment[] }>("/shared-deployments", { auth: true }),
+  deploymentShares: (id: string) =>
+    request<{ shares: DeploymentShare[] }>(`/deployments/${id}/shares`, { auth: true, unlock: true }),
+  setDeploymentShare: (id: string, email: string, role: ShareRole) =>
+    request<{ status: string }>(`/deployments/${id}/shares`, { method: "PUT", auth: true, unlock: true, body: { email, role } }),
+  removeDeploymentShare: (id: string, userId: string) =>
+    request<{ status: string }>(`/deployments/${id}/shares/${encodeURIComponent(userId)}`, { method: "DELETE", auth: true, unlock: true }),
+  leaveDeploymentShare: (id: string) =>
+    request<{ status: string }>(`/deployments/${id}/shares/me`, { method: "DELETE", auth: true, unlock: true }),
 
   removeDeployment: (id: string, accountReauthToken?: string) =>
     request<{ status: string }>(`/deployments/${id}`, {

@@ -7,6 +7,7 @@ import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { usePreferences } from "../../i18n/context";
 import { EnvSection } from "./env";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
+import { OWNER_ACCESS } from "./share-roles";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("deployments", langFromMatches(matches));
@@ -21,6 +22,8 @@ export default function DeploymentDetail() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const state = useApi(() => api.deployment(id).then((r) => r.deployment), [id]);
+  // Proje paylaşımı: rol bilinene kadar sahip varsayılır; sunucu her istekte rolü yine denetler.
+  const accessState = useApi(() => api.deploymentAccess(id), [id]);
   const servicesState = useApi(() => api.services().then((result) => result.services), []);
   const poolPreparationRunning = (servicesState.data ?? []).some(
     (service) => service.resource_pool_state === "ATTACHING" || service.disk_pool_state === "ATTACHING",
