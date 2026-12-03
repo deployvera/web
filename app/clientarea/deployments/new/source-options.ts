@@ -18,10 +18,13 @@ export type SourceOptionInput = {
  * existing connection keeps working. Gitea and the public URL option are always reachable there.
  */
   const usable = (state: ProviderState) => state?.configured === true || state?.connected === true;
+  const providers = [
     ...(!internal || usable(github) ? [{ source: "github" as const, icon: true }] : []),
     ...(!internal || usable(gitlab) ? [{ source: "gitlab" as const, icon: true }] : []),
     ...(giteaAvailable ? [{ source: "gitea" as const, icon: true }] : []),
   ];
+  const publicUrl = { source: "public" as const, icon: false };
+  // Dahili kurulumda kurum içi URL ilk seçenektir; DeployVera'da özel depolar önce, herkese açık URL en sonda.
 }
 
 /** Copy for the public-URL option in the internal install (any http(s) Git server, no sign-in). */

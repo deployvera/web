@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { api } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { BuildFailureNotice } from "./build-failure";
@@ -5,6 +6,7 @@ import type { DeploymentStatus } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import type { TranslationKey } from "../../i18n/translations";
 import { blockReasonFromError, type BlockReason } from "./queue-state";
+import { failureHelpPath } from "../support/ticket-prefill";
 
 /** Engellenmiş dağıtım: kuyrukta değil, "Sırada" yerine nedeni gösterilir. */
 export const BLOCK_LABELS: Record<BlockReason, { tr: string; en: string; de: string; fr: string; zh: string }> = {
@@ -65,6 +67,7 @@ export function RuntimeNotice({ lastError, compact = false, deploymentId }: { la
   return (
     <div role="status" className="mt-3 rounded-xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
       <p className="font-medium">{t(lastError === "runtime_crash_loop" ? "dp.crashLoop" : "dp.runtimeUnhealthy")}</p>
+      {deploymentId && <RuntimeDiagnosis deploymentId={deploymentId} compact={compact} cause={t(lastError === "runtime_crash_loop" ? "dp.crashLoop" : "dp.runtimeUnhealthy")}/>}
       {!compact && <p className="mt-1 text-xs leading-relaxed">{t("dp.runtimeFailureHint")}</p>}
       {!compact && <>
         <p className="mt-2 text-xs leading-relaxed">{pick({ tr: "Uygulama başlarken çıkıyor. Eksik ortam değişkenleri, başlangıç komutu veya erişilemeyen veritabanı olası nedenlerdir; kesin neden çalışma logundaki ilk hatadır. Değişkenleri düzelttikten sonra yeniden dağıtın. Gizli değerleri destek mesajlarında paylaşmayın.", en: "The application exits during startup. Missing environment variables, the start command or an unreachable database are possible causes; the first runtime error identifies the cause. Redeploy after correcting variables. Never share secret values in support messages.", de: "Die Anwendung beendet sich beim Start. Prüfen Sie Umgebungsvariablen, Startbefehl und Datenbank anhand des ersten Laufzeitfehlers. Danach neu bereitstellen; keine geheimen Werte weitergeben.", fr: "L’application quitte au démarrage. Vérifiez variables, commande et base de données selon la première erreur des logs, puis redéployez. Ne partagez pas les secrets.", zh: "应用在启动时退出。请根据首条运行日志错误检查环境变量、启动命令及数据库，然后重新部署。不要分享密钥。" })}</p>
@@ -75,6 +78,12 @@ export function RuntimeNotice({ lastError, compact = false, deploymentId }: { la
   );
 }
 
+function RuntimeDiagnosis({deploymentId,compact,cause}:{deploymentId:string;compact:boolean;cause:string}) {
+ const { pick } = usePreferences();
  const state=useApi(()=>api.runtimeDiagnosis(deploymentId).then(r=>r.diagnosis),[deploymentId]);
  usePolling(()=>void state.refresh(),60000);
+ if (state.data && state.data.code!=="unknown") return <BuildFailureNotice diagnosis={state.data} expanded={!compact} deploymentId={deploymentId}/>;
+ // No diagnosed cause: the diagnosis notice (which carries its own help link) is absent, so offer the link here.
+ if (compact) return null;
+ return <Link to={failureHelpPath({ deploymentId, prefix: pick({ tr: "Dağıtım sorunu", en: "Deployment problem", de: "Bereitstellungsproblem", fr: "Problème de déploiement", zh: "部署问题" }), cause })} className="mt-2 inline-block text-xs underline">{pick({ tr: "Bu hata için yardım iste", en: "Get help with this error", de: "Hilfe zu diesem Fehler", fr: "Obtenir de l'aide pour cette erreur", zh: "就此错误寻求帮助" })}</Link>;
 }

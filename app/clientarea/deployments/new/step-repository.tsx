@@ -71,6 +71,13 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
     gitea: t("dp.giteaRepository"),
   };
     .map((option) => ({ ...option, label: labels[option.source] }));
+  const sourceHint = internalMode ? undefined : pick({
+    tr: "Özel depolar için GitHub veya GitLab'ı bir kez bağla, listeden seç. Herkese açık bir depoyu URL olarak da ekleyebilirsin.",
+    en: "Private repositories: connect GitHub or GitLab once and choose from your list. A public repository can be added as a URL.",
+    de: "Private Repositories: GitHub oder GitLab einmal verbinden und aus der Liste wählen. Ein öffentliches Repository fügst du als URL hinzu.",
+    fr: "Dépôts privés : connectez GitHub ou GitLab une fois et choisissez dans la liste. Un dépôt public s’ajoute par son URL.",
+    zh: "私有仓库：一次性连接 GitHub 或 GitLab，然后从列表中选择。公开仓库可直接粘贴其链接。",
+  });
 
   return (
     <div className="space-y-6">
@@ -82,6 +89,7 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
         </Field>
       )}
 
+      <Field label={t("dp.source")} hint={sourceHint}>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {tabs.map((tab) => (
             <button key={tab.source} type="button" aria-pressed={values.source === tab.source} onClick={() => chooseSource(tab.source)} className={tabClass(values.source === tab.source)}>

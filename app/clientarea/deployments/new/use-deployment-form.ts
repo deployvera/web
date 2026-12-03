@@ -11,6 +11,7 @@ import { publishDirectoryProblem } from "../publish-directory";
 import { detectionDefaults, methodOf, methodSettings, type DetectionDefaults, type ProjectMethod } from "./detection-defaults";
 import { emptyEnvNames } from "./env-names";
 import { deploymentDetailPath } from "./first-build";
+import { preferredSource } from "./source-default";
 import { inspectRepository, useRepositoryBranches } from "./use-repository-lookup";
 import { useSourceConnections } from "./use-source-connections";
 import { useAccountSubdomain } from "./use-account-subdomain";
@@ -26,6 +27,9 @@ function sourceFromQuery(params: URLSearchParams): SourceKind {
   if (params.get("gitea") === "connected") return "gitea";
   if (params.get("gitlab") === "connected") return "gitlab";
   if (params.get("github") === "connected") return "github";
+  // Agencies keep client code in private repositories: open on the provider connection; the effect below
+  // falls back to the public URL path when no provider is available.
+  return "github";
 }
 
 function errorFromQuery(params: URLSearchParams): ApiMessage | null {
@@ -76,6 +80,7 @@ export function useDeploymentForm() {
 
   const clearRepository = useCallback(() => update({ repoUrl: "", branch: "" }), [update]);
   const connections = useSourceConnections({ setFormError, clearRepository });
+  const { giteaState, githubState, gitlabState, giteaConnectorAvailable } = connections;
   const branchLookup = useRepositoryBranches({
     repoUrl: values.repoUrl,
     source: values.source,
@@ -96,6 +101,16 @@ export function useDeploymentForm() {
     }
   }, [giteaConnectorAvailable, giteaState.data, values.source, update]);
 
+  // Once both providers' status is known, open on the best source unless the customer already chose one or
+  // came back from a provider connection (the query decides then).
+  const sourceChosen = useRef(false);
+  const cameFromProvider = searchParams.get("github") === "connected" || searchParams.get("gitlab") === "connected" || searchParams.get("gitea") === "connected";
+  useEffect(() => {
+    if (sourceChosen.current || cameFromProvider || githubState.loading || gitlabState.loading) return;
+    const next = preferredSource(githubState.data, gitlabState.data);
+    if (valuesRef.current.source !== next && !valuesRef.current.repoUrl) update({ source: next });
+  }, [cameFromProvider, githubState.loading, gitlabState.loading, githubState.data, gitlabState.data, update]);
+
   useEffect(() => {
     if (searchParams.get("github") === "connected" || searchParams.get("gitlab") === "connected" || searchParams.get("gitea") === "connected") {
       trackJourney("source_connection", "completed");
@@ -106,6 +121,7 @@ export function useDeploymentForm() {
 
   /** Switching provider tab clears the picked repository so a hidden URL is never submitted. */
   const chooseSource = useCallback((source: SourceKind) => {
+    sourceChosen.current = true;
     update({ source });
 
   const selectRepository = useCallback((repoUrl: string, branch: string) => {

@@ -13,10 +13,15 @@ const INTERNAL_FIRST_STEP: Record<string, string> = {
   fr: "Créer votre projet",
   zh: "创建项目",
 };
+import { ticketPrefillPath } from "../support/ticket-prefill";
+import { ORDER_PATH, gettingStartedState } from "./getting-started-state";
   tr: {
     lead: "Bir sonraki adımı buradan takip edebilirsin.",
     steps: ["Paketini etkinleştir", "Uygulamanı ekle", "İlk dağıtımını izle"],
     next: "Sıradaki adım",
+    help: "İlk dağıtımı seninle birlikte yapalım mı?",
+    helpCta: "Yardım iste",
+    helpSubject: "İlk dağıtımı birlikte yapalım",
   },
   en: {
     lead: "Follow your next step here.",
@@ -26,6 +31,9 @@ const INTERNAL_FIRST_STEP: Record<string, string> = {
       "Follow the first deployment",
     ],
     next: "Next step",
+    help: "Want us to do the first deployment with you?",
+    helpCta: "Ask for help",
+    helpSubject: "First deployment together",
   },
   de: {
     lead: "Hier findest du den nächsten Schritt.",
@@ -35,6 +43,9 @@ const INTERNAL_FIRST_STEP: Record<string, string> = {
       "Erstes Deployment verfolgen",
     ],
     next: "Nächster Schritt",
+    help: "Sollen wir das erste Deployment gemeinsam mit Ihnen machen?",
+    helpCta: "Hilfe anfragen",
+    helpSubject: "Erstes Deployment gemeinsam",
   },
   fr: {
     lead: "Retrouvez ici votre prochaine étape.",
@@ -44,11 +55,17 @@ const INTERNAL_FIRST_STEP: Record<string, string> = {
       "Suivre le premier déploiement",
     ],
     next: "Prochaine étape",
+    help: "On fait le premier déploiement avec vous ?",
+    helpCta: "Demander de l’aide",
+    helpSubject: "Premier déploiement ensemble",
   },
   zh: {
     lead: "在这里找到下一步。",
     steps: ["启用套餐", "添加应用", "跟踪首次部署"],
     next: "下一步",
+    help: "需要我们陪您完成首次部署吗？",
+    helpCta: "请求协助",
+    helpSubject: "一起完成首次部署",
   },
 };
 export default function GettingStarted({
@@ -62,6 +79,11 @@ export default function GettingStarted({
     ? { ...base, steps: [INTERNAL_FIRST_STEP[lang] ?? INTERNAL_FIRST_STEP.en, base.steps[1], base.steps[2]] }
     : base;
   if (deployments.some((d) => d.status === "LIVE")) return null;
+  const state = gettingStartedState(services, deployments);
+  // Dahili kurulumda deneme/paket yoktur: sipariş sayfası kategorisiz açılır, ilk kurulum teklifi gösterilmez.
+  const { step } = state;
+  const paths = internalMode ? state.paths.map((path) => (path === ORDER_PATH ? "/clientarea/order" : path)) : state.paths;
+  const offersFirstSetup = state.offersFirstSetup && !internalMode;
   return (
     <Card className="getting-started p-5 sm:p-6">
       <details open>
@@ -102,6 +124,17 @@ export default function GettingStarted({
             </li>
           ))}
         </ol>
+        {offersFirstSetup && (
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-panel-muted">
+            <span>{c.help}</span>
+            <Link
+              to={ticketPrefillPath({ department: "TECHNICAL", subject: c.helpSubject })}
+              className="nv-btn nv-btn-ghost panel-btn-sm"
+            >
+              {c.helpCta}
+            </Link>
+          </p>
+        )}
       </details>
     </Card>
   );

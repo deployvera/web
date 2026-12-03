@@ -33,6 +33,7 @@ export default function NovaHome() {
   const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
   const catalog = plans.data?.plans;
   const freeOpen = Boolean(catalog?.some((plan) => plan.id === "container-free"));
+  const start = session ? "/clientarea" : `/register?plan=${startPlan}&currency=${currency}`;
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {

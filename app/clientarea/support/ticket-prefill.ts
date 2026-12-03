@@ -25,3 +25,12 @@ export function parseTicketPrefill(params: URLSearchParams): TicketPrefill {
     deploymentId: active ? params.get("deployment") || null : null,
   };
 }
+
+/**
+ * Support form prefilled for a failed build or a crashing app: technical department, the deployment attached
+ * and a subject that names the diagnosed cause, so the first message already says what went wrong.
+ */
+export function failureHelpPath(options: { deploymentId?: string; prefix: string; cause: string }): string {
+  const subject = `${options.prefix}: ${options.cause}`.slice(0, TICKET_SUBJECT_MAX);
+  return ticketPrefillPath({ department: "TECHNICAL", subject, deploymentId: options.deploymentId });
+}

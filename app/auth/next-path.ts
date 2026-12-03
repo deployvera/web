@@ -45,3 +45,15 @@ export function authDestination(params: URLSearchParams, selectedPlan?: string):
     ? "/clientarea/support?new=1&pilot=design-partner"
     : "/clientarea";
 }
+
+/**
+ * `returnTo` target for a page that sends the customer somewhere else first (for example the profile form
+ * before a trial starts). Same allow-list as `next`; null when absent or not a panel path, so a crafted
+ * link cannot redirect off-site.
+ */
+export function returnToPath(params: URLSearchParams): string | null {
+  const value = params.get("returnTo");
+  if (!value) return null;
+  const path = safeClientPath(value);
+  return path === "/clientarea" && value !== "/clientarea" ? null : path;
+}

@@ -6,6 +6,8 @@ const names = (input) => sourceOptions(input).map((option) => option.source);
 const base = { github: undefined, gitlab: undefined, giteaAvailable: false };
 
 test("production keeps the four fixed tabs, Gitea only when permitted", () => {
+  assert.deepEqual(names({ ...base, internal: false }), ["github", "gitlab", "public"]);
+  assert.deepEqual(names({ ...base, internal: false, giteaAvailable: true }), ["github", "gitlab", "gitea", "public"]);
 });
 
 test("Internal offers public URL and Gitea without GitHub or GitLab when they are not configured", () => {
