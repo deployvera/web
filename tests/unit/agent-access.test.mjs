@@ -8,9 +8,23 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const m = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
 test("snippets use the remote MCP endpoint exactly", () => {
+  assert.equal(m.claudeCodeSnippet("dvp_X"), "claude mcp add --transport http deployvera 'https://mcp.deployvera.com/mcp' --header 'Authorization: Bearer dvp_X'");
   assert.equal(m.cursorSnippet("dvp_X"), JSON.stringify({ mcpServers: { deployvera: { url: "https://mcp.deployvera.com/mcp", headers: { Authorization: "Bearer dvp_X" } } } }, null, 2));
   assert.equal(m.codexSnippet("dvp_X"), 'export DEPLOYVERA_TOKEN="dvp_X"\n\n# ~/.codex/config.toml\n[mcp_servers.deployvera]\nurl = "https://mcp.deployvera.com/mcp"\nbearer_token_env_var = "DEPLOYVERA_TOKEN"');
   for (const fn of ["claudeCodeSnippet", "cursorSnippet", "codexSnippet"]) assert.ok(!m[fn]("t").includes("@deployvera/mcp"));
+});
+
+test("Internal settings default to its MCP host and emit custom connection details", () => {
+  const url = "http://mcp.workspace.192.168.1.47.sslip.io/mcp";
+  assert.equal(m.mcpUrlForPanel("http://workspace.192.168.1.47.sslip.io", true), url);
+  assert.equal(m.mcpUrlForPanel("http://workspace.example.com", false), m.MCP_URL);
+  assert.equal(m.claudeCodeSnippet("dvp_X", url, "internal-workspace"), "claude mcp add --transport http internal-workspace 'http://mcp.workspace.192.168.1.47.sslip.io/mcp' --header 'Authorization: Bearer dvp_X'");
+  assert.match(m.cursorSnippet("dvp_X", url, "internal-workspace"), /"internal-workspace"/);
+  assert.match(m.codexSnippet("dvp_X", url, "internal-workspace"), /\[mcp_servers\.internal-workspace\]/);
+  assert.equal(m.normalizeMcpUrl("javascript:alert(1)"), null);
+  assert.equal(m.normalizeMcpUrl("https://user:pass@example.com/mcp"), null);
+  assert.equal(m.validMcpName("internal-workspace"), true);
+  assert.equal(m.validMcpName("internal; rm -rf"), false);
 });
 
 test("remote note exists in every locale", () => {

@@ -26,6 +26,8 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     pendingTitle: "Bekleyen onaylar", pendingReview: "İncele", pendingAgent: "Ajan işlemi",
     revealTitle: "Anahtarınız hazır", revealWarning: "Bu anahtar yalnız bir kez gösterilir.", tokenLabel: "Erişim anahtarı",
     copy: "Kopyala", copied: "Kopyalandı", done: "Tamam", setup: "Kurulum", close: "Kapat", remoteNote: "Uzak sunucu: kurulum gerekmez, anahtar yalnız bu bağlantı başlığında kullanılır.",
+    serverUrl: "MCP sunucu adresi", serverName: "Bağlantı adı", httpWarning: "HTTP şifreleme kullanmaz; token ağda görülebilir. Yalnızca güvendiğiniz iç ağda kullanın. Kalıcı kullanım için HTTPS seçin.",
+    invalidMcpUrl: "HTTPS veya HTTP kullanan ve /mcp ile biten geçerli bir adres girin.", invalidMcpName: "Bağlantı adı harf veya rakamla başlamalı; yalnızca harf, rakam, nokta, alt çizgi ve tire kullanın.",
     err_INVALID_NAME: "Ad 1 ile 60 karakter arasında olmalıdır.", err_INVALID_SCOPES: "Geçersiz yetki seçimi.", err_INVALID_EXPIRY: "Geçersiz geçerlilik süresi.",
     err_TOKEN_LIMIT: "En fazla 10 etkin anahtar olabilir.", err_generic: "İşlem tamamlanamadı. Lütfen tekrar deneyin.", revokeFailed: "Anahtar iptal edilemedi. Lütfen tekrar deneyin.",
   },
@@ -46,6 +48,8 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     pendingTitle: "Pending approvals", pendingReview: "Review", pendingAgent: "Agent action",
     revealTitle: "Your key is ready", revealWarning: "This key is shown only once.", tokenLabel: "Access key",
     copy: "Copy", copied: "Copied", done: "Done", setup: "Setup", close: "Close", remoteNote: "Remote server: nothing to install, the key is used only in this connection header.",
+    serverUrl: "MCP server URL", serverName: "Connection name", httpWarning: "HTTP is not encrypted; your token can be seen on the network. Use only on a trusted private network. Use HTTPS for ongoing use.",
+    invalidMcpUrl: "Enter a valid HTTP or HTTPS address ending in /mcp.", invalidMcpName: "Start the connection name with a letter or number; use only letters, numbers, dots, underscores, and hyphens.",
     err_INVALID_NAME: "The name must be 1 to 60 characters.", err_INVALID_SCOPES: "Invalid permission selection.", err_INVALID_EXPIRY: "Invalid validity period.",
     err_TOKEN_LIMIT: "You can have at most 10 active keys.", err_generic: "The action could not be completed. Please try again.", revokeFailed: "The key could not be revoked. Please try again.",
   },
@@ -66,6 +70,8 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     pendingTitle: "Ausstehende Freigaben", pendingReview: "Prüfen", pendingAgent: "Agent-Aktion",
     revealTitle: "Ihr Schlüssel ist bereit", revealWarning: "Dieser Schlüssel wird nur einmal angezeigt.", tokenLabel: "Zugriffsschlüssel",
     copy: "Kopieren", copied: "Kopiert", done: "Fertig", setup: "Einrichtung", close: "Schließen", remoteNote: "Remote-Server: keine Installation nötig, der Schlüssel wird nur in diesem Verbindungs-Header verwendet.",
+    serverUrl: "MCP-Server-URL", serverName: "Verbindungsname", httpWarning: "HTTP ist unverschlüsselt; Ihr Token kann im Netzwerk mitgelesen werden. Nur in einem vertrauenswürdigen privaten Netzwerk verwenden. Für den dauerhaften Einsatz HTTPS nutzen.",
+    invalidMcpUrl: "Geben Sie eine gültige HTTP- oder HTTPS-Adresse ein, die mit /mcp endet.", invalidMcpName: "Der Verbindungsname muss mit einem Buchstaben oder einer Zahl beginnen und darf nur Buchstaben, Zahlen, Punkte, Unterstriche und Bindestriche enthalten.",
     err_INVALID_NAME: "Der Name muss 1 bis 60 Zeichen lang sein.", err_INVALID_SCOPES: "Ungültige Berechtigungsauswahl.", err_INVALID_EXPIRY: "Ungültige Gültigkeitsdauer.",
     err_TOKEN_LIMIT: "Es sind höchstens 10 aktive Schlüssel möglich.", err_generic: "Die Aktion konnte nicht abgeschlossen werden. Bitte erneut versuchen.", revokeFailed: "Der Schlüssel konnte nicht widerrufen werden. Bitte erneut versuchen.",
   },
@@ -86,6 +92,8 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     pendingTitle: "Approbations en attente", pendingReview: "Examiner", pendingAgent: "Action d’agent",
     revealTitle: "Votre clé est prête", revealWarning: "Cette clé n’est affichée qu’une seule fois.", tokenLabel: "Clé d’accès",
     copy: "Copier", copied: "Copié", done: "Terminé", setup: "Installation", close: "Fermer", remoteNote: "Serveur distant : aucune installation requise, la clé n’est utilisée que dans cet en-tête de connexion.",
+    serverUrl: "URL du serveur MCP", serverName: "Nom de connexion", httpWarning: "HTTP n’est pas chiffré ; votre jeton peut être visible sur le réseau. Utilisez-le uniquement sur un réseau privé de confiance. Pour un usage durable, choisissez HTTPS.",
+    invalidMcpUrl: "Saisissez une adresse HTTP ou HTTPS valide se terminant par /mcp.", invalidMcpName: "Le nom doit commencer par une lettre ou un chiffre et ne contenir que des lettres, chiffres, points, tirets bas et tirets.",
     err_INVALID_NAME: "Le nom doit comporter de 1 à 60 caractères.", err_INVALID_SCOPES: "Sélection d’autorisations invalide.", err_INVALID_EXPIRY: "Durée de validité invalide.",
     err_TOKEN_LIMIT: "Vous pouvez avoir au maximum 10 clés actives.", err_generic: "L’action n’a pas pu aboutir. Veuillez réessayer.", revokeFailed: "La clé n’a pas pu être révoquée. Veuillez réessayer.",
   },
@@ -106,6 +114,8 @@ export const agentCopy: Record<AgentLang, AgentCopy> = {
     pendingTitle: "待确认事项", pendingReview: "查看", pendingAgent: "代理操作",
     revealTitle: "您的密钥已生成", revealWarning: "此密钥仅显示一次。", tokenLabel: "访问密钥",
     copy: "复制", copied: "已复制", done: "完成", setup: "设置", close: "关闭", remoteNote: "远程服务器：无需安装，密钥仅用于此连接请求头。",
+    serverUrl: "MCP 服务器地址", serverName: "连接名称", httpWarning: "HTTP 未加密，令牌可能在网络中被看到。仅在可信的内部网络中使用；长期使用请启用 HTTPS。",
+    invalidMcpUrl: "请输入以 /mcp 结尾的有效 HTTP 或 HTTPS 地址。", invalidMcpName: "连接名称必须以字母或数字开头，且只能包含字母、数字、点、下划线和连字符。",
     err_INVALID_NAME: "名称长度须为 1 至 60 个字符。", err_INVALID_SCOPES: "权限选择无效。", err_INVALID_EXPIRY: "有效期无效。",
     err_TOKEN_LIMIT: "最多只能有 10 个有效密钥。", err_generic: "操作未能完成，请重试。", revokeFailed: "密钥撤销失败，请重试。",
   },
@@ -142,11 +152,59 @@ export function agentErrorMessage(code: string | undefined, copy: AgentCopy): st
 
 export const MCP_URL = "https://mcp.deployvera.com/mcp";
 
+  if (!internal) return MCP_URL;
+  try {
+    const url = new URL(origin);
+    url.port = "";
+    url.pathname = "/mcp";
+    url.search = "";
+    url.hash = "";
+  } catch {
+  }
 }
 
+export function normalizeMcpUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw.trim());
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    const path = url.pathname.replace(/\/+$/, "");
+    if (!path.endsWith("/mcp")) return null;
+    url.pathname = path;
+    return url.toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+export function validMcpName(name: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name.trim());
+}
+
+function setupValues(token: string, rawUrl: string, rawName: string) {
+  const url = normalizeMcpUrl(rawUrl);
+  const name = rawName.trim();
+  if (!url || !validMcpName(name)) throw new TypeError("Invalid MCP server URL or connection name.");
+  return { url, name };
+}
+
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+export function claudeCodeSnippet(token: string, rawUrl = MCP_URL, rawName = "deployvera"): string {
+  const { url, name } = setupValues(token, rawUrl, rawName);
+  return `claude mcp add --transport http ${name} ${shellQuote(url)} --header ${shellQuote(`Authorization: Bearer ${token}`)}`;
+}
+
+export function cursorSnippet(token: string, rawUrl = MCP_URL, rawName = "deployvera"): string {
+  const { url, name } = setupValues(token, rawUrl, rawName);
+  return JSON.stringify({ mcpServers: { [name]: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
 }
 
 /** Codex: belirteç ortam değişkeninden okunur (bearer_token_env_var); resmi Codex MCP belgesindeki sözdizimi. */
+export function codexSnippet(token: string, rawUrl = MCP_URL, rawName = "deployvera"): string {
+  const { url, name } = setupValues(token, rawUrl, rawName);
+  return `export DEPLOYVERA_TOKEN="${token}"\n\n# ~/.codex/config.toml\n[mcp_servers.${name}]\nurl = ${JSON.stringify(url)}\nbearer_token_env_var = "DEPLOYVERA_TOKEN"`;
 }
 
 export function validTokenName(name: string): boolean {

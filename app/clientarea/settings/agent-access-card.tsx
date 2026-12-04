@@ -1,3 +1,4 @@
+import { useEffect, useId, useState } from "react";
 import { Bot, Check, Copy, Plus } from "lucide-react";
 import { Link } from "react-router";
 import { api, databaseReauthIntent, HostingApiError, type AccessToken, type AgentApproval, type OAuthGrant } from "../../api/client";
@@ -8,6 +9,9 @@ import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 import {
+  AGENT_SCOPES, EXPIRY_OPTIONS, MCP_URL, TOKEN_NAME_MAX, agentCopy, agentErrorMessage, claudeCodeSnippet,
+  codexSnippet, cursorSnippet, mcpUrlForPanel, normalizeMcpUrl, normalizeScopes, scopeLabel, validMcpName,
+  validTokenName, type AgentCopy, type AgentScope,
 } from "./agent-access";
 
 const inputClass =
@@ -32,7 +36,14 @@ function CopyButton({ value, copy, label }: { value: string; copy: AgentCopy; la
 
 function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; onDone: () => void }) {
   const [tab, setTab] = useState<"claude" | "cursor" | "codex">("claude");
+  const [serverName, setServerName] = useState(internalMode ? "internal-workspace" : "deployvera");
   const tabId = useId();
+  useEffect(() => {
+  }, []);
+  const normalizedUrl = normalizeMcpUrl(mcpUrl);
+  const validName = validMcpName(serverName);
+  const setupError = !normalizedUrl ? copy.invalidMcpUrl : !validName ? copy.invalidMcpName : null;
+  const snippet = setupError ? "" : tab === "claude"
   const tabLabel = tab === "claude" ? "Claude Code" : tab === "cursor" ? "Cursor" : "Codex";
   return (
     <div className="space-y-5">
@@ -46,6 +57,18 @@ function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; o
       </div>
       <div>
         <p className="text-xs font-medium text-panel-muted">{copy.setup}</p>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <label className="text-xs font-medium text-panel-muted">
+            {copy.serverUrl}
+            <input id={`${tabId}-url`} type="url" required value={mcpUrl} onChange={(event) => setMcpUrl(event.currentTarget.value)} className={`${inputClass} mt-1.5 font-mono text-xs`} />
+          </label>
+          <label className="text-xs font-medium text-panel-muted">
+            {copy.serverName}
+            <input id={`${tabId}-name`} value={serverName} onChange={(event) => setServerName(event.currentTarget.value)} className={`${inputClass} mt-1.5 font-mono text-xs`} />
+          </label>
+        </div>
+        {setupError && <p role="alert" className="mt-2 text-xs text-danger">{setupError}</p>}
+        {normalizedUrl?.startsWith("http://") && <p role="alert" className="mt-2 rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-xs text-fg">{copy.httpWarning}</p>}
         <div role="tablist" className="mt-1.5 flex gap-1">
           {(["claude", "cursor", "codex"] as const).map((id) => (
             <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-selected={tab === id} aria-controls={`${tabId}-panel`} onClick={() => setTab(id)} className={`rounded-full border px-3 py-1.5 text-xs ${tab === id ? "border-accent/50 bg-panel-hover text-fg" : "border-panel-border text-fg-muted hover:bg-panel-hover"}`}>
@@ -54,6 +77,8 @@ function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; o
           ))}
         </div>
         <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${tab}`} className="mt-2 flex items-start gap-2">
+          <pre className="min-w-0 flex-1 overflow-x-auto rounded-xl border border-panel-border bg-panel-bg p-3 font-mono text-xs text-fg"><code>{setupError || snippet}</code></pre>
+          {!setupError && <CopyButton value={snippet} copy={copy} label={`${copy.copy}: ${tabLabel}`} />}
         </div>
         <p className="mt-2 text-xs text-panel-muted">{copy.remoteNote}</p>
       </div>
