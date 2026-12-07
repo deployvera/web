@@ -64,6 +64,9 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [n8n sunucu (Turkish)](https://deployvera.com/tr/n8n-sunucu): Turkish version of the n8n hosting page
 - [Hosting for agencies](https://deployvera.com/for-agencies): Client bots and apps on one fixed plan, client domains, honest limits
 - [Ajanslar için hosting (Turkish)](https://deployvera.com/tr/ajanslar-icin): Turkish version of the agencies page
+- [Moving from Zeabur](https://deployvera.com/zeabur-alternative): Zeabur has announced it is shutting down by 31 December 2026 (source linked on the page); what to export and how to redeploy on DeployVera, first setup done together
+- [Zeabur'dan geçiş (Turkish)](https://deployvera.com/tr/zeabur-alternatifi): Turkish version of the Zeabur page
+- [Moving from Deno Deploy](https://deployvera.com/deno-deploy-alternative): Deno Deploy is being sunset in April 2027 per Deno's documentation; running a Deno app as a Docker container, what does not carry over
 - [MCP server hosting](https://deployvera.com/mcp-server-hosting): Host a remote MCP server (Streamable HTTP) as an always-on Docker app; Dockerfile examples, domain and HTTPS, authentication notes, honest limits
 - [Deploy from Claude Code, Cursor and other AI agents](https://deployvera.com/deploy-from-claude-code): Copy-paste MCP install, an example conversation, the safety model and FAQ
 - [Claude Code ile deploy (Turkish)](https://deployvera.com/tr/claude-code-ile-deploy): Turkish version of the MCP guide

@@ -17,6 +17,7 @@ export function routeLanguageForPath(pathname: string): Language | null {
   for (const code of ["de", "fr", "zh"] as const) if (pathname === `/docs/${code}` || pathname.startsWith(`/docs/${code}/`)) return code;
   if (pathname === "/docs/tr" || pathname.startsWith("/docs/tr/")) return "tr";
   if (pathname === "/tr" || pathname.startsWith("/tr/")) return "tr";
+  if (pathname === "/vercel-alternative" || pathname === "/netlify-alternative" || pathname === "/supabase-migration" || pathname === "/deploy-from-claude-code" || pathname === "/heroku-alternative" || pathname === "/ai-integration" || pathname === "/n8n-hosting" || pathname === "/for-agencies" || pathname === "/zeabur-alternative" || pathname === "/deno-deploy-alternative" || pathname === "/mcp-server-hosting" || pathname === "/en" || pathname.startsWith("/en/")) return "en";
   if (pathname === "/zh" || pathname.startsWith("/zh/")) return "zh";
   if (pathname === "/de" || pathname.startsWith("/de/")) return "de";
   if (pathname === "/fr" || pathname.startsWith("/fr/")) return "fr";

@@ -76,6 +76,7 @@ export default function handleRequest(
     // separate; never share via CDN. Auth, account, billing and form pages keep
     // their own private, no-cache / no-store headers.
     const path = new URL(request.url).pathname.replace(/^\/(tr|en|zh|de|fr)(?=\/|$)/, "") || "/";
+    const marketingPage = /^(?:\/|\/(?:about|help|docker|deployvera-paas|predictable-pricing-paas|vercel-alternative|vercel-alternatifi|netlify-alternative|netlify-alternatifi|supabase-migration|supabase-gecis|deploy-from-claude-code|claude-code-ile-deploy|free-docker-hosting|ucretsiz-docker-hosting|heroku-alternative|heroku-alternatifi|ai-integration|yapay-zeka-entegrasyonu|docker-hosting|n8n-hosting|n8n-sunucu|mcp-server-hosting|for-agencies|ajanslar-icin|zeabur-alternative|zeabur-alternatifi|deno-deploy-alternative)|\/blog(?:\/[^/]+)?)$/.test(path);
     const hasSessionHint = /(?:^|;\s*)deployvera_user=/.test(request.headers.get("Cookie") ?? "");
     if (request.method === "GET" && responseStatusCode === 200 && marketingPage && !hasSessionHint && !request.headers.has("Authorization")) {
       responseHeaders.set("Cache-Control", "private, no-cache");

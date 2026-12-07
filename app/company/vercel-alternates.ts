@@ -93,6 +93,21 @@ export const AGENCY_ALTERNATES = [
   { hrefLang: "x-default", path: "/for-agencies" },
 ] as const;
 
+/** tr + en only. Written 2026-12-07 from the platforms' own announcements. */
+export const ZEABUR_ALTERNATES = [
+  { hrefLang: "tr", path: "/tr/zeabur-alternatifi" },
+  { hrefLang: "en", path: "/zeabur-alternative" },
+  { hrefLang: "x-default", path: "/zeabur-alternative" },
+] as const;
+
+/** English only: one self-canonical page. */
+export const DENO_DEPLOY_ALTERNATES = [
+  { hrefLang: "en", path: "/deno-deploy-alternative" },
+  { hrefLang: "x-default", path: "/deno-deploy-alternative" },
+] as const;
+
+export const PLATFORM_SHUTDOWN_PAGES_MODIFIED = "2026-12-07";
+
 /** English only: one self-canonical page, no translated counterpart. */
 export const MCP_HOSTING_ALTERNATES = [
   { hrefLang: "en", path: "/mcp-server-hosting" },
@@ -115,6 +130,7 @@ const TR_EN_PAIRS = [
   { tr: "/tr/yapay-zeka-entegrasyonu", en: "/ai-integration" },
   { tr: "/tr/n8n-sunucu", en: "/n8n-hosting" },
   { tr: "/tr/ajanslar-icin", en: "/for-agencies" },
+  { tr: "/tr/zeabur-alternatifi", en: "/zeabur-alternative" },
 ] as const;
 
 /** Language-switcher target for the Netlify, Supabase and Claude Code guides; null for any other path. */

@@ -10,6 +10,9 @@ const jsonLd = (html: string) =>
 const types = (html: string) => jsonLd(html).map((node) => node["@type"]);
 
 const pages = [
+  { path: "/zeabur-alternative", lang: "en", h1: "Moving your Zeabur apps to DeployVera", hreflang: ["tr=https://deployvera.com/tr/zeabur-alternatifi", "en=https://deployvera.com/zeabur-alternative", "x-default=https://deployvera.com/zeabur-alternative"] },
+  { path: "/tr/zeabur-alternatifi", lang: "tr", h1: "Zeabur uygulamalarını DeployVera’ya taşıyın", hreflang: ["tr=https://deployvera.com/tr/zeabur-alternatifi", "en=https://deployvera.com/zeabur-alternative", "x-default=https://deployvera.com/zeabur-alternative"] },
+  { path: "/deno-deploy-alternative", lang: "en", h1: "Moving a Deno app from Deno Deploy to DeployVera", hreflang: ["en=https://deployvera.com/deno-deploy-alternative", "x-default=https://deployvera.com/deno-deploy-alternative"] },
   { path: "/for-agencies", lang: "en", h1: "Host your clients' bots and apps on one fixed bill", hreflang: ["tr=https://deployvera.com/tr/ajanslar-icin", "en=https://deployvera.com/for-agencies", "x-default=https://deployvera.com/for-agencies"] },
   { path: "/n8n-hosting", lang: "en", h1: "Managed n8n hosting at a fixed monthly price", hreflang: ["tr=https://deployvera.com/tr/n8n-sunucu", "en=https://deployvera.com/n8n-hosting", "x-default=https://deployvera.com/n8n-hosting"] },
   { path: "/tr/n8n-sunucu", lang: "tr", h1: "Yönetilen n8n sunucusu, sabit aylık fiyat", hreflang: ["tr=https://deployvera.com/tr/n8n-sunucu", "en=https://deployvera.com/n8n-hosting", "x-default=https://deployvera.com/n8n-hosting"] },
@@ -64,6 +67,7 @@ test("the sitemap lists every URL once and includes the new pages", async ({ req
   const xml = await (await request.get("/sitemap.xml")).text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   expect(locs.filter((loc, i) => locs.indexOf(loc) !== i)).toEqual([]);
+  for (const path of ["/n8n-hosting", "/tr/n8n-sunucu", "/mcp-server-hosting", "/for-agencies", "/tr/ajanslar-icin", "/zeabur-alternative", "/tr/zeabur-alternatifi", "/deno-deploy-alternative"]) expect(locs).toContain(`https://deployvera.com${path}`);
   expect(locs).not.toContain("https://deployvera.com/deployvera-paas");
 });
 

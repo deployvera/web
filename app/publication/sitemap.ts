@@ -1,5 +1,6 @@
 import { BLOG_POSTS } from "../company/blog-posts";
 import { blogEnSlug } from "../company/blog-paths";
+import { CLAUDE_CODE_ALTERNATES, ZEABUR_ALTERNATES, DENO_DEPLOY_ALTERNATES, PLATFORM_SHUTDOWN_PAGES_MODIFIED, AGENCY_ALTERNATES, MCP_HOSTING_ALTERNATES, N8N_ALTERNATES, AI_INTEGRATION_ALTERNATES, FREE_HOSTING_ALTERNATES, HEROKU_ALTERNATES, GEO_PAGES_MODIFIED, MIGRATION_PAGES_MODIFIED, NETLIFY_ALTERNATES, SUPABASE_ALTERNATES, VERCEL_ALTERNATES, VERCEL_PAGE_MODIFIED } from "../company/vercel-alternates";
 import { documentation, VERIFIED_AT } from "../docs/content";
 import { LEGAL_DOCUMENTS } from "../legal/documents";
 import { NOINDEX, publicationFor } from "./publication.server";
@@ -22,6 +23,8 @@ const liveSitemap = renderSitemap(
       { modified: GEO_PAGES_MODIFIED, alternates: N8N_ALTERNATES },
       { modified: GEO_PAGES_MODIFIED, alternates: MCP_HOSTING_ALTERNATES },
       { modified: GEO_PAGES_MODIFIED, alternates: AGENCY_ALTERNATES },
+      { modified: PLATFORM_SHUTDOWN_PAGES_MODIFIED, alternates: ZEABUR_ALTERNATES },
+      { modified: PLATFORM_SHUTDOWN_PAGES_MODIFIED, alternates: DENO_DEPLOY_ALTERNATES },
     ],
   }),
 );
