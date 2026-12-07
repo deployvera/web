@@ -141,5 +141,7 @@ const allRoutes = [
   ]),
 ] satisfies RouteConfig;
 
+// Eşleşmeyen yollar da girişe gitsin: kök middleware yalnızca eşleşen bir rota varken çalışır.
 export default (internalBuild
+  ? [...allRoutes.filter((r) => !r.path || INTERNAL_ROUTE_PATHS.has(r.path)), route("*", "routes/internal-login-redirect.ts", { id: "internal-fallback" })]
   : allRoutes) satisfies RouteConfig;
