@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Check, ArrowRight } from "lucide-react";
 import type { ApiService, ApiDeployment } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
+import sculpture from "../../assets/glass-sculpture-480.webp?url";
 import { Card } from "../ui";
 /** Dahili kurulumda paket/plan kavramı yoktur; ilk adım proje oluşturmaktır. */
 const INTERNAL_FIRST_STEP: Record<string, string> = {

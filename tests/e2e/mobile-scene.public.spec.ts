@@ -16,6 +16,7 @@ async function landingRequests(page: Page, size: { width: number; height: number
   await page.waitForTimeout(3000);
   return {
     scene: urls.filter((url) => /nova-scene\.client|sculpture-rig|three/.test(url)),
+    sculptureImages: urls.filter((url) => /glass-sculpture/.test(url)),
   };
 }
 

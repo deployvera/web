@@ -10,6 +10,7 @@ import { DeployStatus } from "./status";
 import { onDeploymentUpdates } from "../../api/deployment-updates";
 import { queueRows, attemptCancelled, attemptFailed, attemptActive, attemptBlocked, queueTime } from "./queue-state";
 import { ApiErrorText } from "../../api/error-text";
+import sculpture from "../../assets/glass-sculpture-480.webp?url";
 
 type QueueDeployment = ApiDeployment | AdminDeployment;
 type QueueState = Pick<ReturnType<typeof useApi<QueueDeployment[]>>, "data" | "loading" | "error" | "refresh" | "reload">;

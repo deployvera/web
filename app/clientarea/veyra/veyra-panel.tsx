@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type RefObject } from "react";
 import { Check, CircleAlert, LoaderCircle, RotateCcw, SendHorizontal, Square, X } from "lucide-react";
+import sculpture from "../../assets/glass-sculpture-480.webp?url";
 import { MessageText } from "./message-text";
 import { errorText, fill, projectResultText, type VeyraChatCopy } from "./copy";
 import { MAX_MESSAGE_LENGTH, isBusy, type ChatMessage, type ChatState, type ProposedAction } from "./model";

@@ -3,6 +3,9 @@ import tailwindcss from "@tailwindcss/vite";
 import { createDevApiProxy } from "./dev/api-proxy";
 import { resolveDevServerSecurity } from "./dev/server-security";
 
+// Üretilen dosya adları HTML'de (modulepreload, script src) göründüğü için marka adı içermez (Internal Workspace kuralı).
+export const neutralAssetName = (name: string) => name.replace(/deployvera|veyra|vera/gi, "app");
+
 export default defineConfig(({ command, mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
   const useApiProxy = command === "serve" && mode !== "production" && Boolean(env.DEV_API_PROXY_TARGET);
@@ -16,6 +19,23 @@ export default defineConfig(({ command, mode }) => {
   const devServerSecurity = resolveDevServerSecurity(env, useApiProxy);
 
   return {
+    // React Router, istemci çıktısını yalnızca environments.client altındaki output ayarından okur.
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              entryFileNames: (chunk: { name: string }) => `assets/${neutralAssetName(chunk.name)}-[hash].js`,
+              chunkFileNames: (chunk: { name: string }) => `assets/${neutralAssetName(chunk.name)}-[hash].js`,
+              assetFileNames: (asset: { names?: string[] }) => {
+                const base = neutralAssetName((asset.names?.[0] ?? "asset").replace(/\.[^.]+$/, ""));
+                return `assets/${base}-[hash][extname]`;
+              },
+            },
+          },
+        },
+      },
+    },
     resolve: {
       tsconfigPaths: true,
     },

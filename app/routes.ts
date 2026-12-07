@@ -1,6 +1,18 @@
+import { loadEnv } from "vite";
+
+// Internal Workspace derlemesi yalnızca paneldir (internal-guard.ts izinli listesi). Herkese açık site, belgeler ve landing
+// rotaları pakete hiç girmez; böylece tarayıcının indirdiği dosya adları ve parçalar marka adı taşımaz.
+const buildEnv = process.env.VITE_INTERNAL_MODE ?? loadEnv("production", process.cwd(), "VITE_").VITE_INTERNAL_MODE;
+const internalBuild = buildEnv === "true";
+const INTERNAL_ROUTE_PATHS = new Set([
+  "api/health", "robots.txt", "internal.webmanifest", "login", "forgot-password", "reset-password",
+  "oauth/authorize", "approve/:id", "clientarea", "tiramisu",
+]);
+
 
 // Herkese açık rota eklerken API'deki site_page_group() listesini de (yeni migration) güncelleyin: yönetim kitle sayfasındaki
 // "gezilen sayfalar" tablosu yalnız o listedekileri gösterir (API src/lib/site-pages.smoke.mjs bu dosyayı okuyup denetler).
+const allRoutes = [
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
   route("robots.txt", "publication/robots.ts"),
@@ -14,6 +26,7 @@
   route("docs/*", "docs/documentation.tsx"),
   // Dahili kurulumlarda giriş ekranına gider; genel DeployVera kurulumunda
   // aynı bileşen public landing'i render etmeye devam eder.
+  index(internalBuild ? "routes/internal-login-redirect.ts" : "routes/internal-home.tsx"),
   // İndekslenebilir, dile sabitlenmiş ana sayfalar. Düz `/` x-default'tur.
   route("tr", "landing/landing-tr.tsx"),
   route("en", "landing/landing-en.tsx"),
@@ -127,3 +140,6 @@
     route("profile", "clientarea/profile/profile.tsx"),
   ]),
 ] satisfies RouteConfig;
+
+export default (internalBuild
+  : allRoutes) satisfies RouteConfig;

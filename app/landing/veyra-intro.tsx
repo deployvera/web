@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import {ArrowUpRight} from 'lucide-react';
+import sculpture from '../assets/glass-sculpture.webp?url';
 import {usePreferences} from '../i18n/context';
 
 export default function VeyraIntro({start}:{start:string}){
