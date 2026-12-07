@@ -134,6 +134,7 @@ export default function Settings() {
         <MfaCard />
         <PasswordCard />
         <SessionsCard />
+        <AgentAccessCard />
 
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
