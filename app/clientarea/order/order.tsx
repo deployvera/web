@@ -34,6 +34,7 @@ import { formatPlanCpu, formatPlanMemory, type Language } from "../../i18n/confi
 import { Card, PageHeader, AsyncSection } from "../ui";
 import { trackJourney, trackMarketingEvent } from "../../marketing/analytics";
 import { internalMode } from "../../lib/internal-mode";
+import { appQuotaPerPlanKey } from "../../data/plan-quota";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("order", langFromMatches(matches));
@@ -59,6 +60,7 @@ function cpuAndMemory(plan: ApiPlan, lang: Language) {
 function planHighlights(plan: ApiPlan, t: ReturnType<typeof usePreferences>["t"], lang: Language) {
   return [
     cpuAndMemory(plan, lang),
+    t(appQuotaPerPlanKey(plan.app_quota), { count: plan.app_quota }),
     t("plans.deployIncluded"),
   ];
 }
@@ -534,6 +536,7 @@ function PaidOrder() {
             })}
           </div>
         )}
+      <p className="text-xs leading-relaxed text-panel-muted" data-testid="multi-plan-note">{t("plans.multiNote")}</p>
     </div>
   );
 }

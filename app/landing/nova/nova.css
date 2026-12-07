@@ -382,3 +382,14 @@
 /* product strip: faint lime horizon bridging the hero showcase and the AI agents glow */
 @media (prefers-reduced-transparency: reduce) {
 }
+
+/* Plan cards: name, price and billing note live in .nova-plan-head. On desktop the cards share three subgrid rows (head, features, button), so every price, divider and first feature line aligns whatever the head holds (trial pill, after-trial note). Phones keep the natural flex flow. */
+.nova-plan-head { display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 761px) {
+  .nova-plans article { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
+  .nova-plans .nova-button { align-self: end; }
+}
+@media (max-width: 760px) {
+  .nova-plans article { display: flex; flex-direction: column; gap: 6px; }
+}
+.nova-multi-note { color: var(--nv-mute); text-align: center; }

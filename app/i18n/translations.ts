@@ -93,6 +93,7 @@ const en: Dictionary = {
   "plans.founderOffer": "{percent}% founder discount on eligible direct paid orders · {count} spots",
   "plans.founderOfferApplied": "A {percent}% founder discount has been applied to this order.",
   "plans.containerTagline": "A managed container built, monitored and shipped on push.",
+  "plans.multiNote": "Each plan is its own service with its own resources. As you grow, add as many plans as you need, the same one again or a different one.",
   "plans.deployIncluded": "Git deploys · environment variables · logs",
   "plans.compareLink": "Compare plans in detail →",
 
@@ -361,6 +362,7 @@ const de: Dictionary = {
   "plans.founderOffer": "{percent}% Gründerrabatt auf berechtigte Direktbestellungen · {count} Plätze",
   "plans.founderOfferApplied": "Auf diese Bestellung wurde ein Gründerrabatt von {percent}% angewendet.",
   "plans.containerTagline": "Ein verwalteter Container, der bei jedem Push gebaut, überwacht und bereitgestellt wird.",
+  "plans.multiNote": "Jedes Paket ist ein eigener Dienst mit eigenen Ressourcen. Wenn Sie wachsen, buchen Sie beliebig viele Pakete dazu, dasselbe erneut oder ein anderes.",
   "plans.deployIncluded": "Git stellt · Umgebungsvariablen · Protokolle bereit",
   "plans.compareLink": "Pläne im Detail vergleichen →",
 
@@ -627,6 +629,7 @@ const fr: Dictionary = {
   "plans.founderOffer": "{percent} % de remise de lancement sur les commandes directes éligibles · {count} places",
   "plans.founderOfferApplied": "Une remise de lancement de {percent} % a été appliquée à cette commande.",
   "plans.containerTagline": "Un conteneur géré, construit, surveillé et déployé à chaque push.",
+  "plans.multiNote": "Chaque forfait est un service à part, avec ses propres ressources. Quand vos besoins grandissent, ajoutez autant de forfaits que nécessaire, le même ou un autre.",
   "plans.deployIncluded": "Git déploie · variables d'environnement · journaux",
   "plans.compareLink": "Comparer les plans en détail →",
 
@@ -894,6 +897,7 @@ const zh: Dictionary = {
   "plans.footnote": "所有启用的套餐均包含 Git 部署、环境变量和构建/应用日志。",
   "plans.founderOfferApplied": "此订单已应用 {percent}% 创始用户优惠。",
   "plans.containerTagline": "每次 push 自动构建、监控并发布的托管容器。",
+  "plans.multiNote": "每个套餐都是独立的服务，拥有各自的资源。业务增长时，可以随时再买同一套餐或不同套餐，数量不限。",
   "plans.deployIncluded": "Git 部署 · 环境变量 · 日志",
   "plans.compareLink": "查看详细对比 →",
 

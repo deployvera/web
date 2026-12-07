@@ -4,6 +4,7 @@ import CurrencySelect from "../../components/currency-select";
 import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
 import { freePlanCopy } from "../../data/free-plan";
 import { formatPrice } from "../../data/plans";
+import { appQuotaPerPlanKey } from "../../data/plan-quota";
 import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
 import { usePreferences } from "../../i18n/context";
 import { useSessionHint } from "../../api/auth";
@@ -119,10 +120,12 @@ export default function NovaHome() {
               const featured = plan.id === "container-standard";
               return (
                 <article key={plan.id} className={free ? "is-free" : featured ? "is-featured" : ""} data-reveal style={{ "--i": planIndex } as CSSProperties}>
+                  <div className="nova-plan-head">
                   <h3>{typeof plan.name === "string" ? plan.name : plan.name[lang] || plan.name.en}</h3>
                   <p className="nova-plan-cycle">
                     {free ? freeCopy.permanent : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}
                   </p>
+                  </div>
                   <ul>
                       <li key={spec}><Check size={16} />{spec}</li>
                     ))}

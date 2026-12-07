@@ -78,6 +78,7 @@ export const tr = {
   "plans.footnote": "Tüm aktif paketlerde Git dağıtımı, ortam değişkenleri ve build/uygulama logları bulunur.",
   "plans.founderOfferApplied": "Bu siparişe %{percent} kurucu indirimi uygulandı.",
   "plans.containerTagline": "Push ile derlenen, izlenen ve otomatik yayınlanan yönetilen konteyner.",
+  "plans.multiNote": "Her paket kendi kaynaklarıyla ayrı bir hizmettir. İhtiyacın büyüdükçe aynı paketten veya farklı paketlerden istediğin kadar ekleyebilirsin.",
   "plans.deployIncluded": "Git dağıtımı · ortam değişkenleri · loglar",
   "plans.compareLink": "Paketleri ayrıntılı karşılaştırın →",
 
