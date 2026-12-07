@@ -237,3 +237,10 @@
   --color-line: #1b2028; --color-line-strong: rgba(255, 255, 255, 0.34); --color-accent: #c6f35c;
   color: #f2f5f7;
 }
+
+@media (max-width: 1023px) {
+}
+@media (prefers-color-scheme: light) {
+}
+@media (prefers-color-scheme: light) and (max-width: 1023px) {
+}

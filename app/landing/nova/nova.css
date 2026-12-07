@@ -155,7 +155,6 @@
 @media (max-width: 680px) {
 }
 
-
 .nova-pricing, .nova-agents { isolation: isolate; }
 .nova-plan-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
 .nova-plan-controls label { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1 var(--nv-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--nv-mute); }
@@ -376,6 +375,7 @@
    Large radial gradients on ::before (no blur filter, no image, no animation) that bleed into the neighbouring gaps. The pseudo-element is a
    full-viewport-wide box centred on the section; .nova clips overflow-x. Strength is --nv-sg (2 dark, .6 light); off for reduced transparency.
    The three older glows (#ai-agents, #plans, closing) are unchanged. */
+.nova { --nv-sg: 2; --nv-gk: 1; }
   content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none;
 }
 /* product story: blue, left */
