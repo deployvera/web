@@ -19,10 +19,13 @@ export const BLOCK_LABELS: Record<BlockReason, { tr: string; en: string; de: str
 /**
  * Dağıtım durumunun görsel karşılığı.
  *
+ * Renkler durumun aciliyetine göre: yayında yeşil, derleme ve başlatma sarı,
  * bekleyen sarı, hata kırmızı, durdurulmuş nötr.
  */
 const TONES: Record<DeploymentStatus, string> = {
   LIVE: "green",
+  BUILDING: "amber",
+  STARTING: "amber",
   QUEUED: "amber",
   FAILED: "red",
   STOPPED: "neutral",

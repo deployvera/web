@@ -13,10 +13,12 @@ import { formatNumber } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
 import type { TranslationKey } from "../i18n/translations";
 import { ApiErrorText } from "../api/error-text";
+import { usePanelSection } from "./hues";
 
 const STATUS_TONE: Record<string, "green" | "amber" | "red" | "blue" | "neutral"> = {
   active: "green", paid: "green", succeeded: "green", running: "green", live: "green",
   pending: "amber", pending_verification: "amber", queued: "amber", expiring: "amber", answered: "amber",
+  provisioning: "amber", building: "amber", starting: "amber", in_progress: "amber", open: "blue",
   unpaid: "red", failed: "red", banned: "red", suspended: "red", overdue: "red",
 };
 
@@ -65,6 +67,11 @@ export function Card({
 
 export type MetricTone = "blue" | "emerald" | "amber" | "red" | "violet" | "cyan";
 
+/** Metric tones map onto the category hues defined in app.css. */
+const METRIC_HUE: Record<MetricTone, string> = {
+  blue: "projects", emerald: "deployments", amber: "domains", red: "danger", violet: "databases", cyan: "services",
+};
+
 /** Gerçek API sayaçları için ortak özet kartı. Renk yalnızca anlam taşır: hata kırmızı, uyarı amber, gerisi vurgu. */
 export function MetricCard({
   label,
@@ -83,6 +90,7 @@ export function MetricCard({
 }) {
   // Yatay düzen: sayı ve etiket aynı satırda; ana sayfadaki alçak istatistik şeridi için.
   if (layout === "horizontal") return (
+    <Card data-metric-tone={tone} data-hue={METRIC_HUE[tone]} className="panel-metric panel-metric--row h-full px-4 py-2.5 sm:px-5">
       <div className="flex items-center gap-3">
         <span className="panel-metric__icon" aria-hidden="true">
           <Icon size={15} strokeWidth={1.75} />
@@ -94,6 +102,7 @@ export function MetricCard({
     </Card>
   );
   return (
+    <Card data-metric-tone={tone} data-hue={METRIC_HUE[tone]} className="panel-metric h-full p-5">
       <div className="flex items-start justify-between gap-4">
         <p className="panel-metric__value truncate">{value}</p>
         <span className="panel-metric__icon" aria-hidden="true">
@@ -114,7 +123,10 @@ export function PageHeader({
   title: string;
   action?: ReactNode;
 }) {
+  const section = usePanelSection();
+  const SectionIcon = section?.icon;
   return (
+        )}
         </div>
       </div>
   );
@@ -280,6 +292,7 @@ export function EmptyState({
   description: string;
   action?: ReactNode;
 }) {
+  const section = usePanelSection();
   return (
     </Card>
   );

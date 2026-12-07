@@ -170,6 +170,29 @@
   }
 }
 
+/*
+ * Category hues (customer panel only). One foreground (text/icon) and one tinted
+ * background per hue, defined once with light-dark(): the first value is the light
+ * theme, the second the dark theme (:root sets color-scheme per theme above).
+ * Use them through data-hue (see client-panel.css); never hard-code hex in components.
+ *   projects = blue, deployments = lime, databases = violet,
+ *   domains = amber, services = teal, support = rose.
+ */
+:root {
+  --hue-blue: light-dark(#1a5fc0, #6cb2ff);
+  --hue-lime: light-dark(#3f6b0b, #c6f35c);
+  --hue-violet: light-dark(#6a3fd0, #b69cff);
+  --hue-amber: light-dark(#9a4a07, #f5b13d);
+  --hue-teal: light-dark(#0b6f66, #2fd4bd);
+  --hue-rose: light-dark(#b8133f, #ff8aa1);
+  --hue-blue-bg: light-dark(rgba(26, 95, 192, 0.1), rgba(108, 178, 255, 0.14));
+  --hue-lime-bg: light-dark(rgba(63, 107, 11, 0.11), rgba(198, 243, 92, 0.12));
+  --hue-violet-bg: light-dark(rgba(106, 63, 208, 0.1), rgba(182, 156, 255, 0.14));
+  --hue-amber-bg: light-dark(rgba(154, 74, 7, 0.11), rgba(245, 177, 61, 0.13));
+  --hue-teal-bg: light-dark(rgba(11, 111, 102, 0.1), rgba(47, 212, 189, 0.13));
+  --hue-rose-bg: light-dark(rgba(184, 19, 63, 0.09), rgba(255, 138, 161, 0.13));
+}
+
 /* Nova primitives: token-driven, shared by every area. Fill = brand, ink on fill = brand-ink, accent = text/icon/line. */
 .nv-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; }
 .nv-chip { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 9px; border: 1px solid var(--color-line-strong); border-radius: 3px; color: var(--color-fg-muted); font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }

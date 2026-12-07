@@ -30,6 +30,7 @@ import { DeploymentQueue } from "./deployments/deployment-queue";
 import { internalMode } from "../lib/internal-mode";
 import { isInternalBlockedPath } from "../lib/internal-access";
 import { HOST_SERVICES_NAV_ITEM } from "./host-services/host-services";
+import { hueForPath } from "./hues";
 import { VeyraBubble } from "./veyra/veyra-bubble";
 
 const LANDING_HOME = internalMode ? "/clientarea" : "https://deployvera.com/";
@@ -90,6 +91,7 @@ const INTERNAL_NAV_SECTIONS: typeof NAV_SECTIONS = NAV_SECTIONS.map((section, in
                       to={item.to}
                       end={item.end}
                       onClick={onNavigate}
+                      data-hue={hueForPath(item.to)?.hue}
                     >
                     </NavLink>
                   </li>

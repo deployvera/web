@@ -32,7 +32,35 @@
 .client-glass-shell :is(input, select, textarea):focus-visible { outline: 0; }
 .admin-workspace button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
+/* Category hues: data-hue picks --h (icon/text/line) and --h-bg (tint) from the app.css tokens.
+   Neutral fallback for elements without a hue keeps the previous accent look. */
+.client-glass-shell [data-hue] {
+  --h: var(--color-accent);
+  --h-bg: var(--color-elev);
 }
+.client-glass-shell [data-hue="projects"] { --h: var(--hue-blue); --h-bg: var(--hue-blue-bg); }
+.client-glass-shell [data-hue="deployments"] { --h: var(--hue-lime); --h-bg: var(--hue-lime-bg); }
+.client-glass-shell [data-hue="databases"] { --h: var(--hue-violet); --h-bg: var(--hue-violet-bg); }
+.client-glass-shell [data-hue="domains"] { --h: var(--hue-amber); --h-bg: var(--hue-amber-bg); }
+.client-glass-shell [data-hue="services"] { --h: var(--hue-teal); --h-bg: var(--hue-teal-bg); }
+.client-glass-shell [data-hue="support"] { --h: var(--hue-rose); --h-bg: var(--hue-rose-bg); }
+.client-glass-shell [data-hue="danger"] { --h: var(--tone-red); --h-bg: color-mix(in srgb, var(--tone-red) 12%, transparent); }
+/* Rounded-square icon tile: tinted background, coloured icon. */
+.client-glass-shell .hue-tile {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--h) 28%, transparent);
+  border-radius: 10px;
+  background: var(--h-bg);
+  color: var(--h);
+}
+.client-glass-shell .hue-tile--lg { width: 44px; height: 44px; border-radius: 12px; }
+.client-glass-shell .hue-tile--empty { width: 48px; height: 48px; border-radius: 12px; }
+
 .panel-eyebrow,
 .client-glass-shell thead th {
   font-family: var(--mono-stack);
@@ -73,7 +101,24 @@
   flex: none;
   align-items: center;
   justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--h, var(--color-accent)) 28%, transparent);
   border-radius: 10px;
+  background: var(--h-bg, transparent);
+  color: var(--h, var(--color-accent));
+}
+/* Stat cards: thin top accent line and a very soft glow in the card's one hue. */
+.client-glass-shell .panel-metric:not(.panel-metric--row) {
+  position: relative;
+  overflow: hidden;
+  background-image: radial-gradient(120% 90% at 100% 0%, var(--h-bg, transparent), transparent 62%);
+}
+.client-glass-shell .panel-metric:not(.panel-metric--row)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--h, transparent);
+  opacity: 0.85;
 }
 .client-glass-shell .panel-metric__value {
   font-size: 32px;
@@ -106,6 +151,8 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 20px;
+  /* Text leans 20% toward the page foreground so 12px labels reach WCAG AA on the tint in both themes. */
+  color: color-mix(in srgb, var(--t) 80%, var(--color-fg));
   white-space: nowrap;
 }
 .status-pill[data-tone="green"] { --t: var(--tone-green); }
