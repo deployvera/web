@@ -114,6 +114,10 @@ export function meta({ params, matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
   const fallbackName = slug.toUpperCase();
   const entries = slug === "docker" ? {
+    tr: { title: "DeployVera PaaS Fiyatları — Öngörülebilir Docker Paketleri", description: "Uygulamanızı çevrimiçi tutmanın aylık fiyatı sabittir: kullanıma göre artan fatura yok. CPU, RAM, depolama ve uygulama limitleri satın almadan önce görünür." },
+    en: { title: "DeployVera PaaS Pricing — Predictable Docker Plans", description: "Keeping your app online costs one fixed price a month: no usage-based bill. CPU, memory, storage and app limits are shown before you buy." },
+ de: { title: "DeployVera PaaS-Preise — Planbare Docker-Tarife", description: "Ihre App online zu halten kostet einen festen Preis pro Monat, keine nutzungsabhängige Rechnung. Limits für CPU, RAM, Speicher und Apps sehen Sie vor dem Kauf." },
+    zh: { title: "DeployVera PaaS 定价 — 可预测的 Docker 套餐", description: "让应用保持在线，每月固定价格，没有按用量计费的账单。购买前即可看到 CPU、内存、存储和应用数量限制。" },
   } : {
     tr: { title: `${fallbackName} Paketleri — DeployVera`, description: `DeployVera ${fallbackName} paketleri, güncel fiyatlar ve kaynak limitleri.` },
     en: { title: `${fallbackName} Plans — DeployVera`, description: `Current DeployVera ${fallbackName} plans, pricing and resource limits.` },
@@ -174,6 +178,7 @@ export default function ProductCatalog() {
         <StructuredData value={softwareApplicationJsonLd({
           name: "DeployVera PaaS",
           url: "https://deployvera.com/docker",
+          description: "Uygulamanızı GitHub veya GitLab’dan yayına alıp gece gündüz çalışır tutan, sabit aylık fiyatlı yönetilen Docker hosting.",
           plans: activePlans,
           lang,
         })} />

@@ -8,6 +8,8 @@ export function loader() {
 
 > Verified product scope, deployment steps, managed databases, persistence, backup and Docker Compose limits. Public; no login or JavaScript required. Last reviewed: ${VERIFIED_AT}.
 
+In plain words: DeployVera keeps an app, bot or automation online day and night for one fixed monthly price, so it does not stop when your laptop closes. A plain-language summary and example situations are in https://deployvera.com/llms.txt.
+
 
 ## English articles
 

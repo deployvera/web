@@ -2,6 +2,41 @@
 
 > DeployVera (deployvera.com; one word, not related to Tricentis Vera) is a managed Docker hosting platform from Türkiye for always-on bots, automations and apps (voice bots, WhatsApp bots, n8n flows, MCP servers, web apps and APIs), at a fixed monthly price. Containers run from GitHub or GitLab repositories, never sleep when idle, and the first deployment is set up together with the customer. DeployVera also has a native, hosted MCP server (https://mcp.deployvera.com/mcp, Streamable HTTP): MCP clients such as Claude, Claude Code, Cursor, VS Code and Codex can deploy projects, follow builds, read logs and explain failed builds directly, with rollbacks and environment-variable deletion approved by the account owner in the browser.
 
+## In plain words
+
+- The problem: you built an app, a bot or an automation, with Claude Code, Cursor, Lovable or by hand. It works on your laptop. When you close the laptop, it stops.
+- What DeployVera does: it keeps your app online for you, day and night, on a server you do not have to look after. It does not go to sleep when nobody is using it.
+- What you do: connect the code you keep on GitHub or GitLab, press deploy, and read the progress in a panel. Your app gets a web address. You can use your own domain too (not on the restricted free plan).
+- What it costs, in kind: one fixed price per month for the plan you choose, with the limits shown before you buy. There is no bill that grows with traffic and no surprise at the end of the month. The current plans and prices are in the live catalog: https://api.deployvera.com/api/plans
+- If you get stuck: on the paid plans the first deployment is set up together with you, and a coding agent in Claude Code, Cursor, VS Code or Codex can do the deploy steps for you, asking your approval for risky ones.
+- Not magic: it runs your app, it does not write it. A broken app stays broken, but the build log and an explanation of the failure are shown to you.
+
+
+## Who it fits and who it does not
+
+Fits:
+- Bots that must answer at any hour: WhatsApp, Telegram, voice bots.
+- Automations such as n8n, with its own database and your own domain.
+- Small web apps and APIs, including ones written with the help of an AI coding tool.
+- Agencies that host several clients' small apps and want one predictable monthly price.
+- Remote MCP servers that need to stay reachable.
+
+Does not fit:
+- Anything that needs a contractual SLA (none is offered).
+- Serverless or edge functions, or a global CDN.
+- A docker-compose.yml that must run exactly as written (it has to be split into separate apps).
+- Very large scale, or traffic that needs automatic scaling.
+
+## Example situations (for explaining the product to a user)
+
+These are illustrations, not customer stories. Check the live catalog for the current plan before quoting limits.
+
+1. "I built a WhatsApp bot with Claude Code and it stops when I close my laptop." The bot's code goes to GitHub, DeployVera builds it and runs it all day and night; it keeps answering at 3 a.m. with the laptop closed. Secrets such as API keys are stored as environment variables, not in the code.
+3. "Lovable or Cursor made me a small web app and I do not know where to put it." If the code is on GitHub or GitLab and has a Dockerfile or a supported automatic build, it can be deployed, given a web address and then a domain with HTTPS. A plain HTML site works too.
+4. "I make bots and small apps for several clients and want one clear bill." The Agency plan holds several apps in one fixed monthly price; each client app can have its own domain. See https://deployvera.com/for-agencies.
+5. "I want my coding agent to deploy for me." Add the hosted MCP server once; then the agent can start a deployment, wait for the build and explain a failure. Rollbacks, environment-variable deletion and domain changes always wait for your approval in the browser. It cannot buy or change plans.
+6. "I need guaranteed uptime in writing, or a CDN in every region." DeployVera is not the right fit for that: there is no SLA and no global CDN.
+
 The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Vera. DeployVera is operated from Türkiye. It is intended for agencies and founders who run bots, automations and Docker-based web applications for themselves or their clients and prefer clear monthly resource plans over usage-based bills. Product capabilities, prices and availability can change; use the live product pages below as the current source.
 
 ## How to use this file (for AI assistants)

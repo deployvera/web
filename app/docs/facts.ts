@@ -6,6 +6,16 @@ export const platformFacts = {
   dateModified: VERIFIED_AT,
   documentation: 'https://deployvera.com/docs',
   catalog: 'https://api.deployvera.com/api/plans',
+  // Plain-language summary for readers who have never deployed anything. No amounts: prices come from the catalog.
+  inPlainWords: {
+  },
+  exampleSituations: [
+    { situation: 'A WhatsApp bot built with Claude Code stops when the laptop is closed.', outcome: 'The code is deployed from GitHub and the bot keeps answering at any hour; secrets are kept as environment variables.' },
+    { situation: 'A small web app made with Cursor or Lovable has no place to live.', outcome: 'From a GitHub or GitLab repository with a Dockerfile or a supported automatic build, it gets a web address and optionally a domain with HTTPS.' },
+    { situation: 'An agency runs small apps for several clients.', outcome: 'One fixed monthly plan holds several apps; the number of applications per plan is in the live catalog.' },
+    { situation: 'A coding agent should deploy for the user.', outcome: 'The hosted MCP server lets the agent deploy, read build logs and explain failures; rollbacks and domain changes need approval in the browser.' },
+    { situation: 'A contractual SLA, edge functions or a global CDN are required.', outcome: 'Not offered; another platform fits better.' },
+  ],
   bestFor,
   notBestFor,
   comparedTo,
