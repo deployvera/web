@@ -44,6 +44,7 @@ export default function Contact() {
 
         <section className="mt-12 grid gap-4 sm:grid-cols-3">
           <a className="rounded-3xl border border-line bg-surface p-6 text-fg" href={`mailto:${COMPANY.email}`}><Mail className="text-accent" /><strong className="mt-5 block">{c.email}</strong><span className="mt-2 block text-sm text-fg-muted">{COMPANY.email}</span></a>
+          <a className="rounded-3xl border border-line bg-surface p-6 text-fg" href={`tel:${COMPANY.phone.replace(/(?!^\+)\D/g, "")}`}><Phone className="text-accent" /><strong className="mt-5 block">{c.phone}</strong><span className="mt-2 block text-sm text-fg-muted">{COMPANY.phone}</span></a>
           <div className="rounded-3xl border border-line bg-surface p-6 text-fg"><MapPin className="text-accent" /><strong className="mt-5 block">{c.address}</strong><span className="mt-2 block text-sm leading-6 text-fg-muted">{COMPANY.address}</span></div>
         </section>
 

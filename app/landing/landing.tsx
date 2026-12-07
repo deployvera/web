@@ -10,6 +10,7 @@ import SiteNav from "../components/site-nav";
 import SiteFooter from "../components/site-footer";
 import NovaHome from "./nova/nova-home";
 import "./nova/nova.css";
+import "./nova/orbit.css";
 import StructuredData from "../components/structured-data";
 
 export function meta({ matches, location }: MetaArgs) {

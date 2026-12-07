@@ -326,6 +326,7 @@ test("azaltılmış hareket tercihi yayın adımlarını ve bölümleri hemen g�
   await page.goto("/tr#docker");
   const steps = page.locator("#docker .nova-steps li");
   for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1"); // reduced motion: 150ms opacity fade, no travel
+  await expect(page.locator(".orbit-scene")).toBeVisible(); // reduced motion: static inline-SVG composition
   await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
@@ -551,7 +552,12 @@ test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveAttribute("id", "offer-heading");
   const hero = page.locator(".nova-hero");
+  await expect(hero.locator(".nova-actions a")).toHaveCount(2); // primary and ghost plans link
   await expect(hero.locator(".nova-button-primary")).toHaveCount(1);
+  await expect(hero.locator(".orbit-scene")).toBeAttached();
+  await expect(hero.locator(".nova-hud, .nova-stage, .nova-hero-quote, canvas")).toHaveCount(0);
+  await expect(hero.locator(".orbit-pill")).toContainText("MCP");
+  await expect(page.getByText("Veyra ile tanış")).toHaveCount(0);
   await expect(page.locator('a[href="#veyra"]')).toHaveCount(0); // the Veyra section is not rendered, so the cue is a label
 });
 
@@ -560,6 +566,7 @@ test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, co
   await mockCatalog(page);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/tr");
+  // The orbit hero is always dark by design, so the theme-following heading is the first one below it.
   const hero = page.locator("main.nova");
   await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
   const lightColor = await heading.evaluate((el) => getComputedStyle(el).color);
@@ -570,6 +577,7 @@ test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, co
   await page.getByRole("radio", { name: "Sistem", exact: true }).click();
   await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
   await expect(heading).toHaveCSS("color", lightColor);
+  await expect(page.locator("h1")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async ({ page }) => {
@@ -578,10 +586,12 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await page.goto("/tr");
   await expect(page.getByRole("button", { name: /Akıcı kaydırma/ })).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  await expect(page.locator(".orbit-scene")).toBeVisible();
   await expect(page.locator("main canvas")).toHaveCount(0);
   for (const width of [1440, 390, 375]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator(".orbit-scene")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -878,21 +888,34 @@ test("service reference, temporary Compass access and PHP selection are discover
 });
 
 
+test("hero sahnesi ekran dışında durur; azaltılmış harekette giriş animasyonu ve sahne hareketsizdir", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
+  const hero = page.locator(".orbit-hero");
+  await expect(hero).toHaveAttribute("data-paused", "false");
+  await page.locator("#docker").scrollIntoViewIfNeeded();
+  await expect(hero).toHaveAttribute("data-paused", "true");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
+  await expect(page.locator(".orbit-scene")).toBeVisible();
   await expect(page.locator("main canvas")).toHaveCount(0);
+  expect(await page.locator(".orbit-twinkle").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });
 
+test("kapanıştaki ana hat 'Push. Deploy. Done.' tek metin olarak görünür, taşma yaratmaz; azaltılmış harekette hemen görünür", async ({ page }) => {
   await mockCatalog(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/tr");
+  const motto = page.locator(".nova-closing .nova-motto");
+  await expect(motto).toHaveText("Push.Deploy.Done.");
   await page.locator(".nova-closing").scrollIntoViewIfNeeded();
+  await expect(motto.locator(".nova-motto-w").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".nova-closing-word")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await page.locator(".nova-closing").scrollIntoViewIfNeeded();
+  await expect(motto.locator(".nova-motto-w").first()).toHaveCSS("opacity", "1");
 });
 
 test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara sığar", async ({ page }) => {
@@ -925,8 +948,10 @@ test("hero başlığı ve ürün görseli mobilde de taşmadan çalışır", asy
   await page.goto("/tr");
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
+    const stage = await page.locator(".orbit-scene").boundingBox();
     expect(stage).not.toBeNull();
     expect(stage!.x).toBeGreaterThanOrEqual(-1);
+    expect(stage!.x + stage!.width).toBeLessThanOrEqual(width + 1);
     await expect(page.locator("#offer-heading")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
@@ -995,6 +1020,7 @@ test("landing content is visible without JavaScript or third-party fonts", async
   await expect(page.locator(".nova-hero .nova-actions .nova-button-primary")).toBeVisible();
   expect(await page.locator("[data-reveal]").evaluateAll(elements => elements.every(el => getComputedStyle(el).opacity === "1"))).toBe(true);
   expect(fontRequests).toEqual([]);
+  expect(await page.locator("main canvas").count()).toBe(0);
   await context.close();
 });
 

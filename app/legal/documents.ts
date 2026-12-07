@@ -14,6 +14,7 @@ export const COMPANY = {
   taxOffice: "Başkent Vergi Dairesi",
   taxNumber: "Kuruluş ve vergi tescil süreci devam etmektedir",
   email: "support@deployvera.com",
+  phone: "+1 (218) 702-1069",
   kepAddress: "Kuruluş süreci tamamlandıktan sonra yayımlanacaktır",
   registrationStatus: "İşletmenin kuruluş ve vergi tescil süreci devam etmektedir.",
 };

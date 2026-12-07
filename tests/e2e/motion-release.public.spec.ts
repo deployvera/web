@@ -28,10 +28,14 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(
   ).toBeVisible();
+  // The colleague's quote sits small in the proof section (the hero carries no card any more).
   await expect(
     page.locator("#live-proof .nova-quote").getByText("Meltem Tekeli Akdağ", { exact: true }),
   ).toBeVisible();
   await expect(page.locator("#offer-heading")).toBeVisible();
+  // Orbit hero: original inline-SVG scene, no video, no canvas, no WebGL.
+  await expect(page.locator(".nova-hero .orbit-scene")).toBeAttached();
+  await expect(page.locator(".nova-hero video, .nova-hero canvas")).toHaveCount(0);
   await expect(page.locator("#veyra")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
   await expect(page.locator(".nova-founder")).toHaveCount(0);
@@ -87,6 +91,7 @@ test("all languages work on narrow screens with reduced motion", async ({
 
 test('native page scroll moves the hero away; nothing pins the viewport and no WebGL is mounted',async({page})=>{
  await page.setViewportSize({width:1440,height:960});await page.goto('/tr');
+ expect(await page.locator('canvas').count()).toBe(0);
  const titleTop=await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top);
  expect(await page.locator('.nova-hero').evaluate(e=>getComputedStyle(e).position)).not.toBe('sticky');
  await expect(page.locator('#veyra')).toHaveCount(0);
@@ -94,12 +99,17 @@ test('native page scroll moves the hero away; nothing pins the viewport and no W
  expect(await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(titleTop-100);
  await expect(page.locator('#docker .nova-steps li').first()).toBeVisible();
  await page.evaluate(()=>scrollTo(0,0));
+ await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.orbit-scene')).toBeVisible();expect(await page.locator('.orbit-hero .orbit-ln-i').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
 });
 
+test('phone hero scene stays inside the viewport and the copy never overflows',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/tr');
+ const stage=page.locator('.orbit-scene');await expect(stage).toBeVisible();
+ for(const width of [320,375,390,430,680]){
   await page.setViewportSize({width,height:844});
   const art=await stage.boundingBox(),copy=await page.locator('.nova-hero-copy').boundingBox();
   expect(art!.x).toBeGreaterThanOrEqual(-1);expect(art!.x+art!.width).toBeLessThanOrEqual(width+1);
+  expect(copy!.x).toBeGreaterThanOrEqual(-1);expect(copy!.x+copy!.width).toBeLessThanOrEqual(width+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
 });

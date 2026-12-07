@@ -1,0 +1,239 @@
+/* Orbit hero: always dark, independent of the site theme. Only `orbit-` classes. */
+.orbit-hero {
+  --u: clamp(0.8px, min(100vw / 1563, 100svh / 900), 1.4px);
+  --orbit-bg: #050608;
+  --orbit-lime: var(--color-brand, #c6f35c);
+  --orbit-ink: var(--color-brand-ink, #0c1305);
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--orbit-bg);
+  color: #fff;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+
+.orbit-scene {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+}
+
+.orbit-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: max(120px, 14svh) 24px 0;
+  max-width: 100%;
+}
+
+/* Pill */
+.orbit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  max-width: min(100%, 560px);
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  text-decoration: none;
+  font-size: 13.5px;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  transition: background-color 0.2s ease;
+}
+.orbit-pill:hover { background: rgba(255, 255, 255, 0.13); }
+.orbit-pill-chip {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #c6f35c;
+  background: var(--orbit-lime);
+  color: var(--orbit-ink);
+  font-weight: 600;
+  font-size: 12px;
+}
+.orbit-pill-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255, 255, 255, 0.92); }
+.orbit-pill-arrow { flex: none; opacity: 0.7; transition: transform 0.2s ease; }
+.orbit-pill:hover .orbit-pill-arrow { transform: translateX(2px); }
+
+/* Headline */
+.orbit-title {
+  margin: calc(22 * var(--u)) 0 0;
+  max-width: 1000px;
+  font-size: calc(55 * var(--u));
+  font-weight: 545;
+  line-height: 1.02;
+  letter-spacing: -0.014em;
+  font-variation-settings: "opsz" 32;
+  color: #fff;
+  text-wrap: balance;
+}
+.orbit-ln { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.orbit-ln-i { display: block; }
+.orbit-sub-line { font-size: 0.64em; line-height: 1.1; margin-top: 0.22em; font-weight: 500; color: rgba(255, 255, 255, 0.78); }
+
+.orbit-lead {
+  margin: calc(18 * var(--u)) 0 0;
+  max-width: 640px;
+  font-size: calc(15.7 * var(--u));
+  line-height: calc(24 / 15.7);
+  color: rgba(255, 255, 255, 0.66);
+  text-wrap: balance;
+}
+@media (min-width: 1024px) { .orbit-lead { font-size: max(15px, calc(15.7 * var(--u))); } }
+
+/* Buttons */
+.orbit-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  gap: 10px;
+  margin-top: calc(28 * var(--u));
+}
+.orbit-hero .orbit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.orbit-btn:active { transform: scale(0.98); }
+.orbit-hero .orbit-btn-solid { background: #c6f35c; background: var(--orbit-lime); color: var(--orbit-ink); border: 1px solid transparent; }
+.orbit-hero .orbit-btn-solid:hover { background: color-mix(in srgb, var(--orbit-lime) 88%, #fff); }
+.orbit-hero .orbit-btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.9); }
+.orbit-hero .orbit-btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+
+.orbit-free { margin: 16px 0 0; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, 0.6); max-width: 62ch; text-wrap: balance; }
+/* the no-time-limit plan stays a faint link on its own row (reserved height: no layout shift when the font arrives) */
+.orbit-free-link { display: block; width: fit-content; margin: 4px auto 0; color: inherit; opacity: 0.72; text-decoration: underline; text-underline-offset: 3px; }
+.orbit-free-link:hover { opacity: 1; }
+
+/* Claude directory badge: the hero is always dark, so it does not follow the theme tokens */
+
+.orbit-pill:focus-visible,
+.orbit-free-link:focus-visible,
+
+/* Scene animation: unfiltered small groups only */
+.orbit-twinkle { animation: orbit-twinkle 4s ease-in-out infinite; }
+@keyframes orbit-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.orbit-blink { animation: orbit-blink 2.4s steps(1, end) infinite; }
+@keyframes orbit-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.25; } }
+
+.orbit-moon { animation: orbit-drift 14s ease-in-out infinite alternate; }
+.orbit-moon-b { animation-duration: 17s; animation-delay: -4s; }
+.orbit-moon-c { animation-duration: 12s; animation-delay: -7s; }
+.orbit-moon-d { animation-duration: 16s; animation-delay: -2s; }
+.orbit-moon-e { animation-duration: 18s; animation-delay: -9s; }
+@keyframes orbit-drift { from { transform: translate(-6px, 3px); } to { transform: translate(6px, -4px); } }
+
+.orbit-sat-a { animation: orbit-fly-a 52s linear infinite; }
+.orbit-sat-b { animation: orbit-fly-b 44s linear infinite; animation-delay: -18s; }
+@keyframes orbit-fly-a {
+  from { transform: translate(-120px, 450px) rotate(-8deg); }
+  50% { transform: translate(800px, 400px) rotate(2deg); }
+  to { transform: translate(1720px, 470px) rotate(10deg); }
+}
+@keyframes orbit-fly-b {
+  from { transform: translate(1720px, 560px) rotate(8deg); }
+  50% { transform: translate(800px, 520px) rotate(-3deg); }
+  to { transform: translate(-120px, 545px) rotate(-10deg); }
+}
+
+.orbit-hero[data-paused="true"] .orbit-scene * { animation-play-state: paused; }
+
+/* Showcase: the product lands out of the scene */
+.orbit-showcase {
+  --orbit-overlap: 0px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px 56px;
+  background:
+  background-color: transparent;
+}
+.orbit-showcase > * { width: 100%; max-width: 760px; }
+@media (min-width: 1024px) {
+  .orbit-showcase { --orbit-overlap: 120px; margin-top: calc(-1 * var(--orbit-overlap)); padding-bottom: 80px; }
+  .orbit-showcase {
+    background:
+  }
+}
+@media (max-width: 1023px) {
+}
+
+/* Tablet */
+@media (max-width: 1023px) {
+  .orbit-content { padding-top: max(120px, 14svh); }
+  .orbit-title { font-size: clamp(38px, 6.4vw, 52px); }
+  .orbit-lead { font-size: 16px; line-height: 1.5; }
+  .orbit-scene { height: 46%; }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  .orbit-content { padding: 108px 20px 0; }
+  .orbit-pill { font-size: 12.5px; }
+  .orbit-title { font-size: clamp(34px, 9.6vw, 44px); margin-top: 18px; line-height: 1.05; }
+  .orbit-lead { font-size: 15.5px; line-height: 1.5; margin-top: 14px; }
+  .orbit-actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); margin-top: 22px; }
+  .orbit-hero .orbit-btn { height: 46px; font-size: 15px; }
+  .orbit-scene { height: 38%; }
+}
+
+/* Entrance, once on load (CSS only, SSR-safe) */
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-pill { animation: orbit-pill-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.26s backwards; }
+  .orbit-ln-i { animation: orbit-ln-in 0.95s cubic-bezier(0.18, 0.85, 0.26, 1) backwards; }
+  .orbit-ln-1 .orbit-ln-i { animation-delay: 0.34s; }
+  .orbit-ln-2 .orbit-ln-i { animation-delay: 0.48s; }
+  .orbit-lead { animation: orbit-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.86s backwards; }
+  .orbit-hero .orbit-btn-solid { animation: orbit-btn-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1s backwards; }
+  .orbit-hero .orbit-btn-ghost { animation: orbit-btn-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1.07s backwards; }
+  .orbit-free { animation: orbit-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.2s backwards; }
+  .orbit-scene { animation: orbit-fade 0.9s ease 0.1s backwards; }
+}
+@keyframes orbit-pill-in { from { opacity: 0; translate: 0 14px; scale: 0.972; } }
+@keyframes orbit-ln-in { from { transform: translateY(115%); } }
+@keyframes orbit-rise { from { opacity: 0; translate: 0 13px; } }
+@keyframes orbit-btn-in { from { opacity: 0; translate: 0 13px; scale: 0.986; } }
+@keyframes orbit-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-scene *, .orbit-hero * { animation: none !important; }
+}
+
+/* The hero is always dark, so the transparent top nav uses the dark-theme tokens until the page is scrolled (light theme would otherwise print dark text on the dark hero) */
+.nova-landing .site-nav-on-hero {
+  --color-bg: #050608; --color-fg: #f2f5f7; --color-fg-muted: #c3ccd5; --color-fg-subtle: #a6b0bb;
+  --color-line: #1b2028; --color-line-strong: rgba(255, 255, 255, 0.34); --color-accent: #c6f35c;
+  color: #f2f5f7;
+}

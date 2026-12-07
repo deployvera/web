@@ -15,6 +15,7 @@ import {
 
 import type { Route } from "./+types/root";
 import appStyles from "./app.css?inline";
+import interLatinUrl from "./assets/fonts/inter-latin.woff2?url";
 import { dictionaryFor } from "./i18n/dictionary.server";
 import { languageForRequest } from "./i18n/request-language.server";
 import {
@@ -81,6 +82,8 @@ export const links: Route.LinksFunction = () => internalMode ? internalLinks : [
   { rel:"apple-touch-icon",href:brandAssets.apple,sizes:"180x180" },
   { rel:"mask-icon",href:brandAssets.mask,color:"#06080b" },
   { rel:"manifest",href:brandAssets.manifest },
+  // Inter (latin) is font-display: optional; preloading lets the hero headline use it on the first visit.
+  { rel:"preload",href:interLatinUrl,as:"font",type:"font/woff2",crossOrigin:"anonymous" },
 ];
 
 /**

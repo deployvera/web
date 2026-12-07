@@ -12,6 +12,9 @@ import { useApi } from "../../api/use-api";
 import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
 import AiAgentsSection from "./ai-agents-section";
+import HeroLoop from "./hero-loop";
+import OrbitHero from "./orbit-hero";
+import { classicHeroCopy } from "./hero-classic-copy";
 
 
 
@@ -55,6 +58,25 @@ export default function NovaHome() {
 
   return (
     <main ref={root} className="nova">
+      <OrbitHero
+        lang={lang}
+        title={hero.title}
+        accent={hero.accent}
+        lead={hero.lead}
+        aiLine={hero.aiLine}
+        session={Boolean(session)}
+        start={start}
+        startLabel={startLabel}
+        panelLabel={t("nav.panel")}
+        plansLabel={t("nav.plans")}
+        trialLine={trialLine}
+        freeStart={freeStart}
+        freeAlt={freeCopy.alt}
+        freeOpen={freeOpen}
+        freePermanent={freeCopy.permanent}
+      />
+      <section className="orbit-showcase" aria-label={pick({ tr: "Ürün önizlemesi", en: "Product preview", de: "Produktvorschau", fr: "Aperçu du produit", zh: "产品预览" })}>
+        <HeroLoop />
       </section>
 
       <section id="docker" className="nova-section nova-pipeline" aria-labelledby="process-heading">
@@ -64,8 +86,7 @@ export default function NovaHome() {
         </ol>
       </section>
 
-      {/* ───────── Deploy from a coding assistant (MCP) ───────── */}
-
+      </section>
 
       {/* ───────── Pricing (amounts always come from the API) ───────── */}
       <section id="plans" className="nova-section nova-pricing" aria-labelledby="plans-heading">
@@ -122,6 +143,8 @@ export default function NovaHome() {
 
       {/* ───────── FAQ ───────── */}
       <section id="faq" className="nova-section nova-faq" aria-labelledby="faq-heading">
+        <header className="nova-head" data-reveal>
+        </header>
         <div>
             <details key={q} className="motion-details" data-reveal style={{ "--i": faqIndex } as CSSProperties}>
               <summary>{q}<span className="nova-faq-icon" aria-hidden="true"><Plus size={20} className="nova-plus" /><Minus size={20} className="nova-minus" /></span></summary>
@@ -132,7 +155,15 @@ export default function NovaHome() {
       </section>
 
       {/* ───────── Closing ───────── */}
+      <section className="nova-closing">
         <div data-reveal>
+          <p className="nova-motto" lang="en">
+            <span className="nova-motto-w">Push.</span>
+            <span className="nova-motto-line" aria-hidden="true" />
+            <span className="nova-motto-w">Deploy.</span>
+            <span className="nova-motto-line" aria-hidden="true" />
+            <span className="nova-motto-w nova-motto-done">Done.<Check className="nova-motto-check" aria-hidden="true" strokeWidth={3} /></span>
+          </p>
           <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
             {session ? t("nav.panel") : startLabel}
             <i><ArrowRight size={18} /></i>

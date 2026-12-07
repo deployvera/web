@@ -24,6 +24,7 @@ test('hero and footer follow automatic light and explicit dark themes',async({pa
  expect(await page.locator('footer').evaluate(el=>getComputedStyle(el).getPropertyValue('--color-bg').trim())).toBe('#f3f4f0');
  await page.evaluate(()=>document.documentElement.dataset.theme='dark');
  expect(await page.locator('main.nova').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(6, 8, 11)');
+ await page.setViewportSize({width:1440,height:1000});await expect(page.locator('.orbit-scene')).toBeVisible();
  await expect(page.locator('.nova-hero h1')).toBeVisible();await page.screenshot({path:'/tmp/deployvera-airy-after-desktop.png'});
 });
 test('trial context shares the priority region and secondary counts stay available',async({page,baseURL})=>{
@@ -44,4 +45,5 @@ test('landing no longer renders the Veyra introduction and never loads a 3D mesh
  await page.goto('/tr?veyra=3d');
  await expect(page.locator('#veyra')).toHaveCount(0);await expect(page.locator('a[href="#veyra"]')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Veyra ile tanış.',exact:true})).toHaveCount(0);
+ await expect(page.locator('.orbit-scene')).toBeVisible();expect(meshes).toHaveLength(0);
 });
