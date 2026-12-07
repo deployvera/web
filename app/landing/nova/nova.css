@@ -1,4 +1,5 @@
 /* Nova landing, Orbit x DeployVera: near-black canvas, calm negative space and centred compositions. Section heads are a glass pill plus a
+   only as soft radial glows behind the sections (see "Section glows" at the end of this file). This supersedes the v4 "no glows, no glass" rule.
    Palette lives once, in app/app.css (--color-*); the --nv-* names below are aliases. */
 
 .nova,
@@ -153,6 +154,7 @@
 @media (hover: hover) and (pointer: fine) { .nova .story-glass:hover { border-color: var(--nv-border-hi); } }
 @media (max-width: 680px) {
 }
+
 
 .nova-pricing, .nova-agents { isolation: isolate; }
 .nova-plan-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
@@ -369,3 +371,14 @@
 /* Closing headline: main's title plus a muted accent line under the motto */
 .nova-closing h2 em { display: block; font-style: normal; color: var(--nv-mute); }
 .nova-closing h2 em::before { content: none; }
+
+/* ───────── Section glows: soft CSS-only colour behind every landing section below the hero ─────────
+   Large radial gradients on ::before (no blur filter, no image, no animation) that bleed into the neighbouring gaps. The pseudo-element is a
+   full-viewport-wide box centred on the section; .nova clips overflow-x. Strength is --nv-sg (2 dark, .6 light); off for reduced transparency.
+   The three older glows (#ai-agents, #plans, closing) are unchanged. */
+  content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none;
+}
+/* product story: blue, left */
+/* product strip: faint lime horizon bridging the hero showcase and the AI agents glow */
+@media (prefers-reduced-transparency: reduce) {
+}
