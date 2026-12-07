@@ -1777,8 +1777,12 @@ export type AdminInvoice = {
 export type AdminRevenueMonth = {
   month: string;
   currency: string;
+  /** Brüt tahsilat: müşterinin ödediği tutar (KDV dahil). */
   paid_total: string;
   invoice_count: string;
+  /** İçindeki KDV. Eski API göndermez. */
+  tax_total?: string;
+  fee_estimate?: string;
 };
 
 /** Yönetim ekranındaki paket satırı — pasif (yayından kaldırılmış) olanlar dahil. */
