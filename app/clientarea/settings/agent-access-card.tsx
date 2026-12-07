@@ -8,6 +8,7 @@ import { DateText, TimeAgo } from "../../components/datetime";
 import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
+import { internalMcpUrl, internalMode } from "../../lib/internal-mode";
 import {
   AGENT_SCOPES, EXPIRY_OPTIONS, MCP_URL, TOKEN_NAME_MAX, agentCopy, agentErrorMessage, claudeCodeSnippet,
   codexSnippet, cursorSnippet, mcpUrlForPanel, normalizeMcpUrl, normalizeScopes, scopeLabel, validMcpName,
@@ -36,14 +37,18 @@ function CopyButton({ value, copy, label }: { value: string; copy: AgentCopy; la
 
 function RevealView({ token, copy, onDone }: { token: string; copy: AgentCopy; onDone: () => void }) {
   const [tab, setTab] = useState<"claude" | "cursor" | "codex">("claude");
+  const [mcpUrl, setMcpUrl] = useState(internalMode ? mcpUrlForPanel("", true, internalMcpUrl) : MCP_URL);
   const [serverName, setServerName] = useState(internalMode ? "internal-workspace" : "deployvera");
   const tabId = useId();
   useEffect(() => {
+    setMcpUrl(mcpUrlForPanel(window.location.origin, internalMode, internalMcpUrl));
   }, []);
   const normalizedUrl = normalizeMcpUrl(mcpUrl);
   const validName = validMcpName(serverName);
   const setupError = !normalizedUrl ? copy.invalidMcpUrl : !validName ? copy.invalidMcpName : null;
   const snippet = setupError ? "" : tab === "claude"
+    ? claudeCodeSnippet(token, normalizedUrl ?? "", serverName)
+    : tab === "cursor" ? cursorSnippet(token, normalizedUrl ?? "", serverName) : codexSnippet(token, normalizedUrl ?? "", serverName);
   const tabLabel = tab === "claude" ? "Claude Code" : tab === "cursor" ? "Cursor" : "Codex";
   return (
     <div className="space-y-5">

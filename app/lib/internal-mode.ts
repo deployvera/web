@@ -15,3 +15,6 @@ export const internalBrandName =
   String(env.VITE_INTERNAL_BRAND_NAME || "").trim() || "Internal Workspace";
 
 /** Internal Workspace'de kendi kendine kayıt yoktur ve ayarla açılamaz; hesapları yalnız yönetici açar. */
+
+/** Dahili kurulumda MCP adresi (build-time). Boşsa panel adresinden türetilir. */
+export const internalMcpUrl = String(env.VITE_INTERNAL_MCP_URL || "").trim();

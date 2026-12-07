@@ -152,14 +152,24 @@ export function agentErrorMessage(code: string | undefined, copy: AgentCopy): st
 
 export const MCP_URL = "https://mcp.deployvera.com/mcp";
 
+export function mcpUrlForPanel(origin: string, internal: boolean, override = ""): string {
   if (!internal) return MCP_URL;
+  // Internal Workspace: asla barındırılan DeployVera adresine düşme.
+  const fixed = override ? normalizeMcpUrl(override) : null;
+  if (fixed) return fixed;
   try {
     const url = new URL(origin);
+    const labels = url.hostname.split(".");
+    if (labels.length < 3 || /^[\d.]+$/.test(url.hostname) || url.hostname.includes(":")) return "";
+    // workspace.<alan> -> mcp.workspace.<alan>; panel.ea.example.com -> mcp.ea.example.com
+    url.hostname = labels[0] === "workspace" ? `mcp.${url.hostname}` : ["mcp", ...labels.slice(1)].join(".");
     url.port = "";
     url.pathname = "/mcp";
     url.search = "";
     url.hash = "";
+    return normalizeMcpUrl(url.toString()) ?? "";
   } catch {
+    return "";
   }
 }
 

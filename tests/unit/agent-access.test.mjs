@@ -17,6 +17,13 @@ test("snippets use the remote MCP endpoint exactly", () => {
 test("Internal settings default to its MCP host and emit custom connection details", () => {
   const url = "http://mcp.workspace.192.168.1.47.sslip.io/mcp";
   assert.equal(m.mcpUrlForPanel("http://workspace.192.168.1.47.sslip.io", true), url);
+  assert.equal(m.mcpUrlForPanel("https://panel.ea.example.com", true), "https://mcp.ea.example.com/mcp");
+  assert.equal(m.mcpUrlForPanel("https://panel.ea.example.com:8443", true), "https://mcp.ea.example.com/mcp");
+  assert.equal(m.mcpUrlForPanel("https://panel.ea.example.com", true, "https://mcp.custom.example/mcp"), "https://mcp.custom.example/mcp");
+  assert.equal(m.mcpUrlForPanel("https://panel.ea.example.com", true, "javascript:alert(1)"), "https://mcp.ea.example.com/mcp");
+  assert.equal(m.mcpUrlForPanel("http://localhost:5173", true), "");
+  assert.equal(m.mcpUrlForPanel("not a url", true), "");
+  assert.notEqual(m.mcpUrlForPanel("https://panel.ea.example.com", true), m.MCP_URL);
   assert.equal(m.mcpUrlForPanel("http://workspace.example.com", false), m.MCP_URL);
   assert.equal(m.claudeCodeSnippet("dvp_X", url, "internal-workspace"), "claude mcp add --transport http internal-workspace 'http://mcp.workspace.192.168.1.47.sslip.io/mcp' --header 'Authorization: Bearer dvp_X'");
   assert.match(m.cursorSnippet("dvp_X", url, "internal-workspace"), /"internal-workspace"/);
