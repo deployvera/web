@@ -87,6 +87,7 @@ export default function ServiceDetail() {
     setMutation("cancel"); setMutationError(null);
     let available: { percent: number; intervals: number } | null = null;
     try {
+      if (internalMode) throw new Error("no-offer");
       const result = await api.serviceRetentionOffer(id);
       if (result.available && result.percent && result.intervals) available = { percent: result.percent, intervals: result.intervals };
     } catch {
@@ -147,6 +148,7 @@ export default function ServiceDetail() {
 
 
 
+                  {!internalMode && offer && (
                       <h3 className="text-sm font-semibold text-fg">{t("svc.offerTitle")}</h3>
                       <p className="mt-1 text-xs leading-5 text-panel-muted">{t("svc.offerBody", { percent: offer.percent, intervals: offer.intervals })}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
