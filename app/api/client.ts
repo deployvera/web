@@ -1789,6 +1789,8 @@ export type AdminRevenueMonth = {
   /** Paddle'ın ödeme para birimi ve gerçek net kazancı (yalnız tüm faturalar Paddle kaydına bağlıysa dolu). */
   payout_currency?: string | null;
   payout_earnings?: string | null;
+  /** Onaylanmış kısmi iadeler (paid_total'dan zaten düşülmüştür). Eski API göndermez. */
+  refund_total?: string;
 };
 
 /** Yönetim ekranındaki paket satırı — pasif (yayından kaldırılmış) olanlar dahil. */
@@ -3858,7 +3860,9 @@ export const api = {
     request<{ invoice: AdminInvoice }>(`/admin/invoices/${id}/mark-unpaid`, {
       method: "POST", body: { reason }, auth: true, unlock: true, reauth: true,
     }),
+  /** Paddle ile ödenen faturada iade Paddle'dan açılır: status "Refund requested" döner, fatura onaylanınca kapanır. */
   adminRefundInvoice: (id: string) =>
+    request<{ status?: string; invoice: AdminInvoice }>(`/admin/invoices/${id}/refund`, {
       method: "POST",
       auth: true,
       unlock: true,
