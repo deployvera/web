@@ -431,6 +431,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "3. İstatistik ve Reklam Çerezleri",
         body: [
+          "İsteğe bağlı ürün ölçümü yalnızca Kabul et seçiminizden sonra çalışır. Önceden tanımlı 25 aşamada işlem türü, sonuç ve süre kaydedilir; bunlar arasında yükseltme önerisi ve limit uyarısıyla etkileşiminiz, ödeme penceresinin açılması, tamamlanması veya kapatılması, iptal ve art arda hızlı tıklama (bir şeyin takıldığına işaret eder) anları da bulunur. Hangi düğmeye bastığınız ya da ne yazdığınız değil, yalnızca aşama, sonuç ve süre kaydedilir; giriş yaptıysanız hesabınızla ilişkilendirilebilir. Form içerikleri, şifreler ve depo kodu bu ölçüme dahil değildir. Google Analytics ve reklam izleme kodları bu sürümde yüklenmez.",
           "Kabul et seçerseniz ve tarayıcınız Do Not Track veya Global Privacy Control sinyali göndermiyorsa, herkese açık sayfalarda birinci taraf ziyaretçi davranışı ölçümü de çalışabilir. Ziyaret edilen sayfa, geldiğiniz kaynak (yönlendiren alan adı ve kampanya etiketleri), tıklamanın sayfa üzerindeki konumu (yüzde olarak), sayfada geçirilen süre ve kaydırma derinliği kaydedilir. Bu kayıtlara IP adresi, kullanıcı kimliği ve serbest metin dahil edilmez; hesap, yönetim ve giriş sayfaları ölçülmez. Bu olaylar 90 gün sonra silinir.",
         ],
       },

@@ -1565,6 +1565,7 @@ export const PRODUCT_JOURNEY_STEPS = [
   "plan_selection", "service_creation", "invoice", "payment",
   "source_connection", "repository_selection", "deployment_setup",
   "deployment_creation", "build_start", "first_live_deploy", "return_visit",
+  "upgrade_prompt", "limit_warning", "checkout", "cancellation", "friction",
 ] as const;
 
 export type ProductJourneyStep = (typeof PRODUCT_JOURNEY_STEPS)[number];
@@ -1572,6 +1573,7 @@ export type ProductJourneyState = "entered" | "attempted" | "completed" | "faile
 export type RegistrationFeedbackReason = "price" | "unclear" | "trust" | "missing_feature" | "technical" | "not_ready" | "other";
 export type ProductJourneyEvent = {
   consent: true;
+  policyVersion: "measurement-2026-12-08";
   id: string;
   sessionId: string;
   step: ProductJourneyStep;

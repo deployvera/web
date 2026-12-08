@@ -50,6 +50,7 @@ export function ResourceSummary({resourceId,serviceId,collapsibleHistory=false}:
      <p className="mt-1 text-sm text-panel-muted">{pick({tr:'Hizmetin kullanımı son beş ölçümde kaynak limitinin en az %85’ine ulaştı.',en:'Usage reached at least 85% of the service limit in the last five samples.',de:'Die Nutzung erreichte in den letzten fünf Messungen mindestens 85 % des Dienstlimits.',fr:'Les cinq derniers relevés atteignent au moins 85 % de la limite du service.',zh:'最近五次采样的使用量均达到服务限额的至少 85%。'})}</p>
      <div className="mt-2 flex flex-wrap items-center gap-3">
       <Link to={`/clientarea/services/${notice.id}`} className="inline-block break-words text-sm text-accent hover:underline">{notice.label||pick({tr:'Hizmeti incele',en:'Review service',de:'Dienst ansehen',fr:'Voir le service',zh:'查看服务'})}</Link>
+      {!internalMode && <UpgradeCta className="inline-block text-sm font-medium text-brand hover:underline" withNote={false} source="limit_warning" />}
      </div>
     </div>
    </div>)}

@@ -1,8 +1,20 @@
 import { initializePaddle, type Paddle } from "@paddle/paddle-js";
 import { requirePaddleEnvironment, type PaddleEnvironment } from "./paddle";
+import { trackJourney } from "../marketing/analytics";
 
 let cachedPromise: Promise<Paddle | null> | null = null;
 let cachedKey = "";
+let checkoutCompleted = false;
+
+/**
+ * Ödeme penceresi tepkisi: açıldı → entered, tamamlandı → completed, tamamlanmadan kapandı → left (terk).
+ * Yalnız aşama + durum gider (rıza yoksa trackJourney zaten hiçbir şey yollamaz); tutar/kart/müşteri verisi yok.
+ */
+function onCheckoutEvent(event: { name?: string }) {
+  if (event?.name === "checkout.loaded") { checkoutCompleted = false; trackJourney("checkout", "entered"); }
+  else if (event?.name === "checkout.completed") { checkoutCompleted = true; trackJourney("checkout", "completed"); }
+  else if (event?.name === "checkout.closed" && !checkoutCompleted) trackJourney("checkout", "left");
+}
 
 export async function getPaddleClient(environmentRaw: unknown, tokenRaw: unknown): Promise<Paddle> {
   const environment: PaddleEnvironment = requirePaddleEnvironment(environmentRaw);
@@ -14,6 +26,7 @@ export async function getPaddleClient(environmentRaw: unknown, tokenRaw: unknown
   if (!cachedPromise || cachedKey !== key) {
     cachedKey = key;
     const sdkEnv = environment === "live" ? "production" : "sandbox";
+    cachedPromise = initializePaddle({ environment: sdkEnv, token, eventCallback: onCheckoutEvent }).then((instance) => instance ?? null);
   }
   const paddle = await cachedPromise;
   if (!paddle) {

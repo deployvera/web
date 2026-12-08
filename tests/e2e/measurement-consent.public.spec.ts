@@ -9,10 +9,12 @@ test('optional journey starts only after acceptance and stops after withdrawal',
  await expect(page.locator('script[data-deployvera-measurement]')).toHaveCount(0);
 });
 test('stored acceptance never flashes a consent prompt on initial render',async({page})=>{
+ await page.addInitScript(()=>{localStorage.setItem('deployvera_measurement_consent',JSON.stringify({choice:'accepted',policyVersion:'measurement-2026-12-08'}));(window as any).consentFlashes=0;new MutationObserver(()=>{if(document.querySelector('.measurement-choice'))(window as any).consentFlashes++;}).observe(document,{childList:true,subtree:true});});
 });
 test('account preference is checked before any prompt is shown',async({page,baseURL})=>{
  const user={id:'fixture',email:'fixture@example.invalid',name:'Fixture',surname:'User',role:'user',status:'ACTIVE',email_verified:true};
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);let release:()=>void=()=>{};const pending=new Promise<void>(resolve=>release=resolve);
+ await page.route(u=>u.pathname.startsWith('/api/'),async r=>{const p=new URL(r.request().url()).pathname;if(p.endsWith('/measurement/consent')&&r.request().method()==='GET'){await pending;return r.fulfill({json:{choice:'accepted',policyVersion:'measurement-2026-12-08'}});}return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture',expiresInSeconds:3600}:p.endsWith('/me')?{user}:{plans:[]}});});
  await page.goto('/tr');await expect(page.getByRole('complementary',{name:'Ölçüm tercihi'})).toHaveCount(0);release();await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('deployvera_measurement_consent')||'null')?.choice)).toBe('accepted');await expect(page.getByRole('complementary',{name:'Ölçüm tercihi'})).toHaveCount(0);
 });
 

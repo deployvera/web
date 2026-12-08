@@ -47,6 +47,7 @@ test("reset-password measurement never exposes its token and the reset flow stil
     googleRequests.push(route.request().url());
     await route.fulfill({ contentType: "application/javascript", body: "" });
   });
+  await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", JSON.stringify({choice:"accepted",policyVersion:"measurement-2026-12-08"})));
 
   await page.goto("/tr?utm_source=test&token=safe-route-sentinel#fragment");
   await expect(page.locator('script[data-deployvera-measurement]')).toHaveCount(0);

@@ -14,6 +14,7 @@ import { MEASUREMENT_CONSENT_EVENT, measurementAllowed } from "./consent";
 
 export const BEHAVIOR_SESSION_KEY = "deployvera_behavior_session_v1";
 export const BEHAVIOR_SEEN_KEY = "deployvera_behavior_seen";
+const POLICY_VERSION = "measurement-2026-12-08";
 const IDLE_MS = 30 * 60 * 1000;
 const FLUSH_MS = 10_000;
 const MAX_BATCH = 40;

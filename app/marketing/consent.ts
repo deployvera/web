@@ -6,10 +6,12 @@ export function readMeasurementChoice():MeasurementChoice|null {
   const raw=localStorage.getItem(MEASUREMENT_CONSENT_KEY);
   if(raw==='necessary'||raw==='rejected')return raw;
   const saved=JSON.parse(raw||'null');
+  return saved?.policyVersion==='measurement-2026-12-08'&&['accepted','necessary','rejected'].includes(saved.choice)?saved.choice:null;
  }catch{return null;}
 }
 export function measurementAllowed(){return readMeasurementChoice()==='accepted';}
 export function saveMeasurementChoice(value:MeasurementChoice){
+ try{localStorage.setItem(MEASUREMENT_CONSENT_KEY,JSON.stringify({choice:value,policyVersion:'measurement-2026-12-08'}));}catch{/* Without storage, measurement stays disabled. */}
  if(value!=="accepted")purgeOptionalMeasurementStorage();
  window.dispatchEvent(new Event(MEASUREMENT_CONSENT_EVENT));
 }

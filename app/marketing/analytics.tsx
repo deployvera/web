@@ -17,6 +17,10 @@ export const ATTRIBUTION_KEY = "deployvera_attribution";
 const JOURNEY_SESSION_KEY = "deployvera_journey_session_v1";
 const LAST_VISIT_KEY = "deployvera_journey_last_visit";
 const SESSION_IDLE_MS = 30 * 60 * 1000;
+const RAGE_CLICKS = 4;
+const RAGE_WINDOW_MS = 1000;
+const RAGE_RADIUS_PX = 40;
+const RAGE_COOLDOWN_MS = 15_000;
 
 type JourneyDetail = { step: ProductJourneyStep; state: ProductJourneyState };
 
@@ -84,6 +88,7 @@ async function sendJourney(step: ProductJourneyStep, state: ProductJourneyState,
   try {
     await api.recordJourneyEvent({
       consent: true,
+      policyVersion:"measurement-2026-12-08",
       id: crypto.randomUUID(),
       sessionId,
       step,
@@ -139,6 +144,27 @@ export default function MarketingMeasurement() {
     active.current = step ? { step, enteredAt: now } : null;
     if (step) void sendJourney(step, "entered");
   }, [location.pathname,allowed]);
+
+  // Sürtünme: aynı yerde kısa sürede art arda hızlı tıklama (bir şey takıldı/çalışmıyor işareti).
+  // Yalnız "oldu" bilgisi gider; konum, öğe, metin ya da sayfa içeriği ölçülmez. Yönetim paneli dışlanır.
+  useEffect(() => {
+    if(!allowed||location.pathname.startsWith("/tiramisu"))return;
+    const recent: Array<{ at: number; x: number; y: number }> = [];
+    let lastSent = 0;
+    const onClick = (event: MouseEvent) => {
+      const now = Date.now();
+      recent.push({ at: now, x: event.clientX, y: event.clientY });
+      while (recent.length && now - recent[0].at > RAGE_WINDOW_MS) recent.shift();
+      const close = recent.filter((click) => Math.hypot(click.x - event.clientX, click.y - event.clientY) <= RAGE_RADIUS_PX);
+      if (close.length >= RAGE_CLICKS && now - lastSent > RAGE_COOLDOWN_MS) {
+        lastSent = now;
+        recent.length = 0;
+        void sendJourney("friction", "failed");
+      }
+    };
+    document.addEventListener("click", onClick, { capture: true, passive: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, [allowed, location.pathname]);
 
   useEffect(() => {
     if(!allowed)return;
