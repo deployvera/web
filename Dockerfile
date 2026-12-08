@@ -13,6 +13,10 @@ RUN --mount=type=cache,id=deployvera-web-npm,target=/root/.npm,sharing=locked np
 FROM dependencies-env AS build-env
 COPY . .
 RUN npm run build
+# Tarayıcıya giden JS'i BLA ile rotaya göre kademeli ve boyut bütçeli sertleştir (admin bankrupt, müşteri paneli maximum/balanced,
+# landing balanced; ortak chunk'lara dokunulmaz). Hata/bütçe aşımı/zaman aşımında dosya olduğu gibi kalır, derleme kırılmaz.
+# Sonuçlar BuildKit önbelleğinde tutulur: değişmeyen chunk için BLA tekrar çalışmaz. Kapatmak için build arg/ortamında BLA_HARDEN=off
+ARG BLA_HARDEN
 ARG BLA_LANDING
 
 RUN apk add --no-cache curl
