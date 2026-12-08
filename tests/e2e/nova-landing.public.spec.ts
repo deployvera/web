@@ -100,6 +100,7 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
   await expect(page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Plans" })).toHaveAttribute("href", "#plans");
   await expect(page.locator(".nova-hero .orbit-pill")).toHaveAttribute("href", "#ai-agents");
   await expect(page.locator(".nova-hero .orbit-pill-chip")).toHaveText("MCP");
+  await expect(page.locator(".nova-hero .orbit-pill-label")).toHaveText("Listed in the Claude connector directory");
   await expect(page.locator("main")).not.toContainText(/approved|certified|official connector/i);
   await expect(page.locator("#ai-agents").getByRole("link", { name: "Deploy from your coding assistant" })).toHaveAttribute("href", "/ai-integration");
   await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");
