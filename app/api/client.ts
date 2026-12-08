@@ -2,6 +2,7 @@ import { managedToolSessionBody, managedToolSessionPath, type DatabaseSessionToo
 import type { BillingCurrency } from "../data/currency";
 import { parseComposeIssues, type ComposeIssueDto } from "../clientarea/deployments/new/compose-issues";
 import type { LegalAcceptanceInput } from "../legal/consent";
+import type { ErrorTrackingState, IssueStatus, TrackingEvent, TrackingIssue } from "../clientarea/services/error-tracking";
 /**
  * Hosting API istemcisi.
  *
@@ -138,6 +139,8 @@ export type ApiError = {
   /** DNS_RECORD_CONFLICT'ta çakışan kayıtlar (doğrulanmış biçimde). */
   conflicts?: DnsConflict[];
   supportToken?: string;
+  /** ERROR_TRACKING_NOT_ELIGIBLE: uygunluk reddinin nedeni (free_plan | trial_ended). */
+  reason?: string;
   /** PENDING_VERIFICATION girişinde sunucu taze kod yolladıysa teslimat bilgisi. */
   otpSentTo?: string;
   otpChannel?: "EMAIL" | "SMS";
@@ -203,6 +206,8 @@ export class HostingApiError extends Error {
   minLength?: number;
   conflicts?: DnsConflict[];
   supportToken?: string;
+  /** ERROR_TRACKING_NOT_ELIGIBLE: uygunluk reddinin nedeni (free_plan | trial_ended). */
+  reason?: string;
   otpSentTo?: string;
   otpChannel?: "EMAIL" | "SMS";
   otpExpiresInSeconds?: number;
@@ -221,6 +226,7 @@ export class HostingApiError extends Error {
     issues,
     suggestion,
     supportToken,
+    reason,
     otpSentTo,
     otpChannel,
     otpExpiresInSeconds,
@@ -236,6 +242,7 @@ export class HostingApiError extends Error {
     this.issues = issues;
     this.suggestion = suggestion;
     this.supportToken = supportToken;
+    this.reason = reason;
     this.otpSentTo = otpSentTo;
     this.otpChannel = otpChannel;
     this.otpExpiresInSeconds = otpExpiresInSeconds;
@@ -617,6 +624,7 @@ async function rawRequest<T>(
       issues: payload.code === "COMPOSE_INVALID" ? parseComposeIssues(payload.issues) : undefined,
       suggestion: payload.code === "PUBLIC_SUBDOMAIN_TAKEN" && typeof payload.suggestion === "string" ? payload.suggestion : undefined,
       supportToken: typeof payload.supportToken === "string" ? payload.supportToken : undefined,
+      reason: payload.code === "ERROR_TRACKING_NOT_ELIGIBLE" && typeof payload.reason === "string" ? payload.reason : undefined,
       otpSentTo: typeof payload.otpSentTo === "string" ? payload.otpSentTo : undefined,
       otpChannel: payload.otpChannel === "SMS" || payload.otpChannel === "EMAIL" ? payload.otpChannel : undefined,
       otpExpiresInSeconds: numberOrUndefined(payload.otpExpiresInSeconds),
@@ -2812,6 +2820,24 @@ export const api = {
     request<{ available: boolean; percent?: number; intervals?: number }>(`/services/${id}/retention-offer`, { auth: true }),
   acceptRetentionOffer: (id: string) =>
     request<{ applied: boolean; percent: number; intervals: number }>(`/services/${id}/retention-offer/accept`, { method: "POST", body: {}, auth: true }),
+
+  /** Hata takibi (Sentry uyumlu). Yalnızca servis kimliği gönderilir. */
+  errorTracking: (serviceId: string) =>
+    request<ErrorTrackingState>(`/services/${serviceId}/error-tracking`, { auth: true }),
+  enableErrorTracking: (serviceId: string) =>
+    request<ErrorTrackingState>(`/services/${serviceId}/error-tracking`, { method: "POST", body: {}, auth: true }),
+  disableErrorTracking: (serviceId: string) =>
+    request<unknown>(`/services/${serviceId}/error-tracking`, { method: "DELETE", auth: true }),
+  errorTrackingIssues: (serviceId: string, query: { status: IssueStatus; cursor?: string | null; limit?: number }) => {
+    const params = new URLSearchParams({ status: query.status });
+    if (query.cursor) params.set("cursor", query.cursor);
+    if (query.limit) params.set("limit", String(query.limit));
+    return request<{ issues: TrackingIssue[]; nextCursor: string | null }>(`/services/${serviceId}/error-tracking/issues?${params}`, { auth: true });
+  },
+  errorTrackingIssue: (serviceId: string, issueId: string) =>
+    request<{ issue: TrackingIssue; latestEvent: TrackingEvent | null }>(`/services/${serviceId}/error-tracking/issues/${encodeURIComponent(issueId)}`, { auth: true }),
+  setErrorTrackingIssueStatus: (serviceId: string, issueId: string, status: IssueStatus) =>
+    request<{ issue: TrackingIssue }>(`/services/${serviceId}/error-tracking/issues/${encodeURIComponent(issueId)}`, { method: "PUT", body: { status }, auth: true }),
 
   cancelService: (id: string, accountReauthToken?: string) =>
     request<{ service: ApiService; status?: string; cancelScheduledAt?: string }>(`/services/${id}/cancel`, {

@@ -1,5 +1,6 @@
 import { confirmAction, promptAction } from "../../components/confirmation-dialog";
 import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
+import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/service-detail";
 import { langFromMatches, metaFor } from "../../i18n/meta";
@@ -14,6 +15,8 @@ import { ServiceStatusBadge } from "./status";
 import { DeployStatus } from "../deployments/status";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 
+// Hata takibi kendi parçasında yüklenir: servis sayfasının ilk yükünü büyütmez.
+const ErrorTrackingCard = lazy(() => import("./error-tracking-card"));
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("services", langFromMatches(matches));
@@ -148,6 +151,8 @@ export default function ServiceDetail() {
 
 
 
+              {container && !internalMode && (
+              )}
                   {!internalMode && offer && (
                       <h3 className="text-sm font-semibold text-fg">{t("svc.offerTitle")}</h3>
                       <p className="mt-1 text-xs leading-5 text-panel-muted">{t("svc.offerBody", { percent: offer.percent, intervals: offer.intervals })}</p>
