@@ -3683,6 +3683,12 @@ export const api = {
     request<{ logs: string; lines: number; fetchedAt: string }>(
       `/admin/managed-databases/${encodeURIComponent(databaseId)}/logs`,
     ),
+  /** Müşterinin yönetilen veritabanını tarayıcı aracında açar; yalnız kısa ömürlü bilet içeren URL döner. */
+  adminManagedDatabaseSession: (databaseId: string) =>
+    request<{ status: string; url: string; expiresInSeconds: number }>(
+      `/admin/managed-databases/${encodeURIComponent(databaseId)}/session`,
+      { method: "POST", body: {}, auth: true, unlock: true, reauth: true },
+    ),
   adminDatabases: () =>
     request<{ databases: AdminDatabase[]; total: number; engines: Record<string, number>; platformLogsAvailable: boolean }>(
       "/admin/databases", { auth: true, unlock: true },
