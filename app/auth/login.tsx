@@ -20,6 +20,8 @@ import { usePreferences } from "../i18n/context";
 import { authDestination, withNext } from "./next-path";
 import { trackJourney } from "../marketing/analytics";
 import { internalMode } from "../lib/internal-mode";
+import { reportAuthFailure } from "../observability/client";
+import { authFailureReason } from "../observability/privacy";
 
 import { guestLoader } from "./guest-loader.server";
 
@@ -166,6 +168,7 @@ export default function Login() {
         return;
       }
 
+      reportAuthFailure(authFailureReason(caught as { code?: string; httpStatus?: number }));
       setFormError(apiMessage(caught));
       setPending(false);
     }
@@ -199,6 +202,7 @@ export default function Login() {
       if (caught instanceof HostingApiError && caught.code === "CHALLENGE_INVALID") {
         setChallenge(null);
       }
+      reportAuthFailure(authFailureReason(caught as { code?: string; httpStatus?: number }));
       setFormError(apiMessage(caught));
       setPending(false);
     }

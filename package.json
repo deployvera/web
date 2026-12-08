@@ -32,6 +32,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@react-router/dev": "^8",
+    "@sentry/browser": "11.17.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22",
     "@types/qrcode": "^1.5.6",

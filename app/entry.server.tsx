@@ -9,7 +9,14 @@ import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import { renderToPipeableStream } from "react-dom/server";
 import { internalMode } from "./lib/internal-mode";
 
+import { glitchtipOrigin } from "./observability/config";
+
 export const streamTimeout = 5_000;
+
+function withErrorTrackingOrigin(connectSrc: string) {
+  const origin = glitchtipOrigin();
+  return origin && !connectSrc.includes(origin) ? `${connectSrc} ${origin}` : connectSrc;
+}
 
 function documentCsp(nonce: string, existingPolicy: string | null) {
   if (existingPolicy) {
@@ -42,6 +49,7 @@ function documentCsp(nonce: string, existingPolicy: string | null) {
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
     "frame-src 'self' https://*.paddle.com https://challenges.cloudflare.com https://veyra.deployvera.com",
+    withErrorTrackingOrigin("connect-src 'self' https://api.deployvera.com https://*.paddle.com https://dv-analitik.apps.deployvera.com"),
     "form-action 'self' https://*.iyzipay.com https://*.paddle.com",
     "media-src 'self' https://d2ol7oe51mr4n9.cloudfront.net",
     ]),

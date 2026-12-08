@@ -39,6 +39,8 @@ import Memorial from "./memorial/memorial";
 import { isMemorialActive, memorialAnniversary } from "./memorial/date";
 import { installStaleAssetReload, reloadOnceForChunkError } from "./stale-asset-reload";
 import { PanelErrorShell } from "./components/panel-error-shell";
+import { glitchtipOrigin } from "./observability/config";
+import { initErrorTracking, reportRouteError } from "./observability/client";
 import ComingSoon from "./publication/coming-soon";
 import { NOINDEX, publicationFor } from "./publication/publication.server";
 import { internalBrandName, internalMode } from "./lib/internal-mode";
@@ -159,6 +161,9 @@ export function headers(_: Route.HeadersArgs) {
     // Bozuk build değişkeni CSP'yi genişletmesin; güvenli üretim adresinde kal.
   }
 
+  const connectSources: string[] = internalMode ? ["'self'", ...(apiOrigin ? [apiOrigin] : [])] : ["'self'", apiOrigin, "https://*.paddle.com", "https://www.google-analytics.com", "https://region1.google-analytics.com", "https://www.googleadservices.com", UMAMI_ORIGIN];
+  const errorTrackingOrigin = glitchtipOrigin();
+  if (errorTrackingOrigin) connectSources.push(errorTrackingOrigin);
   // `VITE_API_URL` tanımlı değilken istemci (bkz. app/api/client.ts
   // resolveBaseUrl) API adresini çalışma anında `<sayfa-host>:8000` olarak
   // türetiyor — üretim adresi apiOrigin'de sabit kaldığı için bu istek CSP
@@ -264,6 +269,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // After hydration and idle time; the SDK is a separate lazy chunk.
+  useEffect(() => initErrorTracking(), []);
   return <Outlet />;
 }
 
@@ -276,6 +283,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
  fr: { error: "Quelque chose s'est mal passé.", detail: "Une erreur inattendue s'est produite.", notFound: "La page que vous avez demandée n'a pas pu être trouvée.", home: "Retour à l’accueil", title: `Page introuvable — ${brandName()}` },
     zh: { error: "出现问题", detail: "发生了意外错误。", notFound: "找不到您请求的页面。", home: "返回首页", title: `页面未找到 — ${brandName()}` },
   }[lang];
+  useEffect(() => {
+    // 4xx route responses (404, 401...) are expected; report real exceptions and 5xx.
+    if (isRouteErrorResponse(error) && error.status < 500) return;
+    reportRouteError(error);
+  }, [error]);
+
   let message = copy.error;
   let details = copy.detail;
   let stack: string | undefined;
