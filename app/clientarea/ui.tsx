@@ -163,6 +163,9 @@ export function SectionSkeleton({
       className={`overflow-hidden ${className}`}
     >
       <span className="sr-only">{t("common.loading")}</span>
+      <div className="relative h-0.5 overflow-hidden bg-panel-border" aria-hidden="true">
+        <div className="dw-sweep absolute inset-y-0 left-0 bg-accent" />
+      </div>
       <div className="flex items-center justify-between gap-5 border-b border-panel-border p-5">
         <div className="min-w-0 flex-1 space-y-2">
           <SkeletonBlock className="h-4 w-36 max-w-full" />

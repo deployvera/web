@@ -13,6 +13,7 @@ import LegalConsent, { legalAcceptance } from "../../legal/consent";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { usePreferences } from "../../i18n/context";
 import { registrationTarget, type RegisterTarget } from "./account-domains";
+import DomainSearchLoading from "./domain-search-loading";
 import { AsyncSection, Card, EmptyState, PageHeader } from "../ui";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -47,6 +48,7 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
   const [searched, setSearched] = useState<string | null>(null);
   const [results, setResults] = useState<DomainSearchResult[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [pendingTerm, setPendingTerm] = useState("");
   const [searchError, setSearchError] = useState<ApiMessage | null>(null);
 
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
@@ -65,6 +67,7 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
   const search = async (term: string, searchCurrency: BillingCurrency) => {
     const value = term.trim();
     if (!value) return;
+    setPendingTerm(value);
     setSearching(true);
     setSearchError(null);
     setSubmitError(null);
@@ -146,7 +149,9 @@ function RegisterFlow({ registrar }: { registrar: DomainRegistrarInfo }) {
       {searchError && <p role="alert" className="text-sm text-danger"><ApiErrorText error={searchError} /></p>}
 
       <div aria-live="polite">
+        {searching && <DomainSearchLoading term={pendingTerm} />}
         {results === null && !searching && <p className="text-sm text-panel-muted">{t("dm.emptyHint")}</p>}
+        {results !== null && searched && !searching && (
           <section aria-labelledby="dm-results" className="space-y-3">
             <h2 id="dm-results" className="text-base font-medium text-fg break-words">{t("dm.resultsFor", { query: searched })}</h2>
             {results.length === 0 ? (
