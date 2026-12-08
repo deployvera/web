@@ -13,6 +13,7 @@ RUN --mount=type=cache,id=deployvera-web-npm,target=/root/.npm,sharing=locked np
 FROM dependencies-env AS build-env
 COPY . .
 RUN npm run build
+ARG BLA_LANDING
 
 RUN apk add --no-cache curl
 # Çalışma zamanında npm/corepack/yarn gerekmez (CMD doğrudan node çalıştırır). İmajla gelen gömülü npm bağımlılıkları
