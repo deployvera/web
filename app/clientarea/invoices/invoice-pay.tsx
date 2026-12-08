@@ -54,6 +54,8 @@ type PayFormProps = {
   discountCode?: string | null;
 };
 
+const PADDLE_INLINE_TARGET = "paddle-checkout-frame";
+
 function PayForm({ invoice, lang, t, returnStatus, discountCode }: PayFormProps) {
   const session = useSessionHint();
   const isAdmin = session?.role === "admin";
@@ -73,6 +75,8 @@ function PayForm({ invoice, lang, t, returnStatus, discountCode }: PayFormProps)
   const reviewing = returnStatus === "review";
   const [pending, setPending] = useState(false);
   const [paddlePending, setPaddlePending] = useState(false);
+  // Paddle ödeme formu bu sayfanın içine gömülür (kart/PayPal/Apple Pay seçenekleri Paddle'ın etkin yöntemlerine göre görünür).
+  const [inlineCheckout, setInlineCheckout] = useState(false);
   const [paddleConfig, setPaddleConfig] = useState<PaddleClientConfig | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
@@ -99,7 +103,11 @@ function PayForm({ invoice, lang, t, returnStatus, discountCode }: PayFormProps)
         ...(adminTestFree ? { adminTestFree: true } : {}),
       });
       const paddle = await getPaddleClient(checkout.environment, checkout.clientToken);
+      // Gömülü form için hedef öğe Checkout.open'dan önce DOM'da olmalı.
+      setInlineCheckout(true);
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       openPaddleOverlayCheckout(paddle, {
+        inlineTarget: PADDLE_INLINE_TARGET,
         priceId: checkout.priceId,
         discountId: checkout.discountId,
         discountCode: checkout.discountCode,
@@ -287,6 +295,7 @@ function PayForm({ invoice, lang, t, returnStatus, discountCode }: PayFormProps)
                     ? t("auth.pending")
                     : `${t("iv.payNow", { amount: formatPrice(total, lang, invoice.currency) })} (Paddle)`}
                 </button>
+                {inlineCheckout && <div className={`${PADDLE_INLINE_TARGET} mt-3`} />}
                 {isAdmin && (
                   <button
                     type="button"

@@ -104,6 +104,8 @@ export function openPaddleOverlayCheckout(
     customerEmail?: string | null;
     customData?: Record<string, string>;
     successUrl: string;
+    /** Verilirse ödeme formu bu sınıf adlı öğenin içine gömülür (yönlendirme/pencere yok); verilmezse açılır pencere. */
+    inlineTarget?: string;
   },
 ) {
   const customer = options.customerId
@@ -117,5 +119,19 @@ export function openPaddleOverlayCheckout(
     ...(options.discountCode ? { discountCode: options.discountCode } : options.discountId ? { discountId: options.discountId } : {}),
     ...(customer ? { customer } : {}),
     ...(options.customData ? { customData: options.customData } : {}),
+    settings: options.inlineTarget
+      ? {
+          displayMode: "inline",
+          variant: "one-page",
+          frameTarget: options.inlineTarget,
+          frameInitialHeight: 480,
+          frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
+          successUrl: options.successUrl,
+        }
+      : {
+          displayMode: "overlay",
+          variant: "one-page",
+          successUrl: options.successUrl,
+        },
   });
 }
