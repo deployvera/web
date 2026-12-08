@@ -86,6 +86,11 @@ export default {
   s("5. Litiges", ["Le consommateur peut saisir les commissions d’arbitrage des consommateurs ou les tribunaux de la consommation dans les limites monétaires annoncées par le ministère du Commerce."]),
  ],
  "refund-policy": [
+  s("1. Premier paiement de la première commande : remboursement intégral sous 30 jours", ["Si vous demandez un remboursement dans les 30 jours suivant la commande, le montant total du premier paiement de votre première commande d’hébergement Docker géré est reversé sur votre moyen de paiement. Une condition promotionnelle plus favorable indiquée dans le récapitulatif de commande s’applique à la place."]),
+  s("2. Paiements suivants et résiliation de l’abonnement", ["Sauf résiliation de votre part, l’abonnement se renouvelle automatiquement à la fin de chaque période et votre carte enregistrée est débitée. Aucun remboursement n’est accordé pour le deuxième renouvellement et les suivants.", "Vous pouvez résilier votre abonnement à tout moment dans le panneau. La résiliation arrête le prochain renouvellement ; votre service reste disponible jusqu’à la fin de la période payée et est arrêté à cette date. Aucun frais supplémentaire n’est perçu si vous résiliez avant la date de renouvellement."]),
+  s("3. Vos droits légaux sont réservés", ["Ces conditions ne limitent pas les droits légaux impératifs dont vous disposez en tant que consommateur (par exemple le droit de rétractation et les droits relatifs aux services défectueux). Un droit applicable de plein droit s’applique indépendamment de cette politique."]),
+  s("4. Exclusions", undefined, ["Frais d’enregistrement et de renouvellement des domaines.", "Certificats SSL et licences tierces (cPanel, LiteSpeed, licences logicielles).", "Frais ponctuels comme l’installation et la migration.", "Comptes fermés pour non-respect de la politique d’utilisation."]),
+  s("5. Procédure de remboursement", ["Les demandes sont envoyées par ticket d’assistance dans le panneau client. Les remboursements approuvés sont reversés sur le moyen de paiement initial sous 3 à 10 jours ouvrés."]),
  ],
  "delivery-and-provisioning": [
   s("1. Mode de livraison", ["DeployVera n’expédie aucun produit physique. L’hébergement acheté est mis à disposition électroniquement dans le compte client après validation du paiement et contrôles de sécurité."]),

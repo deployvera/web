@@ -86,6 +86,11 @@ export default {
   s("5. Disputes", ["Consumers may apply to Consumer Arbitration Committees or Consumer Courts within the monetary thresholds announced by the Ministry of Trade."]),
  ],
  "refund-policy": [
+  s("1. First Payment of Your First Order: Full Refund Within 30 Days", ["If you request a refund within 30 days of ordering, the full amount you paid for the first payment of your first managed Docker hosting order is refunded to your payment method. Any more favourable promotional condition shown in the order summary applies instead."]),
+  s("2. Later Payments and Cancelling the Subscription", ["Unless you cancel, the subscription renews automatically at the end of each period and your saved card is charged. No refunds are given for the second and later renewal payments.", "You can cancel your subscription in the panel at any time. Cancelling stops the next renewal; your service stays available until the end of the period you have paid for and is stopped on that date. No additional charge applies if you cancel before the renewal date."]),
+  s("3. Your Statutory Rights Are Reserved", ["These terms do not limit the mandatory statutory rights you have as a consumer (for example the right of withdrawal and rights relating to defective services). If you have a right that applies by law, it applies regardless of this policy."]),
+  s("4. Exclusions", undefined, ["Domain registration and renewal fees.", "SSL certificates and third-party licences (cPanel, LiteSpeed, software licences).", "One-off fees such as setup and migration.", "Accounts closed for violations of the usage policy."]),
+  s("5. Refund Process", ["Submit refund requests through a support ticket in the customer panel. Approved refunds are transferred to the original payment method within 3–10 business days."]),
  ],
  "delivery-and-provisioning": [
   s("1. Delivery Method", ["DeployVera does not ship physical products. Purchased hosting becomes available electronically in the customer account following payment approval and security checks."]),

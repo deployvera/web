@@ -86,6 +86,11 @@ export default {
   s("5. Streitigkeiten", ["Verbraucher können sich innerhalb der vom Handelsministerium bekanntgegebenen Wertgrenzen an Verbraucherschlichtungsausschüsse oder Verbrauchergerichte wenden."]),
  ],
  "refund-policy": [
+  s("1. Erste Zahlung der ersten Bestellung: volle Erstattung innerhalb von 30 Tagen", ["Beantragen Sie innerhalb von 30 Tagen nach der Bestellung eine Erstattung, erhalten Sie den vollen Betrag der ersten Zahlung Ihrer ersten Bestellung von verwaltetem Docker-Hosting auf Ihr Zahlungsmittel zurück. Eine günstigere Aktionsbedingung aus der Bestellübersicht hat Vorrang."]),
+  s("2. Weitere Zahlungen und Kündigung des Abonnements", ["Solange Sie nicht kündigen, verlängert sich das Abonnement am Ende jedes Zeitraums automatisch und Ihre hinterlegte Karte wird belastet. Für die zweite und alle weiteren Verlängerungszahlungen erfolgt keine Erstattung.", "Sie können Ihr Abonnement jederzeit im Panel kündigen. Die Kündigung stoppt die nächste Verlängerung; Ihr Dienst bleibt bis zum Ende des bezahlten Zeitraums verfügbar und wird zu diesem Datum gestoppt. Kündigen Sie vor dem Verlängerungstag, fällt kein zusätzliches Entgelt an."]),
+  s("3. Ihre gesetzlichen Rechte bleiben unberührt", ["Diese Bedingungen schränken die zwingenden gesetzlichen Rechte, die Ihnen als Verbraucher zustehen (zum Beispiel das Widerrufsrecht und Rechte bei mangelhaften Leistungen), nicht ein. Ein gesetzlich bestehendes Recht gilt unabhängig von dieser Richtlinie."]),
+  s("4. Von Erstattungen ausgeschlossen", undefined, ["Domain-Registrierungs- und Verlängerungsentgelte.", "SSL-Zertifikate und Drittlizenzen (cPanel, LiteSpeed, Softwarelizenzen).", "Einmalige Entgelte etwa für Einrichtung und Migration.", "Wegen Verstößen gegen die Nutzungsrichtlinie geschlossene Konten."]),
+  s("5. Erstattungsablauf", ["Erstattungen beantragen Sie über ein Supportticket im Kundenpanel. Genehmigte Erstattungen werden innerhalb von 3–10 Werktagen auf das ursprüngliche Zahlungsmittel übertragen."]),
  ],
  "delivery-and-provisioning": [
   s("1. Bereitstellungsart", ["DeployVera versendet keine physischen Produkte. Gekauftes Hosting wird nach Zahlungsfreigabe und Sicherheitsprüfungen elektronisch im Kundenkonto bereitgestellt."]),

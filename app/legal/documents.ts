@@ -304,12 +304,29 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Service cancellation, refunds and the exclusions that apply.",
       "服务取消、退款及适用的除外情形。", "Service-Storno, Rückerstattungen und die Ausschlüsse, die gelten.", "Annulation du service, remboursements et exclusions qui s'appliquent.",
     ),
+    updated: "8 Aralık 2026",
     sections: [
       {
+        heading: "1. İlk Siparişin İlk Ödemesi: 30 Gün İçinde Tam İade",
         body: [
+          "İlk yönetilen Docker barındırma siparişinizin ilk ödemesi için, sipariş tarihinden itibaren 30 gün içinde iade talep ederseniz ödediğiniz tutarın tamamı ödeme aracınıza iade edilir. Sipariş özetinde daha elverişli bir kampanya koşulu gösterilmişse o koşul uygulanır.",
         ],
       },
       {
+        heading: "2. Sonraki Ödemeler ve Abonelik İptali",
+        body: [
+          "Abonelik, siz iptal etmedikçe her dönem sonunda kayıtlı kartınızdan otomatik olarak yenilenir ve ücretlendirilir. İkinci ve sonraki yenileme ödemeleri için para iadesi yapılmaz.",
+          "Aboneliğinizi panelden dilediğiniz zaman iptal edebilirsiniz. İptal, bir sonraki yenilemeyi durdurur; hizmetiniz ödemesini yaptığınız dönemin bitiş tarihine kadar kullanıma devam eder ve o tarihte durdurulur. Yenileme tarihinden önce iptal ettiğinizde ek ücret alınmaz.",
+        ],
+      },
+      {
+        heading: "3. Yasal Haklarınız Saklıdır",
+        body: [
+          "Bu koşullar, tüketici olarak sahip olduğunuz zorunlu yasal hakları (örneğin cayma hakkı ve ayıplı hizmete ilişkin haklar) sınırlamaz. Yasal olarak geçerli bir hakkınız varsa o hak, bu politikadan bağımsız olarak uygulanır.",
+        ],
+      },
+      {
+        heading: "4. İade Kapsamı Dışındakiler",
         list: [
           "Alan adı tescil ve yenileme bedelleri.",
           "SSL sertifikaları ve üçüncü taraf lisansları (cPanel, LiteSpeed, yazılım lisansları).",
@@ -318,6 +335,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        heading: "5. İade Süreci",
         body: [
           "İade talepleri müşteri paneli üzerinden destek talebi açılarak iletilir. Onaylanan iadeler, ödemenin yapıldığı yönteme 3-10 iş günü içinde aktarılır.",
         ],
