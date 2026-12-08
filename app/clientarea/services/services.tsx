@@ -150,6 +150,7 @@ export default function Services() {
                     </p>}
                     {!internalMode && service.period_ends_at && (
                       <p className="mt-1 text-xs text-panel-muted">
+                        {service.cancel_scheduled_at ? t("svc.endsOn") : t("svc.renews")} <DateText value={service.period_ends_at} />
                       </p>
                     )}
 

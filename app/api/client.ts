@@ -1100,6 +1100,8 @@ export type ApiService = {
   app_quota: number;
   started_at: string | null;
   period_ends_at: string | null;
+  /** Paddle aboneliği iptal edildi, dönem sonunda yenilenmeyecek (dönem sonuna kadar hizmet sürer). */
+  cancel_scheduled_at?: string | null;
   created_at: string;
   plan_name: { tr: string; en: string; zh: string; de?: string; fr?: string };
   plan_category: string;
@@ -1706,6 +1708,8 @@ export type AdminService = {
   currency: string;
   started_at: string | null;
   period_ends_at: string | null;
+  /** Paddle aboneliği iptal edildi, dönem sonunda yenilenmeyecek (dönem sonuna kadar hizmet sürer). */
+  cancel_scheduled_at?: string | null;
   created_at: string;
   deployment_count: string;
   is_sandbox?: boolean;
@@ -2803,6 +2807,7 @@ export const api = {
     }),
 
   cancelService: (id: string, accountReauthToken?: string) =>
+    request<{ service: ApiService; status?: string; cancelScheduledAt?: string }>(`/services/${id}/cancel`, {
       method: "POST",
       auth: true,
       unlock: true,
