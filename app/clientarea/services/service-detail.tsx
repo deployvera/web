@@ -59,8 +59,12 @@ export default function ServiceDetail() {
   const navigate = useNavigate();
 
   const state = useApi(() => api.service(id), [id]);
+  const [mutation, setMutation] = useState<"cancel" | "delete" | "portal" | "offer" | null>(null);
   const [mutationError, setMutationError] = useState<ApiMessage | null>(null);
   const [dangerReauth, setDangerReauth] = useState<"cancel" | "delete" | null>(null);
+  // İptalden önce sunulan "kal" teklifi; kolay iptal korunur: "Hayır, iptal et" her zaman aynı belirginlikte görünür.
+  const [offer, setOffer] = useState<{ percent: number; intervals: number } | null>(null);
+  const [offerApplied, setOfferApplied] = useState(false);
 
   const openPortal = async () => {
     setMutation("portal"); setMutationError(null);
@@ -73,8 +77,35 @@ export default function ServiceDetail() {
     }
   };
 
+  const proceedCancel = async () => {
+    setOffer(null);
     if (!(await confirmAction(t("svc.cancelConfirm")))) return;
     setDangerReauth("cancel");
+  };
+
+  const cancel = async () => {
+    setMutation("cancel"); setMutationError(null);
+    let available: { percent: number; intervals: number } | null = null;
+    try {
+      const result = await api.serviceRetentionOffer(id);
+      if (result.available && result.percent && result.intervals) available = { percent: result.percent, intervals: result.intervals };
+    } catch {
+      // Teklif yalnız ek bir fırsattır; okunamazsa iptal engellenmez.
+    } finally {
+      setMutation(null);
+    }
+    if (available) { setOffer(available); return; }
+    await proceedCancel();
+  };
+
+  const acceptOffer = async () => {
+    setMutation("offer"); setMutationError(null);
+    try {
+      await api.acceptRetentionOffer(id);
+      setOffer(null); setOfferApplied(true);
+      await state.reload();
+    } catch (error) { setMutationError(apiMessage(error)); }
+    finally { setMutation(null); }
   };
 
   const cancelAuthorized = async (token: string) => {
@@ -111,16 +142,18 @@ export default function ServiceDetail() {
 
               />
 
-                  {!internalMode && service.period_ends_at && (
+                        </Link>
                   )}
 
 
 
+                      <h3 className="text-sm font-semibold text-fg">{t("svc.offerTitle")}</h3>
+                      <p className="mt-1 text-xs leading-5 text-panel-muted">{t("svc.offerBody", { percent: offer.percent, intervals: offer.intervals })}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                      </div>
                     </div>
                   )}
-                  )}
               )}
-
           );
         }}
       </AsyncSection>

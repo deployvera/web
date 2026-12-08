@@ -2807,6 +2807,12 @@ export const api = {
       unlock: true,
     }),
 
+  /** İptalden önce sunulan "kal" teklifi; yalnız uygun hizmette available: true döner. */
+  serviceRetentionOffer: (id: string) =>
+    request<{ available: boolean; percent?: number; intervals?: number }>(`/services/${id}/retention-offer`, { auth: true }),
+  acceptRetentionOffer: (id: string) =>
+    request<{ applied: boolean; percent: number; intervals: number }>(`/services/${id}/retention-offer/accept`, { method: "POST", body: {}, auth: true }),
+
   cancelService: (id: string, accountReauthToken?: string) =>
     request<{ service: ApiService; status?: string; cancelScheduledAt?: string }>(`/services/${id}/cancel`, {
       method: "POST",
