@@ -2371,6 +2371,7 @@ export const adminActionIntent = {
   newsletterCancel: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/cancel`),
   newsletterDelete: (id: string) => intent("DELETE", `/admin/newsletter/campaigns/${encodeURIComponent(id)}`),
   newsletterSend: (id: string) => intent("POST", `/admin/newsletter/campaigns/${encodeURIComponent(id)}/send`),
+  managedDatabaseSession: (id: string) => intent("POST", `/admin/managed-databases/${encodeURIComponent(id)}/session`),
   userStatus: (id: string) => intent("POST", `/admin/users/${id}/status`),
   userPasswordReset: (id: string) => intent("POST", `/admin/users/${id}/reset-password`),
   complimentaryService: (id: string) => intent("POST", `/admin/users/${id}/complimentary-service`),
