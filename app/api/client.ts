@@ -1782,7 +1782,13 @@ export type AdminRevenueMonth = {
   invoice_count: string;
   /** İçindeki KDV. Eski API göndermez. */
   tax_total?: string;
+  /** Paddle komisyonu: Paddle kaydı olan faturalarda gerçek tutar, olmayanlarda tahmin (%5 + 50 sent; yalnız USD/EUR). Eski API göndermez. */
   fee_estimate?: string;
+  /** Komisyonu Paddle'dan gelen fatura sayısı (invoice_count'a eşitse tamamı gerçek). */
+  fee_actual_count?: string;
+  /** Paddle'ın ödeme para birimi ve gerçek net kazancı (yalnız tüm faturalar Paddle kaydına bağlıysa dolu). */
+  payout_currency?: string | null;
+  payout_earnings?: string | null;
 };
 
 /** Yönetim ekranındaki paket satırı — pasif (yayından kaldırılmış) olanlar dahil. */

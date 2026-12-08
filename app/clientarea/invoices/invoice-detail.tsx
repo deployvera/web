@@ -45,6 +45,11 @@ export default function InvoiceDetail() {
                   </h1>
                   <StatusBadge status={badgeStatus(invoice.status)} />
                 </div>
+                {invoice.external_number && (
+                  <p className="mt-2 text-sm text-panel-muted">
+                    {t("iv.paddleNumber")}: <span className="font-mono text-fg">{invoice.external_number}</span>
+                  </p>
+                )}
                 <p className="mt-2 text-sm text-panel-muted">
                   {invoice.lines[0]?.description ?? invoice.service_label ?? "—"}
                 </p>
