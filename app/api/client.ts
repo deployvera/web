@@ -1296,6 +1296,8 @@ export type ApiDeployment = {
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
   /** Internal: yönetici tarafından mevcut bir kaynağa bağlanan kayıt; kullanıcı silemez, kota tüketmez. */
   adopted?: boolean;
+  /** API: konteyner çalışma alanı aracısı (terminal/dosyalar) kurulu mu. Eski API'de yok = kurulu varsay. */
+  workspace_broker_configured?: boolean;
   branch: string;
   build_pack: string | null;
   port: number;

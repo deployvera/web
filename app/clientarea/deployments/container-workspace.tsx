@@ -20,6 +20,9 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[listing,setListing]=useState<Listing|null>(null),[path,setPath]=useState('.');
  const terminalHost=useRef<HTMLDivElement>(null),terminal=useRef<Terminal|null>(null),session=useRef<string|null>(null),fileInput=useRef<HTMLInputElement>(null);
  const connected=grant&&grant.expires>Date.now();
+ const brokerMissing=deployment.workspace_broker_configured===false;
+ const available=!brokerMissing&&deployment.status==='LIVE'&&deployment.coolify_resource_kind!=='SERVICE'&&deployment.service_status==='ACTIVE'&&!deployment.service_payment_overdue;
+ const unavailableKey=brokerMissing?'broker':deployment.coolify_resource_kind==='SERVICE'?'service':deployment.service_status!=='ACTIVE'||deployment.service_payment_overdue?'inactive':deployment.status!=='LIVE'?'notRunning':null;
  const copy={
   title:pick({tr:'Terminal ve dosyalar',en:'Terminal and files',de:'Terminal und Dateien',fr:'Terminal et fichiers',zh:'终端和文件'}),
   connect:pick({tr:'Bağlan',en:'Connect',de:'Verbinden',fr:'Connecter',zh:'连接'}),
@@ -31,8 +34,15 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
   failed:pick({tr:'İşlem tamamlanamadı. Uygulama durumunu, dosya yolunu ve izinleri kontrol edin. Yüklemede aynı adlı dosyanın bulunmadığından emin olun.',en:'Could not complete the operation. Check app status, path and permissions. Uploads require a new filename.',de:'Vorgang fehlgeschlagen. App-Status, Pfad und Berechtigungen prüfen. Uploads benötigen einen neuen Dateinamen.',fr:'Opération impossible. Vérifiez l’état, le chemin et les permissions. Utilisez un nouveau nom pour les envois.',zh:'操作失败。请检查应用状态、路径和权限。上传需使用新文件名。'}),
   upload:pick({tr:'Dosya yükle',en:'Upload file',de:'Datei hochladen',fr:'Envoyer un fichier',zh:'上传文件'}),
   mkdir:pick({tr:'Yeni klasör',en:'New folder',de:'Neuer Ordner',fr:'Nouveau dossier',zh:'新建文件夹'}),
+  unavailable:{
+   broker:pick({tr:'Terminal ve dosya erişimi bu kurulumda henüz etkinleştirilmemiştir. Etkinleştirilmesi için yöneticiye başvurulabilir.',en:'Terminal and file access has not been enabled on this installation yet. Ask an administrator to enable it.',de:'Terminal- und Dateizugriff ist in dieser Installation noch nicht aktiviert. Bitte einen Administrator um Aktivierung.',fr:'L’accès au terminal et aux fichiers n’est pas encore activé sur cette installation. Demandez à un administrateur de l’activer.',zh:'此安装尚未启用终端和文件访问。请联系管理员启用。'}),
+   service:pick({tr:'Terminal ve dosyalar yalnız tek uygulamalarda kullanılabilir; Compose kaynakları desteklenmez.',en:'Terminal and files are only available for single apps; Compose resources are not supported.',de:'Terminal und Dateien sind nur für einzelne Apps verfügbar; Compose-Ressourcen werden nicht unterstützt.',fr:'Le terminal et les fichiers ne sont disponibles que pour les applications simples ; les ressources Compose ne sont pas prises en charge.',zh:'终端和文件仅适用于单个应用，不支持 Compose 资源。'}),
+   inactive:pick({tr:'Hizmet etkin olmadığı için terminal ve dosyalar kullanılamıyor.',en:'Terminal and files are unavailable because the service is not active.',de:'Terminal und Dateien sind nicht verfügbar, da der Dienst nicht aktiv ist.',fr:'Le terminal et les fichiers sont indisponibles car le service n’est pas actif.',zh:'服务未处于活动状态，终端和文件不可用。'}),
+   notRunning:pick({tr:'Terminal ve dosyalar yalnız çalışan (Canlı) uygulamalarda kullanılabilir.',en:'Terminal and files are only available while the app is running (Live).',de:'Terminal und Dateien sind nur verfügbar, solange die App läuft (Live).',fr:'Le terminal et les fichiers ne sont disponibles que lorsque l’application est en cours d’exécution (En ligne).',zh:'仅当应用正在运行（在线）时才可使用终端和文件。'}),
+  },
   parent:pick({tr:'Üst klasör',en:'Parent folder',de:'Übergeordneter Ordner',fr:'Dossier parent',zh:'上级目录'}),
  };
+ const report=(caught:unknown)=>{const code=(caught as HostingApiError)?.code;if(code==='WORKSPACE_SESSION_EXPIRED'||code==='ACCOUNT_REAUTH_REQUIRED'){setGrant(null);setError(copy.expired);}else if(code==='WORKSPACE_UNAVAILABLE')setError(copy.unavailable.broker);else setError(copy.failed);};
  async function action<T=Record<string,unknown>>(name:string,payload:Record<string,unknown>={}){if(!grant||grant.expires<=Date.now())throw {code:'WORKSPACE_SESSION_EXPIRED'};return api.workspaceAction<T>(deployment.id,grant.token,name,payload);}
  useEffect(()=>{
   if(!grant)return;
@@ -74,6 +84,7 @@ export function ContainerWorkspace({deployment}:{deployment:ApiDeployment}){
  return <Card className="min-w-0 p-5 sm:p-6" data-testid="container-workspace">
   <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="flex items-center gap-2 text-sm font-semibold"><TerminalSquare size={17}/>{copy.title}</h3><p className="mt-2 max-w-3xl text-xs leading-relaxed text-panel-muted">{copy.lead}</p></div>
   {connected?<button type="button" onClick={()=>{setGrant(null);setListing(null);}} className="inline-flex items-center gap-2 rounded-full border border-panel-border px-4 py-2 text-xs"><X size={14}/>{copy.close}</button>:<button type="button" disabled={!available} onClick={()=>{setError('');setAuthorize(true);}} className="nv-btn nv-btn-ghost panel-btn-sm disabled:opacity-50">{copy.connect}</button>}</div>
+  {!connected&&unavailableKey&&<p data-testid="workspace-unavailable" className="mt-3 text-xs leading-relaxed text-panel-muted">{copy.unavailable[unavailableKey]}</p>}
   {error&&<p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
   {connected&&<><div className="my-4 flex gap-2">{(['terminal','files'] as const).map(value=><button key={value} type="button" aria-pressed={tab===value} onClick={()=>setTab(value)} className={`rounded-full border px-4 py-2 text-xs ${tab===value?'border-accent text-accent':'border-panel-border text-panel-muted'}`}>{value==='terminal'?copy.terminal:copy.files}</button>)}</div>
   {tab==='terminal'?<div ref={terminalHost} className="h-[360px] min-w-0 overflow-hidden panel-terminal rounded-xl p-2" aria-label={copy.terminal}/>:<div className="space-y-3">

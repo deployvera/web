@@ -21,6 +21,7 @@ test('workspace requires scoped account reauthentication and supports terminal a
    return route.fulfill({json:{saved:true}});
   }
   if(p.endsWith('/workspace-a')||p.endsWith('/workspace-a/sync'))return route.fulfill({json:{deployment}});
+  return route.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],options:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{},security:{latest:null}}});
  });
  const dialog=page.getByRole('dialog');await dialog.locator('input[type=password]').fill('fixture-account-password');await dialog.getByRole('button',{name:'Doğrula ve devam et'}).click();await expect(dialog).toHaveCount(0);await expect(card.locator('.xterm')).toHaveCount(1);
  await expect.poll(()=>actions.some(a=>a.action==='terminalOpen')).toBe(true);
@@ -30,4 +31,19 @@ test('workspace requires scoped account reauthentication and supports terminal a
  await card.getByRole('button',{name:'Sil: hello.txt',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();expect(actions.some(a=>a.action==='delete')).toBe(false);await page.keyboard.press('Escape');
  await page.setViewportSize({width:390,height:844});await card.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await card.getByRole('button',{name:'Bağlantıyı kapat',exact:true}).click();await expect(card.getByRole('button',{name:'Bağlan',exact:true})).toBeVisible();
+});
+test('workspace shows a clear reason and a disabled button when the API reports no workspace broker',async({page,baseURL})=>{
+ const user={id:'workspace-owner',email:'fixture@example.invalid',name:'Fixture',role:'user',status:'ACTIVE',email_verified:true};
+ const deployment={id:'workspace-b',name:'Workspace app',service_id:'service',repo_url:'https://github.com/example/app',branch:'main',port:4000,status:'LIVE',exposure:'PUBLIC',domain:'https://fixture.invalid',service_status:'ACTIVE',workspace_broker_configured:false,created_at:'2026-11-06'};
+ await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected')});
+ await page.route(u=>u.pathname.startsWith('/api/'),async route=>{
+  const p=new URL(route.request().url()).pathname;
+  if(p.endsWith('/refresh-token'))return route.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
+  if(p.endsWith('/me'))return route.fulfill({json:{user}});
+  if(p.endsWith('/workspace-b')||p.endsWith('/workspace-b/sync'))return route.fulfill({json:{deployment}});
+  return route.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],options:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{},security:{latest:null}}});
+ });
+ await expect(card.getByRole('button',{name:'Bağlan',exact:true})).toBeDisabled();
+ const reason=card.getByTestId('workspace-unavailable');await expect(reason).toContainText('henüz etkinleştirilmemiştir');
+ await expect(reason).not.toContainText(/vera|veyra/i);
 });
