@@ -7,6 +7,7 @@ import { platformOffer } from "../../app/data/offer-copy.ts";
 const LANGS = ["tr", "en", "de", "fr", "zh"];
 const PUBLIC_ROOTS = ["app/marketing", "app/company", "app/catalog", "app/landing", "app/tools", "app/docs", "app/publication/llms-live.txt", "app/i18n/meta.ts"];
 // The pre-2026-11 offer: 30-day pilot for the first three verified projects.
+const BACKUP_RETENTION = /30 (days of history|günlük geçmiş|Tage Verlauf|jours d[’']historique|天的?历史)/gi;
 // Retired in 2026-11: the permanent free plan, the founder promise, the old plan names and the "no self-service backup" claims.
 const RETIRED_V2 = new RegExp([
   "permanent free", "permanently free", "free forever", "no automatic conversion", "never converts",
@@ -28,6 +29,9 @@ test("public pages no longer advertise the retired trial or pilot offer", () => 
   for (const file of PUBLIC_ROOTS.flatMap(files).filter((f) => /\.(tsx?|txt)$/.test(f))) {
     const text = fs.readFileSync(file, "utf8");
     text.split("\n").forEach((line, index) => {
+      // The 30-day off-host backup history (2026-12) is not the retired 30-day pilot.
+      const withoutBackupRetention = line.replace(BACKUP_RETENTION, "");
+      if (RETIRED_OFFER.test(withoutBackupRetention)) offenders.push(`${file}:${index + 1}`);
     });
   }
   assert.deepEqual(offenders, []);

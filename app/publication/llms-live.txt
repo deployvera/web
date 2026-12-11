@@ -161,6 +161,7 @@ DeployVera runs a hosted MCP (Model Context Protocol) server. An agent in Claude
 
 - Docker Compose files run as written, host networking, privileged containers and host folder mounts.
 - Serverless or edge functions, a global CDN and preview deployments across a large team workflow.
+- Backup download or restore from a file for databases other than PostgreSQL; Redis backups; a guaranteed public database endpoint.
 - Automatic idle sleep or scale to zero (also not offered, by design).
 - A contractual SLA.
 - Persistence of Redis data to disk.

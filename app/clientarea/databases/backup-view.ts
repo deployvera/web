@@ -1,0 +1,54 @@
+import type { ApiDatabaseBackup, ApiDatabaseBackups, ApiDatabaseBackupState } from "../../api/client";
+
+/** Yedeklenebilir motorlar (Redis'in yedeği yoktur ve panel bunu açıkça söyler). */
+export const BACKED_UP_ENGINES = ["POSTGRESQL", "MYSQL", "MONGODB"];
+
+
+export function storedWhere(item: Pick<ApiDatabaseBackup, "onServer" | "offsite">): StoredWhere {
+  if (item.onServer && item.offsite) return "both";
+  if (item.onServer) return "server";
+  if (item.offsite) return "offsite";
+  return "none";
+}
+
+export function formatBytes(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value) || value < 0) return "—";
+  if (value < 1024) return `${value} B`;
+  if (value < 1048576) return `${(value / 1024).toFixed(1)} KB`;
+  if (value < 1073741824) return `${(value / 1048576).toFixed(1)} MB`;
+  return `${(value / 1073741824).toFixed(2)} GB`;
+}
+
+/** Üst bandın durumu. Eski API (yeni alanlar yok) ve okuma hatası ayrı ele alınır. */
+export type BannerState = ApiDatabaseBackupState | "legacy";
+export function bannerState(data: ApiDatabaseBackups | undefined): BannerState | null {
+  if (!data) return null;
+  if (data.supported === false) return null;
+  return data.state ?? "legacy";
+}
+
+/** Liste: yeni API `backups`, eski API yalnız `executions` (geri yükleme düğmesi olmadan) döner. */
+export function backupRows(data: ApiDatabaseBackups | undefined): ApiDatabaseBackup[] {
+  if (!data) return [];
+}
+
+/** Geri yükleme hatası → metin anahtarı (panel kopyasındaki `restoreErrors`). */
+export type RestoreErrorKind = "snapshot" | "evict" | "running" | "notRestorable" | "notRunning" | "generic";
+export function restoreErrorKind(code: string | undefined): RestoreErrorKind {
+  switch (code) {
+    case "PRE_RESTORE_SNAPSHOT_FAILED":
+    case "PRE_RESTORE_SNAPSHOT_TIMEOUT": return "snapshot";
+    case "PRE_RESTORE_SNAPSHOT_WOULD_EVICT": return "evict";
+    case "RESTORE_IN_PROGRESS": return "running";
+    case "BACKUP_NOT_RESTORABLE":
+    case "BACKUP_NOT_FOUND": return "notRestorable";
+    case "DATABASE_NOT_RUNNING": return "notRunning";
+    default: return "generic";
+  }
+}
+
+/** Güvenlik anlık görüntüsü hatasından sonra müşteri "anlık görüntüsüz geri yükle"yi bilerek seçebilir. */
+export const canSkipSnapshot = (kind: RestoreErrorKind) => kind === "snapshot" || kind === "evict";
+
+/** Geri yükleme onayı: veritabanı adı birebir yazılmalı. */
+export const restoreConfirmed = (typed: string, name: string | undefined) => Boolean(name) && typed === name;

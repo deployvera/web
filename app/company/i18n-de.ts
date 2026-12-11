@@ -132,6 +132,7 @@ const supabase: GuideCopy = {
   notesHeading: "Was Sie wissen sollten",
   notes: [
     "Das Dashboard-Backup von Supabase enthält CREATE-Befehle für alle Schemas, daher sind Fehler wie „already exists“ beim Laden in ein neues Projekt zu erwarten. Edge Functions, Auth-Einstellungen, Realtime-Einstellungen, Erweiterungen und Lese-Replikate werden von diesem Backup nicht erfasst; bei Storage sind nur die Datei-Metadaten im Backup, die Objekte selbst müssen separat umgezogen werden.",
+    "Im DeployVera-Panel gibt es für PostgreSQL ein tägliches geplantes Backup, einen sofortigen Backup-Download und die Wiederherstellung aus einer Datei; jedes geplante Backup lässt sich im Panel wiederherstellen. Legen Sie für kritische Daten trotzdem eine unabhängige Backup-Strategie fest.",
     "pg_dump und pg_restore sind Standard-PostgreSQL-Werkzeuge; passen Sie die Optionen an Ihr Schema an.",
   ],
   sourcesLabel: "Quellen", retrieved: "abgerufen",
