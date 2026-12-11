@@ -1163,6 +1163,10 @@ export type ApiDatabaseBackup = {
   status: string;
   createdAt: string | null;
   sizeBytes: number | null;
+  /** Sunucudaki son 7 yedekten biri. Eski API bilgi vermez: tanımsız = bilinmiyor. */
+  onServer?: boolean;
+  /** Dış depoda kopyası var. Tanımsız = bilinmiyor. */
+  offsite?: boolean;
   offsiteFailed?: boolean;
   restorable: boolean;
 };

@@ -45,6 +45,7 @@ export const platformFacts = {
   backups: {
     platformOperationalBackups:'Scheduled local backups and encrypted off-site copies.',
     perCustomerDatabaseRestoreGuarantee:false,
+    scheduledBackup:{engines:['postgresql','mysql','mongodb'], frequency:'daily, always on (cannot be switched off)', retention:'last 7 backups kept on the server; no off-server copy is offered yet', redis:false},
     selfServiceScheduledRestore:true,
     selfServiceScheduledRestoreEngines:['postgresql','mysql','mongodb'],
     scheduledRestoreGuards:'Re-authentication, typing the database name and a safety snapshot of the current data first; restores any listed scheduled backup.',

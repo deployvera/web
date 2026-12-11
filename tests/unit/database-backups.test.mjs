@@ -41,7 +41,11 @@ test('rows come from backups; an old API never offers restore buttons', () => {
   const legacy = backupRows({ schedules: [], executions: [{ id: 'e', status: 'success', sizeBytes: 1, createdAt: null }], fetchedAt: 'x' });
   assert.equal(legacy.length, 1);
   assert.equal(legacy[0].restorable, false);
+  assert.equal(legacy[0].onServer, undefined, 'legacy rows never claim a location');
+  assert.equal(storedWhere(legacy[0]), 'unknown');
   assert.deepEqual(backupRows(undefined), []);
+  assert.deepEqual(backupRows({ schedules: [], fetchedAt: 'x' }), [], 'missing executions does not throw');
+  assert.deepEqual(backupRows({ schedules: [], executions: null, fetchedAt: 'x' }), []);
 });
 
 test('restore errors map to specific kinds and only snapshot problems allow skipping the snapshot', () => {
@@ -83,6 +87,14 @@ test('scheduled restore reuses re-auth, the database-name confirmation header an
   assert.match(component, /disabled=\{!restoreConfirmed\(typed, name\)\}/);
   assert.ok(!/requestManagedDatabaseRestore/.test(component), 'no more support-ticket restore in the list');
   assert.match(component, /data-testid="last-success"/, 'last successful backup is rendered prominently');
+});
+
+test('public copy makes no off-server or encrypted-backup claim until the S3 target exists', () => {
+  for (const file of ['app/data/offer-copy.ts', 'app/docs/facts.ts', 'app/publication/llms-live.txt', 'app/docs/content.ts', 'app/landing/motion-copy.ts']) {
+    const text = read(file);
+    assert.doesNotMatch(text, /30 days of history|30 günlük geçmiş|30 Tage Verlauf|30 jours d’historique|30 天历史/, file);
+    assert.doesNotMatch(text, /backups?[^.\n]{0,80}encrypted storage|şifreli depoda tutulur/i, file);
+  }
 });
 
 test('the API client no longer offers a way to turn the backup off or choose a weekly schedule', () => {

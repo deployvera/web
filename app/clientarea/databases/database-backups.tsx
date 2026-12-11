@@ -8,6 +8,11 @@ type L = Record<"tr" | "en" | "de" | "fr" | "zh", string>;
 const copy = {
   title: { tr: "Yedekler", en: "Backups", de: "Backups", fr: "Sauvegardes", zh: "备份" } as L,
   policyOffsite: {
+    tr: "Otomatik günlük yedek, her zaman açık. Son {n} yedek sunucuda, {days} günlük geçmiş sunucu dışında tutulur.",
+    en: "Automatic daily backups, always on. The last {n} are kept on the server and {days} days of history are kept off the server.",
+    de: "Automatische tägliche Backups, immer aktiv. Die letzten {n} liegen auf dem Server, {days} Tage Verlauf liegen außerhalb des Servers.",
+    fr: "Sauvegardes quotidiennes automatiques, toujours actives. Les {n} dernières sont conservées sur le serveur et {days} jours d’historique hors du serveur.",
+    zh: "每日自动备份，始终开启。最近 {n} 份保存在服务器上，{days} 天的历史保存在服务器之外。",
   } as L,
   policyLocal: {
     tr: "Otomatik günlük yedek, her zaman açık. Yalnız son {n} yedek sunucuda tutulur; sunucu dışı geçmiş henüz etkin değil.",
@@ -17,6 +22,11 @@ const copy = {
     zh: "每日自动备份，始终开启。仅在服务器上保留最近 {n} 份；服务器之外的历史尚未启用。",
   } as L,
   legacyNote: {
+    tr: "Bu API sürümü yedek konumunu ve geri yüklenebilirliği bildirmiyor; liste yalnız kayıtlı yürütmeleri gösterir.",
+    en: "This API version does not report where backups are stored or whether they can be restored; the list only shows recorded runs.",
+    de: "Diese API-Version meldet weder den Speicherort noch die Wiederherstellbarkeit; die Liste zeigt nur erfasste Läufe.",
+    fr: "Cette version de l’API n’indique ni l’emplacement ni la possibilité de restaurer ; la liste n’affiche que les exécutions enregistrées.",
+    zh: "此 API 版本不报告备份存放位置和可恢复性；列表仅显示已记录的运行。",
   } as L,
   lastSuccess: { tr: "Son başarılı yedek", en: "Last successful backup", de: "Letztes erfolgreiches Backup", fr: "Dernière sauvegarde réussie", zh: "最近一次成功备份" } as L,
   noneYet: { tr: "Henüz başarılı yedek yok", en: "No successful backup yet", de: "Noch kein erfolgreiches Backup", fr: "Aucune sauvegarde réussie pour l’instant", zh: "尚无成功的备份" } as L,
@@ -60,7 +70,9 @@ const copy = {
   running: { tr: "Sürüyor", en: "Running", de: "Läuft", fr: "En cours", zh: "进行中" } as L,
   storedBoth: { tr: "Sunucu + sunucu dışı", en: "Server + off-server", de: "Server + extern", fr: "Serveur + hors serveur", zh: "服务器 + 服务器外" } as L,
   storedServer: { tr: "Sunucu", en: "Server", de: "Server", fr: "Serveur", zh: "服务器" } as L,
+  storedOffsite: { tr: "Sunucu dışı", en: "Off-server", de: "Extern", fr: "Hors serveur", zh: "服务器外" } as L,
   storedNone: { tr: "Süresi doldu", en: "Expired", de: "Abgelaufen", fr: "Expirée", zh: "已过期" } as L,
+  storedUnknown: { tr: "Bilinmiyor", en: "Unknown", de: "Unbekannt", fr: "Inconnu", zh: "未知" } as L,
   uploadFailed: { tr: "sunucu dışı yükleme başarısız", en: "off-server upload failed", de: "externer Upload fehlgeschlagen", fr: "envoi hors serveur échoué", zh: "服务器外上传失败" } as L,
   restore: { tr: "Geri yükle", en: "Restore", de: "Wiederherstellen", fr: "Restaurer", zh: "恢复" } as L,
   restoreFrom: { tr: "{date} yedeğinden geri yükle", en: "Restore from the backup of {date}", de: "Aus dem Backup vom {date} wiederherstellen", fr: "Restaurer depuis la sauvegarde du {date}", zh: "从 {date} 的备份恢复" } as L,
@@ -197,6 +209,7 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
     catch { setOutcome({ kind: "error", text: pick(copy.actionFailed) }); }
   };
   const statusText = (status: string) => status === "success" ? pick(copy.success) : status === "failed" ? pick(copy.failed) : status === "running" ? pick(copy.running) : status;
+  const storedText = (item: (typeof rows)[number]) => ({ both: copy.storedBoth, server: copy.storedServer, offsite: copy.storedOffsite, none: copy.storedNone, unknown: copy.storedUnknown })[storedWhere(item)];
   const bannerTone = banner === "failing" || banner === "stale" ? "border-danger/30 bg-danger/10 text-danger" : "border-panel-border bg-elev text-panel-muted";
 
     {state.error && !data && <p role="alert" className="mt-2 text-xs text-danger">{pick(copy.unavailable)}</p>}

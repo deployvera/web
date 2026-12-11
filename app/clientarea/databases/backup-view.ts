@@ -3,8 +3,11 @@ import type { ApiDatabaseBackup, ApiDatabaseBackups, ApiDatabaseBackupState } fr
 /** Yedeklenebilir motorlar (Redis'in yedeği yoktur ve panel bunu açıkça söyler). */
 export const BACKED_UP_ENGINES = ["POSTGRESQL", "MYSQL", "MONGODB"];
 
+export type StoredWhere = "both" | "server" | "offsite" | "none" | "unknown";
 
+/** Yedeğin nerede durduğu: yalnız API'nin bildirdiği alanlardan; bildirmediyse "unknown" (uydurma yok). */
 export function storedWhere(item: Pick<ApiDatabaseBackup, "onServer" | "offsite">): StoredWhere {
+  if (item.onServer === undefined && item.offsite === undefined) return "unknown";
   if (item.onServer && item.offsite) return "both";
   if (item.onServer) return "server";
   if (item.offsite) return "offsite";
@@ -30,6 +33,10 @@ export function bannerState(data: ApiDatabaseBackups | undefined): BannerState |
 /** Liste: yeni API `backups`, eski API yalnız `executions` (geri yükleme düğmesi olmadan) döner. */
 export function backupRows(data: ApiDatabaseBackups | undefined): ApiDatabaseBackup[] {
   if (!data) return [];
+  if (Array.isArray(data.backups)) return data.backups;
+  // Eski API: konum ve geri yüklenebilirlik bilinmez; uydurmayız (onServer/offsite tanımsız, düğme yok).
+  const executions = Array.isArray(data.executions) ? data.executions : [];
+  return executions.map((item) => ({ id: item.id, status: item.status, createdAt: item.createdAt ?? null, sizeBytes: item.sizeBytes ?? null, restorable: false }));
 }
 
 /** Geri yükleme hatası → metin anahtarı (panel kopyasındaki `restoreErrors`). */

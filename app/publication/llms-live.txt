@@ -57,6 +57,7 @@ The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Ve
 - Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
 - Which Git hosts? GitHub and GitLab; Gitea only for accounts whose connector DeployVera has enabled.
 - Can I run my docker-compose.yml? Not as written. See Docker Compose below.
+- Can I download or restore a database backup myself? Yes. PostgreSQL, MySQL and MongoDB are backed up every day and any scheduled backup can be restored from the panel (re-authentication and the database name required; only the last 7 backups are kept, on the server). PostgreSQL also has an instant download (up to 256 MB) and restore from a file. Redis is not backed up.
 - Is there an SLA? No contractual SLA is offered.
 
 ## How to deploy an application
@@ -127,6 +128,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - TRY, USD and EUR have independent fixed catalog prices; they are not converted in the browser.
 - Deployments originate from GitHub and GitLab repositories or a public HTTPS repository; Gitea is available only to accounts whose connector DeployVera has enabled.
 - Dockerfile deployment and supported automatic build methods are available. Custom domains can be attached to a service.
+- PostgreSQL, MySQL and MongoDB databases are backed up automatically every day, and this cannot be switched off. Only the last 7 backups are kept, on the server; off-server copies are not offered yet. The panel shows the backup list, the time of the last successful backup and restores from any scheduled backup (it asks for re-authentication and the database name, and takes a safety snapshot first). PostgreSQL also has an instant backup download (up to 256 MB) and restore from a file. Redis is not backed up.
 - Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.
 - Build output and application logs are available in the customer panel.
 - Containers run continuously; there is no automatic idle sleep.
