@@ -5,6 +5,7 @@ import GettingStarted from "./getting-started";
 import { ProjectGrid, detailsLabel } from "./project-grid";
 import { FirstDeployReviewCard } from "./first-deploy-review-card";
 import { ReferralCard } from "./referral-card";
+import { ErrorTrackingAnnouncement } from "./error-tracking-announcement";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -391,6 +392,7 @@ export default function Dashboard() {
               {servicesState.data && deploymentsState.data && (
                 <GettingStarted services={services} deployments={deployments} />
               )}
+              {!internalMode && servicesState.data && <ErrorTrackingAnnouncement services={servicesState.data} />}
               <ProjectGrid deployments={deployments} />
               <details className="calm-section" open={servicesState.data?.length === 0 || failed.length > 0 || unpaid.length > 0}>
                 <summary>{pick(detailsLabel)}</summary>

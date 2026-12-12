@@ -1987,3 +1987,132 @@ for (const lang of ["tr", "en"] as const) {
 export function articleMarkdown(lang: string, page: DocPage) {
   return `# ${page.title}\n\n${page.summary}\n\nLast reviewed: ${VERIFIED_AT}\n\n` + page.sections.map(section => `## ${section.title}\n\n${section.body.join("\n\n")}${section.items ? "\n\n"+section.items.map(item=>"- "+item).join("\n") : ""}${section.code ? "\n\n```\n"+section.code+"\n```" : ""}`).join("\n\n") + "\n\nSources: https://api.deployvera.com/api/plans · https://deployvera.com/docker · https://deployvera.com/help\n";
 }
+
+// Error tracking guide (five locales); tr/en list it after the database + worker guide.
+export const ERROR_TRACKING_SLUG = "error-tracking";
+
+type ErrorTrackingCopy = { title: string; summary: string; what: [string, string[]]; who: [string, string[]]; setup: [string, string[], string]; limits: [string, string[]] };
+
+const SNIPPET = `npm install @sentry/node
+
+import * as Sentry from "@sentry/node";
+Sentry.init({ dsn: process.env.SENTRY_DSN });`;
+
+const buildErrorTrackingDoc = (c: ErrorTrackingCopy): DocPage => ({
+  slug: ERROR_TRACKING_SLUG,
+  title: c.title,
+  summary: c.summary,
+  sections: [
+    { id: "what", title: c.what[0], body: c.what[1] },
+    { id: "who", title: c.who[0], body: c.who[1] },
+    { id: "setup", title: c.setup[0], body: c.setup[1], code: c.setup[2] },
+    { id: "limits", title: c.limits[0], body: c.limits[1] },
+  ],
+});
+
+export const errorTrackingDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage> = {
+  tr: buildErrorTrackingDoc({
+    title: "Hata takibi",
+    summary: "Uygulamanızdaki çalışma zamanı hatalarını panelden izleyin: hizmet başına tek tıkla açılır, Sentry SDK ile uyumludur.",
+    what: ["Ne yapar", [
+      "Hata takibi, uygulamanızın gönderdiği hataları toplar, benzerlerini gruplar ve panelde listeler. Her hata için yığın izi, ortam ve sürüm bilgisi görünür; hatayı çözüldü olarak işaretleyebilir ya da yoksayabilirsiniz.",
+      "Daha önce görülmemiş bir hata türü ortaya çıktığında hizmet sahibine e-posta gider. Aynı hata için e-posta sıklığı sınırlıdır.",
+      "Ayrı bir hesap açmanız gerekmez; her şey DeployVera panelinden yönetilir.",
+    ]],
+    who: ["Kimler kullanabilir", [
+      "Hata takibi hizmet başına açılır (Hizmet sayfası, Hata takibi bölümü) ve konteyner hizmetleri içindir.",
+    ]],
+    setup: ["Kurulum", [
+      "Hata takibini açınca bu hizmet için bir DSN oluşturulur. Uygulamanıza bir Sentry SDK'sı ekleyin ve DSN'yi kodda değil, SENTRY_DSN ortam değişkeninde tutun. Node.js, Python, PHP ve tarayıcı JavaScript örnekleri panelde hazırdır.",
+    ], SNIPPET],
+    limits: ["Sınırlar", [
+      "Olaylar için pakete bağlı bir hız sınırı vardır; geçerli sınır ve saklama süresi panelde, hata takibi kartında yazar.",
+      "Hata takibini kapatırsanız toplanan tüm hata kayıtları silinir ve DSN geçersiz olur.",
+      "Bu özellik uygulamanızın hatalarını toplar; SLA ya da kesinti bildirimi (uptime izleme) yerine geçmez.",
+    ]],
+  }),
+  en: buildErrorTrackingDoc({
+    title: "Error tracking",
+    summary: "See runtime errors from your app in the panel: turned on per service in one click, compatible with the Sentry SDK.",
+    what: ["What it does", [
+      "Error tracking collects the errors your application reports, groups similar ones and lists them in the panel. Each error shows its stack trace, environment and release; you can mark it resolved or ignore it.",
+      "When an error type that has not been seen before appears, the service owner gets an e-mail. E-mail frequency per error is limited.",
+      "You do not need a separate account; everything is managed from the DeployVera panel.",
+    ]],
+    who: ["Who can use it", [
+      "Error tracking is turned on per service (service page, Error tracking section) and is for container services.",
+    ]],
+    setup: ["Setup", [
+      "Turning it on creates a DSN for this service. Add a Sentry SDK to your application and keep the DSN in the SENTRY_DSN environment variable, not in code. Ready-made Node.js, Python, PHP and browser JavaScript examples are in the panel.",
+    ], SNIPPET],
+    limits: ["Limits", [
+      "Events are rate-limited depending on the plan; the current limit and the retention period are shown on the error tracking card in the panel.",
+      "Turning error tracking off deletes all collected error records and invalidates the DSN.",
+      "It collects your application's errors; it is not an SLA and does not replace uptime monitoring.",
+    ]],
+  }),
+  de: buildErrorTrackingDoc({
+    title: "Fehlerverfolgung",
+    summary: "Laufzeitfehler Ihrer App im Panel sehen: pro Dienst mit einem Klick aktiviert, kompatibel mit dem Sentry-SDK.",
+    what: ["Was sie leistet", [
+      "Die Fehlerverfolgung sammelt die Fehler, die Ihre Anwendung meldet, gruppiert ähnliche und listet sie im Panel auf. Zu jedem Fehler sehen Sie Stacktrace, Umgebung und Release; Sie können ihn als gelöst markieren oder ignorieren.",
+      "Tritt eine bisher unbekannte Fehlerart auf, erhält der Dienstinhaber eine E-Mail. Die E-Mail-Häufigkeit pro Fehler ist begrenzt.",
+      "Ein separates Konto ist nicht nötig; alles wird im DeployVera-Panel verwaltet.",
+    ]],
+    who: ["Wer sie nutzen kann", [
+      "Die Fehlerverfolgung wird pro Dienst aktiviert (Dienstseite, Abschnitt Fehlerverfolgung) und gilt für Container-Dienste.",
+    ]],
+    setup: ["Einrichtung", [
+      "Beim Aktivieren wird ein DSN für diesen Dienst erstellt. Fügen Sie Ihrer Anwendung ein Sentry-SDK hinzu und halten Sie den DSN in der Umgebungsvariable SENTRY_DSN, nicht im Code. Fertige Beispiele für Node.js, Python, PHP und Browser-JavaScript finden Sie im Panel.",
+    ], SNIPPET],
+    limits: ["Grenzen", [
+      "Ereignisse unterliegen einem tarifabhängigen Ratenlimit; das aktuelle Limit und die Aufbewahrungsdauer stehen auf der Karte zur Fehlerverfolgung im Panel.",
+      "Beim Deaktivieren werden alle erfassten Fehler gelöscht und der DSN wird ungültig.",
+      "Sie erfasst die Fehler Ihrer Anwendung; sie ist keine SLA und ersetzt kein Uptime-Monitoring.",
+    ]],
+  }),
+  fr: buildErrorTrackingDoc({
+    title: "Suivi des erreurs",
+    summary: "Consultez les erreurs d'exécution de votre app dans le panel : activé par service en un clic, compatible avec le SDK Sentry.",
+    what: ["Ce que ça fait", [
+      "Le suivi des erreurs collecte les erreurs que votre application signale, regroupe les similaires et les liste dans le panel. Chaque erreur affiche sa pile d'appels, son environnement et sa version ; vous pouvez la marquer comme résolue ou l'ignorer.",
+      "Lorsqu'un type d'erreur encore jamais vu apparaît, le propriétaire du service reçoit un e-mail. La fréquence des e-mails par erreur est limitée.",
+      "Aucun compte séparé n'est nécessaire ; tout se gère depuis le panel DeployVera.",
+    ]],
+    who: ["Qui peut l'utiliser", [
+      "Le suivi des erreurs s'active par service (page du service, section Suivi des erreurs) et concerne les services de conteneurs.",
+    ]],
+    setup: ["Installation", [
+      "L'activation crée un DSN pour ce service. Ajoutez un SDK Sentry à votre application et gardez le DSN dans la variable d'environnement SENTRY_DSN, pas dans le code. Des exemples prêts à l'emploi pour Node.js, Python, PHP et JavaScript navigateur sont dans le panel.",
+    ], SNIPPET],
+    limits: ["Limites", [
+      "Les événements sont soumis à une limite de débit selon l'offre ; la limite actuelle et la durée de conservation figurent sur la carte de suivi des erreurs du panel.",
+      "La désactivation supprime toutes les erreurs collectées et invalide le DSN.",
+      "Il collecte les erreurs de votre application ; ce n'est pas un SLA et cela ne remplace pas une surveillance de disponibilité.",
+    ]],
+  }),
+  zh: buildErrorTrackingDoc({
+    title: "错误追踪",
+    summary: "在面板中查看应用的运行时错误：按服务一键开启，兼容 Sentry SDK。",
+    what: ["功能", [
+      "错误追踪会收集应用上报的错误，把相似的错误归并，并在面板中列出。每个错误都可查看堆栈跟踪、环境和版本；您可以将其标记为已解决或忽略。",
+      "出现此前从未见过的错误类型时，服务所有者会收到电子邮件。针对同一错误的邮件频率有限制。",
+      "无需另开账号；一切都在 DeployVera 面板中管理。",
+    ]],
+    who: ["适用对象", [
+      "错误追踪按服务开启（服务页面的“错误追踪”部分），适用于容器服务。",
+    ]],
+    setup: ["接入", [
+      "开启后会为该服务创建 DSN。请在应用中加入 Sentry SDK，并把 DSN 放在 SENTRY_DSN 环境变量中，不要写进代码。面板中提供 Node.js、Python、PHP 和浏览器 JavaScript 的现成示例。",
+    ], SNIPPET],
+    limits: ["限制", [
+      "事件有按套餐而定的速率限制；当前限制和保留时间显示在面板的错误追踪卡片上。",
+      "关闭错误追踪会删除所有已收集的错误记录，并使 DSN 失效。",
+      "它收集的是应用自身的错误；不是 SLA，也不能替代可用性监控。",
+    ]],
+  }),
+};
+for (const lang of ["tr", "en"] as const) {
+  const at = documentation[lang].findIndex((page) => page.slug === "database-and-worker");
+  documentation[lang].splice(at + 1, 0, errorTrackingDocs[lang]);
+}

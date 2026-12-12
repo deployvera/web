@@ -13,6 +13,7 @@ const liveSitemap = renderSitemap(
     verifiedAt: VERIFIED_AT,
     legal: LEGAL_DOCUMENTS,
     vercel: { modified: VERCEL_PAGE_MODIFIED, alternates: VERCEL_ALTERNATES },
+    localizedDocs: [["zh", "mcp"], ["zh", "database-and-worker"], ["zh", "error-tracking"]],
     guides: [
       { modified: MIGRATION_PAGES_MODIFIED, alternates: NETLIFY_ALTERNATES },
       { modified: MIGRATION_PAGES_MODIFIED, alternates: SUPABASE_ALTERNATES },

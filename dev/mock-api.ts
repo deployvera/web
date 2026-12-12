@@ -196,6 +196,7 @@ const routes: Route[] = [
   [/\/security$/, () => ({ security: { latest: null } })],
   [/\/envs$/, () => ({ envs: [] })],
   [/\/logs$/, () => ({ logs: "" })],
+  [/^\/services\/[^/]+\/error-tracking$/, () => ({ eligible: true, reason: null, enabled: false, status: null, dsn: null, ingestRateLimit: null, retentionDays: 30 })],
   [/^\/services\/[^/]+$/, () => ({ service, deployments })],
   [/^\/services\/[^/]+\/deployments$/, () => ({ deployments })],
   [/^\/managed-databases$/, () => ({ databases, quotaPerService: 3 })],

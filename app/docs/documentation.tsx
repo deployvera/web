@@ -29,6 +29,7 @@ export function meta({loaderData:data}:Route.MetaArgs) {
   ...(data.lang==='de'||data.lang==='fr'||data.lang==='zh')&&!isIndexedLocale(data.lang)?[{name:'robots',content:'noindex, follow'}]:[
    {tagName:'link',rel:'alternate',hrefLang:'tr',href:DOCS_ORIGIN+docsPath('tr',data.slug)},
    {tagName:'link',rel:'alternate',hrefLang:'en',href:DOCS_ORIGIN+docsPath('en',data.slug)},
+   ...((data.slug==='mcp'||data.slug==='database-and-worker'||data.slug==='error-tracking')?INDEXED_LOCALES.filter(code=>code!=='tr'&&code!=='en').map(code=>({tagName:'link',rel:'alternate',hrefLang:code,href:DOCS_ORIGIN+docsPath(code,data.slug)})):[]),
    {tagName:'link',rel:'alternate',hrefLang:'x-default',href:DOCS_ORIGIN+docsPath('en',data.slug)},
   ],
   ...ogTags({title,description:page.summary,path,lang:data.lang,type:'article'}),
