@@ -13,9 +13,13 @@ export function meta({ matches }: Route.MetaArgs) {
   return metaFor("deployments", langFromMatches(matches));
 }
 
-}
-
-export default function DeploymentDetail() {
+  useEffect(() => {
+    const openTarget = () => {
+    };
+    openTarget();
+    window.addEventListener("hashchange", openTarget);
+    return () => window.removeEventListener("hashchange", openTarget);
+  }, []);
   const { t, pick } = usePreferences();
   const { id = "" } = useParams();
   const navigate = useNavigate();
