@@ -438,3 +438,22 @@
 .admin-workspace .dv-gauge__ring .dv-gauge__num { font-size: 14px; }
 .admin-workspace .dv-tabs { margin-bottom: 16px; }
 .admin-workspace .dv-tab { min-height: 40px; font-size: 13.5px; }
+
+/* Yazı-öncelikli okunurluk (yalnız müşteri paneli): küçük/soluk metin bir kademe büyük ve daha kontrastlı. */
+:root[data-theme="dark"] .client-glass-shell {
+  --color-panel-muted: #aab4bf;
+  --color-fg-muted: #aab4bf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .client-glass-shell {
+    --color-panel-muted: #aab4bf;
+    --color-fg-muted: #aab4bf;
+  }
+}
+:root[data-theme="light"] .client-glass-shell {
+  --color-panel-muted: #3b4550;
+  --color-fg-muted: #3b4550;
+}
+.client-glass-shell .text-xs { font-size: 0.8125rem; line-height: 1.5; }
+.client-glass-shell .text-sm { font-size: 0.9375rem; line-height: 1.55; }
+.client-glass-shell .text-\[11px\] { font-size: 0.75rem; }
