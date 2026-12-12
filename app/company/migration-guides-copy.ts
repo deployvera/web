@@ -234,6 +234,7 @@ export const supabaseCopy: { tr: GuideCopy; en: GuideCopy } = {
     notesHeading: "What to know",
     notes: [
       "Supabase’s dashboard backup contains CREATE commands for all schemas, so “already exists” errors are expected when loading into a new project. Edge Functions, Auth settings, Realtime settings, extensions and read replicas are not carried by that backup; for Storage only file metadata is in the backup and the objects themselves must be moved separately.",
+      "In the DeployVera panel, PostgreSQL has a scheduled daily backup, an instant backup download and restore from a file; any scheduled backup can be restored from the panel. Still set an independent backup policy for critical data.",
       "pg_dump and pg_restore are standard PostgreSQL tools; adapt the options to your schema.",
     ],
     sourcesLabel: "Sources", retrieved: "retrieved",

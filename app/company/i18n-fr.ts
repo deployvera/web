@@ -130,6 +130,7 @@ const supabase: GuideCopy = {
   notesHeading: "À savoir",
   notes: [
     "La sauvegarde du tableau de bord Supabase contient des commandes CREATE pour tous les schémas ; des erreurs « already exists » sont donc normales lors du chargement dans un nouveau projet. Les Edge Functions, les réglages Auth et Realtime, les extensions et les réplicas en lecture ne sont pas inclus dans cette sauvegarde ; pour Storage, seules les métadonnées des fichiers s’y trouvent, et les objets eux-mêmes doivent être déplacés séparément.",
+    "Dans le panneau DeployVera, PostgreSQL dispose d’une sauvegarde quotidienne planifiée, du téléchargement instantané d’une sauvegarde et de la restauration depuis un fichier ; toute sauvegarde planifiée peut être restaurée depuis le panneau. Définissez toutefois une politique de sauvegarde indépendante pour les données critiques.",
     "pg_dump et pg_restore sont des outils PostgreSQL standard ; adaptez les options à votre schéma.",
   ],
   sourcesLabel: "Sources", retrieved: "consulté le",

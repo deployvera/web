@@ -180,6 +180,8 @@ export default function Databases() {
                 <button type="button" disabled={busy !== null} onClick={() => void remove(database.id)} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-danger/25 px-3.5 py-2 text-xs text-danger disabled:opacity-40"><Trash2 size={13} />{t("svc.deleteDatabase")}</button>
               </div>
 
+              {/* Yedekler Gelişmiş altında kalmaz: rozet ve sorun bandı kartta görünür (iç içe katlanır bölüm yok). */}
+              <div className="mt-4"><ManagedDatabaseBackups id={database.id} engine={database.engine} name={database.name} running={running} /></div>
               <details className="calm-section mt-4"><summary>{pick({tr:"Gelişmiş",en:"Advanced",de:"Erweitert",fr:"Avancé",zh:"高级"})}</summary>
               <div className="space-y-3">
               <details className="mt-4 text-xs text-panel-muted"><summary className="cursor-pointer py-2">{pick({tr:"Yalnız sunucu adresi (gelişmiş)",en:"Server address only (advanced)",de:"Nur Serveradresse (erweitert)",fr:"Adresse du serveur uniquement (avancé)",zh:"仅服务器地址（高级）"})}</summary><InternalEndpoint key={database.internal_endpoint?.address} endpoint={database.internal_endpoint} connectionVariable={database.engine === "REDIS" ? "REDIS_URL" : "DATABASE_URL"} /></details>

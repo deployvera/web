@@ -1157,6 +1157,35 @@ export type ApiManagedDatabase = {
   service_status?: ApiService["status"];
 };
 
+/** GET /managed-databases/:id/backups. Redis'te `supported:false`; eski API yalnız schedules/executions döner. */
+export type ApiDatabaseBackup = {
+  id: string;
+  status: string;
+  createdAt: string | null;
+  sizeBytes: number | null;
+  /** Sunucudaki son 7 yedekten biri. Eski API bilgi vermez: tanımsız = bilinmiyor. */
+  onServer?: boolean;
+  /** Dış depoda kopyası var. Tanımsız = bilinmiyor. */
+  offsite?: boolean;
+  offsiteFailed?: boolean;
+  restorable: boolean;
+};
+export type ApiDatabaseBackupState = "ok" | "pending" | "stale" | "failing" | "not_configured";
+export type ApiDatabaseBackups = {
+  engine?: string;
+  supported?: boolean;
+  reason?: string;
+  policy?: { frequency: "daily"; onServerCount: number; offsite: { enabled: boolean; retentionDays: number }; retentionDays: number };
+  state?: ApiDatabaseBackupState;
+  lastSuccessAt?: string | null;
+  lastSuccessSizeBytes?: number | null;
+  lastFailureAt?: string | null;
+  backups?: ApiDatabaseBackup[];
+  schedules: { id: string; enabled: boolean; frequency: string | null; retentionCount: number | null }[];
+  executions: { id: string; status: string; sizeBytes: number | null; createdAt: string | null }[];
+  fetchedAt: string;
+};
+
 export type ApiInvoiceStatus = "UNPAID" | "PAID" | "CANCELLED" | "REFUNDED";
 
 /** Fatura satırı. Tutarlar NUMERIC olduğundan API'de metin döner. */
@@ -2472,6 +2501,7 @@ export const databaseReauthIntent = {
   managedExplorer: (id: string) => intent("GET", `/managed-databases/${id}/explorer`),
   managedDump: (id: string) => intent("GET", `/managed-databases/${id}/dump`),
   managedRestore: (id: string) => intent("POST", `/managed-databases/${id}/restore`),
+  managedBackupRestore: (id: string, backupId: string) => intent("POST", `/managed-databases/${id}/backups/${encodeURIComponent(backupId)}/restore`),
 };
 
 export type PaddleFounderOffer = {
@@ -2915,11 +2945,26 @@ export const api = {
       { auth: true, unlock: true, accountReauthToken },
     ),
   managedDatabaseBackups: (databaseId: string) =>
+    request<ApiDatabaseBackups>(
       `/managed-databases/${encodeURIComponent(databaseId)}/backups`,
       { auth: true, unlock: true },
     ),
+  /** Politikayı uygular (idempotent): yedek kapatılamaz, yalnız eksikse kurulur. */
+  enableManagedDatabaseBackup: (databaseId: string) =>
     request<{ backup: { id: string | null } }>(
       `/managed-databases/${encodeURIComponent(databaseId)}/backups`,
+      { auth: true, unlock: true, body: {} },
+    ),
+  /** Zamanlanmış herhangi bir yedekten geri yükler (yeniden kimlik doğrulama + veritabanı adı onayı). 202 + restoreId. */
+  restoreManagedDatabaseFromBackup: (databaseId: string, backupId: string, accountReauthToken: string, confirmName: string, skipSnapshot: boolean) =>
+    request<{ restore: { restoreId: string; source: "server" | "s3"; snapshotId: string | null } }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/backups/${encodeURIComponent(backupId)}/restore`,
+      { method: "POST", auth: true, unlock: true, accountReauthToken, headers: { "X-Confirm-Database": confirmName }, body: { skipSnapshot } },
+    ),
+  managedDatabaseRestoreStatus: (databaseId: string, restoreId: string) =>
+    request<{ restore: { restoreId: string; state: "running" | "success" | "failed"; finishedAt: string | null } }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/restores/${encodeURIComponent(restoreId)}`,
+      { auth: true, unlock: true },
     ),
   requestManagedDatabaseRestore: (databaseId: string, backupId: string, note: string) =>
     request<{ status: string }>(
