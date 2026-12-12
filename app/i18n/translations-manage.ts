@@ -813,6 +813,7 @@ export const manageTr = {
   "svc.cancelConfirm": "Bu hizmetin yenilenmesini iptal etmek istediğinize emin misiniz?",
   "svc.deleteResources": "Kaynakları kalıcı sil",
   "svc.deleting": "Siliniyor…",
+  "svc.deleteLead": "Dağıtımlar ve altyapı kaynakları geri alınamaz biçimde silinir. Fatura kayıtları korunur.",
   "svc.deleteConfirm": "Kalıcı silmeyi onaylamak için DELETE yazın.",
   "svc.actionFailed": "İşlem tamamlanamadı. Dağıtımları kontrol edip tekrar deneyin.",
 
@@ -2140,6 +2141,7 @@ export const manageEn: ManageDict = {
   "svc.cancelConfirm": "Are you sure you want to cancel renewal for this service?",
   "svc.deleteResources": "Permanently delete resources",
   "svc.deleting": "Deleting…",
+  "svc.deleteLead": "Deployments and infrastructure resources will be permanently deleted. Billing records are retained.",
   "svc.deleteConfirm": "Type DELETE to confirm permanent deletion.",
   "svc.actionFailed": "The operation could not be completed. Check the deployments and try again.",
 
@@ -3456,6 +3458,7 @@ export const manageDe: ManageDict = {
   "svc.cancelConfirm": "Sind Sie sicher, dass Sie die Verlängerung für diesen Dienst absagen wollen?",
   "svc.deleteResources": "Ressourcen dauerhaft löschen",
   "svc.deleting": "Löschen...",
+  "svc.deleteLead": "Bereitstellungen und Infrastrukturressourcen werden dauerhaft gelöscht.",
   "svc.deleteConfirm": "Geben Sie DELETE ein, um die dauerhafte Löschung zu bestätigen.",
   "svc.actionFailed": "Die Operation konnte nicht abgeschlossen werden. Überprüfen Sie die Bereitstellungen und versuchen Sie es erneut.",
 
@@ -4771,6 +4774,7 @@ export const manageFr: ManageDict = {
   "svc.cancelConfirm": "Voulez-vous vraiment annuler le renouvellement de ce service?",
   "svc.deleteResources": "Supprimer définitivement les ressources",
   "svc.deleting": "Suppression...",
+  "svc.deleteLead": "Les déploiements et les ressources d’infrastructure seront définitivement supprimés. Les dossiers de facturation sont conservés.",
   "svc.deleteConfirm": "Tapez DELETE pour confirmer la suppression permanente.",
   "svc.actionFailed": "L'opération n'a pas pu être terminée. Vérifiez les déploiements et essayez à nouveau.",
 
@@ -6030,6 +6034,7 @@ export const manageZh: ManageDict = {
   "svc.cancelConfirm": "确定要取消此服务的续费吗？",
   "svc.deleteResources": "永久删除资源",
   "svc.deleting": "正在删除…",
+  "svc.deleteLead": "部署和基础设施资源将被永久删除；账单记录会保留。",
   "svc.deleteConfirm": "输入 DELETE 以确认永久删除。",
   "svc.actionFailed": "操作未完成，请检查部署后重试。",
 
