@@ -29,7 +29,16 @@ test("owner access is the fallback until the role is known", () => {
 });
 
 test("deployment page hides actions the role cannot use", () => {
+  const read = (f) => readFileSync(new URL(`../../app/clientarea/deployments/${f}`, import.meta.url), "utf8");
+  const page = read("deployment-detail.tsx");
   assert.match(page, /api\.deploymentAccess\(id\)/);
+  assert.match(read("detail-summary.tsx"), /const actionable = access\.deploy;/, "redeploy/start/stop/restart need deploy");
+  assert.match(read("detail-settings-tab.tsx"), /\{access\.delete && !item\.adopted && \(\s*<Panel/, "delete is owner-only");
+  assert.match(read("detail-project-form.tsx"), /\{access\.delete && \(\s*<div className="grid gap-3 rounded-xl/, "service move is owner-only");
+  assert.match(read("detail-activity-tab.tsx"), /\{access\.manage && \(\s*<section id="container-workspace"/, "terminal needs manage");
+  assert.match(page, /\.\.\.\(access\.manage\s*\? \[\s*\{\s*id: "environment"/, "env tab needs manage");
+  assert.match(page, /\.\.\.\(access\.manage\s*\? \[\s*\{\s*id: "settings"/, "settings and build tab needs manage");
+  assert.match(read("detail-access-tab.tsx"), /<ShareCard deploymentId=\{item\.id\} access=\{access\} \/>/);
   const list = readFileSync(new URL("../../app/clientarea/deployments/deployments.tsx", import.meta.url), "utf8");
   assert.match(list, /<SharedWithMe \/>/);
 });

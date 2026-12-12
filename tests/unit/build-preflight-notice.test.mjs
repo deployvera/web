@@ -24,5 +24,6 @@ test("the notice reads the preflight endpoint, shows API TR/EN text and is mount
   assert.doesNotMatch(notice, /dangerouslySetInnerHTML/);
   const client = readFileSync(new URL("../../app/api/client.ts", import.meta.url), "utf8");
   assert.match(client, /deploymentPreflight: \(id:string\) => request<\{preflight:BuildPreflight\|null\}>\(`\/deployments\/\$\{id\}\/preflight`, \{auth:true,unlock:true\}\)/);
+  const detail = readFileSync(new URL("../../app/clientarea/deployments/detail-summary.tsx", import.meta.url), "utf8");
   assert.match(detail, /item\.coolify_resource_kind !== "SERVICE" && <PreflightNotice deploymentId=\{item\.id\} \/>/);
 });
