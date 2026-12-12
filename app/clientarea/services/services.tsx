@@ -85,12 +85,14 @@ export default function Services() {
         }
       />
 
+      <details className="calm-section"><summary>{pick({tr:"Özet",en:"Summary",de:"Übersicht",fr:"Résumé",zh:"概览"})}</summary>
       <div data-tour="services-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard icon={Server} label={t("pa.metricTotalServices")} value={state.data ? services.length : "—"} tone="blue" />
         <MetricCard icon={CheckCircle2} label={t("pa.metricActiveServices")} value={state.data ? active.length : "—"} tone="emerald" />
         <MetricCard icon={CalendarClock} label={t("pa.metricRenewingSoon")} value={state.data ? renewingSoon.length : "—"} tone="amber" />
         <MetricCard icon={AlertTriangle} label={t("pa.metricServiceAttention")} value={state.data ? needsAttention.length : "—"} tone="red" />
       </div>
+      </details>
 
       <AsyncSection
         state={state}

@@ -129,6 +129,7 @@ export default function Databases() {
         }
       />
 
+      <details className="calm-section"><summary>{pick({tr:"Duruma göre filtrele",en:"Filter by status",de:"Nach Status filtern",fr:"Filtrer par statut",zh:"按状态筛选"})}</summary>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("db.filterLabel")}>
         {([
           ["ALL", t("db.metricTotal"), counts.ALL, Database, "blue"],
@@ -141,6 +142,7 @@ export default function Databases() {
           </button>
         ))}
       </div>
+      </details>
 
       {showCreate && (
         <Card className="p-5 sm:p-6">
@@ -178,10 +180,13 @@ export default function Databases() {
                 <button type="button" disabled={busy !== null} onClick={() => void remove(database.id)} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-danger/25 px-3.5 py-2 text-xs text-danger disabled:opacity-40"><Trash2 size={13} />{t("svc.deleteDatabase")}</button>
               </div>
 
+              <details className="calm-section mt-4"><summary>{pick({tr:"Gelişmiş",en:"Advanced",de:"Erweitert",fr:"Avancé",zh:"高级"})}</summary>
+              <div className="space-y-3">
               <details className="mt-4 text-xs text-panel-muted"><summary className="cursor-pointer py-2">{pick({tr:"Yalnız sunucu adresi (gelişmiş)",en:"Server address only (advanced)",de:"Nur Serveradresse (erweitert)",fr:"Adresse du serveur uniquement (avancé)",zh:"仅服务器地址（高级）"})}</summary><InternalEndpoint key={database.internal_endpoint?.address} endpoint={database.internal_endpoint} connectionVariable={database.engine === "REDIS" ? "REDIS_URL" : "DATABASE_URL"} /></details>
               <ManagedDatabaseLogs id={database.id} />
               {database.engine === "MONGODB" && <CompassAccess id={database.id} disabled={!running || !serviceActive} />}
               {database.engine === "MONGODB" && <details className="mt-3 text-xs text-panel-muted"><summary className="inline-flex cursor-pointer items-center gap-1.5"><Info size={13} className="text-accent" />{pick({tr:"Mongo Express ve Compass hakkında",en:"About Mongo Express and Compass",de:"Über Mongo Express und Compass",fr:"À propos de Mongo Express et Compass",zh:"关于 Mongo Express 与 Compass"})}</summary><p className="mt-2">{t("db.mongoManageNote")}</p></details>}
+              </div></details>
             </Card>;
           })}
         </div>
