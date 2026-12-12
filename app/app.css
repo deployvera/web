@@ -193,6 +193,56 @@
   --hue-rose-bg: light-dark(rgba(184, 19, 63, 0.09), rgba(255, 138, 161, 0.13));
 }
 
+/*
+ * Panel design system tokens (--dv-*): customer panel and admin share them; admin overrides
+ * only the density group inside .admin-workspace. Values are consumed in clientarea/shell.css.
+ * light-dark(): first value light theme, second dark theme.
+ */
+:root {
+  /* Type scale */
+  --dv-text-display: clamp(2rem, 1.35rem + 2vw, 2.75rem);
+  --dv-text-title: clamp(1.625rem, 1.25rem + 1.2vw, 2.125rem);
+  --dv-text-section: 1.25rem;
+  --dv-text-card: 0.96875rem;
+  --dv-text-body: 0.90625rem;
+  --dv-text-small: 0.8125rem;
+  --dv-text-micro: 0.75rem;
+  --dv-text-stat: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  --dv-tracking-tight: -0.035em;
+  /* Spacing (4px grid) */
+  --dv-space-1: 4px; --dv-space-2: 8px; --dv-space-3: 12px; --dv-space-4: 16px;
+  --dv-space-5: 24px; --dv-space-6: 32px; --dv-space-7: 48px; --dv-space-8: 64px;
+  /* Density (admin overrides) */
+  --dv-card-pad: 24px;
+  --dv-row-h: 64px;
+  --dv-gap: 20px;
+  --dv-section-gap: 48px;
+  /* Radii */
+  --dv-radius-xl: 24px; --dv-radius-lg: 18px; --dv-radius-md: 14px; --dv-radius-sm: 10px;
+  /* Layered surfaces */
+  --dv-canvas: var(--color-panel-bg);
+  --dv-surface: light-dark(rgba(255, 255, 255, 0.86), rgba(20, 25, 32, 0.62));
+  --dv-surface-solid: light-dark(#ffffff, #10151b);
+  --dv-surface-raised: light-dark(#ffffff, #161c24);
+  --dv-surface-sunken: light-dark(rgba(10, 15, 21, 0.035), rgba(255, 255, 255, 0.025));
+  --dv-hairline: light-dark(rgba(10, 15, 21, 0.08), rgba(255, 255, 255, 0.07));
+  --dv-hairline-strong: light-dark(rgba(10, 15, 21, 0.16), rgba(255, 255, 255, 0.14));
+  --dv-highlight: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06));
+  /* light-dark() only takes colours, so shadows are composed from tinted colours */
+  --dv-shadow-tint: light-dark(rgba(16, 24, 32, 0.07), rgba(0, 0, 0, 0.45));
+  --dv-shadow-depth: light-dark(rgba(16, 24, 32, 0.16), rgba(0, 0, 0, 0.7));
+  --dv-shadow-1: 0 1px 2px var(--dv-shadow-tint);
+  --dv-shadow-2: 0 1px 2px var(--dv-shadow-tint), 0 16px 36px -20px var(--dv-shadow-depth);
+  --dv-shadow-pop: 0 28px 70px -24px var(--dv-shadow-depth), 0 2px 6px var(--dv-shadow-tint);
+  /* Single accent: lime glow in dark, blue in light (never lime text on light) */
+  --dv-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --dv-blur: 18px;
+  /* Motion */
+  --dv-dur: 180ms;
+  --dv-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --dv-lift: -2px;
+}
+
 /* Nova primitives: token-driven, shared by every area. Fill = brand, ink on fill = brand-ink, accent = text/icon/line. */
 .nv-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; }
 .nv-chip { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 9px; border: 1px solid var(--color-line-strong); border-radius: 3px; color: var(--color-fg-muted); font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }

@@ -15,6 +15,9 @@ import type { TranslationKey } from "../i18n/translations";
 import { ApiErrorText } from "../api/error-text";
 import { usePanelSection } from "./hues";
 
+export * from "./ui-kit";
+export * from "./ui-detail";
+
 const STATUS_TONE: Record<string, "green" | "amber" | "red" | "blue" | "neutral"> = {
   active: "green", paid: "green", succeeded: "green", running: "green", live: "green",
   pending: "amber", pending_verification: "amber", queued: "amber", expiring: "amber", answered: "amber",
@@ -59,6 +62,7 @@ export function Card({
   return (
     <div
       {...props}
+      className={`panel-glass-card dv-card rounded-2xl border border-panel-border bg-panel-card ${className}`}
     >
       {children}
     </div>
@@ -115,20 +119,45 @@ export function MetricCard({
   );
 }
 
+/**
+ * Sayfa başlığı: küçük bölüm etiketi, büyük başlık, sakin açıklama, sağda tek ana eylem.
+ * `status` başlığın yanında durum hapı (ör. "Yayında"), `meta` açıklamanın altında ikincil satır.
+ */
 export function PageHeader({
   title,
   description,
   action,
+  eyebrow,
+  status,
+  meta,
 }: {
   title: string;
+  description?: ReactNode;
   action?: ReactNode;
+  eyebrow?: ReactNode;
+  status?: ReactNode;
+  meta?: ReactNode;
 }) {
   const section = usePanelSection();
   const SectionIcon = section?.icon;
   return (
+    <header className="dv-page-header">
+      <div className="dv-page-header__text">
+        {eyebrow && (
+          <p className="dv-eyebrow" data-hue={section?.hue}>
+            {SectionIcon && <SectionIcon size={14} strokeWidth={2} aria-hidden="true" />}
+            {eyebrow}
+          </p>
         )}
+        <div className="dv-page-header__title">
+          <h1 className="text-fg">{title}</h1>
+          {status}
         </div>
+        {description && <div className="dv-page-header__lead">{description}</div>}
+        {meta && <div className="dv-page-header__meta">{meta}</div>}
       </div>
+      {action && <div className="dv-page-header__action">{action}</div>}
+    </header>
   );
 }
 
@@ -284,6 +313,7 @@ export function AsyncSection<T>({
   return <>{children(state.data)}</>;
 }
 
+/** Liste boşken gösterilen yüzey: simge, başlık, tek cümle, tek eylem. */
 export function EmptyState({
   icon,
   title,
@@ -297,6 +327,11 @@ export function EmptyState({
 }) {
   const section = usePanelSection();
   return (
+    <Card className="dv-empty">
+      {icon && <div data-hue={section?.hue} className="dv-empty__icon" aria-hidden="true">{icon}</div>}
+      <h2 className="dv-empty__title">{title}</h2>
+      <p className="dv-empty__text">{description}</p>
+      {action && <div className="dv-empty__action">{action}</div>}
     </Card>
   );
 }
