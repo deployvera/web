@@ -18,3 +18,6 @@
 # BLA çıktıları
 .bla-hardened/
 .blarc
+
+# büyük ikili dosyalar GitHub sınırını (100 MB) aşar
+*.dmg
