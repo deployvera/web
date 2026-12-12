@@ -46,4 +46,5 @@ test('missing telemetry is shown as unavailable instead of zero usage',async({pa
  await fixture(page,baseURL!,true);await page.goto('/clientarea');const card=page.getByTestId('resource-usage');await expect(card).toContainText('sıfır tüketim anlamına gelmez');await expect(card.getByRole('meter')).toHaveCount(0);await expect(card.locator('svg[role="img"]')).toHaveCount(0);
 });
 test('service details share the same resource view',async({page,baseURL})=>{
+ await fixture(page,baseURL!);await page.goto('/clientarea/services/service#tab=usage');const card=page.getByTestId('resource-usage');await expect(card).toContainText('512');await expect(card).toContainText(/bu hizmetteki/i);expect((await card.boundingBox())!.width).toBeGreaterThan(500);await expect(card.locator('xpath=ancestor::dl')).toHaveCount(0);await expect(card.getByRole('meter')).toHaveCount(2);
 });

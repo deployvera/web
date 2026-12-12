@@ -32,6 +32,7 @@ test('destructive service prompts require DELETE and keep the reauthentication s
   if(req.method()!=='GET'){mutations++;return r.fulfill({json:{}});}
   return r.fulfill({json:{service,deployments:[],databases:[],quota:{used:0,limit:1},connections:[],invoices:[]}});
  });
+ await page.goto('/clientarea/services/service#tab=settings');const remove=page.getByRole('button',{name:/kaynakları.*sil/i});await remove.click();let dialog=page.getByRole('dialog');await dialog.getByRole('textbox').fill('NO');await dialog.getByRole('button',{name:'Devam et',exact:true}).click();await expect(dialog).toHaveCount(0);expect(mutations).toBe(0);
  await remove.click();await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(remove).toBeFocused();
  await remove.click();await dialog.getByRole('textbox').fill('DELETE');await dialog.getByRole('button',{name:'Devam et',exact:true}).click();await expect(page.getByRole('heading',{name:'Güvenlik değişikliğini doğrula'})).toBeVisible();expect(mutations).toBe(0);expect(native).toEqual([]);
 });

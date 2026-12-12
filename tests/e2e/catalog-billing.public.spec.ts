@@ -21,4 +21,5 @@ test('invoice action remains one line next to a long invoice description',async(
 test('suspended services expose the protected delete confirmation',async({page,baseURL})=>{
  const user=await account(page,baseURL!);const service={id:'suspended',plan_id:'container-basic',plan_name:{tr:'Konteyner Eko',en:'Container Starter'},plan_kind:'CONTAINER',status:'SUSPENDED',billing_cycle:'MONTHLY',cpu_limit:1,memory_mb:2048,disk_gb:10,app_quota:1,unit_price:'199',currency:'TRY',created_at:'2026-10-01'};
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/services/suspended')?{service,deployments:[]}:{services:[service],deployments:[],databases:[],connections:[],quota:{used:0,limit:0},invoices:[],tickets:[]}});});
+ await page.goto('/clientarea/services/suspended#tab=settings');await page.getByRole('button',{name:'Kaynakları kalıcı sil',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('DELETE');
 });

@@ -52,12 +52,14 @@ const card = (page: Page) => page.getByTestId('error-tracking-card');
 
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: { ...base, eligible: false, reason: 'free_plan' } }) };
   await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
   await expect(card(page).getByRole('button', { name: 'Hata takibini aç' })).toHaveCount(0);
 });
 
 test('ended trial offers an upgrade link', async ({ page, baseURL }) => {
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: { ...base, eligible: false, reason: 'trial_ended' } }) };
   await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
   await expect(card(page)).toContainText('Deneme süreniz bitti');
   await expect(card(page).getByRole('link', { name: 'Yükselt' })).toHaveAttribute('href', /\/clientarea\/order/);
 });
@@ -65,6 +67,7 @@ test('ended trial offers an upgrade link', async ({ page, baseURL }) => {
 test('eligible service can turn error tracking on, shows a masked DSN, copies it and turns it off after confirmation', async ({ page, baseURL }) => {
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: base }), issues: { unresolved: [] } };
   await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
   await expect(card(page)).toContainText('Sentry SDK');
   ctl.get = () => ({ status: 200, body: on });
   // POST returns the enabled state.
@@ -103,6 +106,7 @@ test('eligible service can turn error tracking on, shows a masked DSN, copies it
 test('issue list tabs, detail with highlighted in-app frames, and status changes', async ({ page, baseURL }) => {
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: on }), issues: { unresolved: [issue('i1'), issue('i2')], resolved: [issue('i3', 'resolved')], ignored: [] } };
   await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
   const rows = card(page).getByTestId('et-issue');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('TypeError i1');
@@ -132,6 +136,7 @@ test('issue list tabs, detail with highlighted in-app frames, and status changes
 test('suspended tracking shows the paused-intake warning', async ({ page, baseURL }) => {
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: { ...on, status: 'suspended' } }), issues: { unresolved: [] } };
   await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
   await expect(card(page)).toContainText('olay alımı duraklatıldı');
 });
 
@@ -139,7 +144,9 @@ test('a 503 ERROR_TRACKING_UNAVAILABLE on read hides the card and leaves the pag
   const hidden: Ctl = { calls: [], get: () => ({ status: 503, body: { code: 'ERROR_TRACKING_UNAVAILABLE' } }) };
   await setup(page, baseURL!, hidden);
   const read = page.waitForResponse((r) => r.url().endsWith('/services/service/error-tracking'));
+  await page.goto('/clientarea/services/service#tab=settings');
   await read;
+  await expect(page.getByRole('heading', { name: 'Hizmet adı' })).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 
@@ -147,6 +154,7 @@ test('enable returning 503 or 403 shows a calm message', async ({ page, baseURL 
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: base }) };
   await setup(page, baseURL!, ctl);
   await page.route('**/api/services/service/error-tracking', async (route) => route.request().method() === 'POST' ? route.fulfill({ status: 503, json: { code: 'ERROR_TRACKING_UNAVAILABLE' } }) : route.fallback());
+  await page.goto('/clientarea/services/service#tab=settings');
   await card(page).getByRole('button', { name: 'Hata takibini aç' }).click();
   await expect(card(page)).toContainText('şu anda kullanılamıyor');
   await page.unroute('**/api/services/service/error-tracking');
@@ -159,6 +167,7 @@ test('load failure shows a retry; list failure is recoverable', async ({ page, b
   let fail = true;
   const ctl: Ctl = { calls: [], get: () => (fail ? { status: 500, body: { code: 'BOOM' } } : { status: 200, body: base }) };
   await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
   await expect(card(page)).toContainText('şu anda yüklenemedi');
   fail = false;
   await card(page).getByRole('button', { name: 'Tekrar dene' }).click();
