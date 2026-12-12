@@ -155,6 +155,24 @@ const COUNT_KEYS = [
 ];
 // Yönetim paneli sayaçları: tümü "0" metni (API tipi string); gerçek veri değil.
 
+// Yönetim liste sayfaları için örnek kayıtlar (gerçek veri değil).
+const adminUsers = [
+  { id: "u1", email: "ayse@example.test", name: "Ayşe", surname: "Kaya", role: "user", status: "ACTIVE", email_verified: true, phone_verified: false, created_at: NOW, last_login_at: NOW, last_active_at: NOW, service_count: "1", github_login: "ayse", country_code: "TR", city: "İzmir" },
+  { id: "u2", email: "mert@example.test", name: null, surname: null, role: "user", status: "SUSPENDED", email_verified: true, phone_verified: false, created_at: NOW, last_login_at: null, service_count: "0", github_login: null },
+];
+const adminTickets = [
+  { id: "t1", number: "1", user_id: "u1", department: "TECHNICAL", priority: "NORMAL", subject: "Derleme hatası alıyorum", status: "WAITING_SUPPORT", created_at: NOW, updated_at: NOW, user_name: "Ayşe Kaya", user_email: "ayse@example.test" },
+  { id: "t2", number: "2", user_id: "u2", department: "BILLING", priority: "NORMAL", subject: "Fatura sorusu", status: "CLOSED", created_at: NOW, updated_at: NOW, user_name: "Mert", user_email: "mert@example.test" },
+];
+const adminServices = [
+  { id: "aaaaaaaa-1111-2222-3333-444444444444", user_id: "u1", user_email: "ayse@example.test", user_name: "Ayşe Kaya", plan_id: "starter", plan_name: { tr: "Başlangıç", en: "Starter", zh: "入门" }, plan_kind: "HOSTING", label: null, status: "ACTIVE", billing_cycle: "MONTHLY", unit_price: "9.00", currency: "USD", started_at: NOW, period_ends_at: NOW, created_at: NOW, deployment_count: "2" },
+  { id: "bbbbbbbb-1111-2222-3333-444444444444", user_id: "u2", user_email: "mert@example.test", user_name: null, plan_id: "starter", plan_name: null, plan_kind: "HOSTING", label: "Deneme", status: "SUSPENDED", billing_cycle: "YEARLY", unit_price: "90.00", currency: "USD", started_at: NOW, period_ends_at: null, created_at: NOW, deployment_count: "0", is_sandbox: true },
+];
+const adminInvoices = [
+  { id: "i1", number: "INV-1001", user_id: "u1", user_email: "ayse@example.test", status: "UNPAID", currency: "USD", subtotal: "9.00", tax_rate: "0", tax_amount: "0", total: "9.00", issued_at: NOW, due_at: NOW, paid_at: null, service_id: null, description: "Başlangıç planı" },
+  { id: "i2", number: "INV-1000", user_id: "u2", user_email: "mert@example.test", status: "PAID", currency: "USD", subtotal: "9.00", tax_rate: "0", tax_amount: "0", total: "9.00", issued_at: NOW, due_at: NOW, paid_at: NOW, service_id: null, description: null },
+];
+
 const session = () => ({ status: "OK", token: "mock-token", expiresInSeconds: 3600, user: sessionUser });
 
 const findById = <T extends { id: string }>(list: T[], id: string): T | undefined => list.find((item) => item.id === id);
@@ -202,6 +220,10 @@ const routes: Route[] = [
   [/^\/admin\/lock$/, () => ({ status: "OK" })],
   [/^\/admin\/reauth$/, () => ({ token: "mock-admin-reauth", expiresInSeconds: 300, view: { token: "mock-admin-view", expiresInSeconds: 300 } })],
   [/^\/admin\/overview$/, () => ({ counts: adminCounts, fx: null })],
+  [/^\/admin\/users$/, () => ({ users: adminUsers })],
+  [/^\/admin\/tickets$/, () => ({ tickets: adminTickets })],
+  [/^\/admin\/services$/, () => ({ services: adminServices })],
+  [/^\/admin\/invoices$/, () => ({ invoices: adminInvoices })],
   [/^\/admin\/visitor-behavior$/, () => ({
     enabled: false, measurement: null, generatedAt: NOW,
     report: {
