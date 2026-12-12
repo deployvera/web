@@ -7,6 +7,8 @@ import { APP_TEMPLATES, APP_TEMPLATE_COPY, appTemplateInstallPath, type AppTempl
 import { buildDeploymentPayload, initialValues } from "./deployments/new/form-values";
 import { deploymentDetailPath } from "./deployments/new/first-build";
 import { isDeployable } from "./deployments/new/use-deployment-form";
+import { templateValues } from "./deployments/new/template-values";
+import { generatePreviewPassword } from "./deployments/preview-password";
 import { usePreferences } from "../i18n/context";
 
 const SENT_KEY = "deployvera:app-template-interest:v1";
@@ -34,15 +36,46 @@ export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
   const [installError, setInstallError] = useState<Record<string, string>>({});
 
+  // Notlu şablonda önce not (+ tek hizmette önizleme parolası) gösterilir, onayla ilerler. Hiç hizmet yoksa siparişe gider.
+  const [pending, setPending] = useState<{ templateId: string; serviceId?: string; password: string } | null>(null);
+
+  const fail = (id: string, caught: unknown) => {
+    const message = apiMessage(caught);
+    setInstallError((prev) => ({ ...prev, [id]: t(message.key, message.vars) }));
+    setStatus((prev) => ({ ...prev, [id]: "idle" }));
+  };
+
+  // Wizard ile aynı payload kaynağı (templateValues).
+  const deploy = async (template: AppTemplate, serviceId: string, password: string) => {
+    setStatus((prev) => ({ ...prev, [template.id]: "installing" }));
+    try {
+      const values = initialValues({ serviceId, name: template.id, ...templateValues(template, password) });
+      const { deployment, buildStarted } = await api.createDeployment(serviceId, buildDeploymentPayload(values, []));
+      navigate(deploymentDetailPath(deployment.id, buildStarted));
+    } catch (caught) {
+      fail(template.id, caught);
+    }
+  };
+
+  const proceed = (template: AppTemplate, serviceId: string | undefined, password: string) =>
+    serviceId ? deploy(template, serviceId, password) : navigate(appTemplateInstallPath(template.id));
+
   // Tek uygun hizmet: doğrudan kurar. Birden çoksa yanlış hizmete kurmamak için sihirbazda seçtirir; hiç yoksa siparişe gider.
   const install = async (template: AppTemplate) => {
     setInstallError((prev) => ({ ...prev, [template.id]: "" }));
+    setPending(null);
     setStatus((prev) => ({ ...prev, [template.id]: "installing" }));
     try {
       const { services } = await api.services();
       const deployable = services.filter(isDeployable);
       if (deployable.length === 0) return navigate("/clientarea/order");
+      const serviceId = deployable.length === 1 ? deployable[0].id : undefined;
+      const password = generatePreviewPassword();
+      if (!template.ownerNote && !template.dataWarning) return await proceed(template, serviceId, password);
+      setPending({ templateId: template.id, serviceId, password });
       setStatus((prev) => ({ ...prev, [template.id]: "idle" }));
+    } catch (caught) {
+      fail(template.id, caught);
     }
   };
 
@@ -109,6 +142,25 @@ export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
                     ? pick(APP_TEMPLATE_COPY.sending)
                     : pick(APP_TEMPLATE_COPY.notify)}
               </button>
+              )}
+              {pending?.templateId === template.id && (
+                <div className="space-y-2 rounded-xl border border-panel-border p-3 text-xs leading-relaxed text-panel-muted">
+                  {template.ownerNote && <p>{pick(template.ownerNote)}</p>}
+                  {template.previewProtected && pending.serviceId && (
+                    <p>
+                      {pick(APP_TEMPLATE_COPY.previewLogin)} <code className="select-all break-all text-fg">preview / {pending.password}</code>
+                    </p>
+                  )}
+                  {template.dataWarning && <p>{pick(template.dataWarning)}</p>}
+                  <button
+                    type="button"
+                    disabled={state === "installing"}
+                    onClick={() => void proceed(template, pending.serviceId, pending.password)}
+                    className="rounded-full bg-accent px-4 py-2 font-medium text-brand-ink disabled:opacity-60"
+                  >
+                    {pick(APP_TEMPLATE_COPY.confirmInstall)}
+                  </button>
+                </div>
               )}
               {installError[template.id] && (
                 <p role="alert" className="text-xs text-red-400">{installError[template.id]}</p>

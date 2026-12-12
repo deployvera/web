@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {usePreferences} from '../../i18n/context';
+import {generatePreviewPassword} from './preview-password';
 export function previewCredentialIssue(username:string,password:string){
  if(!/^[a-zA-Z0-9_.-]{3,40}$/.test(username))return 'username';
  if(password.length<12)return 'short';
@@ -26,4 +27,5 @@ export function PreviewCredentials({username,password,onUsername,onPassword}:{us
  <label className="block text-sm text-panel-muted">{c.username}<input name="previewUsername" value={username} onChange={e=>onUsername(e.target.value)} autoComplete="off" aria-describedby="preview-user-hint" aria-invalid={issue==='username'} className="mt-2 block w-full rounded-lg border border-panel-border bg-panel-bg px-3 py-2.5 text-sm text-fg"/><span id="preview-user-hint" className="mt-2 block text-xs">{c.userHint}</span></label>
  <label className="block text-sm text-panel-muted">{c.password}<input name="previewPassword" type={show?'text':'password'} value={password} onChange={e=>onPassword(e.target.value)} autoComplete="new-password" aria-describedby="preview-password-rules" aria-invalid={Boolean(password&&issue&&issue!=='username')} className="mt-2 block w-full rounded-lg border border-panel-border bg-panel-bg px-3 py-2.5 text-sm text-fg"/></label>
  <p id="preview-password-rules" className={`text-xs leading-relaxed ${password&&issue&&issue!=='username'?'text-warning':'text-panel-muted'}`}>{c.rules} <span className="whitespace-nowrap tabular-nums">({bytes}/72)</span></p>
+ <div className="flex flex-wrap gap-4"><button type="button" onClick={()=>setShow(v=>!v)} className="text-xs text-accent underline underline-offset-4">{t(show?'auth.hidePassword':'auth.showPassword')}</button><button type="button" onClick={()=>{onPassword(generatePreviewPassword());setShow(true)}} className="text-xs text-accent underline underline-offset-4">{c.generate}</button></div></div>;
 }

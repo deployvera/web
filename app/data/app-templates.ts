@@ -13,6 +13,11 @@ export type AppTemplate = {
   /** Sihirbazı dolduran herkese açık şablon deposu; yalnız `available` iken kullanılır. */
   repoUrl?: string;
   port?: string;
+  /** İlk ziyaretçiye açık kurulum ekranı sunan uygulamalar: dağıtım önizleme parolasıyla başlar. */
+  previewProtected?: boolean;
+  /** Kurulumdan önce gösterilen kısa notlar. */
+  ownerNote?: Localized;
+  dataWarning?: Localized;
 };
 
 /** Şablon kurulumunun sihirbaza gittiği yol. */
@@ -33,6 +38,21 @@ export const APP_TEMPLATES: readonly AppTemplate[] = [
     available: true,
     repoUrl: "https://github.com/deployvera/deployvera-template-n8n",
     port: "5678",
+    previewProtected: true,
+    ownerNote: L(
+      "n8n ilk ziyaretçiden sahip hesabı ister: önce siteyi önizleme parolasıyla aç ve sahip hesabını sen oluştur.",
+      "n8n asks the first visitor to create the owner account: open the site with the preview password and create the owner account first.",
+      "n8n 会让第一位访客创建所有者账户：请先用预览密码打开站点并创建所有者账户。",
+      "n8n verlangt vom ersten Besucher das Anlegen des Inhaber-Kontos: Öffnen Sie die Seite zuerst mit dem Vorschau-Passwort und legen Sie das Konto an.",
+      "n8n demande au premier visiteur de créer le compte propriétaire : ouvrez d’abord le site avec le mot de passe d’aperçu et créez-le.",
+    ),
+    dataWarning: L(
+      "Kalıcı veri için harici PostgreSQL bağla; bağlamazsan yeniden dağıtımda iş akışların silinir.",
+      "Connect an external PostgreSQL for persistent data; without it your workflows are lost on redeploy.",
+      "请连接外部 PostgreSQL 以持久保存数据；否则重新部署时工作流会丢失。",
+      "Verbinden Sie für dauerhafte Daten eine externe PostgreSQL; sonst gehen Ihre Workflows beim erneuten Deployen verloren.",
+      "Connectez un PostgreSQL externe pour conserver les données ; sinon vos workflows sont perdus au redéploiement.",
+    ),
     tagline: L(
       "İş akışı otomasyonu, kendi sunucunda.",
       "Workflow automation on your own server.",
@@ -85,6 +105,8 @@ export const APP_TEMPLATE_COPY = {
   sent: L("Kaydedildi, haber vereceğiz", "Noted, we will let you know", "已记录，我们会通知您", "Notiert, wir melden uns", "Noté, nous vous préviendrons"),
   failed: L("Gönderilemedi, tekrar dene", "Could not send, try again", "发送失败，请重试", "Senden fehlgeschlagen, erneut versuchen", "Échec de l’envoi, réessayez"),
   install: L("Kur", "Install", "安装", "Installieren", "Installer"),
+  confirmInstall: L("Anladım, devam et", "Got it, continue", "明白，继续", "Verstanden, weiter", "Compris, continuer"),
+  previewLogin: L("Önizleme girişi (kaydet):", "Preview login (save it):", "预览登录（请保存）：", "Vorschau-Login (speichern):", "Accès aperçu (à noter) :"),
   startFromTemplate: L("Şablondan başlat", "Start from a template", "从模板开始", "Aus Vorlage starten", "Démarrer depuis un modèle"),
   soon: L("Yakında", "Coming soon", "即将推出", "Demnächst", "Bientôt"),
   ticketSubject: L("Hazır uygulama ilgisi", "Ready-made app interest", "现成应用兴趣", "Interesse an fertiger App", "Intérêt pour une application prête"),

@@ -15,6 +15,8 @@ import { deploymentDetailPath } from "./first-build";
 import { preferredSource } from "./source-default";
 import { inspectRepository, useRepositoryBranches } from "./use-repository-lookup";
 import { useSourceConnections } from "./use-source-connections";
+import { generatePreviewPassword } from "../preview-password";
+import { installableTemplate, templateValues } from "./template-values";
 import { useAccountSubdomain } from "./use-account-subdomain";
 
 export type WizardStep = 1 | 2 | 3;
@@ -26,6 +28,8 @@ export const isDeployable = (service: ApiService) => service.plan_kind === "CONT
 
 /** `?template=n8n`: yalnız izinli şablon kimlikleri, sabit depo adresiyle; keyfi depo parametresi yok. */
 function templateOverrides(params: URLSearchParams): Partial<FormValues> {
+  const template = installableTemplate(APP_TEMPLATES, params.get("template"));
+  return template ? templateValues(template, generatePreviewPassword()) : {};
 }
 
 function sourceFromQuery(params: URLSearchParams): SourceKind {
