@@ -16,6 +16,7 @@ test('runtime diagnosis and editing a saved variable keep account reauthenticati
   if(path.endsWith('/fixture-edit')||path.endsWith('/fixture-edit/sync'))return route.fulfill({json:{deployment}});
   return route.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],options:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ await page.goto('/clientarea/deployments/fixture-edit#environment');
  await expect(page.getByText('Veritabanı kimlik bilgileri eksik veya geçersiz',{exact:true})).toBeVisible();
  const env=page.locator('#environment');await env.getByRole('button',{name:'Gizli değerleri doğrula ve göster'}).click();
  const authorize=async()=>{const dialog=page.getByRole('dialog');await dialog.locator('input[type=password]').fill('fixture-account-password');await dialog.getByRole('button',{name:'Doğrula ve devam et'}).click();await expect(dialog).toHaveCount(0)};

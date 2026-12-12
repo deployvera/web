@@ -12,6 +12,7 @@ test('provider read failures never claim no build exists; manual and automatic r
   if(path.endsWith('/fixture-build')||path.endsWith('/fixture-build/sync'))return route.fulfill({json:{deployment}});
   return route.fulfill({json:{deployments:[deployment],services:[],commits:[],builds:[],domains:[],items:[],databases:[],options:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ await page.goto('/clientarea/deployments/fixture-build#tab=activity');
  await expect(history.getByRole('alert')).toContainText('Altyapıdan yanıt alınamadı');await expect(history.getByText('Henüz derleme yapılmadı.',{exact:true})).toHaveCount(0);
  expect(historyReads).toBeGreaterThan(1);expect(settingsReads).toBeGreaterThan(1);expect(deployWrites).toBe(0);
 });

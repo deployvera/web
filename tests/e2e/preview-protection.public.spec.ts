@@ -18,6 +18,9 @@ test('preview password needs account reauthentication and stays pending until th
   if(path.endsWith('/fixture-preview')||path.endsWith('/fixture-preview/sync'))return r.fulfill({json:{deployment}});
   return r.fulfill({json:{deployments:[deployment],services:[],commits:[],builds:[],domains:[],items:[],databases:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ await page.goto('/clientarea/deployments/fixture-preview#tab=access');await expect(page.getByRole('region',{name:'Erişim ve güvenlik',exact:true})).toBeVisible();
+ await expect(page.getByRole('tablist',{name:'Proje bölümleri'}).getByRole('tab')).toHaveCount(5);
+ await expect(page.getByRole('tab',{name:'Alan adı ve erişim',exact:true})).toHaveAttribute('aria-selected','true');
  const card=page.locator('.panel-glass-card').filter({has:page.getByRole('heading',{name:'Projeye giriş şifresi',exact:true})});await card.scrollIntoViewIfNeeded();await expect(card.getByText('Şifre koruması kapalı',{exact:true})).toBeVisible();
  await expect(card.locator('input[name=previewPassword]')).toBeHidden();
  await card.getByText('Şifre ayarları',{exact:true}).click();

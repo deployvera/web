@@ -25,6 +25,7 @@ test('project versions, port, static mode and commands can be saved and redeploy
   if(path.endsWith('/services'))return route.fulfill({json:{services:[]}});
   return route.fulfill({json:{builds:[],envs:[],events:[],logs:'',commits:[],options:[]}});
  });
+ await page.goto('/clientarea/deployments/fixture-app#technical-settings');
  const card=page.locator('#build-settings');
  await expect(card.getByLabel('Node.js sürümü')).toBeVisible();
  await card.getByLabel('Node.js sürümü').selectOption('22');await card.getByLabel('Servis portu',{exact:true}).fill('4000');

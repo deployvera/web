@@ -17,6 +17,7 @@ test('internal endpoint and access mode stay usable on a narrow panel', async ({
     if(path.endsWith('/services')) return route.fulfill({json:{services:[{id:'fixture-service',status:'ACTIVE',plan_kind:'CONTAINER',app_quota:3,label:'Fixture service'}]}});
     return route.fulfill({json:{user:{id:'fixture-user',role:'user'},deployments:[current],builds:[],envs:[],logs:'',commits:[],events:[],services:[],rollbackOptions:[]}});
   });
+  await page.goto('/clientarea/deployments/fixture-deployment#tab=access');
   await expect(page.getByText('http://dv-fixture123:3000',{exact:true})).toBeVisible();
   const endpointRow=page.getByText('http://dv-fixture123:3000',{exact:true}).locator('..');
   await endpointRow.getByRole('button',{name:'İç adresi kopyala',exact:true}).click();

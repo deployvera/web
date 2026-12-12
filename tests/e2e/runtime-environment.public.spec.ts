@@ -15,6 +15,7 @@ test('runtime environment applies without a source deployment; build variables r
   if(path.endsWith('/fixture-env')||path.endsWith('/fixture-env/sync'))return r.fulfill({json:{deployment}});
   return r.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],options:[],envs:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ await page.goto('/clientarea/deployments/fixture-env#environment');const env=page.locator('#environment');
  const importArea=env.getByRole('textbox',{name:'.env dosyası yükle',exact:true,includeHidden:true});
  await expect(importArea).toBeHidden();
  await env.locator('summary').filter({hasText:'.env dosyası yükle'}).click();

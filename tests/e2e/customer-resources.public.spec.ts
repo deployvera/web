@@ -25,6 +25,7 @@ test('project details show usage with an explicit shared-service limit',async({p
  expect(content.width).toBe(1664);
  expect(content.x-256).toBeGreaterThanOrEqual(300);
  expect(2560-content.x-content.width).toBeGreaterThanOrEqual(300);
+ expect((await page.locator('.dv-detail__main').boundingBox())!.width).toBeGreaterThan(600);
  const queue=page.locator('[data-deployment-queue]');
  const queueToggle=queue.getByRole('button',{name:'Dağıtım kuyruğu',exact:true});
  await expect(queueToggle).toHaveAttribute('aria-expanded','false');
@@ -32,6 +33,9 @@ test('project details show usage with an explicit shared-service limit',async({p
  await expect(queue.getByRole('button',{name:/^Sonuçlar/})).toBeVisible();
  await queueToggle.click();
  await page.setViewportSize({width:1440,height:1000});
+ const overview=page.getByTestId('deployment-overview');
+ const [summary,resource,main]=await page.evaluate(()=>['.dv-summary','[data-testid="deployment-resource-column"]','[data-testid="deployment-overview"]'].map(sel=>document.querySelector(sel)!.getBoundingClientRect().toJSON()));
+ expect(resource!.x-(main!.x+main!.width)).toBeGreaterThanOrEqual(16);
  expect(Math.abs(resource!.y-main!.y)).toBeLessThan(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await card.locator('summary').filter({hasText:'Grafikleri göster'}).click();await expect(card.locator('svg[role="img"]')).toHaveCount(2);
@@ -39,7 +43,9 @@ test('project details show usage with an explicit shared-service limit',async({p
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const mobileOverview=(await overview.boundingBox())!,mobileResource=(await card.boundingBox())!;
   expect(mobileOverview.y+mobileOverview.height).toBeLessThan(mobileResource.y);
+  expect((await page.locator('.dv-summary .nv-btn-primary').boundingBox())!.height).toBeGreaterThanOrEqual(44);
  }
 });
 test('missing telemetry is shown as unavailable instead of zero usage',async({page,baseURL})=>{

@@ -36,6 +36,7 @@ export async function openBuildLog(page: Page, baseURL: string, build: Record<st
     if (path.endsWith('/fixture-build') || path.endsWith('/fixture-build/sync')) return route.fulfill({ json: { deployment } });
     return route.fulfill({ json: { deployments: [deployment], services: [], commits: [], builds: [], domains: [], items: [], databases: [], options: [], quota: { used: 0, limit: 3 }, connections: [], invoices: [], tickets: [], settings: {} } });
   });
+  await page.goto('/clientarea/deployments/fixture-build#tab=activity');
   const history = page.locator('.panel-glass-card').filter({ has: page.getByRole('heading', { name: 'Derlemeler', exact: true }) });
   const row = history.getByRole('button', { name: /123abcd/ }).first();
   await row.click();

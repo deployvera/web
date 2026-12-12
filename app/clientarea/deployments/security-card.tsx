@@ -17,6 +17,7 @@ export function SecurityCard({ deploymentId, refreshKey }: { deploymentId: strin
   const { t } = usePreferences();
   // Arka plan okuması: hata toast üretmez, kart tek satır sessiz metin gösterir.
   const state = useApi(() => api.deploymentSecurity(deploymentId), [deploymentId, refreshKey]);
+  const latest = state.data?.security?.latest ?? null;
   const findings = fixableFindings(latest?.top_findings);
 
   return (

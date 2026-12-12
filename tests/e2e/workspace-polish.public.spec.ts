@@ -39,6 +39,7 @@ test('build history pages on the server instead of growing an unbounded list',as
   if(p.endsWith('/builds')){skip=Number(u.searchParams.get('skip')??0);return r.fulfill({json:{builds:builds.slice(skip,skip+10)}})}
   return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/history-app')||p.endsWith('/sync')?{deployment}:{services:[],items:[],builds:[],envs:[],events:[],logs:'',commits:[],options:[]}});
  });
+ await page.goto('/clientarea/deployments/history-app#tab=activity');await expect(page.getByText('Commit sırada; henüz yayına alınmadı.')).toBeVisible();await expect(page.getByText('history-0',{exact:false}).first()).toBeVisible();await page.getByRole('button',{name:'Daha eski derlemeler',exact:true}).click();await expect.poll(()=>skip).toBe(10);await expect(page.getByText('history-10',{exact:false}).first()).toBeVisible();await page.getByRole('button',{name:'Daha yeni',exact:true}).click();await expect.poll(()=>skip).toBe(0);
 });
 
 test('dashboard highlights the permanent free plan with the untinted mascot artwork and glass',async({page,baseURL})=>{

@@ -59,6 +59,7 @@ test('build settings show the stored location and save a new one', async ({ page
     if (path.endsWith('/services')) return route.fulfill({ json: { services: [] } });
     return route.fulfill({ json: { builds: [], envs: [], events: [], logs: '', commits: [], options: [] } });
   });
+  await page.goto('/clientarea/deployments/fixture-app#technical-settings');
   const card = page.locator('#build-settings');
   await expect(card.getByLabel('Derleme dizini')).toHaveValue('/');
   await expect(card.getByLabel('Dockerfile yolu')).toHaveValue('/Dockerfile');

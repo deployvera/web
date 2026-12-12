@@ -21,6 +21,7 @@ async function open(page: import('@playwright/test').Page, baseURL: string, init
     if (path.endsWith('/services')) return route.fulfill({ json: { services: [] } });
     return route.fulfill({ json: { builds: [], envs: [], events: [], logs: '', commits: [], options: [] } });
   });
+  await page.goto('/clientarea/deployments/fixture-app#technical-settings');
   return state;
 }
 

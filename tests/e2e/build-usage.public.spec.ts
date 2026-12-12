@@ -16,5 +16,6 @@ test('active build measurements are separate from runtime and missing data is no
   if(p.endsWith('/fixture-build-project')||p.endsWith('/fixture-build-project/sync'))return r.fulfill({json:{deployment}});
   return r.fulfill({json:{deployments:[deployment],services:[],commits:[],builds:[],domains:[],items:[],databases:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ await page.goto('/clientarea/deployments/fixture-build-project#tab=activity');const usage=page.getByRole('region',{name:'Derleme kaynak ölçümü'});await expect(usage).toBeVisible();await expect(usage).toContainText('0,6 vCPU');await expect(usage).toContainText('128 MB');await expect(usage).toContainText('144 MB');await expect(usage).toContainText('paylaşılan Docker derleme motorunun toplam tüketimini kapsamaz');
  current=null;await page.clock.fastForward(31000);await expect(usage).toContainText('Eksik ölçümler sıfır olarak gösterilmez.');await expect(usage.locator('dd').first()).toHaveText('—');
 });

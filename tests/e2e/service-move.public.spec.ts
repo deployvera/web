@@ -20,6 +20,7 @@ for(const outcome of ['success','failure','timeout','rollback','reload'] as cons
   if(path.endsWith('/fixture-project')||path.endsWith('/fixture-project/sync'))return r.fulfill({json:{deployment}});
   return r.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
  });
+ await page.goto('/clientarea/deployments/fixture-project#tab=settings');
  if(outcome==='reload'){await page.getByRole('button',{name:'Hizmet taşımasını izle'}).click();await expect(page.getByRole('dialog').getByRole('status')).toContainText('Taşıma kabul edildi');expect(requests).toBe(0);return;}
  const move=page.getByRole('button',{name:'Hizmete taşı',exact:true});
  const select=page.locator('select').filter({has:page.locator('option[value="target"]')});await select.selectOption('target');await move.click();
