@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Check, Download, Sparkles } from "lucide-react";
 import { api } from "../api/client";
 import { apiMessage } from "../api/errors";
 import { APP_TEMPLATES, APP_TEMPLATE_COPY, appTemplateInstallPath, type AppTemplate } from "../data/app-templates";
+import { buildDeploymentPayload, initialValues } from "./deployments/new/form-values";
+import { deploymentDetailPath } from "./deployments/new/first-build";
+import { isDeployable } from "./deployments/new/use-deployment-form";
 import { usePreferences } from "../i18n/context";
 
 const SENT_KEY = "deployvera:app-template-interest:v1";
@@ -16,12 +20,31 @@ function readSent(): string[] {
   }
 }
 
+type Status = "idle" | "sending" | "sent" | "failed" | "installing";
 
 /**
+ * Hazır uygulama şablonları. `available` olan şablon tek tıkla (tek uygun hizmet varsa) ya da sihirbaz
+ * ön dolduruşuyla (birden çok hizmette hangisi olduğu sorulur) kurulur; diğerleri destek talebiyle ilgi kaydıdır.
  */
 export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
+  const { pick, t } = usePreferences();
   const [sent, setSent] = useState<string[]>(() => (typeof window === "undefined" ? [] : readSent()));
   const [status, setStatus] = useState<Record<string, Status>>({});
+
+  const navigate = useNavigate();
+  const [installError, setInstallError] = useState<Record<string, string>>({});
+
+  // Tek uygun hizmet: doğrudan kurar. Birden çoksa yanlış hizmete kurmamak için sihirbazda seçtirir; hiç yoksa siparişe gider.
+  const install = async (template: AppTemplate) => {
+    setInstallError((prev) => ({ ...prev, [template.id]: "" }));
+    setStatus((prev) => ({ ...prev, [template.id]: "installing" }));
+    try {
+      const { services } = await api.services();
+      const deployable = services.filter(isDeployable);
+      if (deployable.length === 0) return navigate("/clientarea/order");
+      setStatus((prev) => ({ ...prev, [template.id]: "idle" }));
+    }
+  };
 
   const notify = async (template: AppTemplate) => {
     setStatus((prev) => ({ ...prev, [template.id]: "sending" }));
@@ -63,8 +86,15 @@ export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
                 <p className="mt-1 text-xs leading-relaxed text-panel-muted">{pick(template.tagline)}</p>
               </div>
               {template.available ? (
+                <button
+                  type="button"
+                  disabled={state === "installing"}
+                  onClick={() => void install(template)}
+                  className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-medium text-brand-ink disabled:opacity-60"
                 >
                   <Download size={14} />
+                  {state === "installing" ? pick(APP_TEMPLATE_COPY.sending) : pick(APP_TEMPLATE_COPY.install)}
+                </button>
               ) : (
               <button
                 type="button"
@@ -79,6 +109,9 @@ export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
                     ? pick(APP_TEMPLATE_COPY.sending)
                     : pick(APP_TEMPLATE_COPY.notify)}
               </button>
+              )}
+              {installError[template.id] && (
+                <p role="alert" className="text-xs text-red-400">{installError[template.id]}</p>
               )}
               {state === "failed" && (
                 <p role="alert" className="text-xs text-red-400">{pick(APP_TEMPLATE_COPY.failed)}</p>

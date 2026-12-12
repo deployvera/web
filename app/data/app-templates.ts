@@ -3,6 +3,8 @@ import type { Localized } from "../i18n/config";
 const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
 
 /**
+ * Hazır uygulama şablonları: sunum verisi. `available` ise `repoUrl` herkese açık şablon deposudur ve
+ * panel normal dağıtım akışıyla ondan kurar (API'de ayrı şablon uç noktası yok).
  */
 export type AppTemplate = {
   name: string;
@@ -28,6 +30,7 @@ export const APP_TEMPLATES: readonly AppTemplate[] = [
   {
     id: "n8n",
     name: "n8n",
+    available: true,
     repoUrl: "https://github.com/deployvera/deployvera-template-n8n",
     port: "5678",
     tagline: L(
