@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
+  backupBadge, backupRows, bannerState, canSkipSnapshot, formatBytes, restoreConfirmed, restoreErrorKind, storedWhere, BACKED_UP_ENGINES,
 } from '../../app/clientarea/databases/backup-view.ts';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -101,4 +102,14 @@ test('the API client no longer offers a way to turn the backup off or choose a w
   const client = read('app/api/client.ts');
   assert.match(client, /enableManagedDatabaseBackup: \(databaseId: string\) =>/);
   assert.ok(!/frequency: "daily" \| "weekly"/.test(client));
+});
+
+test('card badge says backups are on, flags problems and never guesses for an unknown API', () => {
+  assert.deepEqual(backupBadge('ok'), { tone: 'success', label: 'on' });
+  assert.deepEqual(backupBadge('pending'), { tone: 'success', label: 'on' });
+  assert.deepEqual(backupBadge('not_configured'), { tone: 'warning', label: 'settingUp' });
+  assert.equal(backupBadge('failing')?.tone, 'danger');
+  assert.equal(backupBadge('stale')?.tone, 'danger');
+  assert.equal(backupBadge('legacy'), null);
+  assert.equal(backupBadge(null), null);
 });

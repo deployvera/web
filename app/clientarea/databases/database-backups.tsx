@@ -3,10 +3,16 @@ import { apiMessage } from "../../api/errors";
 import { DatabaseReauthDialog } from "./database-reauth";
 import { useApi } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
+import { Panel, Section, StatusPill } from "../ui";
+import { BACKED_UP_ENGINES, backupBadge, backupRows, bannerState, canSkipSnapshot, formatBytes, restoreConfirmed, restoreErrorKind, storedWhere, type RestoreErrorKind } from "./backup-view";
 
 type L = Record<"tr" | "en" | "de" | "fr" | "zh", string>;
 const copy = {
   title: { tr: "Yedekler", en: "Backups", de: "Backups", fr: "Sauvegardes", zh: "备份" } as L,
+  badgeOn: { tr: "Yedekler açık", en: "Backups on", de: "Backups aktiv", fr: "Sauvegardes actives", zh: "备份已开启" } as L,
+  badgeSettingUp: { tr: "Yedek kuruluyor", en: "Backups setting up", de: "Backups werden eingerichtet", fr: "Sauvegardes en configuration", zh: "备份设置中" } as L,
+  redisBadge: { tr: "Yedeklenmez", en: "Not backed up", de: "Nicht gesichert", fr: "Non sauvegardé", zh: "不备份" } as L,
+  badgeProblem: { tr: "Yedek sorunu", en: "Backup problem", de: "Backup-Problem", fr: "Problème de sauvegarde", zh: "备份异常" } as L,
   policyOffsite: {
     tr: "Otomatik günlük yedek, her zaman açık. Son {n} yedek sunucuda, {days} günlük geçmiş sunucu dışında tutulur.",
     en: "Automatic daily backups, always on. The last {n} are kept on the server and {days} days of history are kept off the server.",
@@ -167,6 +173,10 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run?.restoreId, id]);
 
+  const heading = <span className="inline-flex items-center gap-1.5"><DatabaseBackup size={15} aria-hidden="true" />{pick(copy.title)}</span>;
+  if (isRedis) return <Section title={heading} collapsible badge={<StatusPill tone="warning">{pick(copy.redisBadge)}</StatusPill>}>
+    <p className="text-xs text-panel-muted">{pick(copy.redis)}</p>
+  </Section>;
   if (!supported) return null;
 
   const isPg = engine === "POSTGRESQL";
@@ -211,7 +221,14 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
   const statusText = (status: string) => status === "success" ? pick(copy.success) : status === "failed" ? pick(copy.failed) : status === "running" ? pick(copy.running) : status;
   const storedText = (item: (typeof rows)[number]) => ({ both: copy.storedBoth, server: copy.storedServer, offsite: copy.storedOffsite, none: copy.storedNone, unknown: copy.storedUnknown })[storedWhere(item)];
   const bannerTone = banner === "failing" || banner === "stale" ? "border-danger/30 bg-danger/10 text-danger" : "border-panel-border bg-elev text-panel-muted";
+  const badge = backupBadge(banner);
+  const badgeText = badge ? pick(badge.label === "on" ? copy.badgeOn : badge.label === "settingUp" ? copy.badgeSettingUp : copy.badgeProblem) : null;
+  const btn = "nv-btn nv-btn-ghost panel-btn-sm inline-flex items-center gap-1.5 disabled:opacity-40";
 
+  // Sorun ya da süren geri yükleme varsa bölüm açık gelir; rozet kapalıyken de görünür.
+  return <Section title={heading} collapsible defaultOpen={badge?.tone === "danger" || run !== null || target !== null}
+    badge={badge ? <span data-testid="backup-badge"><StatusPill tone={badge.tone}>{badgeText}</StatusPill></span> : undefined}
+    description={policy ? fill(pick(policy.offsite.enabled ? copy.policyOffsite : copy.policyLocal), { n: policy.onServerCount, days: policy.offsite.retentionDays }) : pick(copy.legacyNote)}>
     {state.error && !data && <p role="alert" className="mt-2 text-xs text-danger">{pick(copy.unavailable)}</p>}
 
     {data && banner && banner !== "legacy" && <div className="mt-2 space-y-2">
@@ -224,6 +241,7 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
       </div>
       {banner !== "ok" && <div role="status" className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs ${bannerTone}`}>
         <span>{banner === "pending" ? pick(copy.pending) : banner === "stale" ? pick(copy.stale) : banner === "failing" ? fill(pick(copy.failing), { date: stamp(data.lastFailureAt) }) : pick(copy.notConfigured)}</span>
+        {banner === "not_configured" && <button type="button" onClick={() => void setupNow()} className={btn}>{pick(copy.setupNow)}</button>}
       </div>}
     </div>}
 
@@ -235,17 +253,24 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
         <td className="py-1.5 pr-3">{formatBytes(item.sizeBytes)}</td>
         <td className={`py-1.5 pr-3 ${item.status === "failed" ? "text-danger" : ""}`}>{statusText(item.status)}</td>
         <td className="py-1.5 pr-3">{item.status === "success" ? <>{pick(storedText(item))}{item.offsiteFailed ? <span className="text-danger"> · {pick(copy.uploadFailed)}</span> : null}</> : "—"}</td>
+        <td className="py-1.5 text-right">{item.restorable && <button type="button" disabled={!running || run !== null} onClick={() => { setTarget({ id: item.id, label: stamp(item.createdAt) }); setTyped(""); setSkipSnapshot(false); setProblem(null); setOutcome(null); }} aria-label={fill(pick(copy.restoreFrom), { date: stamp(item.createdAt) })} className={btn}><RotateCcw size={12} aria-hidden="true" />{pick(copy.restore)}</button>}</td>
       </tr>)}</tbody>
     </table></div>}
 
+    {target && <Panel as="div" tone="danger" className="mt-3 space-y-2" title={fill(pick(copy.restoreFrom), { date: target.label })} description={<span className="text-danger">{pick(copy.restoreWarn)}</span>}>
       <p className="text-xs text-panel-muted">{pick(copy.confirmTitle)} <b>{name ?? ""}</b></p>
       <div className="flex flex-wrap items-center gap-2">
         <input value={typed} onChange={(event) => setTyped(event.target.value)} aria-label={pick(copy.confirmTitle)} autoComplete="off" className="rounded-lg border border-panel-border bg-panel-bg px-2.5 py-1.5 text-xs text-fg" />
+        <button type="button" disabled={!restoreConfirmed(typed, name)} onClick={() => setReauth("backup-restore")} className={`${btn} text-danger`}>{pick(copy.restore)}</button>
+        <button type="button" onClick={() => { setTarget(null); setTyped(""); }} className={btn}>{pick(copy.cancel)}</button>
       </div>
       {problem && canSkipSnapshot(problem) && <label className="flex items-center gap-2 text-xs text-fg"><input type="checkbox" checked={skipSnapshot} onChange={(event) => setSkipSnapshot(event.target.checked)} />{pick(copy.skipSnapshot)}</label>}
+    </Panel>}
+    {run && <p role="status" className="mt-2 text-xs text-fg"><StatusPill tone="warning" live>{pick(copy.restoring)}</StatusPill></p>}
 
     {isPg && <div className="mt-3 space-y-2 border-t border-panel-border pt-3">
       <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setReauth("dump")} className={btn}>{pick(copy.download)}</button>
         <span className="text-xs text-panel-muted">{pick(copy.downloadNote)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -255,6 +280,7 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
         <p className="text-xs text-danger">{pick(copy.fileConfirmTitle)} <b>{name ?? ""}</b></p>
         <div className="flex flex-wrap items-center gap-2">
           <input value={confirm} onChange={(event) => setConfirm(event.target.value)} aria-label={pick(copy.fileConfirmTitle)} className="rounded-lg border border-panel-border bg-panel-bg px-2.5 py-1.5 text-xs text-fg" />
+          <button type="button" disabled={!name || confirm !== name || file.size > 256 * 1024 * 1024} onClick={() => setReauth("restore")} className={`${btn} text-danger`}>{pick(copy.upload)}</button>
         </div>
       </div>}
     </div>}
@@ -262,4 +288,5 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
       intent={reauth === "dump" ? databaseReauthIntent.managedDump(id) : reauth === "restore" ? databaseReauthIntent.managedRestore(id) : databaseReauthIntent.managedBackupRestore(id, target?.id ?? "")}
       purpose="database" onAuthorized={async (grant) => { await authorized(grant); }} onClose={() => setReauth(null)} />}
     {outcome && <p role="status" className={`mt-2 text-xs ${outcome.kind === "success" ? "text-fg" : "text-danger"}`}>{outcome.text}</p>}
+  </Section>;
 }

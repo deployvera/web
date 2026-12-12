@@ -59,3 +59,12 @@ export const canSkipSnapshot = (kind: RestoreErrorKind) => kind === "snapshot" |
 
 /** Geri yükleme onayı: veritabanı adı birebir yazılmalı. */
 export const restoreConfirmed = (typed: string, name: string | undefined) => Boolean(name) && typed === name;
+
+/** Kartta görünen yedek rozeti: zamanlama varsayılan açık; sorun varsa kırmızı. Bilinmeyen durumda rozet yok. */
+export type BackupBadge = { tone: "success" | "warning" | "danger"; label: "on" | "settingUp" | "problem" };
+export function backupBadge(banner: BannerState | null): BackupBadge | null {
+  if (banner === "ok" || banner === "pending") return { tone: "success", label: "on" };
+  if (banner === "not_configured") return { tone: "warning", label: "settingUp" };
+  if (banner === "stale" || banner === "failing") return { tone: "danger", label: "problem" };
+  return null;
+}
