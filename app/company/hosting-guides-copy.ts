@@ -55,6 +55,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "Where it does not fit", tone: "limit", items: [
         "Queue mode with separate worker processes is not documented or tested here. This page covers one n8n instance.",
         "No contractual SLA. Resources (vCPU, RAM, disk) are a shared pool per service; a heavy workflow can use all of it.",
+        "Any scheduled backup can be restored from the panel; only PostgreSQL has self-service download and restore from a file.",
         "The app filesystem is not treated as persistent storage. Do not rely on n8n's filesystem binary-data mode or on the ~/.n8n folder; everything that matters lives in PostgreSQL and in the encryption key you set.",
         "You update n8n yourself by changing the version tag in the Dockerfile and redeploying.",
       ] },

@@ -822,6 +822,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "backup",
           "title": "Backups and restoration",
           "body": [
+            "Platform operations include daily backups and encrypted off-site copies. In the customer panel, PostgreSQL, MySQL and MongoDB databases are backed up automatically every day and this cannot be switched off (the last 7 are kept on the server; no off-server copy is offered yet); for PostgreSQL you can also download an instant backup from the panel (up to 256 MB) and restore a backup file in a single transaction (it overwrites current data and requires re-authentication plus typing the database name). Any scheduled backup can be restored from the panel (re-authentication, the database name and a safety snapshot first); Redis is not backed up. Confirm retention, RPO and RTO in writing."
           ]
         },
         {
