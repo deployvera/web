@@ -15,6 +15,9 @@ export function meta({ matches }: Route.MetaArgs) {
 
   useEffect(() => {
     const openTarget = () => {
+      for (let el: Element | null | undefined = target; el; el = el.parentElement) if (el instanceof HTMLDetailsElement) el.open = true;
+      const inner = target?.querySelector("details");
+      if (inner) inner.open = true;
     };
     openTarget();
     window.addEventListener("hashchange", openTarget);
