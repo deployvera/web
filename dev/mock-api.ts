@@ -160,6 +160,8 @@ const session = () => ({ status: "OK", token: "mock-token", expiresInSeconds: 36
 const findById = <T extends { id: string }>(list: T[], id: string): T | undefined => list.find((item) => item.id === id);
 
 const routes: Route[] = [
+  // Şablon/sihirbaz kurulumu: dağıtım oluşturma yanıtı (GET listesi de aynı alanları okuyabilir).
+  [/^\/services\/[^/]+\/deployments$/, (_m, body) => ({ deployment: { ...deployment, id: "mock-dep-new", name: typeof body.name === "string" ? body.name : deployment.name }, deployments, buildStarted: true })],
   [/^\/login$/, (_m, body) => {
     sessionUser = userFor(typeof body.email === "string" && body.email ? body.email : "demo@deployvera.test");
     return session();
