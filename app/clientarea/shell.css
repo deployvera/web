@@ -457,3 +457,17 @@
 .client-glass-shell .text-xs { font-size: 0.8125rem; line-height: 1.5; }
 .client-glass-shell .text-sm { font-size: 0.9375rem; line-height: 1.55; }
 .client-glass-shell .text-\[11px\] { font-size: 0.75rem; }
+
+/* Sıralı giriş (alan adları sayfasındaki his tüm panele): kart/satırlar eklenirken 40ms arayla belirir. */
+@keyframes dv-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+:is(.client-glass-shell, .admin-workspace) :is(.dv-listcard, .dv-stat, .dv-summary, .dv-section, .panel-glass-card, .dv-datarow, .dv-tabpanel > *) {
+  animation: dv-rise 280ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+:is(.client-glass-shell, .admin-workspace) :is(.dv-listcard, .dv-stat, .dv-section, .panel-glass-card, .dv-datarow, .dv-tabpanel > *):nth-child(2) { animation-delay: 40ms; }
+:is(.client-glass-shell, .admin-workspace) :is(.dv-listcard, .dv-stat, .dv-section, .panel-glass-card, .dv-datarow, .dv-tabpanel > *):nth-child(3) { animation-delay: 80ms; }
+:is(.client-glass-shell, .admin-workspace) :is(.dv-listcard, .dv-stat, .dv-section, .panel-glass-card, .dv-datarow, .dv-tabpanel > *):nth-child(4) { animation-delay: 120ms; }
+:is(.client-glass-shell, .admin-workspace) :is(.dv-listcard, .dv-stat, .dv-section, .panel-glass-card, .dv-datarow, .dv-tabpanel > *):nth-child(5) { animation-delay: 160ms; }
+:is(.client-glass-shell, .admin-workspace) :is(.dv-listcard, .dv-stat, .dv-section, .panel-glass-card, .dv-datarow, .dv-tabpanel > *):nth-child(n+6) { animation-delay: 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.client-glass-shell, .admin-workspace) * { animation-delay: 0ms !important; animation-duration: 1ms !important; }
+}
