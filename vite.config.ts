@@ -4,6 +4,7 @@ import { existsSync, readdirSync, rmSync, rmdirSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { createDevApiProxy } from "./dev/api-proxy";
+import { mockApi } from "./dev/mock-api";
 import { resolveDevServerSecurity } from "./dev/server-security";
 
 // Üretilen dosya adları HTML'de (modulepreload, script src) göründüğü için marka adı içermez (Internal Workspace kuralı).
@@ -71,6 +72,7 @@ export default defineConfig(({ command, mode }) => {
         },
       },
     },
+    plugins: [...(env.VITE_MOCK_API === "true" ? [mockApi()] : []), ...(apiProxy?.plugins ?? []), tailwindcss(), reactRouter(), ...(env.VITE_INTERNAL_MODE === "true" ? [internalBrandFreeClient()] : [])],
     resolve: {
       tsconfigPaths: true,
     },
