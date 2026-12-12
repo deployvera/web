@@ -353,6 +353,7 @@ export default function ServiceDetail() {
                 </Panel>
               )}
               {container && !internalMode && (
+                <div id="error-tracking" className="dv-span-full scroll-mt-24">
                   <Suspense fallback={null}>
                     <ErrorTrackingCard serviceId={service.id} active={active} />
                   </Suspense>
