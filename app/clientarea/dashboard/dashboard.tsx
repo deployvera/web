@@ -392,6 +392,7 @@ export default function Dashboard() {
                 <GettingStarted services={services} deployments={deployments} />
               )}
               <ProjectGrid deployments={deployments} />
+              <details className="calm-section" open={servicesState.data?.length === 0 || failed.length > 0 || unpaid.length > 0}>
                 <summary>{pick(detailsLabel)}</summary>
                 <div className="space-y-8">
               <div className="overview-metrics">
@@ -610,6 +611,16 @@ export default function Dashboard() {
               )}
 
                 </div>
+              </details>
+
+              <details className="dashboard-account-summary motion-details">
+                <summary>{pick({tr:"Hesap özeti",en:"Account summary",de:"Kontoübersicht",fr:"Résumé du compte",zh:"账户概览"})}</summary>
+                <dl className="mt-5 grid gap-6 sm:grid-cols-3">{summary.slice(3).map(item=><div key={item.label}><dt className="text-sm text-panel-muted">{item.label}</dt><dd className="mt-2"><Link to={item.to} className="text-xl font-medium text-fg underline-offset-4 hover:underline">{item.value}</Link></dd></div>)}</dl>
+              </details>
+
+              <details className="calm-section">
+                <summary>{pick({tr:"Kaynak kullanımı",en:"Resource usage",de:"Ressourcennutzung",fr:"Utilisation des ressources",zh:"资源使用"})}</summary>
+                <ResourceSummary />
               </details>
 
               {!internalMode && services.some((s) => s.plan_id === "container-free") && !services.some((s) => s.plan_id && s.plan_id !== "container-free") && (
