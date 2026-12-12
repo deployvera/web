@@ -8,7 +8,13 @@ export type AppTemplate = {
   name: string;
   tagline: Localized;
   available: boolean;
+  /** Sihirbazı dolduran herkese açık şablon deposu; yalnız `available` iken kullanılır. */
+  repoUrl?: string;
+  port?: string;
 };
+
+/** Şablon kurulumunun sihirbaza gittiği yol. */
+export const appTemplateInstallPath = (id: AppTemplate["id"]) => `/clientarea/deployments/new?template=${id}`;
 
 export const APP_TEMPLATE_CATEGORY: Localized = L(
   "Hazır uygulama",
@@ -22,6 +28,8 @@ export const APP_TEMPLATES: readonly AppTemplate[] = [
   {
     id: "n8n",
     name: "n8n",
+    repoUrl: "https://github.com/deployvera/deployvera-template-n8n",
+    port: "5678",
     tagline: L(
       "İş akışı otomasyonu, kendi sunucunda.",
       "Workflow automation on your own server.",
@@ -64,6 +72,7 @@ export const APP_TEMPLATE_COPY = {
   sending: L("Gönderiliyor…", "Sending…", "发送中…", "Wird gesendet…", "Envoi…"),
   sent: L("Kaydedildi, haber vereceğiz", "Noted, we will let you know", "已记录，我们会通知您", "Notiert, wir melden uns", "Noté, nous vous préviendrons"),
   failed: L("Gönderilemedi, tekrar dene", "Could not send, try again", "发送失败，请重试", "Senden fehlgeschlagen, erneut versuchen", "Échec de l’envoi, réessayez"),
+  install: L("Kur", "Install", "安装", "Installieren", "Installer"),
   startFromTemplate: L("Şablondan başlat", "Start from a template", "从模板开始", "Aus Vorlage starten", "Démarrer depuis un modèle"),
   soon: L("Yakında", "Coming soon", "即将推出", "Demnächst", "Bientôt"),
   ticketSubject: L("Hazır uygulama ilgisi", "Ready-made app interest", "现成应用兴趣", "Interesse an fertiger App", "Intérêt pour une application prête"),

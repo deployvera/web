@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Check, Download, Sparkles } from "lucide-react";
 import { api } from "../api/client";
 import { apiMessage } from "../api/errors";
+import { APP_TEMPLATES, APP_TEMPLATE_COPY, appTemplateInstallPath, type AppTemplate } from "../data/app-templates";
 import { usePreferences } from "../i18n/context";
 
 const SENT_KEY = "deployvera:app-template-interest:v1";
@@ -52,9 +54,18 @@ export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold text-fg">
                   {template.name}
+                  {!template.available && (
+                    <span className="rounded-full border border-panel-border px-2 py-0.5 text-[11px] font-normal text-panel-muted">
+                      {pick(APP_TEMPLATE_COPY.soon)}
+                    </span>
+                  )}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-panel-muted">{pick(template.tagline)}</p>
               </div>
+              {template.available ? (
+                >
+                  <Download size={14} />
+              ) : (
               <button
                 type="button"
                 disabled={done || state === "sending"}
@@ -68,6 +79,7 @@ export function AppTemplatesPanel({ compact = false }: { compact?: boolean }) {
                     ? pick(APP_TEMPLATE_COPY.sending)
                     : pick(APP_TEMPLATE_COPY.notify)}
               </button>
+              )}
               {state === "failed" && (
                 <p role="alert" className="text-xs text-red-400">{pick(APP_TEMPLATE_COPY.failed)}</p>
               )}

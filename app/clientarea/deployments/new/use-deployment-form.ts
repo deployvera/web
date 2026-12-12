@@ -4,6 +4,7 @@ import type { ComposeIssueDto } from "./compose-issues";
 import { useApi } from "../../../api/use-api";
 import { apiMessage, githubCallbackMessage, type ApiMessage } from "../../../api/errors";
 import { parseDotenv } from "../../../api/dotenv";
+import { APP_TEMPLATES } from "../../../data/app-templates";
 import { trackJourney } from "../../../marketing/analytics";
 import type { TranslationKey } from "../../../i18n/translations";
 import { previewCredentialIssue } from "../preview-credentials";
@@ -22,6 +23,10 @@ export const LAST_STEP: WizardStep = 3;
 
 /** Only active container services can receive a deployment. */
 export const isDeployable = (service: ApiService) => service.plan_kind === "CONTAINER" && service.status === "ACTIVE";
+
+/** `?template=n8n`: yalnız izinli şablon kimlikleri, sabit depo adresiyle; keyfi depo parametresi yok. */
+function templateOverrides(params: URLSearchParams): Partial<FormValues> {
+}
 
 function sourceFromQuery(params: URLSearchParams): SourceKind {
   if (params.get("gitea") === "connected") return "gitea";
@@ -47,6 +52,7 @@ export function useDeploymentForm() {
   const [searchParams] = useSearchParams();
   const services = useApi(() => api.services().then((r) => r.services), []);
 
+    initialValues({ serviceId: searchParams.get("service") ?? "", source: sourceFromQuery(searchParams), ...templateOverrides(searchParams) }),
   );
   const update = useCallback((patch: Partial<FormValues>) => setValues((previous) => ({ ...previous, ...patch })), []);
 
