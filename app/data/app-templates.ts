@@ -56,7 +56,8 @@ export const APP_TEMPLATES: readonly AppTemplate[] = [
   {
     id: "openclaw",
     name: "OpenClaw",
-    available: false,
+    repoUrl: "https://github.com/deployvera/deployvera-template-openclaw",
+    port: "18789",
     tagline: L(
       "Açık kaynak yapay zekâ asistanı, sende barınsın.",
       "An open-source AI assistant hosted by you.",
