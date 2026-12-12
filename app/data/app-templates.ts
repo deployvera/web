@@ -1,0 +1,73 @@
+import type { Localized } from "../i18n/config";
+
+const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
+
+/**
+ */
+export type AppTemplate = {
+  name: string;
+  tagline: Localized;
+  available: boolean;
+};
+
+export const APP_TEMPLATE_CATEGORY: Localized = L(
+  "Hazır uygulama",
+  "Ready-made apps",
+  "现成应用",
+  "Fertige Apps",
+  "Applications prêtes",
+);
+
+export const APP_TEMPLATES: readonly AppTemplate[] = [
+  {
+    id: "n8n",
+    name: "n8n",
+    tagline: L(
+      "İş akışı otomasyonu, kendi sunucunda.",
+      "Workflow automation on your own server.",
+      "在您自己的服务器上运行工作流自动化。",
+      "Workflow-Automatisierung auf Ihrem eigenen Server.",
+      "Automatisation de workflows sur votre propre serveur.",
+    ),
+  },
+  {
+    id: "coolify",
+    name: "Coolify",
+    available: false,
+    tagline: L(
+      "Kendi PaaS panelini tek adımda kur.",
+      "Run your own PaaS dashboard in one step.",
+      "一步部署您自己的 PaaS 控制台。",
+      "Ihr eigenes PaaS-Dashboard in einem Schritt.",
+      "Votre propre tableau de bord PaaS en une étape.",
+    ),
+  },
+  {
+    id: "openclaw",
+    name: "OpenClaw",
+    available: false,
+    tagline: L(
+      "Açık kaynak yapay zekâ asistanı, sende barınsın.",
+      "An open-source AI assistant hosted by you.",
+      "由您托管的开源 AI 助手。",
+      "Ein Open-Source-KI-Assistent, von Ihnen gehostet.",
+      "Un assistant IA open source hébergé chez vous.",
+    ),
+  },
+];
+
+export const APP_TEMPLATE_COPY = {
+  heading: L("Hazır uygulamalar", "Ready-made apps", "现成应用", "Fertige Apps", "Applications prêtes"),
+  lead: L(
+  ),
+  notify: L("İlgi bildir / Haber ver", "Notify me", "通知我", "Benachrichtigen", "Me prévenir"),
+  sending: L("Gönderiliyor…", "Sending…", "发送中…", "Wird gesendet…", "Envoi…"),
+  sent: L("Kaydedildi, haber vereceğiz", "Noted, we will let you know", "已记录，我们会通知您", "Notiert, wir melden uns", "Noté, nous vous préviendrons"),
+  failed: L("Gönderilemedi, tekrar dene", "Could not send, try again", "发送失败，请重试", "Senden fehlgeschlagen, erneut versuchen", "Échec de l’envoi, réessayez"),
+  startFromTemplate: L("Şablondan başlat", "Start from a template", "从模板开始", "Aus Vorlage starten", "Démarrer depuis un modèle"),
+  soon: L("Yakında", "Coming soon", "即将推出", "Demnächst", "Bientôt"),
+  ticketSubject: L("Hazır uygulama ilgisi", "Ready-made app interest", "现成应用兴趣", "Interesse an fertiger App", "Intérêt pour une application prête"),
+  discover: L("Hazır uygulamaları gör", "See ready-made apps", "查看现成应用", "Fertige Apps ansehen", "Voir les applications prêtes"),
+} as const;
+
+export const APP_TEMPLATES_ORDER_PATH = "/clientarea/order?category=apps";

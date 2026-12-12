@@ -35,6 +35,10 @@ import { Card, PageHeader, AsyncSection } from "../ui";
 import { trackJourney, trackMarketingEvent } from "../../marketing/analytics";
 import { internalMode } from "../../lib/internal-mode";
 import { appQuotaPerPlanKey } from "../../data/plan-quota";
+import { APP_TEMPLATE_CATEGORY, APP_TEMPLATE_COPY } from "../../data/app-templates";
+import { AppTemplatesPanel } from "../app-templates-panel";
+
+const APPS_CATEGORY_ID = "apps";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("order", langFromMatches(matches));
@@ -133,6 +137,7 @@ function PaidOrder() {
   // Yükseltme kuponu: yalnızca iletilir; tutarı Paddle belirler, geçersizse sunucu yok sayar.
   const discountParam = sanitizeDiscountParam(searchParams.get("discount"));
   const [categoryId, setCategoryId] = useState(
+    requestedCategory === APPS_CATEGORY_ID || PRODUCT_CATEGORIES.some((c) => c.id === requestedCategory)
       ? requestedCategory!
       : "container",
   );
@@ -147,6 +152,8 @@ function PaidOrder() {
   const [trialing, setTrialing] = useState<string | null>(null);
   const [trialPlaced, setTrialPlaced] = useState<{ planName: string; days: number; serviceId?: string } | null>(null);
 
+  const appsSelected = categoryId === APPS_CATEGORY_ID;
+  const category = PRODUCT_CATEGORIES.find((item) => item.id === categoryId) ?? PRODUCT_CATEGORIES.find((item) => item.id === "container")!;
   const categoryPlans = (state.data?.plans ?? []).filter((plan) => plan.category === categoryId);
   const trialPlan = categoryId === "container" ? availableTrialPlan(categoryPlans) : undefined;
   const trialDays = Number(trialPlan?.trial_days ?? 0);
@@ -365,7 +372,27 @@ function PaidOrder() {
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setCategoryId(APPS_CATEGORY_ID)}
+          aria-pressed={appsSelected}
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
+            appsSelected
+              ? "border-brand/50 bg-brand/10 text-brand"
+              : "border-panel-border bg-panel-card text-fg-muted hover:text-fg"
+          }`}
+        >
+          <Sparkles size={15} />
+          {pick(APP_TEMPLATE_CATEGORY)}
+        </button>
       </div>
+
+      {appsSelected && (
+        <Card className="p-5">
+          <h2 className="mb-3 text-base font-semibold text-fg">{pick(APP_TEMPLATE_COPY.heading)}</h2>
+          <AppTemplatesPanel />
+        </Card>
+      )}
 
         <p className="text-sm leading-relaxed text-panel-muted">{pick(category.description)}</p>
         {category.highlight && (
@@ -426,6 +453,7 @@ function PaidOrder() {
       {error && <p className="text-sm text-danger">{t(error.key, error.vars)}<AdminUnlockHint errorKey={error.key} /></p>}
 
       <CurrencySelect value={currency ?? billingCurrency(state.data?.plans[0]?.currency)} onChange={setCurrency}/>
+      {!appsSelected && <AsyncSection state={state}>
         {() => (
           <div data-tour="order-plans" className="order-plan-grid grid gap-5 md:grid-cols-2">
             {categoryPlans.length === 0 && (
@@ -536,6 +564,7 @@ function PaidOrder() {
             })}
           </div>
         )}
+      </AsyncSection>}
       <p className="text-xs leading-relaxed text-panel-muted" data-testid="multi-plan-note">{t("plans.multiNote")}</p>
     </div>
   );

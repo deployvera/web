@@ -76,6 +76,7 @@ export default function GettingStarted({
   services: ApiService[];
   deployments: ApiDeployment[];
 }) {
+  const { lang, pick } = usePreferences();
   const c = internalMode
     ? { ...base, steps: [INTERNAL_FIRST_STEP[lang] ?? INTERNAL_FIRST_STEP.en, base.steps[1], base.steps[2]] }
     : base;
@@ -136,6 +137,15 @@ export default function GettingStarted({
             </Link>
           </p>
         )}
+        <Link
+          to={APP_TEMPLATES_ORDER_PATH}
+          className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-dashed border-panel-border px-4 py-3 text-sm text-fg"
+        >
+          <span>
+            <strong className="block font-medium">{pick(APP_TEMPLATE_COPY.startFromTemplate)}</strong>
+          </span>
+          <ArrowRight size={15} />
+        </Link>
       </details>
     </Card>
   );
