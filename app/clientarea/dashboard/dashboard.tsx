@@ -2,6 +2,7 @@ import { ResourceSummary } from "../resource-summary";
 import { UpgradeCta } from "../upgrade-link";
 import { SecurityNotices } from "../security-notices";
 import GettingStarted from "./getting-started";
+import { ProjectGrid, detailsLabel } from "./project-grid";
 import { FirstDeployReviewCard } from "./first-deploy-review-card";
 import { ReferralCard } from "./referral-card";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
@@ -386,6 +387,13 @@ export default function Dashboard() {
       {initialLoading ? (
         <DashboardSkeleton />
       ) : (
+        <div className="space-y-10">
+              {servicesState.data && deploymentsState.data && (
+                <GettingStarted services={services} deployments={deployments} />
+              )}
+              <ProjectGrid deployments={deployments} />
+                <summary>{pick(detailsLabel)}</summary>
+                <div className="space-y-8">
               <div className="overview-metrics">
                 <DeploymentQueuePanel
                   state={deploymentsState}
@@ -600,6 +608,9 @@ export default function Dashboard() {
                   </Card>
                 </section>
               )}
+
+                </div>
+              </details>
 
               {!internalMode && services.some((s) => s.plan_id === "container-free") && !services.some((s) => s.plan_id && s.plan_id !== "container-free") && (
                 <Card className="border-brand/30 bg-brand/[0.04] p-5 sm:p-6">

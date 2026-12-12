@@ -35,6 +35,7 @@ test('trial context shares the priority region and secondary counts stay availab
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/services')?{services}:p.endsWith('/invoices')?{invoices:[{id:'invoice',number:'INV-1',status:'UNPAID',total:'199',currency:'TRY'}]}:{deployments:[],tickets:[],items:[]}});});
  await expect(priority).toContainText('Önceki deneme hizmetiniz sona erdi');await expect(priority.getByRole('link',{name:'Ödemeye git'})).toBeVisible();
  await expect(page.locator('.overview-metrics .panel-metric')).toHaveCount(3);
+ await page.locator('details.calm-section > summary').first().click();const account=page.locator('.dashboard-account-summary');await account.locator('summary').click();await expect(account).toContainText('Ödenmemiş fatura');await expect(account.locator('dd').first()).toHaveText('1');
  await priority.getByRole('button',{name:'İşlemleri incele'}).click();await expect(page.locator('#dashboard-attention-items')).toContainText('INV-1');
  await page.screenshot({path:'/tmp/deployvera-airy-after-dashboard.png'});
 });
