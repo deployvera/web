@@ -38,7 +38,9 @@ test('engine labels cover every managed engine and fall back to the raw value', 
 });
 
 test('database page and service detail share one tool launcher instead of duplicating the flow', () => {
+  for (const file of ['../../app/clientarea/databases/databases.tsx', '../../app/clientarea/services/service-databases.tsx']) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+    if (file.endsWith('databases.tsx') && !file.includes('service-')) assert.match(source, /ManagedToolButtons/);
     assert.match(source, /useDatabaseToolLauncher/);
     assert.doesNotMatch(source, /openManagedDatabaseSession|openManagedMongoSession|openManagedRedisSession/);
   }
