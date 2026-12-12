@@ -30,6 +30,11 @@ const departmentKey = (value: TicketDepartment) => DEPARTMENTS.find(([item]) => 
 const badgeStatus = (status: ApiTicket["status"]) => status === "CLOSED" ? "closed" : status === "WAITING_CUSTOMER" ? "answered" : "open";
 const ticketNumber = (ticket: { number: string | number; department?: string | null; created_at?: string | null }) => formatTicketNumber(ticket);
 
+const COPY = {
+  summary: { tr: "Talep özeti", en: "Ticket summary", de: "Ticket-Übersicht", fr: "Résumé des tickets", zh: "工单概览" },
+  related: { tr: "İlgili hizmet (isteğe bağlı)", en: "Related service (optional)", de: "Zugehöriger Dienst (optional)", fr: "Service concerné (facultatif)", zh: "相关服务（可选）" },
+};
+
 export default function Support() {
   const { t, pick } = usePreferences();
   const navigate = useNavigate();
@@ -110,6 +115,7 @@ export default function Support() {
 
   return <div className="space-y-8">
     <PageHeader title={t("pa.supportTitle")} description={t("pa.supportLead")} action={<div className="flex gap-2"><RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} /><button type="button" onClick={() => { const next = !composing; setComposing(next); setSent(false); setUploadWarning(false); setError(null); if (!next) setFiles([]); setSearchParams(next ? { new: "1" } : {}, { replace: true }); }} className={`nv-btn ${composing ? "nv-btn-ghost" : "nv-btn-primary"} inline-flex items-center gap-2`}><MessageSquarePlus size={15} />{t("pa.newTicket")}</button></div>} />
+    <details className="calm-section"><summary>{pick(COPY.summary)}</summary>
     <div data-tour="support-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <MetricCard icon={MessageCircle} label={t("pa.metricTotalTickets")} value={state.data ? tickets.length : "—"} tone="blue" />
       <MetricCard icon={Clock} label={t("pa.metricOpenTickets")} value={state.data ? openTickets.length : "—"} tone="violet" />
@@ -127,6 +133,7 @@ export default function Support() {
         <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium text-panel-muted">{pilotCopy.stack}<input maxLength={500} value={stack} onChange={(event) => setStack(event.target.value)} placeholder="Next.js, Node.js" className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label><label className="text-xs font-medium text-panel-muted">{pilotCopy.launch}<input type="date" value={targetLaunchDate} onChange={(event) => setTargetLaunchDate(event.target.value)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label></div>
       </> : <>
       <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium text-panel-muted">{t("pa.department")}<select value={department} onChange={(event) => setDepartment(event.target.value as TicketDepartment)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70">{SELECTABLE_DEPARTMENTS.map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}</select></label><label className="text-xs font-medium text-panel-muted">{t("pa.priority")}<select value={priority} onChange={(event) => setPriority(event.target.value as TicketPriority)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70">{PRIORITIES.map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}</select></label></div>
+      <details className="calm-section" open={Boolean(serviceId)}><summary>{pick(COPY.related)}</summary>
       <div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium text-panel-muted">{t("pa.relatedService")} <span className="font-normal">({t("pa.optional")})</span><select value={serviceId} onChange={(event) => { setServiceId(event.target.value); setDeploymentId(""); }} disabled={resources.loading} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70 disabled:opacity-50"><option value="">{t("pa.noService")}</option>{services.map((service) => <option key={service.id} value={service.id}>{serviceName(service)}</option>)}</select></label><label className="text-xs font-medium text-panel-muted">{t("pa.relatedDeployment")} <span className="font-normal">({t("pa.optional")})</span><select value={deploymentId} onChange={(event) => setDeploymentId(event.target.value)} disabled={!serviceId || resources.loading} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70 disabled:opacity-50"><option value="">{t("pa.noDeployment")}</option>{deployments.map((deployment: ApiDeployment) => <option key={deployment.id} value={deployment.id}>{deployment.name}{deployment.domain ? ` · ${deployment.domain}` : ""}</option>)}</select></label></div>
       </details>
       <label className="block text-xs font-medium text-panel-muted">{t("pa.subject")}<input minLength={3} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} required placeholder={t("pa.subjectPlaceholder")} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-3 text-sm text-fg outline-none focus:border-accent/70" /></label>

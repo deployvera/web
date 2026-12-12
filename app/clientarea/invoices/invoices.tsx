@@ -39,6 +39,10 @@ function invoiceFilterFrom(value: string | null): InvoiceFilter {
   return value && INVOICE_FILTERS.has(value as InvoiceFilter) ? value as InvoiceFilter : "all";
 }
 
+const COPY = {
+  summary: { tr: "Fatura özeti ve filtreler", en: "Invoice summary and filters", de: "Rechnungsübersicht und Filter", fr: "Résumé et filtres des factures", zh: "账单概览与筛选" },
+};
+
 export default function Invoices() {
   const { t, lang, pick } = usePreferences();
   const [searchParams] = useSearchParams();
@@ -72,6 +76,7 @@ export default function Invoices() {
         action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
 
+      <summary>{pick(COPY.summary)}</summary>
       <div data-tour="invoices-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Link to="/clientarea/invoices" className={`rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === "all" ? "ring-1 ring-accent" : ""}`}>
           <MetricCard

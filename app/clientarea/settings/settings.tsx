@@ -105,6 +105,10 @@ function VeyraTokensCard() {
   );
 }
 
+const COPY = {
+  advanced: { tr: "Gelişmiş: ajan erişimi, güvenlik ve bildirimler", en: "Advanced: agent access, security and notifications", de: "Erweitert: Agentenzugriff, Sicherheit und Benachrichtigungen", fr: "Avancé : accès agent, sécurité et notifications", zh: "高级：代理访问、安全与通知" },
+};
+
 export default function Settings() {
   const { t, pick } = usePreferences();
   const profileState = useApi(() => api.me().then((result) => result.user), []);
@@ -137,6 +141,7 @@ export default function Settings() {
       </div>
 
       <details className="calm-section">
+        <summary>{pick(COPY.advanced)}</summary>
         <AgentAccessCard />
 
         <Card className="p-5 sm:p-6">

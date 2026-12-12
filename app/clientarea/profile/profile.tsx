@@ -185,10 +185,14 @@ export default function Profile() {
               <h2 className="text-sm font-semibold text-fg">{t("pa.accountInfo")}</h2>
               <ProfileForm key={profile.id} profile={profile} onSaved={onSaved} />
             </Card>
+            <Card className="h-fit p-5 sm:p-6">
+              <h2 className="text-sm font-semibold text-fg">{t("pa.accountSummary")}</h2>
+              <dl className="mt-4 space-y-3.5 text-sm">
                 <div><dt className="text-xs text-panel-muted">{t("pa.customerId")}</dt><dd className="mt-0.5 font-mono text-fg">DV-{profile.id.slice(0, 8).toUpperCase()}</dd></div>
                 <div><dt className="text-xs text-panel-muted">{t("pa.username")}</dt><dd className="mt-0.5 text-fg">{profile.email.split("@")[0]}</dd></div>
                 <div><dt className="text-xs text-panel-muted">{t("pa.memberSince")}</dt><dd className="mt-0.5 text-fg"><DateText value={profile.created_at ?? ""} /></dd></div>
               </dl>
+            </Card>
           </div>
         )}
       </AsyncSection>

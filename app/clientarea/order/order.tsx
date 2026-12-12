@@ -38,6 +38,11 @@ import { appQuotaPerPlanKey } from "../../data/plan-quota";
 import { APP_TEMPLATE_CATEGORY, APP_TEMPLATE_COPY } from "../../data/app-templates";
 import { AppTemplatesPanel } from "../app-templates-panel";
 
+const COPY = {
+  about: { tr: "Bu kategori hakkında", en: "About this category", de: "Über diese Kategorie", fr: "À propos de cette catégorie", zh: "关于此类别" },
+  notes: { tr: "Fiyat, vergi ve fatura notları", en: "Pricing, tax and invoice notes", de: "Preis-, Steuer- und Rechnungshinweise", fr: "Notes sur les prix, taxes et factures", zh: "价格、税费与账单说明" },
+};
+
 const APPS_CATEGORY_ID = "apps";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -395,6 +400,7 @@ function PaidOrder() {
       )}
 
       {!appsSelected && <details className="calm-section">
+        <summary>{pick(COPY.about)}</summary>
         <p className="text-sm leading-relaxed text-panel-muted">{pick(category.description)}</p>
         {category.highlight && (
           <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-accent">
@@ -452,6 +458,7 @@ function PaidOrder() {
       </div>
 
       <details className="calm-section">
+        <summary>{pick(COPY.notes)}</summary>
         <div className="space-y-2 text-sm leading-relaxed text-panel-muted">
           <p>{freeCopy.resources}</p>
           <p>{copy.taxNote}</p>
