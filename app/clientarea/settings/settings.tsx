@@ -134,6 +134,9 @@ export default function Settings() {
         <MfaCard />
         <PasswordCard />
         <SessionsCard />
+      </div>
+
+      <details className="calm-section">
         <AgentAccessCard />
 
         <Card className="p-5 sm:p-6">
@@ -187,7 +190,11 @@ export default function Settings() {
           </div>
         </Card>
       </div>
+      </details>
 
+      <details className="calm-section">
+        <summary>{t("pa.legalDocs")}</summary>
+        <p className="text-xs text-panel-muted">{t("pa.legalDocsDesc")}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {LEGAL_DOCUMENTS.map((doc) => (
             <Link
@@ -199,6 +206,7 @@ export default function Settings() {
             </Link>
           ))}
         </div>
+      </details>
     </div>
   );
 }

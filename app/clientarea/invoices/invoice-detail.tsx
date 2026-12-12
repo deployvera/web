@@ -193,12 +193,16 @@ export default function InvoiceDetail() {
                   </dl>
                 </Card>
 
+                <details className="calm-section">
+                  <summary>{t("iv.billedTo")}</summary>
+                  <p className="text-sm leading-relaxed text-panel-muted">
                     <span className="text-fg">
                       {[user?.name, user?.surname].filter(Boolean).join(" ") || "—"}
                     </span>
                     <br />
                     {user?.email}
                   </p>
+                </details>
               </div>
             </div>
           </div>

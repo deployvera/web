@@ -394,6 +394,7 @@ function PaidOrder() {
         </Card>
       )}
 
+      {!appsSelected && <details className="calm-section">
         <p className="text-sm leading-relaxed text-panel-muted">{pick(category.description)}</p>
         {category.highlight && (
           <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-accent">
@@ -401,6 +402,7 @@ function PaidOrder() {
             {pick(category.highlight)}
           </p>
         )}
+      </details>}
 
       {showTrialSpotlight && trialPlan && (
         <section className="trial-spotlight relative overflow-hidden rounded-2xl border border-accent/45 p-5 shadow-xl shadow-accent/10 sm:p-7">
@@ -449,6 +451,13 @@ function PaidOrder() {
         ))}
       </div>
 
+      <details className="calm-section">
+        <div className="space-y-2 text-sm leading-relaxed text-panel-muted">
+          <p>{freeCopy.resources}</p>
+          <p>{copy.taxNote}</p>
+          <p>{copy.invoiceBeforePayment}</p>
+        </div>
+      </details>
 
       {error && <p className="text-sm text-danger">{t(error.key, error.vars)}<AdminUnlockHint errorKey={error.key} /></p>}
 

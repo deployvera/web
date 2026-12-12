@@ -40,6 +40,7 @@ function invoiceFilterFrom(value: string | null): InvoiceFilter {
 }
 
 export default function Invoices() {
+  const { t, lang, pick } = usePreferences();
   const [searchParams] = useSearchParams();
   const filter = invoiceFilterFrom(searchParams.get("status"));
   const state = useApi(() => api.invoices().then((r) => r.invoices), []);
@@ -105,6 +106,7 @@ export default function Invoices() {
           />
         </Link>
       </div>
+      </details>
 
       {/*
         Ödenmemiş fatura varsa en üstte toplu bir uyarı; "şimdi öde" en eski
