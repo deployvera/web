@@ -32,6 +32,18 @@ test("verilen parola payload'a aynen geçer, korumasız şablonda previewAuth yo
   assert.equal(plain.previewAuth, undefined);
 });
 
+test("bot şablonları deployvera deposundan, 3000 portunda, korumasız ve 5 dilde notla kurulur", () => {
+  for (const id of ["whatsapp-bot", "mcp-server", "voice-webhook"]) {
+    const template = installableTemplate(id);
+    assert.equal(template?.id, id);
+    assert.equal(template.repoUrl, `https://github.com/deployvera/deployvera-template-${id}`);
+    const payload = buildDeploymentPayload(initialValues({ serviceId: "s1", name: id, ...templateValues(template, "x") }), []);
+    assert.equal(payload.port, 3000);
+    assert.equal(payload.previewAuth, undefined);
+    for (const lang of ["tr", "en", "de", "fr", "zh"]) assert.ok(template.ownerNote[lang] && template.tagline[lang]);
+  }
+});
+
 test("üretilen parolalar geçerli ve her çağrıda farklı", () => {
   const a = generatePreviewPassword(), b = generatePreviewPassword();
   assert.notEqual(a, b);
