@@ -92,6 +92,7 @@ test('admin filters customer and project history with clear CPU units',async({pa
  await expect(page.getByRole('heading',{name:'Test project',exact:true})).toBeVisible();
  await expect(page.getByRole('img',{name:'CPU (sunucunun yüzdesi) (%)'})).toBeVisible();
  await expect(page.getByText(/%25 yaklaşık 1 vCPU/)).toBeVisible();
+ await page.getByText('Platform / eşleştirilemeyen containerlar (1)',{exact:true}).click();await expect(page.getByRole('group').getByText('coolify',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:'/tmp/deployvera-resource-usage-mobile.png',fullPage:true});
 });
