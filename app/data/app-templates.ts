@@ -7,6 +7,7 @@ const L = (tr: string, en: string, zh: string, de: string, fr: string): Localize
  * panel normal dağıtım akışıyla ondan kurar (API'de ayrı şablon uç noktası yok).
  */
 export type AppTemplate = {
+  id: "n8n" | "whatsapp-bot" | "mcp-server" | "voice-webhook" | "coolify" | "openclaw";
   name: string;
   tagline: Localized;
   available: boolean;
@@ -59,6 +60,69 @@ export const APP_TEMPLATES: readonly AppTemplate[] = [
       "在您自己的服务器上运行工作流自动化。",
       "Workflow-Automatisierung auf Ihrem eigenen Server.",
       "Automatisation de workflows sur votre propre serveur.",
+    ),
+  },
+  {
+    id: "whatsapp-bot",
+    name: "WhatsApp bot",
+    available: true,
+    repoUrl: "https://github.com/deployvera/deployvera-template-whatsapp-bot",
+    port: "3000",
+    ownerNote: L(
+      "Kurulumdan sonra ortam değişkenlerine WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN ve WHATSAPP_APP_SECRET ekle; eksikse webhook istekleri reddeder. Meta'da geri çağırma adresi: https://alan-adin/webhook",
+      "After install, add WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN and WHATSAPP_APP_SECRET as environment variables; until then the webhook refuses requests. Callback URL in Meta: https://your-domain/webhook",
+      "安装后请添加环境变量 WHATSAPP_TOKEN、WHATSAPP_PHONE_NUMBER_ID、WHATSAPP_VERIFY_TOKEN 和 WHATSAPP_APP_SECRET；在此之前 webhook 会拒绝请求。Meta 回调地址：https://your-domain/webhook",
+      "Fügen Sie nach der Installation WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN und WHATSAPP_APP_SECRET als Umgebungsvariablen hinzu; bis dahin lehnt der Webhook Anfragen ab. Callback-URL bei Meta: https://ihre-domain/webhook",
+      "Après l’installation, ajoutez WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN et WHATSAPP_APP_SECRET en variables d’environnement ; d’ici là le webhook refuse les requêtes. URL de rappel chez Meta : https://votre-domaine/webhook",
+    ),
+    tagline: L(
+      "WhatsApp Cloud API botu, uyumadan cevap verir.",
+      "A WhatsApp Cloud API bot that never sleeps.",
+      "永不休眠的 WhatsApp Cloud API 机器人。",
+      "Ein WhatsApp-Cloud-API-Bot, der nie schläft.",
+      "Un bot WhatsApp Cloud API qui ne dort jamais.",
+    ),
+  },
+  {
+    id: "mcp-server",
+    name: "Remote MCP server",
+    available: true,
+    repoUrl: "https://github.com/deployvera/deployvera-template-mcp-server",
+    port: "3000",
+    ownerNote: L(
+      "Kurulumdan sonra MCP_AUTH_TOKEN ortam değişkenini uzun, rastgele bir değerle ekle; eksikse sunucu her isteği reddeder. İstemcide adres https://alan-adin/mcp, başlık Authorization: Bearer <token>.",
+      "After install, add the MCP_AUTH_TOKEN environment variable with a long random value; until then the server refuses every request. In your client use https://your-domain/mcp with the header Authorization: Bearer <token>.",
+      "安装后请添加环境变量 MCP_AUTH_TOKEN（较长的随机值）；在此之前服务器会拒绝所有请求。客户端地址为 https://your-domain/mcp，请求头 Authorization: Bearer <token>。",
+      "Fügen Sie nach der Installation die Umgebungsvariable MCP_AUTH_TOKEN mit einem langen Zufallswert hinzu; bis dahin lehnt der Server jede Anfrage ab. Im Client: https://ihre-domain/mcp mit dem Header Authorization: Bearer <token>.",
+      "Après l’installation, ajoutez la variable MCP_AUTH_TOKEN avec une longue valeur aléatoire ; d’ici là le serveur refuse toute requête. Dans le client : https://votre-domaine/mcp avec l’en-tête Authorization: Bearer <token>.",
+    ),
+    tagline: L(
+      "Claude Code ve Cursor için sürekli açık MCP sunucusu.",
+      "An always-on MCP server for Claude Code and Cursor.",
+      "为 Claude Code 和 Cursor 提供的常驻 MCP 服务器。",
+      "Ein dauerhaft laufender MCP-Server für Claude Code und Cursor.",
+      "Un serveur MCP toujours actif pour Claude Code et Cursor.",
+    ),
+  },
+  {
+    id: "voice-webhook",
+    name: "Vapi tool server",
+    available: true,
+    repoUrl: "https://github.com/deployvera/deployvera-template-voice-webhook",
+    port: "3000",
+    ownerNote: L(
+      "Kurulumdan sonra VOICE_WEBHOOK_SECRET ortam değişkenini ekle ve aynı değeri Vapi'de sunucu sırrı olarak gir; eksikse istekler reddedilir. Vapi sunucu adresi: https://alan-adin/tools",
+      "After install, add the VOICE_WEBHOOK_SECRET environment variable and enter the same value as the server secret in Vapi; until then requests are refused. Vapi server URL: https://your-domain/tools",
+      "安装后请添加环境变量 VOICE_WEBHOOK_SECRET，并在 Vapi 中填写相同的服务器密钥；在此之前请求会被拒绝。Vapi 服务器地址：https://your-domain/tools",
+      "Fügen Sie nach der Installation die Umgebungsvariable VOICE_WEBHOOK_SECRET hinzu und tragen Sie denselben Wert in Vapi als Server-Secret ein; bis dahin werden Anfragen abgelehnt. Vapi-Server-URL: https://ihre-domain/tools",
+      "Après l’installation, ajoutez la variable VOICE_WEBHOOK_SECRET et saisissez la même valeur comme secret serveur dans Vapi ; d’ici là les requêtes sont refusées. URL serveur Vapi : https://votre-domaine/tools",
+    ),
+    tagline: L(
+      "Sesli ajanın araç çağrılarına uyumadan cevap veren sunucu.",
+      "A server that answers your voice agent's tool calls without sleeping.",
+      "不休眠地响应语音代理工具调用的服务器。",
+      "Ein Server, der die Tool-Calls Ihres Voice-Agents ohne Schlafpause beantwortet.",
+      "Un serveur qui répond aux appels d’outils de votre agent vocal sans jamais dormir.",
     ),
   },
   {
