@@ -25,7 +25,9 @@ export function ProjectGrid({ deployments }: { deployments: ApiDeployment[] }) {
       <section data-tour="deployments" aria-labelledby="dash-projects">
         <h2 id="dash-projects" className="text-xl font-semibold tracking-[-0.025em] text-fg">{pick(copy.projects)}</h2>
         <p className="mb-4 mt-1 text-sm text-panel-muted">{pick(copy.projectsLead)}</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {deployments.slice(0, 5).map((item) => (
+            <Link key={item.id} to={`/clientarea/deployments/${item.id}`} className="panel-glass-card block min-w-0 p-5">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0 flex-1 truncate text-base font-medium text-fg">{item.name}</h3>
                 <DeployStatus status={item.status} lastError={item.last_error} compact />
