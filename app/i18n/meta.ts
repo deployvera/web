@@ -206,6 +206,7 @@ export function homeAlternateTags(): Array<Record<string, string>> {
  * Paylaşım kartı görseli (1200×630). `zh` için ayrı bir kart tasarlanmadı;
  * İngilizce kart nötr bir yedek olarak kullanılıyor.
  */
+const OG_IMAGE_VERSION = "bots-1";
 const OG_IMAGE: Record<Language, string> = {
   tr: `${SITE_URL}/brand/og/deployvera-og-image-tr.png?v=${OG_IMAGE_VERSION}`,
   en: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
