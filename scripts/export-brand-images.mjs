@@ -53,6 +53,8 @@ const layouts = {
 
 const sizes = { og: [1200, 630], banner: [1500, 500], square: [1080, 1080], text: [1080, 1080], story: [1080, 1920] };
 const specs = [
+  ["og/deployvera-og-image", "og", "en", { head: ["Your clients' bots,", "always on."], foot: "WhatsApp · Voice agents · n8n · MCP · deployvera.com" }],
+  ["og/deployvera-og-image-tr", "og", "tr", { head: ["Müşterinin botu,", "hep açık."], foot: "WhatsApp · Sesli ajan · n8n · MCP · deployvera.com" }],
   ["social/deployvera-social-banner", "banner", "en", { head: ["Push.", "Deploy.", "Done."], foot: "Ship with confidence." }],
   ["social/deployvera-social-banner-tr", "banner", "tr", { head: ["Push.", "Deploy.", "Done."], foot: "Altyapınız her zaman ayakta." }],
   ["social/deployvera-social-square", "square", "en", { head: ["Push.", "Deploy.", "Done."], foot: "Ship with confidence" }],
