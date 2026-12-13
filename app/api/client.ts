@@ -2430,6 +2430,7 @@ export const adminActionIntent = {
   deploymentSourceMigrationCutover: (id: string) => intent("POST", `/admin/deployments/${id}/source-migration/cutover`),
   planUpdate: (id: string) => intent("POST", `/admin/plans/${id}`),
   serviceStatus: (id: string) => intent("POST", `/admin/services/${id}/status`),
+  revokeComplimentary: (id: string) => intent("POST", `/admin/services/${id}/revoke-complimentary`),
   invoiceCancel: (id: string) => intent("POST", `/admin/invoices/${id}/cancel`),
   invoiceApproveTransfer: (id: string) => intent("POST", `/admin/invoices/${id}/approve-transfer`),
   invoiceMarkUnpaid: (id: string) => intent("POST", `/admin/invoices/${id}/mark-unpaid`),
@@ -3925,6 +3926,13 @@ export const api = {
   adminSetServiceStatus: (id: string, status: ServiceStatus) =>
     request<{ service: AdminService }>(`/admin/services/${id}/status`, {
       body: { status },
+      auth: true,
+      unlock: true,
+      reauth: true,
+    }),
+
+  adminRevokeComplimentary: (id: string) =>
+      body: {},
       auth: true,
       unlock: true,
       reauth: true,
