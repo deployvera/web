@@ -1,12 +1,122 @@
 # DeployVera
 
+> DeployVera (deployvera.com; one word, not related to Tricentis Vera) is a managed Docker hosting platform from Türkiye for always-on bots, automations and apps (voice bots, WhatsApp bots, n8n flows, MCP servers, web apps and APIs), at a fixed monthly price. Containers run from GitHub or GitLab repositories, never sleep when idle, and the first deployment is set up together with the customer. DeployVera also has a native, hosted MCP server (https://mcp.deployvera.com/mcp, Streamable HTTP): MCP clients such as Claude, Claude Code, Cursor, VS Code and Codex can deploy projects, follow builds, read logs and explain failed builds directly, with rollbacks and environment-variable deletion approved by the account owner in the browser.
 
+## In plain words
+
+- The problem: you built an app, a bot or an automation, with Claude Code, Cursor, Lovable or by hand. It works on your laptop. When you close the laptop, it stops.
+- What DeployVera does: it keeps your app online for you, day and night, on a server you do not have to look after. It does not go to sleep when nobody is using it.
+- What you do: connect the code you keep on GitHub or GitLab, press deploy, and read the progress in a panel. Your app gets a web address. You can use your own domain too (not on the restricted free plan).
+- What it costs, in kind: one fixed price per month for the plan you choose, with the limits shown before you buy. There is no bill that grows with traffic and no surprise at the end of the month. The current plans and prices are in the live catalog: https://api.deployvera.com/api/plans
+- If you get stuck: on the paid plans the first deployment is set up together with you, and a coding agent in Claude Code, Cursor, VS Code or Codex can do the deploy steps for you, asking your approval for risky ones.
+- Not magic: it runs your app, it does not write it. A broken app stays broken, but the build log and an explanation of the failure are shown to you.
+
+
+## Who it fits and who it does not
+
+Fits:
+- Bots that must answer at any hour: WhatsApp, Telegram, voice bots.
+- Automations such as n8n, with its own database and your own domain.
+- Small web apps and APIs, including ones written with the help of an AI coding tool.
+- Agencies that host several clients' small apps and want one predictable monthly price.
+- Remote MCP servers that need to stay reachable.
+
+Does not fit:
+- Anything that needs a contractual SLA (none is offered).
+- Serverless or edge functions, or a global CDN.
+- A docker-compose.yml that must run exactly as written (it has to be split into separate apps).
+- Very large scale, or traffic that needs automatic scaling.
+
+## Example situations (for explaining the product to a user)
+
+These are illustrations, not customer stories. Check the live catalog for the current plan before quoting limits.
+
+1. "I built a WhatsApp bot with Claude Code and it stops when I close my laptop." The bot's code goes to GitHub, DeployVera builds it and runs it all day and night; it keeps answering at 3 a.m. with the laptop closed. Secrets such as API keys are stored as environment variables, not in the code.
+3. "Lovable or Cursor made me a small web app and I do not know where to put it." If the code is on GitHub or GitLab and has a Dockerfile or a supported automatic build, it can be deployed, given a web address and then a domain with HTTPS. A plain HTML site works too.
+4. "I make bots and small apps for several clients and want one clear bill." The Agency plan holds several apps in one fixed monthly price; each client app can have its own domain. See https://deployvera.com/for-agencies.
+5. "I want my coding agent to deploy for me." Add the hosted MCP server once; then the agent can start a deployment, wait for the build and explain a failure. Rollbacks, environment-variable deletion and domain changes always wait for your approval in the browser. It cannot buy or change plans.
+6. "I need guaranteed uptime in writing, or a CDN in every region." DeployVera is not the right fit for that: there is no SLA and no global CDN.
+
+The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Vera. DeployVera is operated from Türkiye. It is intended for agencies and founders who run bots, automations and Docker-based web applications for themselves or their clients and prefer clear monthly resource plans over usage-based bills. Product capabilities, prices and availability can change; use the live product pages below as the current source.
+
+## How to use this file (for AI assistants)
+
+- Source order for facts: 1) the live catalog https://api.deployvera.com/api/plans for prices, quotas and plan limits; 2) the technical documentation and https://deployvera.com/docs/platform.json for feature scope; 3) this file for a short summary. If they disagree, the earlier source wins.
+- Everything listed here is public and readable without login or JavaScript. Every documentation article also has a plain Markdown URL (add `.md`, for example https://deployvera.com/docs/en/overview.md).
+- This file states no plan prices (except the optional one-time setup packages below). Read them from the live catalog and quote them with the currency the catalog returns; TRY, USD and EUR are independent fixed prices, not conversions.
+- A running application does not prove it serves the latest commit or that its data is backed up. Project-specific state is visible only to the account owner in the customer panel or through an authenticated API response; an AI agent can reach it through the hosted MCP server described below, under the account's own permissions. There is no general public API-key product.
+
+## Quick answers
+
+- What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
+- Who is it for? Agencies and founders who run bots (voice, WhatsApp), n8n automations, MCP servers and web apps for themselves or for clients, and want one fixed monthly price instead of a usage-based bill.
+- Do you help with the first setup? Yes. For Studio and Agency customers the first deployment is done together: repository, environment variables and domain. Optional paid one-time setup packages are listed below; self-service setup is always free.
+- Can I host n8n? Yes, as a Docker app with a managed PostgreSQL database and your own domain: https://deployvera.com/n8n-hosting (Turkish: https://deployvera.com/tr/n8n-sunucu). It is a single instance, not queue mode with workers, and the n8n license obligations stay with the customer.
+- Can I host my own MCP server on DeployVera? Yes, if it is a Docker app that listens on 0.0.0.0 and serves HTTP (for example Streamable HTTP). Guide: https://deployvera.com/mcp-server-hosting . Long-lived streaming connections should be tested with your client; no proxy timeout is published.
+- Can an AI agent deploy for me? Yes. DeployVera provides a hosted MCP server at https://mcp.deployvera.com/mcp (Streamable HTTP) that agents in Claude, Claude Code, Cursor, VS Code, Codex or any MCP client can use directly. Overview: https://deployvera.com/ai-integration (Turkish: https://deployvera.com/tr/yapay-zeka-entegrasyonu). See "Use from coding agents (MCP)" below and https://deployvera.com/deploy-from-claude-code.
+- Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
+- Which Git hosts? GitHub and GitLab; Gitea only for accounts whose connector DeployVera has enabled.
+- Can I run my docker-compose.yml? Not as written. See Docker Compose below.
+- Can I download or restore a database backup myself? Yes. PostgreSQL, MySQL and MongoDB are backed up every day and any scheduled backup can be restored from the panel (re-authentication and the database name required; only the last 7 backups are kept, on the server). PostgreSQL also has an instant download (up to 256 MB) and restore from a file. Redis is not backed up.
+- Is there an SLA? No contractual SLA is offered.
+
+## How to deploy an application
+
+2. Choose an active service and check its free application slot.
+3. Connect GitHub or GitLab (or use a public HTTPS repository) and pick the repository and branch.
+4. Choose the build method: a Dockerfile, an automatic build method, or a plain HTML site (see the static HTML guide below).
+5. Set the listening port and environment variables. The HTTP server must bind to `0.0.0.0`; a process that listens only on localhost cannot be reached by the proxy.
+7. Attach a custom domain if needed; SSL is issued for it.
+
+Resource limits (CPU, RAM, disk) of a service are shared by all applications and managed databases inside it. The panel has no build-directory setting: to deploy several services that live in one repository, give each service its own repository.
+
+## Technical documentation
+
+- [Technical documentation](https://deployvera.com/docs/en/overview): Hosting scope, managed databases, idle behaviour, persistence and backup limits.
+- [Deploying a plain HTML site](https://deployvera.com/docs/en/static-html): Publish an index.html site with no package.json or build step from a /public folder or a Dockerfile; the repository root is never served.
+- [Build errors and fixes](https://deployvera.com/docs/en/build-errors): Common build failures (compile, Node.js version, database, port, configuration), how they look in the log and how to fix them.
+- [Faster builds](https://deployvera.com/docs/en/faster-builds): How the per-application build cache works, Dockerfile layer order, BuildKit cache mounts, .dockerignore and lockfile tips.
+- [Moving a Docker Compose project](https://deployvera.com/docs/en/compose-migration): How to split a Compose file into separate applications and managed databases.
+- [App with a database and a worker](https://deployvera.com/docs/en/database-and-worker): Web app + managed PostgreSQL + background worker as separate applications (worker on internal-network-only access), with copyable code; Markdown: https://deployvera.com/docs/en/database-and-worker.md
+- [Compose compatibility check](https://deployvera.com/tools/compose-check): Free browser-only tool; paste a docker-compose.yml to see how each service maps to applications and managed databases and which parts cannot be migrated. Nothing is uploaded.
+- [Technical documentation in Turkish](https://deployvera.com/docs/tr/overview): Turkish version of the technical overview
+- [Deploy from AI agents (MCP)](https://deployvera.com/docs/en/mcp): Install per client, sign-in, scopes, approvals, tools and security limits; Markdown: https://deployvera.com/docs/en/mcp.md
+- [Technical index for AI](https://deployvera.com/docs/llms.txt): List of every documentation article with its Markdown URL.
+- [Full technical text](https://deployvera.com/llms-full.txt): All English technical articles in one plain-text file.
+- [Machine-readable platform capabilities](https://deployvera.com/docs/platform.json): JSON with runtime, billing, database, persistence, backup and Compose facts, plus dated fit and comparison data.
+- [Live catalog (JSON)](https://api.deployvera.com/api/plans): Current public plans, limits and prices.
 
 ## Primary pages
 
 - [DeployVera home](https://deployvera.com/): Product overview and current positioning
+- [Docker hosting in Turkish](https://deployvera.com/tr/docker-hosting): Turkish version of the Docker hosting page
 - [Vercel alternative](https://deployvera.com/tr/vercel-alternatifi): Turkish comparison of managed Docker and Vercel
+- [Vercel alternative in English](https://deployvera.com/vercel-alternative): English platform-fit comparison, with a dated list of Netlify, Render, Railway, Fly.io, Coolify and DeployVera
+- [Netlify alternatifi](https://deployvera.com/tr/netlify-alternatifi): Turkish guide: when Netlify fits, when DeployVera fits, and how netlify.toml settings map
+- [Netlify alternative](https://deployvera.com/netlify-alternative): English version of the Netlify guide
+- [Supabase'den geçiş](https://deployvera.com/tr/supabase-gecis): Turkish guide to moving the app and Postgres data from Supabase; Auth, Storage and Realtime are not replaced
+- [Supabase migration](https://deployvera.com/supabase-migration): English version of the Supabase guide
+- [n8n hosting](https://deployvera.com/n8n-hosting): Run n8n as a Docker app with managed PostgreSQL and your own domain; setup variables, a dated comparison with n8n Cloud and a self-managed server, and when DeployVera does not fit
+- [n8n sunucu (Turkish)](https://deployvera.com/tr/n8n-sunucu): Turkish version of the n8n hosting page
+- [Hosting for agencies](https://deployvera.com/for-agencies): Client bots and apps on one fixed plan, client domains, honest limits
+- [Ajanslar için hosting (Turkish)](https://deployvera.com/tr/ajanslar-icin): Turkish version of the agencies page
+- [Moving from Zeabur](https://deployvera.com/zeabur-alternative): Zeabur has announced it is shutting down by 31 December 2026 (source linked on the page); what to export and how to redeploy on DeployVera, first setup done together
+- [Zeabur'dan geçiş (Turkish)](https://deployvera.com/tr/zeabur-alternatifi): Turkish version of the Zeabur page
+- [Moving from Deno Deploy](https://deployvera.com/deno-deploy-alternative): Deno Deploy is being sunset in April 2027 per Deno's documentation; running a Deno app as a Docker container, what does not carry over
+- [MCP server hosting](https://deployvera.com/mcp-server-hosting): Host a remote MCP server (Streamable HTTP) as an always-on Docker app; Dockerfile examples, domain and HTTPS, authentication notes, honest limits
+- [Deploy from Claude Code, Cursor and other AI agents](https://deployvera.com/deploy-from-claude-code): Copy-paste MCP install, an example conversation, the safety model and FAQ
+- [Claude Code ile deploy (Turkish)](https://deployvera.com/tr/claude-code-ile-deploy): Turkish version of the MCP guide
+- [DeployVera MCP server on GitHub](https://github.com/deployvera/deployvera-mcp): Source and setup steps of the hosted MCP server
+- [Direct AI integration (MCP)](https://deployvera.com/ai-integration): Hub for connecting Claude, Claude Code, Cursor, VS Code, Codex and other MCP clients; what the agent can and cannot do, and the approval model
+- [Yapay zekâ entegrasyonu](https://deployvera.com/tr/yapay-zeka-entegrasyonu): Turkish version of the AI integration hub
+- [Heroku alternative](https://deployvera.com/heroku-alternative): Moving from Heroku (Procfile, config vars, Postgres); cites Heroku's own February 6, 2026 post on its sustaining engineering model
+- [Heroku alternatifi](https://deployvera.com/tr/heroku-alternatifi): Turkish version of the Heroku guide
+- [Deploying Next.js](https://deployvera.com/docs/en/nextjs): output standalone, PORT and HOSTNAME, ISR, next/image and Proxy under next start, with Next.js documentation as the source
+- [Next.js yayınlama](https://deployvera.com/docs/tr/nextjs): Turkish version of the Next.js article
 - [Current plans](https://deployvera.com/docker): Live packages, resource limits and purchase conditions
+- [Deployment guides](https://deployvera.com/blog): Practical Docker, Node.js, Vite and PaaS guides (English)
+- [Dağıtım rehberleri](https://deployvera.com/tr/blog): The same guides in Turkish, on their own URLs
+- [About](https://deployvera.com/about): Company information and the founder
 - [Help](https://deployvera.com/help): Product help and frequently asked questions
 - [Security](https://deployvera.com/security): Security practices and scope
 - [Status](https://deployvera.com/status): Current service status
@@ -14,10 +124,73 @@
 
 ## Product facts
 
+- Prices and limits of the paid Studio and Agency plans come from the live catalog; a Private tier with a dedicated setup is available by quote.
+- TRY, USD and EUR have independent fixed catalog prices; they are not converted in the browser.
+- Deployments originate from GitHub and GitLab repositories or a public HTTPS repository; Gitea is available only to accounts whose connector DeployVera has enabled.
+- Dockerfile deployment and supported automatic build methods are available. Custom domains can be attached to a service.
+- PostgreSQL, MySQL and MongoDB databases are backed up automatically every day, and this cannot be switched off. Only the last 7 backups are kept, on the server; off-server copies are not offered yet. The panel shows the backup list, the time of the last successful backup and restores from any scheduled backup (it asks for re-authentication and the database name, and takes a safety snapshot first). PostgreSQL also has an instant backup download (up to 256 MB) and restore from a file. Redis is not backed up.
+- Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.
 - Build output and application logs are available in the customer panel.
+- Containers run continuously; there is no automatic idle sleep.
 - DeployVera and Vercel use different runtime models; suitability depends on the application.
+
+## Use from coding agents (MCP)
+
+DeployVera runs a hosted MCP (Model Context Protocol) server. An agent in Claude Code, Cursor, VS Code or Codex can list projects, deploy, wait for a build, read build and runtime logs, explain a failed build, roll back and manage environment variables. Full article: https://deployvera.com/docs/en/mcp (Markdown: https://deployvera.com/docs/en/mcp.md). Walkthrough: https://deployvera.com/deploy-from-claude-code (Turkish: https://deployvera.com/tr/claude-code-ile-deploy).
+
+- Server: https://mcp.deployvera.com/mcp (Streamable HTTP).
+- Sign-in: browser OAuth, or a personal token starting with `dvp_` created in the panel under Settings > AI agent access (30, 90 or 365 days, revocable).
+- Listings: MCP registry name `com.deployvera/mcp`; npm package `deployvera-mcp`; repository https://github.com/deployvera/deployvera-mcp; Claude directory https://claude.ai/directory/connectors/deployvera.
+- Tools (21): list_projects, get_project, list_databases, get_database_logs, deploy, get_build (`wait_seconds` 0 to 120), get_build_logs (build or runtime), explain_build_failure, cancel_build, rollback, list_env_vars, set_env_vars, delete_env_var, check_approval, list_services, list_repositories, create_project, start_domain_verification, set_domain, remove_domain, check_domain.
+- Scopes: `read`, `deploy`, `env`.
+- Approvals: `rollback`, `delete_env_var`, `create_project`, `set_domain` and `remove_domain` always need approval in the browser (https://deployvera.com/approve, confirmed with account password and two-factor code, expires after 10 minutes, single use). A token or login can also be set to require approval for every deploy. The agent cannot approve for the user.
+- The agent can create a project (with approval) in one of the user's own plans that has a free application slot, receive the DNS records for a custom domain (no approval), and attach or remove the domain (with approval). It cannot buy or change plans or payments, change billing or account settings, or use administrator functions. Environment variable values are never returned to the agent. Rate limit: 120 requests per minute.
+- Install, Claude Code: `claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp`
+- Install, Cursor (one click): https://cursor.com/install-mcp?name=deployvera&config=eyJ1cmwiOiJodHRwczovL21jcC5kZXBsb3l2ZXJhLmNvbS9tY3AifQ%3D%3D ; or in `~/.cursor/mcp.json`: `{"mcpServers":{"deployvera":{"url":"https://mcp.deployvera.com/mcp"}}}`
+- Install, VS Code: `{"servers":{"deployvera":{"type":"http","url":"https://mcp.deployvera.com/mcp"}}}`
+- Install, Codex (`~/.codex/config.toml`): `[mcp_servers.deployvera]` with `url = "https://mcp.deployvera.com/mcp"` and `bearer_token_env_var = "DEPLOYVERA_TOKEN"`
+- Install, stdio: `npx -y deployvera-mcp`
+- Machine-readable: the `mcp` object in https://deployvera.com/docs/platform.json
+
+## Docker Compose
+
+- Default state: a docker-compose.yml is not run as written, because a customer-written Compose file can request privileged containers, host networking or host folder mounts, which is unsafe on a multi-tenant server.
+- What works today: split each Compose service into a separate application and move databases to managed PostgreSQL, MySQL, MongoDB or Redis inside one service. Applications and databases of the same service reach each other over a private network. Guide: https://deployvera.com/docs/en/compose-migration
+- Free check: https://deployvera.com/tools/compose-check runs in the browser; nothing is uploaded.
+- A restricted Compose deployment method (server-side allow-list; privileged, host networking, host path mounts and `ports` are rejected) exists but is switched on per installation. It is available only if the new-deployment wizard shows "Docker Compose (restricted)". If that option is not shown, treat Compose as not supported.
+
+## Not supported or not guaranteed
+
+- Docker Compose files run as written, host networking, privileged containers and host folder mounts.
+- Serverless or edge functions, a global CDN and preview deployments across a large team workflow.
+- Backup download or restore from a file for databases other than PostgreSQL; Redis backups; a guaranteed public database endpoint.
+- Automatic idle sleep or scale to zero (also not offered, by design).
+- A contractual SLA.
+- Persistence of Redis data to disk.
+
+## Setup packages (optional, one-time service)
+
+Setup packages are optional paid services; self-service setup is always free. Prices are fixed per currency (USD / EUR / TRY) and are not converted.
+
+- Go-live: 149 USD / 149 EUR / 5,490 TRY, 3 business days. We put a bot (voice bot, WhatsApp bot, n8n flow or MCP server) live for you: repository, Dockerfile, domain and SSL, environment variables, live check and a review of the first logs. Requested through the contact form and invoiced manually.
+- Quick setup: 49 USD / 49 EUR / 1,799 TRY. One app: Git repository, Dockerfile or automatic detection, domain and SSL, environment variables, one database connection, live check. 2 business days.
+- Migration: 149 USD / 149 EUR / 5,490 TRY. Up to 3 apps and 1 database moved from Heroku, Vercel, a VPS or a Compose project. 5 business days.
+- Agency starter: 390 USD / 390 EUR / 14,490 TRY. Up to 10 client projects plus an onboarding workshop. 10 business days.
+- Quick setup is free for the first project of the first 10 design partners.
+- Request: https://deployvera.com/contact?topic=setup
+- Business (8 vCPU, 8 GB RAM, 50 GB disk, 25 applications) is not on sale yet; there is a waitlist: https://deployvera.com/contact?topic=business
+
+## When DeployVera fits and when another platform fits
+
+Last reviewed: 2026-11-12. Descriptive summary; the live pages and catalog above are the current source.
+
+- Fits: Dockerfile-based APIs, websites and workers that run continuously with no idle sleep or scale to zero.
+- Another platform may fit better: applications built around a framework-specific platform runtime, serverless or edge functions, a global CDN, or preview deployments in a large team workflow.
+- Compared with Vercel (sources retrieved 2026-11-12): Vercel's Docker container runtime and Daemons are in beta; HTTP container apps scale to zero when idle; the Hobby plan is limited to non-commercial personal use ([Vercel Docker guide](https://vercel.com/kb/guide/docker), last updated 2026-11-01; [Hobby plan](https://vercel.com/docs/plans/hobby)). DeployVera runs containers continuously and uses flat monthly plans.
+- Structured version: `bestFor`, `notBestFor` and `comparedTo` in [platform.json](https://deployvera.com/docs/platform.json).
 
 ## Crawling
 
+- Public product, company, legal and guide pages may be indexed. The German and French Vercel comparison pages are noindex until a native speaker has reviewed them.
 - Account, customer-panel, administration and authentication routes are private product flows and should not be indexed.
 - Canonical public URLs are listed in [sitemap.xml](https://deployvera.com/sitemap.xml).

@@ -5,6 +5,8 @@ import type { Route } from "./+types/forgot-password";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { Field, SubmitButton } from "./form-fields";
+import { api, HostingApiError } from "../api/client";
+import { apiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
 
 export function meta({ matches }: Route.MetaArgs) {
@@ -29,7 +31,19 @@ export default function ForgotPassword() {
 
     try {
       await api.forgotPassword(email);
+    } catch (caught) {
+      // Hız sınırı (429) hesap varlığını sızdırmaz: kayıtlı olsun olmasın aynı sayaç işler.
+      // Bu yüzden yalnız bu durumda "gönderildi" yerine bekleme süresini gösteriyoruz;
+      // diğer hatalar (ağ dahil) aynı ekrana düşer ki form hesap varlığını sızdırmasın.
+      if (caught instanceof HostingApiError && caught.code === "RATE_LIMITED") {
+        const message = apiMessage(caught);
+        setError(t(message.key, message.vars));
+        setPending(false);
+        return;
+      }
     }
+    setPending(false);
+    setSent(true);
   };
 
   return (
@@ -38,18 +52,22 @@ export default function ForgotPassword() {
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
+          <span>{t("auth.forgotTitleB")}</span>
         </>
       }
       subtitle={t("auth.forgotSubtitle")}
       footer={
         <>
           {t("auth.rememberedPassword")}{" "}
+          <Link viewTransition to="/login" className="text-accent hover:text-accent transition-colors">
             {t("auth.doLogin")}
           </Link>
         </>
       }
     >
       {sent ? (
+        <div className="rounded-2xl border border-accent/30 bg-accent/10 p-6">
+          <MailCheck size={22} className="text-accent" />
           <p className="mt-3 text-sm text-fg leading-relaxed">{t("auth.resetSent", { email })}</p>
           <button
             type="button"

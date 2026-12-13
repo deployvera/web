@@ -40,6 +40,8 @@ export default function PasswordChangeStep({
 
   return (
     <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
+      <p className="flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/[0.07] px-4 py-3 text-xs leading-relaxed text-fg">
+        <KeyRound size={15} className="mt-px shrink-0 text-warning" />
         {reason === "ADMIN_RESET" ? t("pc.leadAdmin") : t("pc.leadExpired")}
       </p>
 
@@ -72,6 +74,7 @@ export default function PasswordChangeStep({
       />
 
       {error && (
+        <p role="alert" className="text-xs text-danger">
           {t(error.key, error.vars)}
         </p>
       )}

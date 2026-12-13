@@ -45,6 +45,11 @@ export default function InvoiceDetail() {
                   </h1>
                   <StatusBadge status={badgeStatus(invoice.status)} />
                 </div>
+                {invoice.external_number && (
+                  <p className="mt-2 text-sm text-panel-muted">
+                    {t("iv.paddleNumber")}: <span className="font-mono text-fg">{invoice.external_number}</span>
+                  </p>
+                )}
                 <p className="mt-2 text-sm text-panel-muted">
                   {invoice.lines[0]?.description ?? invoice.service_label ?? "—"}
                 </p>
@@ -53,6 +58,7 @@ export default function InvoiceDetail() {
               {invoice.status === "UNPAID" && (
                 <Link
                   to={`/clientarea/invoices/${invoice.id}/pay`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2 text-xs font-medium text-brand-ink transition-colors hover:bg-brand-dark"
                 >
                   <CreditCard size={13} />
                   {t("iv.pay")}
@@ -121,19 +127,32 @@ export default function InvoiceDetail() {
                     <tfoot className="border-t border-panel-border">
                       <tr>
                         <td colSpan={3} />
+                        <td className="px-5 py-4 text-right text-sm font-semibold text-fg">
+                          {t("iv.total")}
                         </td>
+                        <td className="px-5 py-4 text-right text-base font-semibold text-fg">
+                          {formatPrice(money(invoice.total), lang, invoice.currency)}
                         </td>
                       </tr>
+                      <tr className="border-t border-panel-border">
                         <td colSpan={3} />
                         <td className="px-5 py-3 text-right text-sm text-panel-muted">
+                          {/* Fiyatlar KDV dahil; vergi toplamın içinden ayrıştırılır, üstüne eklenmez.
+                              Oran faturanın kendi üstünde taşınıyor: KDV değişse
                               bile eski faturalar kendi oranıyla görünür. */}
                           {t("iv.vat")} (%{money(invoice.tax_rate)})
                         </td>
+                        <td className="px-5 py-3 text-right text-sm text-panel-muted">
                           {formatPrice(money(invoice.tax_amount), lang, invoice.currency)}
                         </td>
                       </tr>
+                      <tr>
                         <td colSpan={3} />
+                        <td className="px-5 py-3 text-right text-sm text-panel-muted">
+                          {t("iv.subtotal")}
                         </td>
+                        <td className="px-5 py-3 text-right text-sm text-panel-muted">
+                          {formatPrice(money(invoice.subtotal), lang, invoice.currency)}
                         </td>
                       </tr>
                     </tfoot>
@@ -174,12 +193,16 @@ export default function InvoiceDetail() {
                   </dl>
                 </Card>
 
+                <details className="calm-section">
+                  <summary>{t("iv.billedTo")}</summary>
+                  <p className="text-sm leading-relaxed text-panel-muted">
                     <span className="text-fg">
                       {[user?.name, user?.surname].filter(Boolean).join(" ") || "—"}
                     </span>
                     <br />
                     {user?.email}
                   </p>
+                </details>
               </div>
             </div>
           </div>

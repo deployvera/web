@@ -1,0 +1,102 @@
+import type { NewDeploymentInput } from "../../../api/client";
+import type { NodeVersion, PhpVersion, PythonVersion } from "./detection-defaults";
+
+export type Exposure = "PUBLIC" | "PRIVATE";
+
+/** Every value the wizard collects; one immutable object replaces the old 25 separate states. */
+export type FormValues = {
+  serviceId: string;
+  source: SourceKind;
+  repoUrl: string;
+  branch: string;
+  name: string;
+  exposure: Exposure;
+  port: string;
+  buildPack: string;
+  isStatic: boolean;
+  publishDirectory: string;
+  nodeVersion: NodeVersion;
+  pythonVersion: PythonVersion;
+  phpVersion: PhpVersion;
+  installCommand: string;
+  buildCommand: string;
+  startCommand: string;
+  baseDirectory: string;
+  dockerfileLocation: string;
+  composeFile: string;
+  composeService: string;
+  autoDeploy: boolean;
+  previewEnabled: boolean;
+  previewUsername: string;
+  previewPassword: string;
+  initialEnv: string;
+};
+
+export const REPO_URL_PATTERN = /^https?:\/\/\S+\/\S+/;
+const MAX_SUGGESTED_NAME_LENGTH = 64;
+
+export const isRepositoryUrl = (value: string) => REPO_URL_PATTERN.test(value.trim());
+
+export function initialValues(overrides: Partial<FormValues> = {}): FormValues {
+  return {
+    serviceId: "",
+    source: "public",
+    repoUrl: "",
+    branch: "",
+    name: "",
+    exposure: "PUBLIC",
+    port: "3000",
+    buildPack: "nixpacks",
+    isStatic: false,
+    publishDirectory: "/dist",
+    nodeVersion: "auto",
+    pythonVersion: "auto",
+    phpVersion: "auto",
+    installCommand: "",
+    buildCommand: "",
+    startCommand: "",
+    baseDirectory: "",
+    dockerfileLocation: "",
+    composeFile: "",
+    composeService: "",
+    autoDeploy: false,
+    previewEnabled: false,
+    previewUsername: "preview",
+    previewPassword: "",
+    initialEnv: "",
+    ...overrides,
+  };
+}
+
+/** Last path segment of the repository URL, without `.git`, as an editable application name suggestion. */
+export function suggestedName(repoUrl: string): string {
+  const path = repoUrl.trim().replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const segment = path.split("/").pop() ?? "";
+  return segment.replace(/\.git$/i, "").slice(0, MAX_SUGGESTED_NAME_LENGTH);
+}
+
+/**
+ * The create-deployment request body. Field for field the same expression the
+ * single-page form used, so the API sees identical input for identical choices.
+ */
+export function buildDeploymentPayload(values: FormValues, envVars: Array<{ key: string; value: string }>): NewDeploymentInput {
+  const {
+    source, repoUrl, branch, name, buildPack, isStatic, exposure, port, publishDirectory,
+    nodeVersion, phpVersion, pythonVersion, installCommand, buildCommand, startCommand,
+    baseDirectory, dockerfileLocation, autoDeploy, previewEnabled, previewUsername, previewPassword,
+  } = values;
+  const compose = buildPack === "dockercompose";
+  return {
+    envVars,
+    ...(previewEnabled && exposure === "PUBLIC" && !compose ? { previewAuth: { enabled: true as const, username: previewUsername, password: previewPassword } } : {}),
+    repoUrl: repoUrl.trim(),
+    source,
+    ...(source === "gitea" ? { autoDeploy } : {}),
+    name: name.trim() || undefined,
+    phpVersion: nixpacks && !isStatic ? phpVersion : undefined,
+    exposure: compose ? "PUBLIC" : exposure,
+    baseDirectory: compose ? undefined : baseDirectory.trim() || undefined,
+    ...(compose ? { composeFile: values.composeFile.trim() || undefined, composeService: values.composeService.trim() || undefined } : {}),
+    dockerfileLocation: buildPack === "dockerfile" ? dockerfileLocation.trim() || undefined : undefined,
+  };
+}

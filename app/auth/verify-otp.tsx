@@ -9,8 +9,10 @@ import { api, HostingApiError } from "../api/client";
 import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
 import { usePreferences } from "../i18n/context";
+import { TurnstileWidget, turnstileEnabled, type TurnstileHandle } from "./turnstile";
 import { safeClientPath, withNext } from "./next-path";
 import { trackJourney, trackMarketingEvent } from "../marketing/analytics";
+import { internalMode } from "../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("verifyOtp", langFromMatches(matches));
@@ -28,6 +30,8 @@ type VerifyState = {
   channel?: "SMS" | "EMAIL";
   devOtp?: string;
   expiresInSeconds?: number;
+  /** Girişten gelindiyse yeniden gönderim için kalan bekleme (sn). */
+  cooldown?: number;
 };
 
 
@@ -45,6 +49,9 @@ export default function VerifyOtp() {
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const [cooldown, setCooldown] = useState(initial.cooldown ?? 0);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
   const [delivery, setDelivery] = useState<VerifyState>(initial);
   /** Aynı kodun iki kez gönderilmesini engeller (otomatik + elle gönderim). */
   const submittedCode = useRef<string | null>(null);
@@ -105,12 +112,17 @@ export default function VerifyOtp() {
 
   const handleResend = async () => {
     if (cooldown > 0 || pending) return;
+    if (turnstileEnabled && !turnstileToken) {
+      setError({ key: "err.captchaFailed" });
+      return;
+    }
 
     setPending(true);
     setError(null);
     setNotice(null);
 
     try {
+      const response = await api.resendOtp(email, turnstileToken ?? undefined);
       setDelivery({
         sentTo: response.otpSentTo,
         channel: response.otpChannel,
@@ -120,9 +132,11 @@ export default function VerifyOtp() {
       submittedCode.current = null;
       setNotice(t("otp.resendSent"));
       setCooldown(60);
+      captcha.current?.reset();
     } catch (caught) {
       const message = apiMessage(caught);
       setError(message);
+      captcha.current?.reset();
       if (message.key === "err.resendCooldown") {
         setCooldown(Number(message.vars?.seconds ?? 60));
       }
@@ -138,6 +152,9 @@ export default function VerifyOtp() {
         title={t("otp.missingTitle")}
         subtitle={t("otp.missingLead")}
         footer={
+          <Link viewTransition
+            to={internalMode ? "/login" : withNext("/register", next)}
+            className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
           </Link>
@@ -164,12 +181,16 @@ export default function VerifyOtp() {
       titleAriaLabel={`${t("otp.titleA")} ${t("otp.titleB")}`}
       title={
         <>
+          {t("otp.titleA")} <span>{t("otp.titleB")}</span>
         </>
       }
       subtitle={t(subtitleKey, { target })}
       footer={
         <>
           {t("otp.wrongEmail")}{" "}
+          <Link viewTransition
+            to={internalMode ? "/login" : withNext("/register", next)}
+            className="text-accent transition-colors hover:text-accent"
           >
             {t("otp.startOver")}
           </Link>
@@ -177,6 +198,8 @@ export default function VerifyOtp() {
       }
     >
       {verified ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm text-fg">
+          <CheckCircle2 size={20} className="shrink-0 text-accent" />
           {t("otp.verified")}
         </div>
       ) : (
@@ -202,10 +225,12 @@ export default function VerifyOtp() {
           />
 
           {error && (
+            <p role="alert" className="text-xs text-danger">
               {t(error.key, error.vars)}
             </p>
           )}
           {notice && (
+            <p role="status" className="flex items-center gap-2 text-xs text-accent">
               <MailCheck size={14} />
               {notice}
             </p>
@@ -214,6 +239,7 @@ export default function VerifyOtp() {
           <SubmitButton pending={pending}>{t("otp.verifyButton")}</SubmitButton>
 
           <div className="flex flex-col gap-3 border-t border-line pt-5">
+            <TurnstileWidget ref={captcha} onToken={setTurnstileToken} />
             <button
               type="button"
               onClick={handleResend}

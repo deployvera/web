@@ -9,6 +9,7 @@ import { usePreferences } from "../../i18n/context";
 import { Card } from "../ui";
 
 const inputClass =
+  "w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60";
 
 function Field({
   label,
@@ -31,6 +32,7 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
         className={`${inputClass} mt-1.5`}
       />
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }
@@ -45,6 +47,7 @@ function Field({
 export default function PasswordCard() {
   const { t } = usePreferences();
   const policy = useApi(() => api.passwordPolicy(), []);
+  const policyData = policy.data;
   const minLength = policy.data?.minLength ?? 8;
 
   const [current, setCurrent] = useState("");
@@ -83,7 +86,9 @@ export default function PasswordCard() {
     }
   };
 
+  const updateExpiry = async (enabled: boolean, days = policy.data?.selectedDays ?? policy.data?.maxAgeDays) => {
     try {
+      await api.setPasswordPolicy(enabled, days);
       await policy.reload();
     } catch (caught) {
       setError(apiMessage(caught));
@@ -101,6 +106,7 @@ export default function PasswordCard() {
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex items-center gap-2.5">
+        <KeyRound size={17} className="text-accent" />
         <h2 className="text-sm font-semibold text-fg">{t("pc.changeTitle")}</h2>
       </div>
 
@@ -123,33 +129,62 @@ export default function PasswordCard() {
         <p className="text-xs text-fg-subtle">{t("pc.minHint", { min: minLength })}</p>
         <p className="text-xs text-fg-subtle">{t("pc.changeHint")}</p>
 
+        {error && <p className="text-xs text-danger">{t(error.key, error.vars)}</p>}
 
         <button
           type="submit"
           disabled={busy || !current || next.length < minLength}
+          className="nv-btn nv-btn-primary inline-flex items-center gap-2 disabled:opacity-50"
         >
           <KeyRound size={15} />
           {t("pa.changePassword")}
         </button>
       </form>
 
+      {/* Yenileme hatırlatması. Internal kurulumunda API bunu kalıcı olarak kapatır. */}
+      {policyData && !policyData.permanent && (
         <div className="mt-6 border-t border-panel-border pt-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-xs font-medium text-fg">{t("pc.expiryTitle")}</h3>
               <p className="mt-1 text-xs text-panel-muted">
+                {policyData.enabled
+                  ? t("pc.expiryOn", { days: policyData.selectedDays ?? policyData.maxAgeDays })
+                  : t("pc.expiryOff", { days: policyData.hardMaxAgeDays })}
               </p>
             </div>
 
             <label className="relative inline-flex shrink-0 cursor-pointer items-center">
               <input
                 type="checkbox"
+                checked={policyData.enabled}
+                onChange={(event) => void updateExpiry(event.target.checked)}
                 className="peer sr-only"
               />
+              <span className="panel-toggle" />
             </label>
           </div>
 
+          {policyData.enabled && policyData.hardMaxAgeDays > policyData.maxAgeDays && (
+            <label className="mt-4 block text-xs text-panel-muted">
+              Yenileme aralığı
+              <select
+                value={policyData.selectedDays ?? policyData.maxAgeDays}
+                onChange={(event) => void updateExpiry(true, Number(event.target.value))}
+                className="ml-2 rounded-lg border border-panel-border bg-panel-bg px-2 py-1 text-fg"
+              >
+                {Array.from(
+                  { length: Math.floor((policyData.hardMaxAgeDays - policyData.maxAgeDays) / 30) + 1 },
+                  (_, index) => policyData.maxAgeDays + index * 30,
+                ).map((days) => <option key={days} value={days}>{days} gün</option>)}
+              </select>
+            </label>
+          )}
+
           {/* Kapalıyken sorumluluğun kullanıcıda olduğunu açıkça yazıyoruz. */}
+          {!policyData.enabled && (
+            <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/25 bg-warning/[0.07] px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
+              <ShieldAlert size={14} className="mt-px shrink-0 text-warning" />
               {t("pc.expiryWarning")}
             </p>
           )}

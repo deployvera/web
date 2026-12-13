@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import fs from "node:fs";
+
+const PLANS_FIXTURE = JSON.parse(fs.readFileSync(new URL("../fixtures/public-plans-legacy-free-founder.json", import.meta.url), "utf8"));
 
 const LIVE_CATALOG = {
   status: "ok",
@@ -24,8 +27,18 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", "rejected"));
 });
 
+test("20 adımlı birinci taraf ürün ölçümü yalnızca açık kabulden sonra çalışır", async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem("deployvera_measurement_consent"));
+  let journeyBody: unknown;
+  await page.route("**/api/measurement/journey", async (route) => {
+    journeyBody = route.request().postDataJSON();
+    await route.fulfill({ json: {} });
+  });
   await page.goto("/login");
+  await expect(page.getByRole("complementary", { name: "Ölçüm tercihi" })).toBeVisible();
+  expect(journeyBody).toBeUndefined();
+  await page.getByRole("button",{name:"Kabul et",exact:true}).click();
+  await expect.poll(() => journeyBody).toMatchObject({ step: "sign_in", state: "entered", consent: true });
 });
 
 test("reset-password measurement never exposes its token and the reset flow still works", async ({ page }) => {
@@ -34,9 +47,13 @@ test("reset-password measurement never exposes its token and the reset flow stil
     googleRequests.push(route.request().url());
     await route.fulfill({ contentType: "application/javascript", body: "" });
   });
+  await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", JSON.stringify({choice:"accepted",policyVersion:"measurement-2026-12-08"})));
 
   await page.goto("/tr?utm_source=test&token=safe-route-sentinel#fragment");
+  await expect(page.locator('script[data-deployvera-measurement]')).toHaveCount(0);
+  expect(googleRequests).toHaveLength(0);
 
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("deployvera_attribution"))).not.toBeNull();
   const requestsBeforeReset = googleRequests.length;
   let resetBody: unknown;
   await page.route("**/api/reset-password", async (route) => {
@@ -132,12 +149,18 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
   await expect(page.locator('link[rel="alternate"][hreflang="zh"]')).toHaveAttribute("href", "https://deployvera.com/zh");
 });
 
+test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yazılıdır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   await expect.poll(async () => {
+    const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY), order);
+    return tops.every((top, index) => index === 0 || top > tops[index - 1]);
   }).toBe(true);
+  await databases.locator("summary").click();
+  await expect(page.locator("footer").getByRole("link", { name: "Blog" }).first()).toHaveAttribute("href", "/tr/blog");
 
   await page.goto("/en");
+  expect(await page.locator("#faq summary").count()).toBeGreaterThanOrEqual(5);
 });
 
 test("İngilizce Docker hosting sayfası İngilizce içerik ve karşılıklı hreflang sunar", async ({ page }) => {
@@ -154,6 +177,7 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await mockCatalog(page);
   await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
   await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
+  await expect(page.getByText(/30 günlük pilot|ilk üç/i)).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
   await page.goto("/blog");
@@ -167,11 +191,14 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  await expect.poll(() => page.locator('script[type="application/ld+json"]').first().textContent()).toContain('"@type":"Article"');
 });
 
   await mockCatalog(page);
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
+  await page.goto("/tr/blog/react-vite-portfolyo-yayinlama");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
 });
 
@@ -182,6 +209,7 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await page.getByRole("option", { name: "English" }).click();
   await expect(page).toHaveTitle(/Docker, PaaS and Deployment Guides/);
   await page.getByRole("link", { name: "Read article", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
   await page.getByRole("button", { name: "Language" }).first().click();
   await page.getByRole("option", { name: "中文" }).click();
 });
@@ -206,12 +234,23 @@ test("hesap sayfaları arama motorlarına noindex bildirir", async ({ page }) =>
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
 });
 
+test("dil sinyali olmayan istemci (tarayıcı olmayan bot) İngilizce alır; tr başlığı veya çerez Türkçe korur", async ({ baseURL }) => {
+  // Node fetch: Playwright'in locale'ini eklemez, Accept-Language göndermez.
+  const html = async (headers: Record<string, string>) => (await fetch(new URL("/", baseURL!), { headers })).text();
+  const bare = await html({});
+  expect(bare).toMatch(/<html[^>]*\blang="en"/);
+  expect(await html({ "Accept-Language": "tr-TR,tr;q=0.9" })).toMatch(/<html[^>]*\blang="tr"/);
+  expect(await html({ Cookie: "deployvera_lang=tr" })).toMatch(/<html[^>]*\blang="tr"/);
+  expect(await html({ "Accept-Language": "ja" })).toMatch(/<html[^>]*\blang="tr"/);
+});
+
 test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi saklanır", async ({ browser }) => {
   const context = await browser.newContext({ locale: "en-US" });
   const page = await context.newPage();
 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect
     .poll(
@@ -240,6 +279,8 @@ test("landing footer imzası kırpılmadan kendi alanına sığar", async ({ pag
   const fits = await wordmark.evaluate(node => {
     const word = node.getBoundingClientRect();
     const box = node.parentElement!.getBoundingClientRect();
+    // The outlined signature is intentionally clipped by the footer's bottom edge.
+    return word.left >= box.left && word.right <= box.right && word.top >= box.top && word.top < box.bottom;
   });
   expect(fits).toBe(true);
 });
@@ -247,28 +288,63 @@ test("landing footer imzası kırpılmadan kendi alanına sığar", async ({ pag
 test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
+  const primary = page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Paketler", exact: true });
+  await expect(primary).toHaveAttribute("href", "#plans");
   await primary.click();
   await expect(page).toHaveURL(/#plans$/);
+  await expect(page.locator("#plans")).toBeInViewport();
+  await expect(page.locator("#plans .nova-plans article")).toHaveCount(3);
 });
 
+test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönlendirir", async ({ page }) => {
   await mockCatalog(page);
+  await page.goto("/tr");
+  const flow = page.locator("#docker");
+  const steps = flow.locator(".nova-steps li");
+  await flow.scrollIntoViewIfNeeded();
+    const step = page.locator(`#publish-step-${index}`);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toBeVisible();
+    await expect(step.getByRole("heading", { name: title })).toBeVisible();
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
+    const step = page.locator(`#publish-step-${index}`);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toBeVisible();
+    const box = (await step.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+
+test("azaltılmış hareket tercihi yayın adımlarını ve bölümleri hemen görünür kılar", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockCatalog(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/tr#docker");
+  const steps = page.locator("#docker .nova-steps li");
+  for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1"); // reduced motion: 150ms opacity fade, no travel
+  await expect(page.locator(".orbit-scene")).toBeVisible(); // reduced motion: static inline-SVG composition
   await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
+test("landing yalnız sunulan Docker ürününü gösterir ve sık sorulan sorular açılır", async ({ page }) => {
   await page.goto("/");
 
+  const nav = page.locator("nav.site-nav");
+  await expect(nav.getByRole("link", { name: "Docker", exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "VPS" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "VDS" })).toHaveCount(0);
   await expect(page.getByText("12.400+")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sunucular" })).toHaveCount(0);
 
+  // The Veyra introduction is not part of the landing for now.
+  await expect(page.locator("#veyra")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Veyra ile tanış" })).toHaveCount(0);
 
 });
 
@@ -350,6 +426,7 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   );
 
   await page.goto("/docker");
+  await expect(page.getByRole("heading", { level: 1, name: "Docker hosting paketleri" })).toBeVisible();
   await expect(page.getByText("Ölçüsüz trafik*")).toBeVisible();
   await expect(page.getByText("%99,9 hedef uptime")).toBeVisible();
   await expect(page.getByRole("heading", { name: "14 gün ücretsiz dene" })).toHaveCount(0);
@@ -405,20 +482,31 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await expect.poll(async () => Math.round(await page.locator("#faq").evaluate((element) => element.getBoundingClientRect().top)), { timeout: 5_000 }).toBe(96);
 });
 
+test("mobil fiyat kartları bütün paketleri yatay kaydırma olmadan gösterir", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockCatalog(page);
+  await page.goto("/#plans");
 
+  const plans = page.locator("#plans");
+  await expect(plans.getByRole("heading", { name: "Konteyner Başlangıç" })).toBeVisible();
+  await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.getByRole("heading", { name: "Konteyner Pro" })).toBeVisible();
+  await expect(plans.locator("table")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("aylık fiyat, yıllık toplam ve kurucu indirimi birbirinden ayrılır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   const starter = plans.getByRole("article").filter({ has: page.getByRole("heading", { name: "Konteyner Başlangıç", exact: true }) });
 
-
+  await expect(plans.getByRole("button", { name: /Yıllık/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(starter.locator(".nova-regular-price")).toHaveText("₺99");
+  await expect(starter.locator(".nova-price")).toContainText("₺49,5");
 });
 
+test("tükenen kurucu indirimi gösterilmez; liste fiyatı API'den gelen tutarla kalır", async ({ page }) => {
   await page.route("**/api/plans**", (route) => route.fulfill({ json: {
     ...LIVE_CATALOG,
     founderOffer: { ...LIVE_CATALOG.founderOffer, remaining: 0, claimed: 10 },
@@ -427,27 +515,70 @@ test("yardımdan SSS'ye geçiş geciken katalog yüklemesinden sonra da doğru h
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(plans.locator(".nova-founder")).toHaveCount(0);
+  await expect(plans.locator(".nova-regular-price")).toHaveCount(0);
   await expect(plans.getByText("14 gün ücretsiz dene")).toHaveCount(0);
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
 });
 
+test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır", async ({ page }) => {
+  await page.route("**/api/plans**", (route) => route.fulfill({ json: PLANS_FIXTURE }));
   await page.goto("/#plans");
+  const card = page.locator("#plans .nova-plans article.is-free");
+  const title = card.getByRole("heading", { name: "Konteyner Ücretsiz" });
+  await expect(card).toBeVisible();
+  const contrast = () => page.evaluate(() => {
+    const parse = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = ([r, g, b]: number[]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const el = document.querySelector("#plans .nova-plans article.is-free h3")!;
+    let bg = el as HTMLElement | null, back = [0, 0, 0, 0];
+    while (bg) { back = parse(getComputedStyle(bg).backgroundColor); if (back.length < 4 || back[3] > 0.5) break; bg = bg.parentElement; }
+    if (!bg) back = parse(getComputedStyle(document.body).backgroundColor);
+    const [a, b] = [lum(parse(getComputedStyle(el).color)), lum(back)].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  });
   await page.getByRole("radio", { name: "Açık" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(title).toBeVisible();
+  const light = await title.evaluate((el) => getComputedStyle(el).color);
+  expect(await contrast()).toBeGreaterThanOrEqual(4.5);
   await page.getByRole("radio", { name: "Koyu" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(title).not.toHaveCSS("color", light);
+  expect(await contrast()).toBeGreaterThanOrEqual(4.5);
 });
 
   await mockCatalog(page);
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveAttribute("id", "offer-heading");
+  const hero = page.locator(".nova-hero");
+  await expect(hero.locator(".nova-actions a")).toHaveCount(2); // primary and ghost plans link
+  await expect(hero.locator(".nova-button-primary")).toHaveCount(1);
+  await expect(hero.locator(".orbit-scene")).toBeAttached();
+  await expect(hero.locator(".nova-hud, .nova-stage, .nova-hero-quote, canvas")).toHaveCount(0);
+  await expect(hero.locator(".orbit-pill")).toContainText("MCP");
+  await expect(page.getByText("Veyra ile tanış")).toHaveCount(0);
+  await expect(page.locator('a[href="#veyra"]')).toHaveCount(0); // the Veyra section is not rendered, so the cue is a label
 });
 
 test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, context }) => {
   await context.addCookies([{ name: "deployvera_theme", value: "light", url: test.info().project.use.baseURL! }]);
   await mockCatalog(page);
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/tr");
+  // The orbit hero is always dark by design, so the theme-following heading is the first one below it.
+  const hero = page.locator("main.nova");
+  await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
+  const lightColor = await heading.evaluate((el) => getComputedStyle(el).color);
   await page.getByRole("radio", { name: "Koyu", exact: true }).click();
+  await expect(hero).toHaveCSS("background-color", "rgb(6, 8, 11)");
+  await expect(heading).not.toHaveCSS("color", lightColor);
   await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("radio", { name: "Sistem", exact: true }).click();
+  await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
+  await expect(heading).toHaveCSS("color", lightColor);
+  await expect(page.locator("h1")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async ({ page }) => {
@@ -456,16 +587,29 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
   await page.goto("/tr");
   await expect(page.getByRole("button", { name: /Akıcı kaydırma/ })).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  await expect(page.locator(".orbit-scene")).toBeVisible();
+  await expect(page.locator("main canvas")).toHaveCount(0);
   for (const width of [1440, 390, 375]) {
+    await page.setViewportSize({ width, height: 844 });
     await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator(".orbit-scene")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
+test("beş dilde SEO başlığı ve tek H1 SSR çıktısında bulunur; slogan H1 değildir", async ({ request }) => {
+  const expected = {
+  } as const;
+  for (const [lang, [title, heading]] of Object.entries(expected)) {
+    const response = await request.get("/", { headers: { Cookie: `deployvera_lang=${lang}` } });
+    const html = (await response.text()).replaceAll("&#x27;", "'");
     expect(response.status()).toBe(200);
+    expect(html).toContain(`<title>${title}</title>`);
+    expect(html).toContain(heading);
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
+    expect(html).toContain("application/ld+json");
     expect(html).toContain('rel="canonical"');
     expect(html).not.toContain('content="noindex');
   }
@@ -475,6 +619,9 @@ test("404 sayfası belge başlığı ve site navigasyonuyla açılır", async ({
   await page.goto("/olmayan-sayfa");
   await expect(page).toHaveTitle("Sayfa bulunamadı — DeployVera");
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+  // Site gezintisi + altbilgi bağlantı grupları ayrı landmark'lardır; ana gezinti ilk olandır.
+  await expect(page.locator("nav.site-nav")).toBeVisible();
+  await expect(page.getByRole("navigation").first()).toBeVisible();
 });
 
 test("bülten formu geçerli e-postayı API'ye gönderir ve sonucu duyurur", async ({ page }) => {
@@ -513,6 +660,8 @@ test("panel listeleri kısa süre bellekte kalır, yenileme ve çıkış önbell
   await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
   await expect.poll(() => serviceRequests).toBe(1);
   await expect(page).toHaveURL(/\/clientarea\/invoices$/);
+  // Sekmeye dönüşte çalışan dağıtım kuyruğu yoklaması diğer sayfaların önbelleğini bozmamalı.
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(page).toHaveURL(/\/clientarea\/services$/);
   await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
   expect(serviceRequests).toBe(1);
@@ -527,22 +676,146 @@ test("panel listeleri kısa süre bellekte kalır, yenileme ve çıkış önbell
   await expect.poll(() => serviceRequests).toBe(3);
 });
 
+test("profil kayıtlı posta kodunu yeniden göstermez", async ({ page, baseURL }) => {
+  const user = {
+    id: "profile-privacy-user",
+    email: "privacy@example.com",
+    name: "Privacy",
+    surname: "Test",
+    role: "user",
+    status: "ACTIVE",
+    zip: "07190",
+    address: null,
+    city: "Antalya",
+    country: "Türkiye",
+    birthdate: null,
+    gender: null,
+    social_security_number: null,
+    has_address: false,
+    has_birthdate: false,
+    has_gender: false,
+    has_phone: false,
+    has_identity_record: false,
+    email_verified: true,
+    phone_verified: false,
+    build_failure_notifications: true,
+  };
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|me|deployments)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "profile-test-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/me") return route.fulfill({ json: { user } });
+    return route.fulfill({ json: { deployments: [] } });
+  });
+
+  await page.goto("/clientarea/profile");
+  const zip = page.getByLabel(/Posta kodu/);
+  await expect(zip).toHaveValue("");
+  await expect(zip).toHaveAttribute("placeholder", "Kaydedilmiş değer gizli; değiştirmek için yeni değer girin.");
+  await expect(page.getByText("07190", { exact: true })).toHaveCount(0);
+});
+
+test("ortak özet kartları dashboard ve clientarea sayfalarında yatay, taşmadan gösterilir", async ({ page, baseURL }) => {
+  const user = { id: "metric-layout-user", email: "metrics@example.com", name: "Metric", surname: "Test", role: "user" };
+  const service = {
+    id: "metric-service",
+    status: "ACTIVE",
+    app_quota: 3,
+    plan_kind: "CONTAINER",
+    plan_name: { tr: "Konteyner", en: "Container", de: "Container", fr: "Conteneur", zh: "容器" },
+    label: "Metric service",
+    unit_price: 0,
+    currency: "TRY",
+    is_trial: false,
+  };
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|services|deployments|invoices|tickets)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "metric-test-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/services") return route.fulfill({ json: { services: [service] } });
+    if (path === "/api/deployments") return route.fulfill({ json: { deployments: [] } });
+    if (path === "/api/invoices") return route.fulfill({ json: { invoices: [] } });
+    return route.fulfill({ json: { tickets: [] } });
+  });
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const firstMetric = page.locator('[data-tour="summary"] a').first();
+  const iconBox = await firstMetric.locator("svg").first().boundingBox();
+  const valueBox = await firstMetric.getByText("1", { exact: true }).boundingBox();
+  expect(iconBox).not.toBeNull();
+  expect(valueBox).not.toBeNull();
+  expect(Math.abs((iconBox!.y + iconBox!.height / 2) - (valueBox!.y + valueBox!.height / 2))).toBeLessThan(valueBox!.height);
+
+  await page.goto("/clientarea/services");
+  const serviceMetric = page.locator('[data-tour="services-summary"] > *').first();
+  const serviceIconBox = await serviceMetric.locator("svg").first().boundingBox();
+  const serviceValueBox = await serviceMetric.getByText("1", { exact: true }).boundingBox();
+  expect(serviceIconBox).not.toBeNull();
+  expect(serviceValueBox).not.toBeNull();
+  expect(serviceValueBox!.x + serviceValueBox!.width).toBeLessThan(serviceIconBox!.x);
+  expect(Math.abs((serviceIconBox!.y + serviceIconBox!.height / 2) - (serviceValueBox!.y + serviceValueBox!.height / 2))).toBeLessThan(serviceValueBox!.height);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(serviceMetric).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("dağıtımları bağlı oldukları hizmet başlıkları altında gruplar", async ({ page, baseURL }) => {
+  const user = { id: "deployment-groups-user", email: "groups@example.com", name: "Group", surname: "Test", role: "user" };
+  const services = [
+    { id: "service-alpha", label: "Alpha hizmeti", status: "ACTIVE", app_quota: 3, plan_kind: "CONTAINER", plan_name: { tr: "Container Pro", en: "Container Pro", de: "Container Pro", fr: "Container Pro", zh: "Container Pro" }, unit_price: "0", currency: "TRY", is_trial: false },
+    { id: "service-beta", label: "Beta hizmeti", status: "ACTIVE", app_quota: 2, plan_kind: "CONTAINER", plan_name: { tr: "Container Standard", en: "Container Standard", de: "Container Standard", fr: "Container Standard", zh: "Container Standard" }, unit_price: "0", currency: "TRY", is_trial: false },
+  ];
+  const deployment = (id: string, name: string, serviceId: string) => ({
+    id, name, service_id: serviceId, status: "LIVE", repo_url: `https://github.com/example/${name}`,
+    branch: "main", port: 3000, domain: `${name}.apps.deployvera.com`, custom_domain: null,
+    exposure: "PUBLIC", last_error: null, last_deployed_at: "2026-10-12T10:00:00.000Z",
+  });
+  const deployments = [
+    deployment("deployment-alpha", "alpha-app", "service-alpha"),
+    deployment("deployment-beta", "beta-app", "service-beta"),
+    deployment("deployment-orphan", "orphan-app", "missing-service"),
+  ];
+  await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("deployvera:panel-tour:v3", "done"));
+  await page.route(/\/api\/(refresh-token|services|deployments|invoices|tickets)(\?|$)/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/refresh-token") return route.fulfill({ json: { token: "deployment-groups-token", expiresInSeconds: 3600, user } });
+    if (path === "/api/services") return route.fulfill({ json: { services } });
+    if (path === "/api/deployments") return route.fulfill({ json: { deployments } });
+    if (path === "/api/invoices") return route.fulfill({ json: { invoices: [] } });
+    return route.fulfill({ json: { tickets: [] } });
+  });
+
+  await page.goto("/clientarea/deployments");
+  const groups = page.locator('[data-tour="deployments-list"] section');
+  await expect(groups).toHaveCount(3);
+  await expect(groups.filter({ has: page.getByRole("heading", { name: "Alpha hizmeti" }) })).toContainText("alpha-app");
+  await expect(groups.filter({ has: page.getByRole("heading", { name: "Beta hizmeti" }) })).toContainText("beta-app");
+  await expect(groups.filter({ has: page.getByRole("heading", { name: "Bağlantısız dağıtımlar" }) })).toContainText("orphan-app");
+});
+
 for (const language of ["de", "fr"] as const) {
   test(`${language}: tarayıcı dili, blog seçimi ve tercih kalıcılığı`, async ({ browser }) => {
     const context = await browser.newContext({ locale: language === "de" ? "de-CH" : "fr-CA" });
     const page = await context.newPage();
     try {
       const vercelAlternativePath = language === "de" ? "/de/vercel-alternative" : "/fr/vercel-alternative";
+      for (const path of ["/", "/blog", vercelAlternativePath, "/login"]) {
         await page.goto(path);
         await expect(page.locator("html")).toHaveAttribute("lang", language);
         await expect(page.locator("h1")).toBeVisible();
       }
+      await page.goto("/blog/deploy-react-vite-portfolio");
       const heading = await page.locator("h1").innerText();
       await page.getByRole("button", { name: language === "de" ? "Sprache" : "Langue", exact: true }).first().click();
       await page.getByRole("option", { name: language === "de" ? "Français" : "Deutsch", exact: true }).click();
       await expect(page.locator("h1")).not.toHaveText(heading);
       await page.reload();
       await expect(page.locator("html")).toHaveAttribute("lang", language === "de" ? "fr" : "de");
+      await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
       await page.setViewportSize({ width: 390, height: 844 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     } finally { await context.close(); }
@@ -604,25 +877,56 @@ test("service reference, temporary Compass access and PHP selection are discover
   await page.getByRole("button", { name: "Compass ile bağlan" }).click();
   await expect(page.getByText(/30 dakikalık, TLS korumalı/)).toBeVisible();
   await page.goto("/clientarea/deployments/new?service=" + service.id);
+  await page.locator("input[type=url]").fill("https://github.com/example/site");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
   const php = page.locator("select").filter({ has: page.locator('option[value="8.3"]') });
   await php.selectOption("8.3");
   await expect(php).toHaveValue("8.3");
+  await page.getByRole("button", { name: "Yöntemi değiştir" }).click();
+  await page.getByRole("radio", { name: /Statik site/ }).check();
   await expect(php).toHaveCount(0);
 });
 
 
+test("hero sahnesi ekran dışında durur; azaltılmış harekette giriş animasyonu ve sahne hareketsizdir", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
+  const hero = page.locator(".orbit-hero");
+  await expect(hero).toHaveAttribute("data-paused", "false");
+  await page.locator("#docker").scrollIntoViewIfNeeded();
+  await expect(hero).toHaveAttribute("data-paused", "true");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
+  await expect(page.locator(".orbit-scene")).toBeVisible();
+  await expect(page.locator("main canvas")).toHaveCount(0);
+  expect(await page.locator(".orbit-twinkle").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });
 
+test("kapanıştaki ana hat 'Push. Deploy. Done.' tek metin olarak görünür, taşma yaratmaz; azaltılmış harekette hemen görünür", async ({ page }) => {
+  await mockCatalog(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/tr");
+  const motto = page.locator(".nova-closing .nova-motto");
+  await expect(motto).toHaveText("Push.Deploy.Done.");
+  await page.locator(".nova-closing").scrollIntoViewIfNeeded();
+  await expect(motto.locator(".nova-motto-w").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".nova-closing-word")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.locator(".nova-closing").scrollIntoViewIfNeeded();
+  await expect(motto.locator(".nova-motto-w").first()).toHaveCSS("opacity", "1");
+});
+
+test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara sığar", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   for (const theme of ["light", "dark"]) {
     await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
     for (const width of [375, 1440, 2300]) {
       await page.setViewportSize({ width, height: 900 });
+      const cta = page.locator(".nova-closing");
       await cta.scrollIntoViewIfNeeded();
       await expect(cta).toBeVisible();
       const box = await cta.boundingBox();
@@ -632,6 +936,7 @@ test("service reference, temporary Compass access and PHP selection are discover
       await wordmark.scrollIntoViewIfNeeded();
       const word = await wordmark.boundingBox();
       const parent = await page.locator(".footer-wordmark").boundingBox();
+      expect(word!.y).toBeLessThan(parent!.y + parent!.height);
       expect(word!.x).toBeGreaterThanOrEqual(parent!.x);
       expect(word!.x + word!.width).toBeLessThanOrEqual(parent!.x + parent!.width);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -639,10 +944,16 @@ test("service reference, temporary Compass access and PHP selection are discover
   }
 });
 
+test("hero başlığı ve ürün görseli mobilde de taşmadan çalışır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
+    const stage = await page.locator(".orbit-scene").boundingBox();
+    expect(stage).not.toBeNull();
+    expect(stage!.x).toBeGreaterThanOrEqual(-1);
+    expect(stage!.x + stage!.width).toBeLessThanOrEqual(width + 1);
+    await expect(page.locator("#offer-heading")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
@@ -707,7 +1018,10 @@ test("landing content is visible without JavaScript or third-party fonts", async
   });
   await page.goto(`${baseURL}/tr`);
   await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".nova-hero .nova-actions .nova-button-primary")).toBeVisible();
+  expect(await page.locator("[data-reveal]").evaluateAll(elements => elements.every(el => getComputedStyle(el).opacity === "1"))).toBe(true);
   expect(fontRequests).toEqual([]);
+  expect(await page.locator("main canvas").count()).toBe(0);
   await context.close();
 });
 
@@ -745,6 +1059,7 @@ test("landing content is visible without JavaScript or third-party fonts", async
   await page.goto("/clientarea/deployments/runtime-app");
   const project = page.getByRole("link", { name: "Projeye git", exact: true });
   await expect(project).toBeVisible();
+  expect((await project.boundingBox())!.height).toBeGreaterThanOrEqual(28);
   await expect(page.getByRole("status").filter({ hasText: "Uygulama yeniden başlatma döngüsünde" })).toBeVisible();
   await page.getByRole("button", { name: "Derlemeyi durdur", exact: true }).click();
   await expect(page.getByText("Derleme iptal edildi.", { exact: true })).toBeVisible();

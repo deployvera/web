@@ -19,6 +19,7 @@ import {
 import type { Dictionary, TranslationKey } from "./translations";
 import { tr as fallback } from "./base-tr";
 import { formatDuration } from "./datetime";
+import { brandText } from "../lib/brand";
 
 type PreferencesValue = {
   lang: Language;
@@ -69,7 +70,27 @@ export function PreferencesProvider({
     setThemeState(next);
     writeCookie(THEME_COOKIE, next);
     if (typeof document !== "undefined") {
+      const apply = () => {
+        // "system" seçildiğinde öznitelik kaldırılır; CSS medya sorgusu devralır.
+        if (next === "system") {
+          delete document.documentElement.dataset.theme;
+        } else {
+          document.documentElement.dataset.theme = next;
+        }
+      };
+      // Cross-fade the whole page for 200ms so the switch has no brightness jump. Feature-detected;
+      // without the API, or under reduced motion, the change is applied instantly as before.
+      const root = document.documentElement;
+      if (
+        typeof document.startViewTransition === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        root.dataset.vt = "theme";
+        const transition = document.startViewTransition(apply);
+        const done = () => { if (root.dataset.vt === "theme") delete root.dataset.vt; };
+        transition.finished.then(done, done);
       } else {
+        apply();
       }
     }
   }, []);
@@ -82,6 +103,8 @@ export function PreferencesProvider({
       theme,
       setTheme,
       t: (key, vars) => {
+        // Marka değişimi yalnız şablona uygulanır; {değişken} olarak gelen kullanıcı verisi (ad, proje adı) korunur.
+        let text = brandText(texts[key] ?? (fallback as Partial<Dictionary>)[key] ?? key);
         if (key === "err.rateLimited" && typeof vars?.seconds === "number") {
           vars = { ...vars, duration: formatDuration(vars.seconds, lang) };
         }
@@ -92,6 +115,7 @@ export function PreferencesProvider({
         }
         return text;
       },
+      pick: (localized) => brandText(localized[lang] ?? (lang === "de" || lang === "fr" ? localized.en : localized.tr)),
     };
   }, [lang, theme, setLang, setTheme, dictionary]);
 

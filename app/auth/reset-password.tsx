@@ -67,12 +67,14 @@ export default function ResetPassword() {
       title={
         <>
           {t("auth.forgotTitleA")}{" "}
+          <span>{t("auth.forgotTitleB")}</span>
         </>
       }
       subtitle={t("rs.lead")}
       footer={
         <>
           {t("auth.rememberedPassword")}{" "}
+          <Link viewTransition to="/login" className="text-accent hover:text-accent transition-colors">
             {t("auth.doLogin")}
           </Link>
         </>
@@ -87,7 +89,9 @@ export default function ResetPassword() {
     return shell(
       <div className="rounded-2xl border border-line bg-elev p-6">
         <p className="text-sm leading-relaxed text-fg-muted">{t("rs.missingToken")}</p>
+        <Link viewTransition
           to="/forgot-password"
+          className="mt-4 inline-block text-sm text-accent transition-colors hover:text-accent"
         >
           {t("rs.requestNew")}
         </Link>
@@ -99,7 +103,9 @@ export default function ResetPassword() {
     return shell(
       <p
         role="status"
+        className="flex items-center gap-2.5 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-fg"
       >
+        <CheckCircle2 size={16} className="shrink-0 text-accent" />
         {t("rs.done")}
       </p>,
     );
@@ -139,6 +145,7 @@ export default function ResetPassword() {
       />
 
       {formError && (
+        <p role="alert" className="text-xs text-danger">
           {t(formError.key, formError.vars)}
         </p>
       )}

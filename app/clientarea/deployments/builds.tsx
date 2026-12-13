@@ -1,18 +1,34 @@
+import BuildResourceUsage from './build-resource-usage';
+import { ApiErrorText } from "../../api/error-text";
+import { isQuietBackgroundError } from "../../api/quiet-errors";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, ChevronRight, GitCommit, History, Square, X } from "lucide-react";
 import { api, type ApiBuild, type ApiRepositoryCommit } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
 import { usePreferences } from "../../i18n/context";
 import { formatDuration } from "../../i18n/datetime";
 import { TimeAgo } from "../../components/datetime";
 import type { TranslationKey } from "../../i18n/translations";
+import { HistoryPager } from "./history-pager";
 import { Card } from "../ui";
 import { LogOutput } from "./log-output";
 import { BuildFailureNotice } from "./build-failure";
+import { GitSourceNotice } from "./git-source-notice";
+import { sourceErrorNotice } from "./commit-source-notice";
+import { buildProgress } from "./build-phases";
+import { BuildProgressSteps } from "./build-progress";
+import { DeployPhaseTimeline } from "./deploy-phase-timeline";
+import { currentPhaseLabel, phaseRows } from "./deploy-phases";
+import { cachedSavingsSeconds } from "./build-cache";
 
 /** Coolify'ın derleme durumları — bizim dağıtım durumlarımızdan ayrı. */
 const RUNNING = new Set(["in_progress", "queued", "running"]);
 
 const TONES: Record<string, string> = {
+  finished: "text-success",
+  failed: "text-danger",
+  in_progress: "text-blue",
+  queued: "text-warning",
 };
 
 /**
@@ -42,27 +58,46 @@ function BuildRow({
   rollbackDisabled,
   onRollback,
   onCancel,
+  onRetry,
   cancelDisabled = false,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
+  openAfterAuthorization = false,
+  onSensitiveAccessOpened,
+  cachedSavedSeconds = null,
 }: {
   deploymentId: string;
   build: ApiBuild;
   refreshVersion: number;
+  cachedSavedSeconds?: number | null;
   canRollback: boolean;
   rollbackDisabled: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
   onCancel?: (build: ApiBuild) => Promise<void>;
+  onRetry?: () => Promise<void>;
   cancelDisabled?: boolean;
   sensitiveAccessToken?: string | null;
+  onRequestSensitiveAccess?: (buildId: string) => void;
+  openAfterAuthorization?: boolean;
+  onSensitiveAccessOpened?: () => void;
 }) {
+  const { t, lang, pick } = usePreferences();
   const [open, setOpen] = useState(() => RUNNING.has(build.status) && Boolean(sensitiveAccessToken));
   const [log, setLog] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<ApiBuild["failureDiagnosis"]>(null);
   const [loading, setLoading] = useState(false);
 
   const running = RUNNING.has(build.status);
+  // The row names the real phase instead of calling the whole deployment a build.
+  const phaseLabel = running ? currentPhaseLabel(build.phases) : null;
+  const hasPhases = phaseRows(build.phases) !== null;
   const commitMessage = build.commitMessage?.replace(/\s+/g, " ").trim() || null;
+
+  useEffect(() => {
+    if (!openAfterAuthorization) return;
+    setOpen(true);
+    onSensitiveAccessOpened?.();
+  }, [openAfterAuthorization, onSensitiveAccessOpened]);
 
   const fetchLog = useCallback(async () => {
     try {
@@ -94,15 +129,18 @@ function BuildRow({
 
   return (
     <div className="border-t border-panel-border py-3 first:border-t-0 first:pt-0">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
         <button
           type="button"
           onClick={() => {
             if (!open && !sensitiveAccessToken) {
+              onRequestSensitiveAccess?.(build.id);
               return;
             }
             setOpen((value) => !value);
           }}
           aria-expanded={open}
+          className="flex min-w-[min(100%,20rem)] flex-1 items-center gap-3 text-left"
         >
           {open ? (
             <ChevronDown size={14} className="shrink-0 text-panel-muted" />
@@ -111,14 +149,23 @@ function BuildRow({
           )}
 
           <span
+            className={`${phaseLabel ? "w-32 sm:w-44" : "w-20"} shrink-0 truncate text-xs font-medium ${TONES[build.status] ?? "text-panel-muted"}`}
           >
+            {phaseLabel ? pick(phaseLabel) : t(`dp.build.${build.status}` as TranslationKey)}
           </span>
 
+          <span className="min-w-0 flex-1 overflow-hidden">
             {(build.commit || commitMessage) && (
+              <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs">
                 {build.commit && (
+                  <span className="inline-flex min-w-0 max-w-full items-center gap-1 whitespace-nowrap font-mono text-fg sm:shrink-0">
+                    <GitCommit size={12} className="shrink-0 text-panel-muted" />
+                    <span className="min-w-0 truncate">{build.commit}</span>
                   </span>
                 )}
+                {build.commit && commitMessage && <span className="hidden text-fg-subtle sm:inline">—</span>}
                 {commitMessage && (
+                  <span className="hidden min-w-0 truncate text-panel-muted sm:block" title={commitMessage}>
                     <span className="font-medium">{t("bs.commitMessage")}:</span> {commitMessage}
                   </span>
                 )}
@@ -131,12 +178,24 @@ function BuildRow({
             </span>
           </span>
 
+          <span className="shrink-0 whitespace-nowrap text-xs text-fg">
             {build.status === "queued" ? t("dp.queued") : running ? (
               build.startedAt ? <Elapsed startedAt={build.startedAt} /> : t("dp.preparing")
             ) : build.durationSeconds !== null ? (
               formatDuration(build.durationSeconds, lang)
             ) : (
               "—"
+            )}
+            {cachedSavedSeconds !== null && (
+              <span className="block text-right text-[10px] font-normal text-panel-muted">
+                {pick({
+                  tr: `Önbellekten · ${cachedSavedSeconds} sn kazanıldı`,
+                  en: `Cached · ${cachedSavedSeconds} s saved`,
+                  de: `Aus Cache · ${cachedSavedSeconds} Sek. gespart`,
+                  fr: `Depuis le cache · ${cachedSavedSeconds} s gagnées`,
+                  zh: `来自缓存 · 节省 ${cachedSavedSeconds} 秒`,
+                })}
+              </span>
             )}
           </span>
         </button>
@@ -146,6 +205,7 @@ function BuildRow({
             type="button"
             disabled={cancelDisabled}
             onClick={() => void onCancel(build)}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-danger/30 px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
           >
             <Square size={13} />
             {t("dp.cancelBuild")}
@@ -158,6 +218,7 @@ function BuildRow({
             disabled={rollbackDisabled}
             onClick={() => void onRollback(build)}
             title={t("dp.rollbackThis")}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/30 px-3 py-1.5 text-[11px] font-medium text-accent transition-colors hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <History size={13} />
             <span className="hidden sm:inline">{t("dp.rollbackThis")}</span>
@@ -165,7 +226,25 @@ function BuildRow({
         )}
       </div>
 
+      {(build.status === "failed" || build.status === "error") && (
+        <BuildFailureNotice
+          diagnosis={diagnosis || build.failureDiagnosis || { code: "unknown", confidence: "possible" }}
+          onRetry={onRetry ? () => void onRetry() : undefined}
+          deploymentId={deploymentId}
+        />
+      )}
 
+      {build.startupWarning && <p role="status" className="mt-2 text-xs leading-relaxed text-warning">{t(build.startupWarning === "missing_start" ? "dp.startCommandMissing" : "dp.startCommandDevelopment")}</p>}
+
+      {(running || open) && hasPhases && <DeployPhaseTimeline phases={build.phases} />}
+
+      {open && log !== null && !hasPhases && (
+        <BuildProgressSteps progress={buildProgress({ status: build.status, log, diagnosisCode: (diagnosis ?? build.failureDiagnosis)?.code })} />
+      )}
+
+      {(running || open) && build.status !== "queued" && (
+        <BuildResourceUsage deploymentId={deploymentId} buildId={build.id} active={running} />
+      )}
 
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
@@ -181,23 +260,39 @@ export function BuildsSection({
   rollbackDisabled = false,
   onRollback,
   onCancel,
+  onRetry,
   cancelDisabled = false,
   onDeployCommit,
   sensitiveAccessToken,
   onRequestSensitiveAccess,
+  pendingLogBuildId,
+  onSensitiveAccessOpened,
+  sourceProvider,
+  repoUrl,
 }: {
   deploymentId: string;
+  sourceProvider?: string | null;
+  repoUrl?: string | null;
   refreshVersion?: number;
   rollbackDisabled?: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
   onCancel?: (build: ApiBuild) => Promise<void>;
+  onRetry?: () => Promise<void>;
   cancelDisabled?: boolean;
   onDeployCommit?: (commit: ApiRepositoryCommit) => Promise<void>;
   sensitiveAccessToken?: string | null;
+  onRequestSensitiveAccess?: (buildId: string) => void;
+  pendingLogBuildId?: string | null;
+  onSensitiveAccessOpened?: () => void;
 }) {
   const { t, pick } = usePreferences();
   const [commitPickerOpen, setCommitPickerOpen] = useState(false);
   const [commitRef, setCommitRef] = useState("");
+  const [page,setPage] = useState(0);
+  useEffect(()=>setPage(0),[deploymentId]);
+  const state = useApi(() => api.builds(deploymentId,page).then((r) => r.builds), [deploymentId, refreshVersion, page]);
+  const freshness = useApi(()=>onDeployCommit ? api.deploymentCommitStatus(deploymentId) : Promise.resolve(null),[deploymentId,refreshVersion,Boolean(onDeployCommit)]);
+  usePolling(()=>void freshness.refresh(),60_000,Boolean(onDeployCommit));
   const rollbackState = useApi(
     () => api.rollbackOptions(deploymentId).then((r) => r.options),
     [deploymentId, refreshVersion],
@@ -210,6 +305,14 @@ export function BuildsSection({
         : Promise.resolve([] as ApiRepositoryCommit[]),
     [deploymentId, refreshVersion, Boolean(onDeployCommit)],
   );
+  // Git sağlayıcısına sonradan gönderilen commitleri, sayfayı yeniletmeden
+  // fark edebilmek için commit geçmişini de aralıklı tazele.
+  usePolling(() => void commitsState.refresh(), 60000, Boolean(onDeployCommit));
+  const latestCommit = commitsState.data?.[0];
+  const activeBuild = page === 0 ? state.data?.find(build => RUNNING.has(build.status)) : undefined;
+  const latestSuccessfulBuild = freshness.data?.deployed;
+  const latestIsDeployed = freshness.data?.state === "current";
+  const behind = freshness.data?.state === "behind";
   const selectedCommit = commitsState.data?.find(
     (commit) => commit.sha === commitRef || commit.shortSha === commitRef,
   ) ?? {
@@ -241,7 +344,63 @@ export function BuildsSection({
       <p className="mt-1 text-xs text-panel-muted">
       </p>
 
+      {onDeployCommit && ((freshness.error && !isQuietBackgroundError(freshness.error)) || sourceErrorNotice(freshness.data?.sourceError).kind !== "none") && <div role="status" className="mt-4 text-sm text-panel-muted">
+        {freshness.error && !isQuietBackgroundError(freshness.error) && <ApiErrorText error={freshness.error} onUnlocked={() => void freshness.refresh()}/>}
+        {freshness.data?.deployed && <p className="mt-1 font-mono text-xs">Live: {freshness.data.deployed.slice(0,7)}</p>}
+        <GitSourceNotice
+          deploymentId={deploymentId}
+          sourceError={freshness.data?.sourceError}
+          sourceProvider={sourceProvider}
+          repoUrl={repoUrl}
+          linkClassName="block text-accent underline"
+        />
+      </div>}
+
+      {onDeployCommit && latestCommit && (latestSuccessfulBuild || activeBuild) && (
+        <div className={`mt-4 flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${activeBuild ? "border-blue/25 bg-blue/5" : latestIsDeployed ? "border-success/25 bg-success/5" : "border-warning/30 bg-warning/5"}`}>
+          <div className="flex min-w-0 items-start gap-2.5">
+            {latestIsDeployed ? (
+              <Check size={15} className="mt-0.5 shrink-0 text-success" />
+            ) : (
+              <GitCommit size={15} className="mt-0.5 shrink-0 text-warning" />
+            )}
+            <div className="min-w-0">
+              <p className={`text-xs font-medium ${activeBuild ? "text-blue" : latestIsDeployed ? "text-success" : "text-warning"}`}>
+                {activeBuild ? pick(activeBuild.status === "queued" ? {tr:"Commit sırada; henüz yayına alınmadı.",en:"Commit queued; not published yet.",de:"Commit wartet; noch nicht veröffentlicht.",fr:"Commit en attente ; pas encore publié.",zh:"提交排队中，尚未发布。"} : {tr:"Commit derleniyor; henüz yayına alınmadı.",en:"Commit building; not published yet.",de:"Commit wird gebaut; noch nicht veröffentlicht.",fr:"Commit en construction ; pas encore publié.",zh:"提交构建中，尚未发布。"}) : latestIsDeployed ? t("dp.sourceUpToDate") : behind ? t("dp.sourceUpdateAvailable") : pick({tr:"Canlı sürüm farklı bir commit’te; dal yönünü kontrol edin.",en:"Live version uses a different commit; check the branch relationship.",de:"Live-Version auf anderem Commit; Branch-Verhältnis prüfen.",fr:"Version sur un autre commit ; vérifiez la branche.",zh:"线上版本使用不同提交，请检查分支关系。"})}
+              </p>
+              <p className="mt-1 truncate font-mono text-[11px] text-panel-muted" title={latestCommit.sha}>
+                {activeBuild ? (activeBuild.commit ?? "—").slice(0,7) : `${latestCommit.shortSha} · ${latestCommit.message}`}
+              </p>
+            </div>
+          </div>
+          {!activeBuild && behind && (
+            <button
+              type="button"
+              disabled={rollbackDisabled}
+              onClick={() => void onDeployCommit(latestCommit)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-warning/30 px-3 py-2 text-xs font-medium text-warning transition-colors hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <GitCommit size={13} />
+              {t("dp.deployLatestCommit")}
+            </button>
+          )}
+        </div>
+      )}
+
+      {onDeployCommit && commitsState.loading && (!latestCommit || !latestSuccessfulBuild) && (
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-panel-border" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3 w-36 rounded bg-panel-border" />
+              <div className="h-3 w-3/4 rounded bg-panel-border" />
+            </div>
+            <div className="h-8 w-32 shrink-0 rounded-full bg-panel-border" />
+          </div>
+        </div>
+      )}
+
       {commitPickerOpen && onDeployCommit && (
+        <div className="mt-4 rounded-xl border border-accent/25 bg-accent/5 p-4">
           <p className="text-xs font-medium text-fg">{t("dp.deployCommit")}</p>
           <p className="mt-1 text-[11px] leading-relaxed text-panel-muted">
             {t("dp.commitDeployHint")}
@@ -255,12 +414,14 @@ export function BuildsSection({
                 placeholder={t("dp.commitPlaceholder")}
                 spellCheck={false}
                 autoComplete="off"
+                className="w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2 font-mono text-xs text-fg outline-none transition-colors placeholder:font-sans placeholder:text-fg-subtle focus:border-accent/60"
               />
             </div>
             <button
               type="button"
               disabled={rollbackDisabled || !commitRefValid}
               onClick={() => void onDeployCommit(selectedCommit)}
+              className="nv-btn nv-btn-ghost panel-btn-sm inline-flex shrink-0 items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GitCommit size={13} />
               {t("dp.buildAndDeploy")}
@@ -269,13 +430,31 @@ export function BuildsSection({
           {commitsState.loading && (
             <p className="mt-2 text-[11px] text-panel-muted">{t("common.loading")}</p>
           )}
+          {commitsState.error && !isQuietBackgroundError(commitsState.error) && (
+            <p className="mt-2 text-[11px] text-danger">{t("dp.commitLoadError")}</p>
           )}
         </div>
       )}
 
+      {state.error && <div role="alert" className="mt-4 rounded-xl border border-warning/25 p-3 text-xs leading-6 text-panel-muted">
+        <ApiErrorText error={state.error} />
+        <button type="button" disabled={state.loading} onClick={() => void state.reload()} className="mt-2 block rounded-full border border-panel-border px-3 py-1 text-fg disabled:opacity-50">{t("common.retry")}</button>
+      </div>}
       <div className="mt-4">
+        {state.data && state.data.length > 0 ? (() => {
+          const rollbackableId = state.data.find((b) =>
+            b.status === "finished" &&
+            Boolean(b.commit) &&
+            rollbackOptions.some(
+              (option) =>
+                !option.isCurrent &&
+                (option.commit === b.commit || option.shortCommit === b.commit),
+            ),
+          )?.id;
+          return state.data
             .slice(0, 10)
             .map((build) => {
+              const canRollback = build.id === rollbackableId;
               return (
                 <BuildRow
                   key={build.id}
@@ -286,16 +465,23 @@ export function BuildsSection({
                   rollbackDisabled={rollbackDisabled}
                   onRollback={onRollback}
                   onCancel={onCancel}
+                  onRetry={onRetry}
                   cancelDisabled={cancelDisabled}
                   sensitiveAccessToken={sensitiveAccessToken}
                   onRequestSensitiveAccess={onRequestSensitiveAccess}
+                  openAfterAuthorization={pendingLogBuildId === build.id && Boolean(sensitiveAccessToken)}
+                  onSensitiveAccessOpened={onSensitiveAccessOpened}
+                  cachedSavedSeconds={cachedSavingsSeconds(build, state.data ?? [])}
                 />
               );
+            });
+        })() : state.error ? null : (
           <p className="text-xs text-panel-muted">
             {state.loading ? t("common.loading") : t("dp.buildsEmpty")}
           </p>
         )}
       </div>
+      <HistoryPager page={page} count={state.data?.length ?? 0} onChange={setPage}/>
       {rollbackOptions.some((option) => !option.isCurrent) && (
         <p className="mt-3 text-[11px] leading-relaxed text-panel-muted">{t("dp.rollbackHint")}</p>
       )}

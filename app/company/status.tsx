@@ -30,11 +30,16 @@ export default function Status() {
   return (
     <PageShell>
       <div className="mx-auto min-h-[70vh] max-w-5xl px-5 py-24 sm:px-6 sm:py-32">
+        <p className="nv-mono font-medium text-accent">{c.eyebrow}</p>
         <h1 className="mt-5 text-5xl tracking-[-0.05em] text-fg sm:text-7xl">{c.title}</h1>
         <p className="mt-7 max-w-2xl text-lg leading-8 text-fg-muted">{c.lead}</p>
         <div className="mt-12 grid gap-4 md:grid-cols-2">
+          <section className="flex items-center justify-between gap-5 rounded-3xl border border-line bg-surface p-6 sm:p-7"><div className="flex items-center gap-4"><Globe2 className="text-accent" /><div><h2 className="font-semibold text-fg">{c.web}</h2><p className="mt-1 text-sm text-success">{c.ok}</p></div></div><CircleCheck className="text-success" aria-label={c.ok} /></section>
+          <section aria-live="polite" className="flex items-center justify-between gap-5 rounded-3xl border border-line bg-surface p-6 sm:p-7"><div className="flex items-center gap-4"><Activity className="text-accent" /><div><h2 className="font-semibold text-fg">{c.api}</h2><p className={`mt-1 text-sm ${!state.loading && !ok ? "text-danger" : "text-fg-muted"}`}>{state.loading ? c.checking : ok ? c.ok : c.bad}</p></div></div>{state.loading ? <span className="h-3 w-3 animate-pulse rounded-full bg-brand" aria-label={c.checking} /> : ok ? <CircleCheck className="text-success" aria-label={c.ok} /> : <CircleX className="text-danger" aria-label={c.bad} />}</section>
         </div>
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="text-sm font-medium text-fg">{c.history}</p>{checkedLabel && <p className="mt-1 text-xs text-fg-subtle">{c.checked}: <time dateTime={checkedAt!.toISOString()}>{checkedLabel}</time></p>}</div>
+          <div className="flex flex-wrap gap-3"><button type="button" onClick={() => void state.reload()} disabled={state.loading} className="nv-btn nv-btn-ghost inline-flex items-center gap-2 bg-surface disabled:opacity-60"><RefreshCw size={15} className={state.loading ? "animate-spin" : ""} />{c.refresh}</button><a href="https://status.deployvera.com" target="_blank" rel="noopener noreferrer" className="nv-btn nv-btn-primary inline-flex items-center gap-2">{c.details}<ExternalLink size={15} /></a></div>
         </div>
       </div>
     </PageShell>

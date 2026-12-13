@@ -10,6 +10,7 @@ export default function PageShell({ children }: { children: ReactNode }) {
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       <SiteNav variant="solid" />
+      <main className="public-main flex-1 pt-20">{children}</main>
       <SiteFooter />
     </div>
   );

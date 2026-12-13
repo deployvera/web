@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { languageFromAcceptLanguage, LANGUAGES, DEFAULT_LANGUAGE } from "../../app/i18n/config.ts";
 
 // Load the existing TS dictionaries, including their extensionless local imports.
 function dictionary(file) {
@@ -20,6 +21,23 @@ test("German and French regional preferences resolve without URL prefixes", () =
   assert.equal(languageFromAcceptLanguage("fr-CA,fr;q=0.9"), "fr");
   assert.equal(languageFromAcceptLanguage("de;q=0,fr;q=0.5"), "fr");
   assert.deepEqual(LANGUAGES, ["tr", "en", "zh", "de", "fr"]);
+});
+
+test("requests without any language signal (crawlers, link previews) get English", () => {
+  assert.equal(languageFromAcceptLanguage(null), "en");
+  assert.equal(languageFromAcceptLanguage(undefined), "en");
+  assert.equal(languageFromAcceptLanguage(""), "en");
+  assert.equal(languageFromAcceptLanguage("   "), "en");
+  assert.equal(languageFromAcceptLanguage("*"), "en");
+  assert.equal(languageFromAcceptLanguage("*;q=0.5, "), "en");
+});
+
+test("browsers that declare a language keep it; unsupported-only headers keep the Turkish default", () => {
+  assert.equal(languageFromAcceptLanguage("tr-TR,tr;q=0.9,en;q=0.8"), "tr");
+  assert.equal(languageFromAcceptLanguage("tr"), "tr");
+  assert.equal(languageFromAcceptLanguage("zh-CN"), "zh");
+  assert.equal(languageFromAcceptLanguage("ja,ko;q=0.8"), DEFAULT_LANGUAGE);
+  assert.equal(DEFAULT_LANGUAGE, "tr");
 });
 
 test("German and French dictionaries preserve every interpolation", () => {

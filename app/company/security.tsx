@@ -122,7 +122,10 @@ export default function SecurityPage() {
     <PageShell>
       <section className="overflow-hidden bg-bg text-fg">
         <div className="relative border-b border-line px-5 pb-20 pt-24 sm:px-8 sm:pb-28 sm:pt-32">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_74%_12%,color-mix(in_srgb,var(--color-accent)_14%,transparent),transparent_37%)]" />
           <div className="relative mx-auto max-w-6xl">
+            <ShieldCheck className="text-accent" size={32} strokeWidth={1.6} />
+            <p className="mt-8 text-xs font-semibold tracking-[0.28em] text-accent">{t.eyebrow}</p>
             <h1 className="mt-5 max-w-5xl text-5xl font-medium leading-[0.98] tracking-[-0.055em] sm:text-7xl">{t.title}</h1>
             <p className="mt-8 max-w-3xl text-lg leading-8 text-fg-muted sm:text-xl">{t.lead}</p>
           </div>
@@ -133,19 +136,28 @@ export default function SecurityPage() {
           <div className="mt-9 grid gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-3">
             {t.protect.map(([title, body], index) => {
               const Icon = icons[index];
+              return <article key={title} className="bg-bg p-8 sm:p-9"><Icon className="text-accent" size={24} strokeWidth={1.7} /><h3 className="mt-10 text-xl font-semibold tracking-[-0.025em]">{title}</h3><p className="mt-3 text-sm leading-7 text-fg-muted">{body}</p></article>;
             })}
           </div>
 
           <div className="mt-20 grid gap-8 lg:grid-cols-2">
+            <article className="rounded-3xl border border-line bg-surface p-8 sm:p-10">
+              <ShieldCheck className="text-accent" size={26} strokeWidth={1.7} />
               <h2 className="mt-8 text-2xl font-semibold tracking-[-0.035em]">{t.controlsTitle}</h2>
+              <ul className="mt-6 space-y-4 text-sm leading-7 text-fg-muted">{t.controls.map((item) => <li key={item} className="flex gap-3"><BadgeCheck className="mt-1 shrink-0 text-accent" size={16} />{item}</li>)}</ul>
             </article>
+            <article className="rounded-3xl border border-accent/30 bg-accent/[0.07] p-8 sm:p-10">
+              <MailWarning className="text-accent" size={26} strokeWidth={1.7} />
               <h2 className="mt-8 text-2xl font-semibold tracking-[-0.035em]">{t.reportTitle}</h2>
               <p className="mt-4 text-sm leading-7 text-fg-muted">{t.reportBody}</p>
               <div className="mt-7 flex flex-wrap gap-3">
+                <a href={`mailto:${COMPANY.email}?subject=Güvenlik%20bildirimi`} className="nv-btn nv-btn-primary inline-flex items-center gap-2">{t.reportCta}<ArrowRight size={16} /></a>
+                <Link viewTransition to="/legal/privacy-policy" className="nv-btn nv-btn-ghost inline-flex items-center gap-2">{t.privacyCta}</Link>
               </div>
             </article>
           </div>
 
+          <p className="mt-12 text-center text-sm leading-7 text-fg-subtle">{t.technical} <a className="text-accent hover:underline" href="/.well-known/security.txt">{t.technicalLink}</a></p>
         </div>
       </section>
     </PageShell>

@@ -1,4 +1,6 @@
 import { DEFAULT_LANGUAGE, type Language, isLanguage } from "./config";
+import { brandText } from "../lib/brand";
+import { internalMode } from "../lib/internal-mode";
 
 /**
  * `meta` fonksiyonları React bileşeni olmadığı için hook kullanamaz;
@@ -17,18 +19,23 @@ type MetaText = Record<Language, { title: string; description?: string }>;
 export const META: Record<string, MetaText> = {
   home: {
     tr: {
+      title: "DeployVera — Botlar, otomasyonlar ve uygulamalar için hosting",
       description:
     },
     en: {
+      title: "DeployVera — Hosting for bots, automations and apps",
       description:
     },
  de: {
+      title: "DeployVera — Hosting für Bots, Automationen und Apps",
       description:
     },
  fr: {
+      title: "DeployVera — Hébergement de bots, automatisations et applications",
       description:
     },
     zh: {
+      title: "DeployVera — 机器人、自动化与应用托管",
       description:
     },
   },
@@ -149,6 +156,13 @@ export const META: Record<string, MetaText> = {
  fr: { title: "Déploiement — DeployVera" },
     zh: { title: "部署 — DeployVera" },
   },
+  domainConnect: {
+    tr: { title: "Alan Adı Bağla — DeployVera" },
+    en: { title: "Connect a Domain — DeployVera" },
+    de: { title: "Domain verbinden — DeployVera" },
+    fr: { title: "Connecter un domaine — DeployVera" },
+    zh: { title: "连接域名 — DeployVera" },
+  },
   domainRegister: {
     tr: { title: "Alan Adı Kaydet — DeployVera" },
     en: { title: "Register a Domain — DeployVera" },
@@ -193,6 +207,11 @@ export function homeAlternateTags(): Array<Record<string, string>> {
  * İngilizce kart nötr bir yedek olarak kullanılıyor.
  */
 const OG_IMAGE: Record<Language, string> = {
+  tr: `${SITE_URL}/brand/og/deployvera-og-image-tr.png?v=${OG_IMAGE_VERSION}`,
+  en: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
+ de: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
+ fr: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
+  zh: `${SITE_URL}/brand/og/deployvera-og-image.png?v=${OG_IMAGE_VERSION}`,
 };
 
 const OG_LOCALE: Record<Language, string> = {
@@ -271,15 +290,22 @@ export function ogTags({
  * Dile sabitlenmiş yollar her zaman kendi kart dilini kullanır.
  */
   const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
+  const tags: Array<Record<string, string>> = [{ title: brandText(entry.title) }];
   if (entry.description) {
+    tags.push({ name: "description", content: brandText(entry.description) });
   }
+  // Internal kurulumu herkese açık değildir: sosyal kart, canonical ve hreflang etiketi üretilmez.
+  if (internalMode) return tags;
   const cardLang: Language = path === "/tr" || path?.startsWith("/tr/")
     ? "tr"
     : path === "/zh" || path?.startsWith("/zh/")
       ? "zh"
       : "en";
   const cardEntry = META[page][cardLang] ?? META[page][DEFAULT_LANGUAGE];
+  tags.push(...ogTags({ title: brandText(cardEntry.title), description: cardEntry.description && brandText(cardEntry.description), path: path ?? "/", lang: cardLang }));
   if (path) tags.push(canonicalTag(path));
 
+  // Hesap/panel sayfalarının robots meta'sı app/root.tsx'te tek yerden üretilir
+  // (publicationFor.noindex); burada ikinci bir etiket eklenmez.
   return tags;
 }

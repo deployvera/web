@@ -14,12 +14,14 @@ export const COMPANY = {
   taxOffice: "Başkent Vergi Dairesi",
   taxNumber: "Kuruluş ve vergi tescil süreci devam etmektedir",
   email: "support@deployvera.com",
+  phone: "+1 (218) 702-1069",
   kepAddress: "Kuruluş süreci tamamlandıktan sonra yayımlanacaktır",
   registrationStatus: "İşletmenin kuruluş ve vergi tescil süreci devam etmektedir.",
 };
 
 import type { Localized } from "../i18n/config";
 
+/** Beş dilde başlık ve özet. */
 const L = (tr: string, en: string, zh: string, de: string, fr: string): Localized => ({ tr, en, zh, de, fr });
 
 export type LegalSection = {
@@ -36,6 +38,8 @@ export type LegalDocument = {
   summary: Localized;
   updated: string;
   /**
+   * Türkçe asıl metin ve kabul kayıtlarının kaynağı. Tam gövde çevirileri
+   * translations/ içinde tutulur; böylece ortak footer çevirileri yüklemez.
    */
   sections: LegalSection[];
 };
@@ -115,6 +119,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Explains what data we collect, why, and how we protect it.",
       "说明我们收集哪些数据、用途以及如何保护。", "Erklärt, welche Daten wir erheben, warum und wie wir sie schützen.", "Explique les données que nous recueillons, pourquoi et comment nous les protégeons.",
     ),
+    updated: "22 Kasım 2026",
     sections: [
       {
         heading: "1. Toplanan Veriler",
@@ -138,6 +143,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         heading: "3. Saklama Süresi",
         body: [
           "Veriler; işleme amacı için gerekli olan süre ve ilgili mevzuatta öngörülen zamanaşımı/saklama süreleri boyunca tutulur. Mali ve muhasebe kayıtları uygulanabilir mevzuatın gerektirdiği süreyle, güvenlik ve erişim kayıtları ise belirlenmiş güvenlik saklama takvimine göre saklanır; süre sonunda silinir, yok edilir veya anonim hâle getirilir.",
+          "Hesap güvenliği amacıyla tutulan IP geçmişi, son görülme tarihinden itibaren 12 ay saklanır.",
         ],
       },
       {
@@ -145,6 +151,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         body: [
           "Veriler; ödeme kuruluşları, mali müşavir/muhasebe hizmeti sağlayıcıları, alan adı tescil kurumları, veri merkezi ve teknik altyapı sağlayıcıları ile yalnızca ilgili hizmetin gerektirdiği ölçüde paylaşılabilir.",
           "T.C. kimlik numarası dâhil kimlik ve işlem bilgileri; yetkili mahkeme, savcılık, kolluk veya diğer kamu kurumlarının doğrulanmış, hukuka uygun ve yazılı talep ya da kararları üzerine, yalnızca talebin kapsamıyla sınırlı olarak ilgili kuruma aktarılabilir (bkz. Kabul Edilebilir Kullanım Politikası m.4).",
+          "IP adreslerinden konum bilgisi belirlemek için genel IP adresi üçüncü taraf hizmetler olan ipwho.is'e, yedek olarak ip-api.com'a gönderilebilir (bkz. Çerez Politikası, bölüm 5).",
         ],
       },
       {
@@ -297,12 +304,29 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Service cancellation, refunds and the exclusions that apply.",
       "服务取消、退款及适用的除外情形。", "Service-Storno, Rückerstattungen und die Ausschlüsse, die gelten.", "Annulation du service, remboursements et exclusions qui s'appliquent.",
     ),
+    updated: "8 Aralık 2026",
     sections: [
       {
+        heading: "1. İlk Siparişin İlk Ödemesi: 30 Gün İçinde Tam İade",
         body: [
+          "İlk yönetilen Docker barındırma siparişinizin ilk ödemesi için, sipariş tarihinden itibaren 30 gün içinde iade talep ederseniz ödediğiniz tutarın tamamı ödeme aracınıza iade edilir. Sipariş özetinde daha elverişli bir kampanya koşulu gösterilmişse o koşul uygulanır.",
         ],
       },
       {
+        heading: "2. Sonraki Ödemeler ve Abonelik İptali",
+        body: [
+          "Abonelik, siz iptal etmedikçe her dönem sonunda kayıtlı kartınızdan otomatik olarak yenilenir ve ücretlendirilir. İkinci ve sonraki yenileme ödemeleri için para iadesi yapılmaz.",
+          "Aboneliğinizi panelden dilediğiniz zaman iptal edebilirsiniz. İptal, bir sonraki yenilemeyi durdurur; hizmetiniz ödemesini yaptığınız dönemin bitiş tarihine kadar kullanıma devam eder ve o tarihte durdurulur. Yenileme tarihinden önce iptal ettiğinizde ek ücret alınmaz.",
+        ],
+      },
+      {
+        heading: "3. Yasal Haklarınız Saklıdır",
+        body: [
+          "Bu koşullar, tüketici olarak sahip olduğunuz zorunlu yasal hakları (örneğin cayma hakkı ve ayıplı hizmete ilişkin haklar) sınırlamaz. Yasal olarak geçerli bir hakkınız varsa o hak, bu politikadan bağımsız olarak uygulanır.",
+        ],
+      },
+      {
+        heading: "4. İade Kapsamı Dışındakiler",
         list: [
           "Alan adı tescil ve yenileme bedelleri.",
           "SSL sertifikaları ve üçüncü taraf lisansları (cPanel, LiteSpeed, yazılım lisansları).",
@@ -311,6 +335,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         ],
       },
       {
+        heading: "5. İade Süreci",
         body: [
           "İade talepleri müşteri paneli üzerinden destek talebi açılarak iletilir. Onaylanan iadeler, ödemenin yapıldığı yönteme 3-10 iş günü içinde aktarılır.",
         ],
@@ -414,15 +439,34 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "2. Kullanılan Çerez Türleri",
         list: [
+  "deployvera_refresh: API alanında HttpOnly oturum yenileme çerezi. Beni hatırla kapalıyken tarayıcı oturumu ve sunucuda 12 saat; açıkken en fazla 30 gün.",
+  "deployvera_user: giriş görünümünü sağlayan, yetki vermeyen oturum ipucu. Tarayıcı oturumu veya Beni hatırla ile 30 gün.",
+  "deployvera_lang ve deployvera_theme: seçtiğiniz dil ve tema, 1 yıl. Birinci taraf tercih çerezleridir.",
+  "deployvera_measurement_consent: isteğe bağlı ölçüm kararı, localStorage içinde siz değiştirene veya silene kadar.",
+  "Ziyaretçi davranışı ölçümüne izin verildiğinde sessionStorage içinde rastgele bir oturum kimliği, localStorage içinde tekrar ziyaret işareti tutulur. İzin geri alındığında bu isteğe bağlı kayıtlar temizlenir."
+],
       },
       {
         heading: "3. İstatistik ve Reklam Çerezleri",
         body: [
+          "İsteğe bağlı ürün ölçümü yalnızca Kabul et seçiminizden sonra çalışır. Önceden tanımlı 25 aşamada işlem türü, sonuç ve süre kaydedilir; bunlar arasında yükseltme önerisi ve limit uyarısıyla etkileşiminiz, ödeme penceresinin açılması, tamamlanması veya kapatılması, iptal ve art arda hızlı tıklama (bir şeyin takıldığına işaret eder) anları da bulunur. Hangi düğmeye bastığınız ya da ne yazdığınız değil, yalnızca aşama, sonuç ve süre kaydedilir; giriş yaptıysanız hesabınızla ilişkilendirilebilir. Form içerikleri, şifreler ve depo kodu bu ölçüme dahil değildir. Google Analytics ve reklam izleme kodları bu sürümde yüklenmez.",
+          "Kabul et seçerseniz ve tarayıcınız Do Not Track veya Global Privacy Control sinyali göndermiyorsa, herkese açık sayfalarda birinci taraf ziyaretçi davranışı ölçümü de çalışabilir. Ziyaret edilen sayfa, geldiğiniz kaynak (yönlendiren alan adı ve kampanya etiketleri), tıklamanın sayfa üzerindeki konumu (yüzde olarak), sayfada geçirilen süre ve kaydırma derinliği kaydedilir. Bu kayıtlara IP adresi, kullanıcı kimliği ve serbest metin dahil edilmez; hesap, yönetim ve giriş sayfaları ölçülmez. Bu olaylar 90 gün sonra silinir.",
         ],
       },
       {
         heading: "4. Tercihlerin Yönetimi",
         body: [
+          "Yalnızca zorunlu veya Reddet, isteğe bağlı ölçümü kapatır ve panel erişiminizi engellemez. Tercihinizi footer’daki Çerez tercihleri üzerinden değiştirebilir veya geri alabilirsiniz. Zorunlu oturum çerezlerini tarayıcınızdan ayrıca engellerseniz giriş çalışmayabilir. Beni hatırla seçeneği giriş formunda ayrı yönetilir.",
+          "Ölçüm tercihi localStorage içindeki deployvera_measurement_consent kaydında siz silene veya değiştirene kadar saklanır. İzin verilirse ürün ölçümü oturum kimliği sessionStorage içinde 30 dakikalık hareketsizlik süresiyle tutulur. 180 günden eski ürün ölçümü olayları periyodik olarak temizlenir. Oturum çerezleri ve dil/tema tercihleri bu isteğe bağlı ölçümden ayrıdır.",
+        ],
+      },
+      {
+        heading: "5. Hesap Güvenliği İçin IP Kaydı",
+        body: [
+          "Bu bölüm bir çerezi değil, sunucu tarafındaki güvenlik kaydını anlatır ve isteğe bağlı ölçüm tercihinize bağlı değildir.",
+          "Hesap güvenliği ve kötüye kullanımın önlenmesi amacıyla giriş, oturum ve parola sıfırlama işlemlerinde kullanılan IP adresi; ilk ve son görülme zamanı ile tarayıcı bilgisiyle birlikte hesabınıza bağlı olarak kaydedilir. Hukuki dayanak, DeployVera'nın hesapları ve hizmeti koruma yönündeki meşru menfaatidir. Kayıtlar son görülmeden itibaren 12 ay saklanır, ardından silinir.",
+          "Bu kayıtlara yalnızca yetkili yöneticiler erişebilir ve her erişim denetim kaydına yazılır.",
+          "IP adresinden ülke, şehir ve internet sağlayıcısı bilgisini belirlemek için genel IP adresi üçüncü taraf konum hizmeti ipwho.is'e, bu hizmete ulaşılamazsa ip-api.com'a gönderilebilir. Yalnızca IP adresi gönderilir; ip-api.com çağrısı şifrelenmemiş HTTP bağlantısıyla yapılır. Sonuçlar önbelleğe alınır. Bu sağlayıcıların kendi koşulları geçerlidir ve verileri Türkiye dışında işleyebilirler.",
         ],
       },
     ],
@@ -475,6 +519,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Prohibited uses and resource limits on our shared infrastructure.",
       "共享架构上禁止的使用方式与资源限制。", "Verbotene Nutzungen und Ressourcengrenzen für unsere gemeinsame Infrastruktur.", "Les utilisations interdites et les limites de ressources de notre infrastructure partagée.",
     ),
+    updated: "1 Aralık 2026",
     sections: [
       {
         heading: "1. Yasaklı İçerik ve Faaliyetler",
@@ -484,6 +529,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "Zararlı yazılım, oltalama (phishing) sayfası veya komuta-kontrol altyapısı barındırmak.",
           "Üçüncü sistemlere yönelik izinsiz tarama veya saldırı gerçekleştirmek.",
           "Kripto para madenciliği ve benzeri sürekli yoğun işlemci kullanımı.",
+          "Trafik aktaran proxy, VPN veya tünel servisi barındırmak (ör. VLESS, VMess, Trojan, Shadowsocks, Hysteria ya da VPN çıkış noktaları). Bu yasak; şifre veya anahtarla korunan, tek kullanıcılı ve yalnızca kendi trafiğinizi taşıyan kurulumları da kapsar. Kendi uygulamanızın önünde çalışan ters proxy ve API ağ geçitleri (ör. nginx, Caddy, Traefik) bu kapsamda değildir. Meşru bir amaçla istisna gerekiyorsa yayından önce destek ekibinden yazılı onay alınmalıdır; her talep ayrı değerlendirilir ve verilen onay geri alınabilir.",
         ],
       },
       {

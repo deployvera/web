@@ -90,7 +90,9 @@ export default function AboutPage() {
     <PageShell>
       <main className="overflow-hidden bg-bg text-fg">
         <section className="relative border-b border-line px-5 pb-20 pt-24 sm:px-8 sm:pb-28 sm:pt-32">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_16%,color-mix(in_srgb,var(--color-blue)_16%,transparent),transparent_38%)]" />
           <div className="relative mx-auto max-w-6xl">
+            <p className="text-xs font-semibold tracking-[0.28em] text-accent">{t.kicker}</p>
             <h1 className="mt-6 max-w-5xl text-5xl font-medium leading-[0.98] tracking-[-0.055em] sm:text-7xl">{t.title}</h1>
             <p className="mt-8 max-w-3xl text-lg leading-8 text-fg-muted sm:text-xl">{t.lead}</p>
           </div>
@@ -103,6 +105,8 @@ export default function AboutPage() {
                 const Icon = timelineIcons[index];
                 return (
                   <article key={item.year} className="bg-bg p-8 sm:p-10">
+                    <Icon className="text-accent" size={25} strokeWidth={1.7} />
+                    <p className="mt-12 text-sm font-semibold text-accent">{item.year}</p>
                     <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em]">{item.title}</h2>
                     <p className="mt-4 leading-7 text-fg-muted">{item.body}</p>
                   </article>
@@ -121,8 +125,10 @@ export default function AboutPage() {
 
         <section className="px-5 py-20 sm:px-8 sm:py-28">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4">
+            <Link viewTransition to="/" className="nv-btn nv-btn-ghost inline-flex items-center gap-2">
               {t.landingLink} <ArrowRight size={17} />
             </Link>
+            <Link viewTransition to="/docker" className="nv-btn nv-btn-primary inline-flex items-center gap-2">
               {t.dockerLink} <ArrowRight size={17} />
             </Link>
           </div>

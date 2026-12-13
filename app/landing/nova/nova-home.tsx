@@ -1,0 +1,178 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link, useLoaderData } from "react-router";
+import CurrencySelect from "../../components/currency-select";
+import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
+import { freePlanCopy } from "../../data/free-plan";
+import { formatPrice } from "../../data/plans";
+import { appQuotaPerPlanKey } from "../../data/plan-quota";
+import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
+import { usePreferences } from "../../i18n/context";
+import { useSessionHint } from "../../api/auth";
+import { api } from "../../api/client";
+import { useApi } from "../../api/use-api";
+import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
+import { motionCopy } from "../motion-copy";
+import AiAgentsSection from "./ai-agents-section";
+import HeroLoop from "./hero-loop";
+import OrbitHero from "./orbit-hero";
+import { classicHeroCopy } from "./hero-classic-copy";
+
+
+
+export default function NovaHome() {
+  const { lang, t, pick } = usePreferences();
+  const c = motionCopy[lang];
+  const hero = classicHeroCopy[lang];
+  const freeCopy = freePlanCopy(lang);
+  const session = useSessionHint();
+  const root = useRef<HTMLElement>(null);
+  const [currency, setCurrency] = useState<BillingCurrency>(currencyForLanguage(lang));
+  // Sunucuda yüklenen katalog kartları ilk HTML'de çizer; istemci yine tazeler.
+  const ssrPlans = useLoaderData() as SsrPlanData | null | undefined;
+  const plans = useApi(() => api.plans({ category: "container", currency }), [currency], {
+    initialData: initialCatalog(ssrPlans, currency),
+    keepDataOnError: true,
+  });
+  const terms = offerCopy(lang);
+  const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
+  const catalog = plans.data?.plans;
+  const freeOpen = Boolean(catalog?.some((plan) => plan.id === "container-free"));
+  const start = session ? "/clientarea" : `/register?plan=${startPlan}&currency=${currency}`;
+
+  // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
+  useEffect(() => {
+    const host = root.current;
+    if (!host) return;
+    const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add("is-in"); reveal.unobserve(entry.target); }
+    }), { threshold: 0.12 });
+    host.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => reveal.observe(el));
+    return () => reveal.disconnect();
+  }, [plans.data, plans.loading]);
+
+  useEffect(() => {
+    const host = root.current;
+    if (!host) return;
+    host.dataset.motionReady = "true";
+    return () => { delete host.dataset.motionReady; };
+  }, []);
+
+  return (
+    <main ref={root} className="nova">
+      <OrbitHero
+        lang={lang}
+        title={hero.title}
+        accent={hero.accent}
+        lead={hero.lead}
+        aiLine={hero.aiLine}
+        session={Boolean(session)}
+        start={start}
+        startLabel={startLabel}
+        panelLabel={t("nav.panel")}
+        plansLabel={t("nav.plans")}
+        trialLine={trialLine}
+        freeStart={freeStart}
+        freeAlt={freeCopy.alt}
+        freeOpen={freeOpen}
+        freePermanent={freeCopy.permanent}
+      />
+      <section className="orbit-showcase" aria-label={pick({ tr: "Ürün önizlemesi", en: "Product preview", de: "Produktvorschau", fr: "Aperçu du produit", zh: "产品预览" })}>
+        <HeroLoop />
+      </section>
+
+      <section id="docker" className="nova-section nova-pipeline" aria-labelledby="process-heading">
+        <header className="nova-head" data-reveal>
+        </header>
+        <ol className="nova-steps">
+        </ol>
+      </section>
+
+      </section>
+
+      {/* ───────── Pricing (amounts always come from the API) ───────── */}
+      <section id="plans" className="nova-section nova-pricing" aria-labelledby="plans-heading">
+        <header className="nova-head nova-head-split" data-reveal>
+          <div className="nova-plan-controls">
+            <span data-track="currency-switch" className="contents"><CurrencySelect value={currency} onChange={setCurrency} /></span>
+            <div className="nova-billing" role="group" aria-label={t("plans.monthly")}>
+              {(["monthly", "yearly"] as const).map((value) => (
+                <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
+                  {t(value === "monthly" ? "plans.monthly" : "plans.yearly")}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
+        {founderPercent > 0 && (
+          <p className="nova-founder">
+          </p>
+        )}
+        {plans.loading && !plans.data ? (
+          <p role="status">{t("common.loading")}</p>
+        ) : plans.error ? (
+          <p role="alert">{t(plans.error.key, plans.error.vars)}</p>
+        ) : (
+          <div className="nova-plans">
+            {plans.data?.plans.map((plan, planIndex) => {
+              const regular = planPrice(plan, period);
+              const price = planPrice(plan, period, founderPercent);
+              const free = Number(plan.monthly_price) === 0 && Number(plan.yearly_price) === 0;
+              const featured = plan.id === "container-standard";
+              return (
+                <article key={plan.id} className={free ? "is-free" : featured ? "is-featured" : ""} data-reveal style={{ "--i": planIndex } as CSSProperties}>
+                  <div className="nova-plan-head">
+                  <h3>{typeof plan.name === "string" ? plan.name : plan.name[lang] || plan.name.en}</h3>
+                  <p className="nova-plan-cycle">
+                    {free ? freeCopy.permanent : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}
+                  </p>
+                  </div>
+                  <ul>
+                      <li key={spec}><Check size={16} />{spec}</li>
+                    ))}
+                  </ul>
+                  <Link viewTransition={!session}
+                    data-track={`pricing-${plan.id}-cta`}
+                    className={`nova-button ${free || featured ? "nova-button-primary" : "nova-button-ghost"}`}
+                    to={`${session ? "/clientarea/order" : "/register"}?category=container&plan=${encodeURIComponent(plan.id)}&period=${period}&currency=${currency}`}
+                  >
+                    <i><ArrowUpRight size={17} /></i>
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* ───────── FAQ ───────── */}
+      <section id="faq" className="nova-section nova-faq" aria-labelledby="faq-heading">
+        <header className="nova-head" data-reveal>
+        </header>
+        <div>
+            <details key={q} className="motion-details" data-reveal style={{ "--i": faqIndex } as CSSProperties}>
+              <summary>{q}<span className="nova-faq-icon" aria-hidden="true"><Plus size={20} className="nova-plus" /><Minus size={20} className="nova-minus" /></span></summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ───────── Closing ───────── */}
+      <section className="nova-closing">
+        <div data-reveal>
+          <p className="nova-motto" lang="en">
+            <span className="nova-motto-w">Push.</span>
+            <span className="nova-motto-line" aria-hidden="true" />
+            <span className="nova-motto-w">Deploy.</span>
+            <span className="nova-motto-line" aria-hidden="true" />
+            <span className="nova-motto-w nova-motto-done">Done.<Check className="nova-motto-check" aria-hidden="true" strokeWidth={3} /></span>
+          </p>
+          <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
+            {session ? t("nav.panel") : startLabel}
+            <i><ArrowRight size={18} /></i>
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}

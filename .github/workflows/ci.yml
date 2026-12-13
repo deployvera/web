@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  # Otomatik CI geçici olarak kapalı (Actions kotası); yalnız elle çalıştırılır.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,10 +11,14 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Production dependency vulnerability audit
+        run: node scripts/security/audit-gate.mjs --mode=build
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npm run build

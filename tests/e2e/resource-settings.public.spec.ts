@@ -6,6 +6,10 @@ async function session(page:import('@playwright/test').Page,baseURL:string,role=
  await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected');sessionStorage.setItem('deployvera_admin_unlock',JSON.stringify({token:'fixture-unlock',expiresAt:Date.now()+1800000,updatedAt:Date.now()}));});
  return user;
 }
+async function confirmAdminReauth(page:import('@playwright/test').Page){
+ await expect(page.getByRole('heading',{name:'Kimliğinizi doğrulayın'})).toBeVisible();
+ await page.locator('input[type="password"]').fill('fixture-password');
+}
 test('project versions, port, static mode and commands can be saved and redeployed',async({page,baseURL})=>{
  await page.setViewportSize({width:390,height:844});
  const user=await session(page,baseURL!);let redeployed=false;
@@ -21,6 +25,7 @@ test('project versions, port, static mode and commands can be saved and redeploy
   if(path.endsWith('/services'))return route.fulfill({json:{services:[]}});
   return route.fulfill({json:{builds:[],envs:[],events:[],logs:'',commits:[],options:[]}});
  });
+ await page.goto('/clientarea/deployments/fixture-app#technical-settings');
  const card=page.locator('#build-settings');
  await expect(card.getByLabel('Node.js sürümü')).toBeVisible();
  await card.getByLabel('Node.js sürümü').selectOption('22');await card.getByLabel('Servis portu',{exact:true}).fill('4000');
@@ -37,6 +42,36 @@ test('project versions, port, static mode and commands can be saved and redeploy
  expect(settings.isStatic).toBe(true);expect(settings.publishDirectory).toBe('/out');expect(redeployed).toBe(true);
  await expect(card.getByRole('button',{name:'Kaydet',exact:true})).toBeDisabled();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+test('admin can update a customer start command with action-bound reauth',async({page,baseURL})=>{
+ const user=await session(page,baseURL!,'admin');
+ const deployment={id:'fixture-app',service_id:'fixture-service',user_id:'fixture-user',user_email:'customer@example.invalid',name:'Customer app',repo_url:'https://github.com/example/app',branch:'main',port:3000,domain:'https://fixture.apps.deployvera.com',custom_domain:null,status:'LIVE',auto_deploy:false,last_deployed_at:null,last_error:null,created_at:'2026-10-08',plan_id:'container',service_label:'Container'};
+ let settings={buildPack:'nixpacks',port:3000,isStatic:false,publishDirectory:'/dist',nodeVersion:'auto',phpVersion:'auto',installCommand:'',buildCommand:'',startCommand:''};
+ let savedBody:Record<string,unknown>|null=null;const reauthBodies:Array<Record<string,unknown>>=[];
+ await page.route(/^https?:\/\/[^/]+\/api\//,async route=>{
+  const request=route.request(),path=new URL(request.url()).pathname;
+  if(path.endsWith('/refresh-token'))return route.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
+  if(path.endsWith('/me'))return route.fulfill({json:{user}});
+  if(path.endsWith('/admin/session'))return route.fulfill({json:{unlocked:true,mfaEnabled:true}});
+  if(path.endsWith('/admin/reauth')){reauthBodies.push(request.postDataJSON());return route.fulfill({json:{token:`reauth-${reauthBodies.length}`,expiresInSeconds:300}});}
+  if(path.endsWith('/build-settings')){
+   if(request.method()==='PATCH'){savedBody=request.postDataJSON();settings={...settings,...savedBody};}
+   return route.fulfill({json:{settings}});
+  }
+  if(path.endsWith('/builds'))return route.fulfill({json:{builds:[]}});
+  if(path.endsWith('/admin/deployments/fixture-app'))return route.fulfill({json:{userId:'fixture-user',deployment,service:null,tickets:[]}});
+  return route.fulfill({json:{}});
+ });
+ await page.goto('/tiramisu/deployments/fixture-app');
+ const card=page.locator('#build-settings');
+ await expect(card).toBeVisible();
+ await card.getByText('İleri: kurulum, derleme ve başlatma komutları').click();
+ await card.getByLabel('Başlatma komutu',{exact:true}).fill('npm run production');
+ await card.getByRole('button',{name:'Kaydet',exact:true}).click();
+ await confirmAdminReauth(page);
+ await expect(card.getByRole('status')).toHaveText('Ayarlar kaydedildi. Uygulanması için yeniden dağıtın.');
+ expect(savedBody).toMatchObject({startCommand:'npm run production',redeploy:false});
+ expect(reauthBodies.at(-1)).toMatchObject({method:'PATCH',path:'/admin/deployments/fixture-app/build-settings'});
 });
 test('admin filters customer and project history with clear CPU units',async({page,baseURL})=>{
  await page.setViewportSize({width:390,height:844});const user=await session(page,baseURL!,'admin');const at=new Date().toISOString();const points=[{at,cpuPercent:10,memoryMb:200},{at,cpuPercent:20,memoryMb:300}];
