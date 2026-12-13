@@ -28,6 +28,7 @@ test('announcement points to the service, can be dismissed and stays dismissed a
   await page.goto('/clientarea');
   const card = page.getByTestId('announce-error-tracking');
   await expect(card).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Hata izlemeyi aç' })).toHaveAttribute('href', '/clientarea/services/service#error-tracking');
   await expect(card.getByRole('link', { name: 'Nasıl çalışır' })).toHaveAttribute('href', '/docs/tr/error-tracking');
   await page.getByTestId('announce-error-tracking-close').click();
   await expect(card).toHaveCount(0);

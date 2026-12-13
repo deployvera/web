@@ -183,6 +183,7 @@ function ConnectedApps({ copy }: { copy: AgentCopy }) {
   const [busy, setBusy] = useState(false);
   // 404 (özellik kapalı) ya da yükleniyor: alt bölüm hiç çizilmez.
   if (state.loading || state.error || state.data == null) return null;
+  const grants = state.data.grants ?? [];
   if (grants.length === 0) return null;
   const disconnect = async () => {
     if (!target) return;
@@ -238,6 +239,7 @@ export default function AgentAccessCard() {
 
   // Özellik kapalı (404) ya da ilk yükleme: bölüm hiç çizilmez.
   if (state.loading || state.error || state.data == null) return null;
+  const tokens = state.data.tokens ?? [];
   const mfaRequired = state.data.mfaRequired === true;
 
   const openCreate = () => { setDraft(emptyDraft); setDraftError(null); setDialog("create"); };
