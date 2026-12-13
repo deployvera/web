@@ -15,6 +15,7 @@ async function open(page: Page, lang: "tr" | "en", baseURL: string) {
   await page.context().addCookies([{ name: "deployvera_lang", value: lang, url: baseURL }]);
   const response = await page.goto("/tools/compose-check");
   expect(response?.status()).toBe(200);
+  await page.waitForLoadState("networkidle"); // hydrate before filling the controlled textarea
 }
 
 test("page renders in Turkish with the privacy statement and docs link", async ({ page, baseURL }) => {
