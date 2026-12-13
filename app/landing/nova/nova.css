@@ -155,6 +155,7 @@
 @media (max-width: 680px) {
 }
 
+
 .nova-pricing, .nova-agents { isolation: isolate; }
 .nova-plan-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
 .nova-plan-controls label { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1 var(--nv-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--nv-mute); }
@@ -393,3 +394,5 @@
   .nova-plans article { display: flex; flex-direction: column; gap: 6px; }
 }
 .nova-multi-note { color: var(--nv-mute); text-align: center; }
+.nova-agency-note { color: var(--nv-mute); text-align: center; max-width: 720px; margin-inline: auto; }
+.nova-agency-note p + p { margin-top: 8px; }
