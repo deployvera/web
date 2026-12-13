@@ -36,6 +36,10 @@ async function setup(page: Page, baseURL: string, ctl: Ctl) {
       ctl.calls.push(`PUT ${one[1]} ${body.status}`);
       return route.fulfill({ json: { issue: issue(one[1], body.status) } });
     }
+    if (path === '/services/service/error-tracking/access' && method === 'POST') {
+      ctl.calls.push('ACCESS');
+      return route.fulfill({ json: { email: user.email, alreadyMember: false, url: 'https://errors.example.com/' } });
+    }
     if (path === '/services/service/error-tracking') {
       ctl.calls.push(method);
       if (method === 'DELETE') { ctl.get = () => ({ status: 200, body: base }); return route.fulfill({ status: 204, body: '' }); }
@@ -172,4 +176,15 @@ test('load failure shows a retry; list failure is recoverable', async ({ page, b
   fail = false;
   await card(page).getByRole('button', { name: 'Tekrar dene' }).click();
   await expect(card(page).getByRole('button', { name: 'Hata takibini aç' })).toBeVisible();
+});
+
+test('customer can be invited to the GlitchTip interface and gets the sign-in link', async ({ page, baseURL }) => {
+  const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: { ...on, webUrl: 'https://errors.example.com/' } }) };
+  await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
+  const web = page.getByTestId('et-web-access');
+  await web.getByRole('button', { name: "GlitchTip'e davet et" }).click();
+  await expect(web).toContainText(user.email);
+  await expect(web.getByRole('link', { name: "GlitchTip'i aç" })).toHaveAttribute('href', 'https://errors.example.com/');
+  expect(ctl.calls).toContain('ACCESS');
 });

@@ -2859,6 +2859,8 @@ export const api = {
     request<ErrorTrackingState>(`/services/${serviceId}/error-tracking`, { auth: true }),
   enableErrorTracking: (serviceId: string) =>
     request<ErrorTrackingState>(`/services/${serviceId}/error-tracking`, { method: "POST", body: {}, auth: true }),
+  grantErrorTrackingAccess: (serviceId: string) =>
+    request<{ email: string; alreadyMember: boolean; url: string }>(`/services/${serviceId}/error-tracking/access`, { method: "POST", body: {}, auth: true }),
   disableErrorTracking: (serviceId: string) =>
     request<unknown>(`/services/${serviceId}/error-tracking`, { method: "DELETE", auth: true }),
   errorTrackingIssues: (serviceId: string, query: { status: IssueStatus; cursor?: string | null; limit?: number }) => {

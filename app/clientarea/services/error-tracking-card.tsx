@@ -321,6 +321,7 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
   const copy = trackingCopy[(lang as Lang) in trackingCopy ? (lang as Lang) : "en"];
   const [state, setState] = useState<ErrorTrackingState | null>(null);
   const [phase, setPhase] = useState<"loading" | "ready" | "hidden" | "error">("loading");
+  const [action, setAction] = useState<"enable" | "disable" | "access" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const version = useRef(0);
 
@@ -353,6 +354,12 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
       else if (unavailable(error)) setNotice(copy.unavailable);
       else setNotice(error instanceof HostingApiError && error.code ? `${copy.saveFailed} (${error.code})` : copy.saveFailed);
     } finally { setAction(null); }
+  };
+
+  const grantAccess = async () => {
+    setAction("access"); setNotice(null);
+    try { setAccess(await api.grantErrorTrackingAccess(serviceId)); }
+    finally { setAction(null); }
   };
 
   const disable = async () => {
@@ -407,6 +414,20 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
             <>
               <DsnBox dsn={state.dsn} copy={copy} />
               <SetupGuide copy={copy} />
+              {view === "on" && state.webUrl && (
+                <div data-testid="et-web-access" className="rounded-xl border border-panel-border bg-panel-bg p-4">
+                  <p className="text-sm font-medium text-fg">{copy.webTitle}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-panel-muted">{copy.webLead}</p>
+                  {access ? (
+                    <p role="status" className="mt-3 text-xs leading-relaxed text-fg">
+                      {access.alreadyMember ? copy.webAlready : copy.webInvited(access.email)}{" "}
+                      <a href={access.url} target="_blank" rel="noopener noreferrer" className="underline">{copy.webOpen}</a>
+                    </p>
+                  ) : (
+                    <button type="button" disabled={action !== null} onClick={() => void grantAccess()} className={`${btn} mt-3`}>{action === "access" ? copy.webInviting : copy.webInvite}</button>
+                  )}
+                </div>
+              )}
               <ul className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-panel-muted">
                 {state.ingestRateLimit && <li data-testid="et-rate">{copy.rate(String(state.ingestRateLimit.count), windowLabel(state.ingestRateLimit.windowSeconds, lang as Lang))}</li>}
                 {typeof state.retentionDays === "number" && <li data-testid="et-retention">{copy.retention(state.retentionDays)}</li>}
