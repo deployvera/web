@@ -80,6 +80,9 @@ test('dashboard integrates the queue with metrics and hides the free offer for p
   });
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  // The queue and metrics live in the collapsed "Tüm ayrıntılar" section while nothing needs attention.
+  const openDetails = () => page.locator('details.calm-section:not([open]) > summary', { hasText: 'Tüm ayrıntılar' }).click({ timeout: 2000 }).catch(() => {});
+  await openDetails();
 
   const queue = page.locator('[data-deployment-queue]');
   const toggle = queue.getByRole('button', { name: 'Dağıtım kuyruğu', exact: true });
@@ -96,6 +99,12 @@ test('dashboard integrates the queue with metrics and hides the free offer for p
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   const queueBox = (await queue.boundingBox())!;
   const metricsBox = (await metrics.boundingBox())!;
+  // The metrics are the queue card's lead slot: they sit inside the queue card, not above it.
+  expect(await queue.locator('[data-tour="summary"]').count()).toBe(1);
+  expect(metricsBox.x).toBeGreaterThanOrEqual(queueBox.x);
+  expect(metricsBox.y).toBeGreaterThanOrEqual(queueBox.y);
+  expect(metricsBox.x + metricsBox.width).toBeLessThanOrEqual(queueBox.x + queueBox.width + 1);
+  expect(metricsBox.y + metricsBox.height).toBeLessThanOrEqual(queueBox.y + queueBox.height + 1);
   await page.screenshot({ path: testInfo.outputPath('dashboard-1700x1000.png') });
 
   await toggle.focus();
@@ -112,6 +121,7 @@ test('dashboard integrates the queue with metrics and hides the free offer for p
   deploymentsUnavailable = false;
   buildStatus = 'QUEUED';
   await page.reload();
+  await openDetails();
   await expect(queue.getByRole('status')).toContainText('1 bekliyor');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(queue.locator('[data-queue-position="1"]')).toBeVisible();

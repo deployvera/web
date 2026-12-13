@@ -17,6 +17,7 @@ test('in-app prompts and notices retain invoice checks and admin reauthenticatio
   if(req.method()!=='GET'){mutations++;return r.fulfill({json:{}});}
   return r.fulfill({json:{invoices:[invoice],deployments:[]}});
  });
+ await page.goto('/tiramisu/invoices');const row=page.getByRole('article').filter({hasText:'INV-FIXTURE'});const approve=row.getByRole('button',{name:'Ödendi olarak işaretle',exact:true});
  await approve.click();let dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await dialog.getByRole('textbox').fill('WRONG');await dialog.getByRole('button',{name:'Devam et',exact:true}).click();
  await expect(dialog).toContainText(/INV-FIXTURE/);await expect(dialog.getByRole('textbox')).toHaveCount(0);await dialog.getByRole('button',{name:'Kapat',exact:true}).last().click();expect(mutations).toBe(0);
  await approve.click();await dialog.getByRole('textbox').fill('INV-FIXTURE');await dialog.getByRole('button',{name:'Devam et',exact:true}).click();await dialog.getByRole('textbox').fill('BANK-REFERENCE');await dialog.getByRole('button',{name:'Devam et',exact:true}).click();
@@ -36,6 +37,7 @@ test('destructive service prompts require DELETE and keep the reauthentication s
  await remove.click();await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(remove).toBeFocused();
  await remove.click();await dialog.getByRole('textbox').fill('DELETE');await dialog.getByRole('button',{name:'Devam et',exact:true}).click();await expect(page.getByRole('heading',{name:'Güvenlik değişikliğini doğrula'})).toBeVisible();expect(mutations).toBe(0);expect(native).toEqual([]);
 });
+test('queue separates running jobs, account waiting order and recent outcomes',async({page,baseURL})=>{
  const {user}=await session(page,baseURL!);let version=0,requests=0;
  const item=(id:string,status:string)=>({id,name:id,service_id:'service',repo_url:null,branch:'main',status,created_at:'2026-10-01',last_deployed_at:'2026-10-01',latest_build:null});
  const initial=[item('running','BUILDING'),item('waiting','QUEUED'),{...item('cancelled','LIVE'),latest_build:{id:'cancel',status:'cancelled-by-user',commit:'1234567',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:00:00Z'}},{...item('failed','LIVE'),latest_build:{id:'failure',status:'failed',commit:'abcdef1',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:05:00Z'}},...Array.from({length:9},(_,i)=>item('older-'+i,'LIVE'))];
@@ -45,7 +47,9 @@ test('destructive service prompts require DELETE and keep the reauthentication s
  const toggle=queue.locator('button[aria-expanded]').first();
  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toContainText('Dağıtım kuyruğu');
  await expect(queue.getByRole('status')).toContainText('1 çalışıyor · 1 bekliyor');await expect(queue.locator('[data-queue-active-dot]')).toHaveCount(1);
+  await expect(queue.locator('[data-queue-position]')).toBeHidden();await expect(queue.getByRole('button',{name:/Sonuçlar/})).toBeHidden();
  await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
+ await expect(queue.getByRole('status')).toContainText('1 çalışıyor · 1 bekliyor');
  await expect(queue.locator('[data-queue-position="1"]')).toHaveCount(1);await expect(queue.getByRole('link').filter({hasText:'running'}).locator('[data-queue-position]')).toHaveCount(0);
  await queue.getByRole('button',{name:/Sonuçlar/}).click();await expect(queue.locator('[data-attempt-outcome="cancelled"]')).toBeVisible();await expect(queue.locator('[data-attempt-outcome="failed"]')).toBeVisible();await expect(queue).toContainText('Önceki sürüm yayında');await expect(queue.getByRole('link',{name:/Tüm dağıtımlar/})).toHaveAttribute('href','/clientarea/deployments');await expect(queue.getByRole('link',{name:/Tüm dağıtımlar/})).toBeInViewport();
  await page.screenshot({path:'/tmp/deployvera-veyra-queue.png'});
