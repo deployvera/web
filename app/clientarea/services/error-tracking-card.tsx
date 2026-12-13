@@ -351,6 +351,7 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
     } catch (error) {
       if (error instanceof HostingApiError && error.code === "ERROR_TRACKING_NOT_ELIGIBLE") { setState(stateFromIneligible(error.reason)); setNotice(copy.notEligibleNow); }
       else if (unavailable(error)) setNotice(copy.unavailable);
+      else setNotice(error instanceof HostingApiError && error.code ? `${copy.saveFailed} (${error.code})` : copy.saveFailed);
     } finally { setAction(null); }
   };
 
@@ -415,6 +416,7 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
           )}
         </div>
       )}
+      {notice && <p role="alert" className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm leading-relaxed text-fg">{notice}</p>}
     </Card>
   );
 }
