@@ -4,7 +4,11 @@ import { buildDeploymentPayload, initialValues, suggestedName, isRepositoryUrl }
 
 /** Verbatim copy of the createDeployment body from the pre-wizard single-page form (deployment-new.tsx at origin/main c4747b8). */
 function legacyBody(s, parsedEnvVars) {
+  const { source, repoUrl, branch, name, isStatic, exposure, port, publishDirectory, nodeVersion, phpVersion, pythonVersion,
     installCommand, buildCommand, startCommand, baseDirectory, dockerfileLocation, autoDeploy, previewEnabled, previewUsername, previewPassword } = s;
+  // Tek sayfa formundan tek fark: Nixpacks seçili ve PHP sürümü yoksa Railpack (Node/Python sürümü ve komutlar Railpack'te de taşınır).
+  const buildPack = s.buildPack === "nixpacks" && phpVersion === "auto" ? "railpack" : s.buildPack;
+  const auto = buildPack === "nixpacks" || buildPack === "railpack";
   return {
     envVars: parsedEnvVars,
     ...(previewEnabled && exposure === "PUBLIC" ? { previewAuth: { enabled: true, username: previewUsername, password: previewPassword } } : {}),
@@ -14,8 +18,16 @@ function legacyBody(s, parsedEnvVars) {
     branch: branch.trim() || undefined,
     name: name.trim() || undefined,
     buildPack,
+    nodeVersion: auto ? nodeVersion : undefined,
     phpVersion: buildPack === "nixpacks" && !isStatic ? phpVersion : undefined,
+    pythonVersion: auto ? pythonVersion : undefined,
+    installCommand: auto ? installCommand.trim() || undefined : undefined,
+    buildCommand: auto ? buildCommand.trim() || undefined : undefined,
+    startCommand: auto && !isStatic ? startCommand.trim() || undefined : undefined,
     exposure,
+    port: isStatic && auto ? 80 : Number(port) || 3000,
+    isStatic: isStatic && auto,
+    publishDirectory: isStatic && auto ? publishDirectory.trim() || "/dist" : undefined,
     baseDirectory: baseDirectory.trim() || undefined,
     dockerfileLocation: buildPack === "dockerfile" ? dockerfileLocation.trim() || undefined : undefined,
   };
@@ -92,7 +104,14 @@ test("static site with no Nixpacks-only fields is created with Railpack", () => 
   assert.equal(payload.publishDirectory, "/dist");
 });
 
+test("static site with version or command fields still uses Railpack and keeps the fields", () => {
   const base = { repoUrl: "https://x.test/a/b", buildPack: "nixpacks", isStatic: true };
+  const payload = buildDeploymentPayload(initialValues({ ...base, buildCommand: "npm run build:site", installCommand: "npm ci", nodeVersion: "22" }), []);
+  assert.equal(payload.buildPack, "railpack");
+  assert.equal(payload.buildCommand, "npm run build:site");
+  assert.equal(payload.installCommand, "npm ci");
+  assert.equal(payload.nodeVersion, "22");
+  assert.equal(payload.isStatic, true);
 });
 
 test("non-static app with no Nixpacks-only fields also gets Railpack", () => {
@@ -101,6 +120,13 @@ test("non-static app with no Nixpacks-only fields also gets Railpack", () => {
   assert.equal(payload.isStatic, false);
 });
 
+test("non-static app keeps Railpack with a start command, Nixpacks only for a PHP version; dockerfile untouched", () => {
   const base = { repoUrl: "https://x.test/a/b", isStatic: false };
+  const withStart = buildDeploymentPayload(initialValues({ ...base, buildPack: "nixpacks", startCommand: "node server.js" }), []);
+  assert.equal(withStart.buildPack, "railpack");
+  assert.equal(withStart.startCommand, "node server.js");
+  const php = buildDeploymentPayload(initialValues({ ...base, buildPack: "nixpacks", phpVersion: "8.3" }), []);
+  assert.equal(php.buildPack, "nixpacks");
+  assert.equal(php.phpVersion, "8.3");
   assert.equal(buildDeploymentPayload(initialValues({ ...base, buildPack: "dockerfile" }), []).buildPack, "dockerfile");
 });

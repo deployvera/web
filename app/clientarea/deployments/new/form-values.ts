@@ -85,6 +85,11 @@ export function buildDeploymentPayload(values: FormValues, envVars: Array<{ key:
     nodeVersion, phpVersion, pythonVersion, installCommand, buildCommand, startCommand,
     baseDirectory, dockerfileLocation, autoDeploy, previewEnabled, previewUsername, previewPassword,
   } = values;
+  // Otomatik yöntem (Nixpacks seçili) Railpack'e çevrilir: Nix kurulumu (soğukta ~3 dk) yok. Railpack'te Node/Python sürümü ve komutlar API'de
+  // RAILPACK_* ile karşılanır; PHP sürümü Railpack'te belgelenmediği için PHP sürümü seçiliyse Nixpacks kalır.
+  const pack = buildPack === "nixpacks" && phpVersion === "auto" ? "railpack" : buildPack;
+  const auto = pack === "nixpacks" || pack === "railpack";
+  const nixpacks = pack === "nixpacks";
   const compose = buildPack === "dockercompose";
   return {
     envVars,
@@ -93,8 +98,17 @@ export function buildDeploymentPayload(values: FormValues, envVars: Array<{ key:
     source,
     ...(source === "gitea" ? { autoDeploy } : {}),
     name: name.trim() || undefined,
+    buildPack: pack,
+    nodeVersion: auto ? nodeVersion : undefined,
     phpVersion: nixpacks && !isStatic ? phpVersion : undefined,
+    pythonVersion: auto ? pythonVersion : undefined,
+    installCommand: auto ? installCommand.trim() || undefined : undefined,
+    buildCommand: auto ? buildCommand.trim() || undefined : undefined,
+    startCommand: auto && !isStatic ? startCommand.trim() || undefined : undefined,
     exposure: compose ? "PUBLIC" : exposure,
+    port: isStatic && auto ? 80 : Number(port) || 3000,
+    isStatic: isStatic && auto,
+    publishDirectory: isStatic && auto ? publishDirectory.trim() || "/dist" : undefined,
     baseDirectory: compose ? undefined : baseDirectory.trim() || undefined,
     ...(compose ? { composeFile: values.composeFile.trim() || undefined, composeService: values.composeService.trim() || undefined } : {}),
     dockerfileLocation: buildPack === "dockerfile" ? dockerfileLocation.trim() || undefined : undefined,
