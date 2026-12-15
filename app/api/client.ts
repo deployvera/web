@@ -28,6 +28,7 @@ import type { ErrorTrackingState, IssueStatus, TrackingEvent, TrackingIssue } fr
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
 import { adminSecurity, type ReauthIntent } from "./admin-security";
+import { openReauthWindow, clearReauthWindow } from "./reauth-window";
 import { applyAccountReauthGrant, type AccountReauthGrant } from "./account-reauth-grant";
 import { publishDeploymentUpdates } from "./deployment-updates";
 import {
@@ -603,6 +604,8 @@ async function rawRequest<T>(
     // da düşürüyoruz — aksi halde bir sonraki tıklama ölü jetonla aynı
     // hatayı sessizce tekrarlar, kullanıcı hep "başarısız" görür.
     if (payload.code === "REAUTH_REQUIRED") adminSecurity.consumeReauth(reauth?.token);
+    // Sunucu pencereyi kabul etmediyse (süre doldu, jeton yenilendi) şifre penceresi yeniden görünsün.
+    if (payload.code === "ACCOUNT_REAUTH_REQUIRED" || payload.code === "SESSION_REVOKED") clearReauthWindow();
 
     throw new HostingApiError({
       httpStatus: response.status,
@@ -2677,6 +2680,10 @@ export const api = {
 
   // Refresh token HttpOnly çerezden gider; erişim tokenını da ekleyerek
   // sunucunun onu anında kara listeye alabilmesini sağlarız.
+  logout: () => {
+    clearReauthWindow();
+    return request<{ status: string }>("/logout", { method: "POST", auth: true });
+  },
 
   /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
   forgotPassword: (email: string) =>
@@ -2907,6 +2914,8 @@ export const api = {
    * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
    * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
    */
+  accountReauth: async (password: string, code: string, intent: ReauthIntent) => {
+    const grant = applyAccountReauthGrant(
       await request<AccountReauthGrant>("/account/reauth", {
         // Admin hesabında aynı şifre + TOTP yönetim kilidini de açar; sunucu
         // rolü kendisi doğrular, müşteri hesabında alan yok sayılır.
@@ -2914,6 +2923,10 @@ export const api = {
         auth: true,
       }),
       adminSecurity.setUnlock,
+    );
+    openReauthWindow(grant.window);
+    return grant;
+  },
 
   openDatabaseSession: (connectionId: string, accountReauthToken: string) =>
     request<{ url: string; expiresInSeconds: number }>(

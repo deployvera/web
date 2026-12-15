@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { api, type ReauthIntent } from "../../api/client";
+import { REAUTH_WINDOW_TOKEN, hasReauthWindowFor } from "../../api/reauth-window";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
 import { usePreferences } from "../../i18n/context";
@@ -25,6 +26,11 @@ export function DatabaseReauthDialog({
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
+  // Açık pencere içinde şifre sorulmaz; sunucu pencereyi kabul etmezse istek hata verir ve pencere düşer.
+  useEffect(() => {
+    if (!windowOpen) return;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
     const preparedWindow = prepareWindow?.() ?? null;
     setBusy(true);
@@ -40,6 +46,8 @@ export function DatabaseReauthDialog({
       setBusy(false);
     }
   };
+
+  if (windowOpen) return null;
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onKeyDown={e=>{if(e.key==="Escape"&&!busy){e.preventDefault();onClose()}if(e.key==="Tab"){const items=[...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href]")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
