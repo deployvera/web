@@ -16,8 +16,11 @@ RUN npm run build
 # Tarayıcıya giden JS'i BLA ile rotaya göre kademeli ve boyut bütçeli sertleştir (admin bankrupt, müşteri paneli maximum/balanced,
 # landing balanced; ortak chunk'lara dokunulmaz). Hata/bütçe aşımı/zaman aşımında dosya olduğu gibi kalır, derleme kırılmaz.
 # Sonuçlar BuildKit önbelleğinde tutulur: değişmeyen chunk için BLA tekrar çalışmaz. Kapatmak için build arg/ortamında BLA_HARDEN=off
+# (eski BLA_LANDING=off da çalışır). Önbellek içerik karmalı ve atomik yazıldığı için sharing=shared (paralel derlemeler birbirini beklemez).
+# Ayrıntı: scripts/harden-client.mjs
 ARG BLA_HARDEN
 ARG BLA_LANDING
+RUN --mount=type=cache,id=deployvera-web-bla,target=/root/.cache/bla,sharing=shared BLA_CACHE_DIR=/root/.cache/bla node scripts/harden-client.mjs
 
 RUN apk add --no-cache curl
 # Çalışma zamanında npm/corepack/yarn gerekmez (CMD doğrudan node çalıştırır). İmajla gelen gömülü npm bağımlılıkları
