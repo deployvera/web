@@ -95,4 +95,12 @@ test("static site with no Nixpacks-only fields is created with Railpack", () => 
   const base = { repoUrl: "https://x.test/a/b", buildPack: "nixpacks", isStatic: true };
 });
 
+test("non-static app with no Nixpacks-only fields also gets Railpack", () => {
+  const payload = buildDeploymentPayload(initialValues({ repoUrl: "https://x.test/a/b", buildPack: "nixpacks", isStatic: false }), []);
+  assert.equal(payload.buildPack, "railpack");
+  assert.equal(payload.isStatic, false);
+});
+
+  const base = { repoUrl: "https://x.test/a/b", isStatic: false };
+  assert.equal(buildDeploymentPayload(initialValues({ ...base, buildPack: "dockerfile" }), []).buildPack, "dockerfile");
 });
