@@ -198,6 +198,7 @@ export type BuildPreflightFinding = {
   fix?: { field: string; from: string | number; to: string | number };
   applied?: boolean;
 };
+export type BuildPreflight = { checkedAt: string; mode: string; blocked: boolean; source?: string; findings: BuildPreflightFinding[]; /** Ağır derleme sinyalleri; eski API'de yok, panel build-signals.ts ile doğrular. */ buildSignals?: unknown };
 
 export class HostingApiError extends Error {
   httpStatus: number;
@@ -1545,6 +1546,8 @@ export type RepositoryDetection = {
   /** Environment variable NAMES found in the repository's env example file; values are never sent. */
   envNames?: string[];
   envFile?: string | null;
+  /** Heavy build signals (codes only); validated by build-signals.ts. */
+  buildSignals?: unknown;
 };
 
 export type GitHubStatus = {
