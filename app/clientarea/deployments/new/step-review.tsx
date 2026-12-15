@@ -4,6 +4,8 @@ import { ApiErrorText } from "../../../api/error-text";
 import { usePreferences } from "../../../i18n/context";
 import type { TranslationKey } from "../../../i18n/translations";
 import { isValidLabel, subdomainHost } from "../../domains/account-domains";
+import { buildSignalsFrom } from "../build-signals";
+import { BuildSignalsList } from "../build-signals-notice";
 import { advancedRows, methodKey } from "./review-summary";
 import type { DeploymentForm, WizardStep } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
@@ -71,6 +73,8 @@ export function StepReview({ form, selected }: { form: DeploymentForm; selected?
           </dl>
         )}
       </section>
+
+      <BuildSignalsList signals={buildSignalsFrom(form.inspection?.detection?.buildSignals)} title="dw.sigTitle" lead="dw.sigLead" />
 
       {formError && <p role="alert" className="text-sm text-danger"><ApiErrorText error={formError} /></p>}
       <p className="text-xs text-fg-subtle">{t("dp.buildTakesTime")}</p>
