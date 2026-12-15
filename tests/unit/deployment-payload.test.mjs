@@ -82,3 +82,17 @@ test("suggestedName and isRepositoryUrl handle odd input", () => {
   assert.equal(isRepositoryUrl("github.com/o/r"), false);
   assert.equal(isRepositoryUrl("https://github.com"), false);
 });
+
+test("static site with no Nixpacks-only fields is created with Railpack", () => {
+  const base = { repoUrl: "https://x.test/a/b", buildPack: "nixpacks", isStatic: true, publishDirectory: "/dist" };
+  const payload = buildDeploymentPayload(initialValues(base), []);
+  assert.equal(payload.buildPack, "railpack");
+  assert.equal(payload.isStatic, true);
+  assert.equal(payload.port, 80);
+  assert.equal(payload.publishDirectory, "/dist");
+});
+
+  const base = { repoUrl: "https://x.test/a/b", buildPack: "nixpacks", isStatic: true };
+});
+
+});
