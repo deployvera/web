@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
  */
 
 export const OTP_LENGTH = 6;
+export const EMPTY_OTP: string[] = Array.from({ length: OTP_LENGTH }, () => "");
 
 type OtpInputProps = {
   digits: string[];
@@ -18,6 +19,8 @@ type OtpInputProps = {
   disabled?: boolean;
   invalid?: boolean;
   label: string;
+  /** Parola alanının altındaki kutular odağı çalmamalı. */
+  autoFocus?: boolean;
 };
 
 export default function OtpInput({
@@ -27,12 +30,17 @@ export default function OtpInput({
   disabled,
   invalid,
   label,
+  autoFocus = true,
 }: OtpInputProps) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   // Kutuya değer girdiğinde bir kerelik "pop" animasyonu tetiklemek için.
   const [justFilled, setJustFilled] = useState<number | null>(null);
 
+  const empty = digits.every((digit) => !digit);
+  // Açılışta ve gönderimden sonra kutular boşalınca ilk haneye dön.
   useEffect(() => {
+    if (autoFocus && empty && !disabled) inputs.current[0]?.focus();
+  }, [autoFocus, empty, disabled]);
 
   const focusAt = (index: number) => {
     const target = inputs.current[Math.max(0, Math.min(OTP_LENGTH - 1, index))];
@@ -83,6 +91,7 @@ export default function OtpInput({
 
   return (
       <legend className="mb-2 block text-xs font-medium text-fg-muted">{label}</legend>
+      <div className="flex justify-center gap-2 sm:gap-2.5">
         {Array.from({ length: OTP_LENGTH }, (_, index) => (
           <input
             key={index}
@@ -100,6 +109,7 @@ export default function OtpInput({
             autoComplete={index === 0 ? "one-time-code" : "off"}
             aria-label={`${label} ${index + 1}`}
             aria-invalid={invalid || undefined}
+            className={`aspect-square w-full min-w-0 max-w-14 rounded-xl border bg-elev text-center text-xl text-fg outline-none transition-all duration-200 focus:scale-105 focus:bg-elev-2 focus:ring-2 focus:ring-accent/30 disabled:opacity-60 ${
               invalid
                 ? "border-danger/60 focus:border-danger focus:ring-danger/30"
                 : digits[index]
