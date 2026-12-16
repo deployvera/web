@@ -61,6 +61,7 @@ function VeyraChat() {
         aria-label={open ? c.close : c.open}
         aria-expanded={open}
         title={open ? c.close : c.open}
+        data-veyra-bubble=""
         className="fixed bottom-4 right-4 z-30 flex size-14 items-center justify-center rounded-full bg-brand text-brand-ink shadow-xl hover:bg-brand-dark sm:bottom-5 sm:right-5"
       >
         <MessageCircle size={24} aria-hidden="true" />

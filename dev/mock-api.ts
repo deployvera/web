@@ -182,6 +182,17 @@ const findById = <T extends { id: string }>(list: T[], id: string): T | undefine
 const routes: Route[] = [
   // Şablon/sihirbaz kurulumu: dağıtım oluşturma yanıtı (GET listesi de aynı alanları okuyabilir).
   [/^\/services\/[^/]+\/deployments$/, (_m, body) => ({ deployment: { ...deployment, id: "mock-dep-new", name: typeof body.name === "string" ? body.name : deployment.name }, deployments, buildStarted: true })],
+  // Tek adımlı oluşturma: dal listesi, kök tespiti (env adları), git bağlantı durumu, DB bağlantısı.
+  [/^\/deployments\/repository-branches$/, () => ({ branches: ["main", "develop"] })],
+  [/^\/deployments\/inspect-repository$/, () => ({ inspection: {
+    manifestFound: true, packageName: "demo-app", startScript: "node server.js", suggestedStartCommand: null, warning: null,
+    detection: { packageJson: true, recommended: "nixpacks", portHint: 3000, portSource: "package", versionHints: { node: "22" },
+      envNames: ["NODE_ENV", "DATABASE_URL", "JWT_SECRET", "SESSION_SECRET", "STRIPE_SECRET_KEY", "PORT"], envFile: ".env.example" },
+  } })],
+  [/^\/github\/status$/, () => ({ github: { configured: true, connected: true, login: "demo" } })],
+  [/^\/gitlab\/status$/, () => ({ gitlab: { configured: true, connected: false, login: null } })],
+  [/^\/account\/reauth$/, () => ({ token: "mock-account-reauth", expiresInSeconds: 300, mfaRequired: false })],
+  [/^\/managed-databases\/[^/]+\/connection$/, () => ({ uri: "postgresql://app:mock@db.internal:5432/app", variable: "DATABASE_URL" })],
   [/^\/login$/, (_m, body) => {
     sessionUser = userFor(typeof body.email === "string" && body.email ? body.email : "demo@deployvera.test");
     // "+2fa" içeren e-posta: giriş kod ister, yönetim alanı kilitli açılır (kutulu kod girişini görmek için).
@@ -205,6 +216,7 @@ const routes: Route[] = [
   [/^\/services\/[^/]+\/error-tracking$/, () => ({ eligible: true, reason: null, enabled: false, status: null, dsn: null, ingestRateLimit: null, retentionDays: 30 })],
   [/^\/services\/[^/]+$/, () => ({ service, deployments })],
   [/^\/services\/[^/]+\/deployments$/, () => ({ deployments })],
+  [/^\/services\/[^/]+\/managed-databases$/, (_m, body) => ({ databases, quota: { used: databases.length, limit: 3 }, database: { ...databases[0], id: "mock-db-new", name: typeof body.name === "string" ? body.name : "app-db" } })],
   [/^\/managed-databases$/, () => ({ databases, quotaPerService: 3 })],
   [/^\/managed-databases\/[^/]+\/backups$/, () => ({ schedules: [], executions: [], fetchedAt: NOW })],
   [/^\/services\/[^/]+\/database-connections$/, () => ({ connections })],

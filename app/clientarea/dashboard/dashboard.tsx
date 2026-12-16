@@ -43,6 +43,8 @@ import { DeploymentQueuePanel } from "../deployments/deployment-queue";
 import { DeployStatus } from "../deployments/status";
 import { PANEL_TOUR_EVENT } from "../panel-tour";
 import { internalMode } from "../../lib/internal-mode";
+import { useHarman } from "../harman/harman-mode";
+import HarmanHome from "../harman/home";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("dashboard", langFromMatches(matches));
@@ -54,7 +56,12 @@ export function meta({ matches }: Route.MetaArgs) {
  * Buradaki bütün sayaçlar canlı müşteri API'lerinden hesaplanır. Bir uç
  * nokta hata verirse diğer özetler çalışmaya devam eder.
  */
+/** Harman home by default; the previous overview stays for the `?eski=1` fallback. */
 export default function Dashboard() {
+  return useHarman() ? <HarmanHome /> : <LegacyDashboard />;
+}
+
+function LegacyDashboard() {
   const { t, lang, pick } = usePreferences();
   const { user } = useAuth();
   const navigate = useNavigate();
