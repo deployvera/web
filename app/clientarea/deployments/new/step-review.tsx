@@ -10,6 +10,7 @@ import { advancedRows, methodKey } from "./review-summary";
 import type { DeploymentForm, WizardStep } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
 
+const SOURCE_KEY = { public: "dp.publicRepository", github: "dp.githubRepository", gitlab: "dp.gitlabRepository", gitea: "dp.giteaRepository", zip: "dw.zipLabel" } as const;
 
 function Row({ label, children, editStep, onEdit }: { label: string; children: React.ReactNode; editStep?: WizardStep; onEdit?: (step: WizardStep) => void }) {
   const { t } = usePreferences();
@@ -40,6 +41,14 @@ export function StepReview({ form, selected }: { form: DeploymentForm; selected?
       <dl className="divide-y divide-panel-border rounded-xl border border-panel-border px-4" data-testid="review-summary">
         {selected && <Row label={label("dw.rvService")}>{selected.label?.trim() || pick(selected.plan_name)}</Row>}
         <Row label={label("dw.rvSource")}>{t(SOURCE_KEY[values.source])}</Row>
+        {values.source === "zip" ? (
+          <Row label={label("dw.zipRvFile")} editStep={1} onEdit={goToStep}><span className="font-mono">{form.zip.state.status === "done" ? form.zip.state.fileName : "—"}</span></Row>
+        ) : (
+          <>
+            <Row label={label("dw.rvRepository")} editStep={1} onEdit={goToStep}><span className="font-mono">{values.repoUrl.trim()}</span></Row>
+            <Row label={label("dp.branch" as TranslationKey)}><span className="font-mono">{values.branch.trim() || label("dw.rvDefaultBranch")}</span></Row>
+          </>
+        )}
         <Row label={label("dw.nameLabel")} editStep={2} onEdit={goToStep}>{values.name.trim() || "—"}</Row>
         <Row label={label("dw.rvMethod")} editStep={2} onEdit={goToStep}>{t(methodKey(values))}</Row>
         {!isStatic && <Row label={label("dw.rvPort")}>{Number(values.port) || 3000}</Row>}
