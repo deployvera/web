@@ -28,7 +28,22 @@ export function PreflightNotice({ deploymentId }: { deploymentId: string }) {
         ? pick({ tr: "Otomatik düzeltildi", en: "Fixed automatically", de: "Automatisch behoben", fr: "Corrigé automatiquement", zh: "已自动修复" })
         : pick({ tr: "Düzeltme önerisi", en: "Suggested fix", de: "Korrekturvorschlag", fr: "Correction suggérée", zh: "建议修复" }))
       : pick({ tr: "Uyarı", en: "Warning", de: "Warnung", fr: "Avertissement", zh: "警告" });
+  // Yalnız uygulanmış düzeltmeler varsa başlık "Ne yaptık"tır: kullanıcıdan bir şey istenmez, yapılan bildirilir.
+  const onlyDone = sorted.every((finding) => finding.severity === "fix" && finding.applied);
+  const anyDone = sorted.some((finding) => finding.severity === "fix" && finding.applied);
+  const title = onlyDone
+    ? pick({ tr: "Ne yaptık", en: "What we did", de: "Was wir getan haben", fr: "Ce que nous avons fait", zh: "我们做了什么" })
+    : pick({ tr: "Derleme ön kontrolü", en: "Build preflight", de: "Build-Vorabprüfung", fr: "Vérification avant compilation", zh: "构建预检" });
   return (
+    <section role="status" aria-label={title} data-testid="preflight-notice" className="mt-3 space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-medium text-fg">{title}</p>
+        {anyDone && (
+          <a href="#tab=settings" className="text-xs text-accent underline-offset-2 hover:underline">
+            {pick({ tr: "Ayarları değiştir", en: "Change settings", de: "Einstellungen ändern", fr: "Modifier les paramètres", zh: "更改设置" })}
+          </a>
+        )}
+      </div>
       <ul className="space-y-2">
         {sorted.map((finding) => (
           <li key={finding.code} data-severity={finding.severity} className={`rounded-xl border px-4 py-3 text-sm ${TONE[finding.severity]}`}>
