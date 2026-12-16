@@ -1,0 +1,6 @@
+/** Plan notices shared by the classic dashboard and the Harman home. */
+export const TRIAL_ENDED = {tr:"Önceki deneme hizmetiniz sona erdi. Bu hizmeti sürdürmek için faturayı ödeyebilir veya kalıcı ücretsiz paketi kullanabilirsiniz.",en:"Your previous trial ended. Pay its invoice to continue that service, or use the permanent free plan.",de:"Der frühere Test ist beendet. Für diesen Dienst bezahlen oder den dauerhaft kostenlosen Tarif nutzen.",fr:"Votre ancien essai est terminé. Payez sa facture ou utilisez l’offre gratuite permanente.",zh:"之前的试用已结束。可支付该服务账单，或使用永久免费套餐。"};
+export const FREE_START = {tr:"Ücretsiz paketle başla. Süre sınırı yok.",en:"Start free. No time limit.",de:"Kostenlos starten. Ohne Zeitlimit.",fr:"Commencez gratuitement, sans limite de durée.",zh:"免费开始，无时间限制。"};
+export const FREE_SPEC = {tr:"1 uygulama. Kart gerekmez; otomatik ücretli geçiş yok.",en:"1 application. No card or automatic paid upgrade.",de:"1 App. Keine Karte oder automatische Zahlung.",fr:"1 application. Sans carte ni passage automatique au payant.",zh:"1 个应用，无需信用卡，不会自动转为付费。"};
+export const FREE_CTA = {tr:"Ücretsiz paketi etkinleştir",en:"Activate the free plan",de:"Kostenlosen Tarif aktivieren",fr:"Activer l’offre gratuite",zh:"启用免费套餐"};
+export const FREE_PLAN_PATH = "/clientarea/order?plan=container-free";

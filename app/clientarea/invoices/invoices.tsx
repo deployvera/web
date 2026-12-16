@@ -17,6 +17,10 @@ import {
   RefreshButton,
 } from "../ui";
 import { badgeStatus, money } from "./format";
+import { useHarman } from "../harman/harman-mode";
+import { activeService } from "../harman/harman-shell";
+import { HarmanInvoiceRows, HarmanPlanCard, useBillingHeading } from "../harman/billing";
+import { hc } from "../harman/copy";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("invoices", langFromMatches(matches));
@@ -48,6 +52,10 @@ export default function Invoices() {
   const [searchParams] = useSearchParams();
   const filter = invoiceFilterFrom(searchParams.get("status"));
   const state = useApi(() => api.invoices().then((r) => r.invoices), []);
+  const harman = useHarman();
+  const services = useApi(() => (harman ? api.services().then((r) => r.services) : Promise.resolve([])), [harman]);
+  const service = harman ? activeService(services.data ?? undefined) : undefined;
+  const heading = useBillingHeading(service);
 
   const invoices = state.data ?? [];
   const unpaid = invoices.filter((invoice) => invoice.status === "UNPAID");
@@ -73,9 +81,15 @@ export default function Invoices() {
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow={harman ? pick(hc.billingEyebrow) : undefined}
+        title={heading?.title ?? t("pa.invoicesTitle")}
+        description={heading?.lead ?? t("pa.invoicesLead")}
         action={<RefreshButton onRefresh={state.reload} lastLoadedAt={state.lastLoadedAt} />}
       />
 
+      {service && <HarmanPlanCard service={service} />}
+
+      <details className="calm-section" open={filter !== "all" || (!harman && unpaid.length > 0)}>
       <summary>{pick(COPY.summary)}</summary>
       <div data-tour="invoices-summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Link to="/clientarea/invoices" className={`rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${filter === "all" ? "ring-1 ring-accent" : ""}`}>
@@ -155,6 +169,8 @@ export default function Invoices() {
       >
         {() => visibleInvoices.length === 0 ? (
           <EmptyState icon={<Receipt size={26} />} title={t("iv.empty")} description={t("iv.emptyLead")} />
+        ) : harman ? (
+          <HarmanInvoiceRows invoices={visibleInvoices} />
         ) : (
           <Card data-tour="invoices-list" className="overflow-hidden">
             <div className="overflow-x-auto">
