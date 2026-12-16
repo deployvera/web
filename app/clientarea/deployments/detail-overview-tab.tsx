@@ -37,6 +37,7 @@ export function OverviewTab({ ctx }: { ctx: DetailCtx }) {
                 ) : "—"
               }
             />
+            <DataRow label={t("dp.repo")} value={item.source_provider === "ZIP" ? "ZIP" : item.repo_url ?? "—"} mono />
             <DataRow label={t("dp.branch")} value={item.branch} mono />
             <DataRow label={t("dp.port")} value={item.port} mono />
             <DataRow label={t("dp.lastDeploy")} value={!isTransitional(item.status) && item.last_deployed_at ? <TimeAgo value={item.last_deployed_at} /> : "—"} />

@@ -57,6 +57,8 @@ export function useRepositoryBranches({
   useEffect(() => {
     let active = true;
     const trimmed = repoUrl.trim();
+    // ZIP deposunun tek dalı vardır; dal araması yapılmaz.
+    if (source === "zip" || !isRepositoryUrl(trimmed)) {
       setBranches([]);
       setLoading(false);
       return;

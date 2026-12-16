@@ -105,6 +105,17 @@ export const wizardTr = {
   "dw.rvBase": "Derleme dizini",
   "dw.rvDockerfile": "Dockerfile yolu",
   "dw.rvDefaultBranch": "Varsayılan dal",
+  "dw.zipDropHint": "veya dosyayı buraya sürükleyin",
+  "dw.zipUploading": "Yükleniyor… {percent}%",
+  "dw.zipProcessing": "Dosya açılıyor ve güvenlik taramasından geçiriliyor…",
+  "dw.zipReady": "{name} yüklendi ({files} dosya, açılmış {size} MB)",
+  "dw.zipReplace": "Başka dosya seç",
+  "dw.zipKeep": "Yüklenen dosya {hours} saat içinde bir projeye bağlanmazsa silinir.",
+  "dw.zipErrEncrypted": "Parolalı (şifreli) ZIP arşivleri desteklenmiyor.",
+  "dw.zipErrPolicy": "Yüklenen içerik kullanım kurallarıyla uyuşmuyor; yükleme reddedildi.",
+  "dw.zipErrBusy": "Devam eden bir yüklemeniz var; bitmesini bekleyin.",
+  "dw.zipErrStorage": "ZIP yükleme şu an kullanılamıyor; daha sonra tekrar deneyin.",
+  "dw.zipErrFailed": "ZIP yüklemesi işlenemedi. Birkaç dakika sonra tekrar deneyin.",
 } as const;
 
 export type WizardKey = keyof typeof wizardTr;
@@ -212,6 +223,17 @@ export const wizardEn: WizardDict = {
   "dw.rvBase": "Build directory",
   "dw.rvDockerfile": "Dockerfile path",
   "dw.rvDefaultBranch": "Default branch",
+  "dw.zipDropHint": "or drag the file here",
+  "dw.zipUploading": "Uploading… {percent}%",
+  "dw.zipProcessing": "Unpacking and security-scanning the file…",
+  "dw.zipReady": "{name} uploaded ({files} files, {size} MB unpacked)",
+  "dw.zipReplace": "Choose another file",
+  "dw.zipKeep": "An uploaded file that is not attached to a project within {hours} hours is deleted.",
+  "dw.zipErrEncrypted": "Password-protected (encrypted) ZIP archives are not supported.",
+  "dw.zipErrPolicy": "The uploaded content conflicts with the usage rules; the upload was rejected.",
+  "dw.zipErrBusy": "You already have an upload in progress; wait for it to finish.",
+  "dw.zipErrStorage": "ZIP upload is unavailable right now; try again later.",
+  "dw.zipErrFailed": "The ZIP upload could not be processed. Try again in a few minutes.",
 };
 
 export const wizardDe: WizardDict = {
@@ -316,6 +338,17 @@ export const wizardDe: WizardDict = {
   "dw.rvBase": "Build-Verzeichnis",
   "dw.rvDockerfile": "Dockerfile-Pfad",
   "dw.rvDefaultBranch": "Standard-Branch",
+  "dw.zipDropHint": "oder Datei hierher ziehen",
+  "dw.zipUploading": "Wird hochgeladen… {percent} %",
+  "dw.zipProcessing": "Datei wird entpackt und auf Sicherheit geprüft…",
+  "dw.zipReady": "{name} hochgeladen ({files} Dateien, {size} MB entpackt)",
+  "dw.zipReplace": "Andere Datei wählen",
+  "dw.zipKeep": "Eine hochgeladene Datei, die nicht innerhalb von {hours} Stunden einem Projekt zugeordnet wird, wird gelöscht.",
+  "dw.zipErrEncrypted": "Passwortgeschützte (verschlüsselte) ZIP-Archive werden nicht unterstützt.",
+  "dw.zipErrPolicy": "Der hochgeladene Inhalt verstößt gegen die Nutzungsregeln; der Upload wurde abgelehnt.",
+  "dw.zipErrBusy": "Es läuft bereits ein Upload; warten Sie, bis er abgeschlossen ist.",
+  "dw.zipErrStorage": "Der ZIP-Upload ist derzeit nicht verfügbar; versuchen Sie es später erneut.",
+  "dw.zipErrFailed": "Der ZIP-Upload konnte nicht verarbeitet werden. Versuchen Sie es in einigen Minuten erneut.",
 };
 
 export const wizardFr: WizardDict = {
@@ -420,6 +453,17 @@ export const wizardFr: WizardDict = {
   "dw.rvBase": "Répertoire de build",
   "dw.rvDockerfile": "Chemin du Dockerfile",
   "dw.rvDefaultBranch": "Branche par défaut",
+  "dw.zipDropHint": "ou faites glisser le fichier ici",
+  "dw.zipUploading": "Envoi en cours… {percent} %",
+  "dw.zipProcessing": "Décompression et analyse de sécurité du fichier…",
+  "dw.zipReady": "{name} importé ({files} fichiers, {size} Mo décompressés)",
+  "dw.zipReplace": "Choisir un autre fichier",
+  "dw.zipKeep": "Un fichier importé qui n'est pas rattaché à un projet dans les {hours} heures est supprimé.",
+  "dw.zipErrEncrypted": "Les archives ZIP protégées par mot de passe (chiffrées) ne sont pas prises en charge.",
+  "dw.zipErrPolicy": "Le contenu importé enfreint les règles d'utilisation ; l'envoi a été refusé.",
+  "dw.zipErrBusy": "Un envoi est déjà en cours ; attendez qu'il se termine.",
+  "dw.zipErrStorage": "L'envoi de ZIP est indisponible pour le moment ; réessayez plus tard.",
+  "dw.zipErrFailed": "L'envoi du ZIP n'a pas pu être traité. Réessayez dans quelques minutes.",
 };
 
 export const wizardZh: WizardDict = {
@@ -524,4 +568,15 @@ export const wizardZh: WizardDict = {
   "dw.rvBase": "构建目录",
   "dw.rvDockerfile": "Dockerfile 路径",
   "dw.rvDefaultBranch": "默认分支",
+  "dw.zipDropHint": "或将文件拖到此处",
+  "dw.zipUploading": "上传中… {percent}%",
+  "dw.zipProcessing": "正在解压并进行安全扫描…",
+  "dw.zipReady": "已上传 {name}（{files} 个文件，解压后 {size} MB）",
+  "dw.zipReplace": "选择其他文件",
+  "dw.zipKeep": "上传的文件如果在 {hours} 小时内没有关联到项目，将被删除。",
+  "dw.zipErrEncrypted": "不支持带密码（加密）的 ZIP 压缩包。",
+  "dw.zipErrPolicy": "上传的内容不符合使用规则，上传已被拒绝。",
+  "dw.zipErrBusy": "您已有一个正在进行的上传，请等待其完成。",
+  "dw.zipErrStorage": "ZIP 上传暂时不可用，请稍后重试。",
+  "dw.zipErrFailed": "无法处理该 ZIP 上传。请几分钟后重试。",
 };

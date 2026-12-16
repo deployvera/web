@@ -1320,6 +1320,7 @@ export type ApiDeployment = {
   service_id: string;
   name: string;
   repo_url: string | null;
+  source_provider?: "PUBLIC" | "GITHUB" | "GITLAB" | "GITEA" | "CONNECTOR" | "ZIP";
   /** API'nin doğruladığı, commit listesinden yeniden dağıtılabilen kaynak. */
   commit_deploy_supported?: boolean;
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
@@ -1479,11 +1480,26 @@ export type DeploymentBuildSettings = {
 export type PublicPortProtocol = "TCP" | "UDP" | "TCP_UDP";
 export type PublicPortSlot = {publicPort:number;targetPort:number;protocol:PublicPortProtocol;host:string|null;address:string|null};
 
+/** ZIP yükleme sınırları; `enabled` false ise (ya da eski API'de alan yoksa) panel ZIP seçeneğini göstermez. */
+export type ZipUploadCapabilities = {
+  enabled: boolean;
+  maxUploadBytes?: number;
+  maxExpandedBytes?: number;
+  maxFiles?: number;
+  ttlHours?: number;
+};
+
+export type DeploymentCapabilities = {
+  compose: { enabled: boolean; maxBytes: number; maxServices: number };
+  zipUpload?: ZipUploadCapabilities;
+};
+
 export type NewDeploymentInput = {
   previewAuth?: {enabled:true;username:string;password:string};
   envVars?: Array<{ key: string; value: string }>;
   exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
+  source?: "public" | "github" | "gitlab" | "gitea" | "zip";
   autoDeploy?: boolean;
   branch?: string;
   name?: string;
@@ -3210,6 +3226,7 @@ export const api = {
     }),
 
   /** Panel yalnız bayrak açıkken Compose seçeneğini gösterir; hata durumunda kapalı sayılır. */
+  deploymentCapabilities: () => request<DeploymentCapabilities>("/deployments/capabilities"),
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
     requestIdempotent<{ deployment: ApiDeployment; buildStarted?: boolean; buildStartError?: string }>(

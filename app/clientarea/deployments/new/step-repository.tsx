@@ -3,6 +3,7 @@ import type { ApiService } from "../../../api/client";
 import { ApiErrorText } from "../../../api/error-text";
 import { usePreferences } from "../../../i18n/context";
 import { Field, inputClass } from "./form-field";
+import { isSourceReady, type SourceKind } from "./form-values";
 import { SourcePanel } from "./source-panels";
 import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
@@ -64,12 +65,16 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
   const { t, pick } = usePreferences();
   const { values, update, chooseSource, formError, inspecting } = form;
   const { giteaConnectorAvailable, githubState, gitlabState } = form.connections;
+  const zipSource = values.source === "zip";
+  const ready = isSourceReady(values.source, values.repoUrl);
   const labels: Record<SourceKind, string> = {
     public: internalMode ? pick(INTERNAL_PUBLIC_LABEL) : t("dp.publicRepository"),
     github: t("dp.githubRepository"),
     gitlab: t("dp.gitlabRepository"),
     gitea: t("dp.giteaRepository"),
+    zip: t("dw.zipLabel"),
   };
+  const tabs = sourceOptions({ internal: internalMode, github: githubState.data, gitlab: gitlabState.data, giteaAvailable: giteaConnectorAvailable, zipAvailable: form.zipCaps !== null })
     .map((option) => ({ ...option, label: labels[option.source] }));
   const sourceHint = internalMode ? undefined : pick({
     tr: "Özel depolar için GitHub veya GitLab'ı bir kez bağla, listeden seç. Herkese açık bir depoyu URL olarak da ekleyebilirsin.",
@@ -100,12 +105,14 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
       </Field>
 
       <SourcePanel form={form} />
+      {!zipSource && <BranchField form={form} />}
 
       {formError && <p role="alert" className="text-sm text-danger"><ApiErrorText error={formError} /></p>}
 
       {inspecting && <InspectionProgress />}
 
       <WizardNav
+        hint={ready ? undefined : t(zipSource ? "dw.zipNeed" : "dw.needRepo")}
         hintId="repository-needed"
         primary={
           <button

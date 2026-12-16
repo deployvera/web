@@ -1,6 +1,7 @@
 import type { NewDeploymentInput } from "../../../api/client";
 import type { NodeVersion, PhpVersion, PythonVersion } from "./detection-defaults";
 
+export type SourceKind = "public" | "github" | "gitlab" | "gitea" | "zip";
 export type Exposure = "PUBLIC" | "PRIVATE";
 
 /** Every value the wizard collects; one immutable object replaces the old 25 separate states. */
@@ -36,6 +37,13 @@ export const REPO_URL_PATTERN = /^https?:\/\/\S+\/\S+/;
 const MAX_SUGGESTED_NAME_LENGTH = 64;
 
 export const isRepositoryUrl = (value: string) => REPO_URL_PATTERN.test(value.trim());
+
+/** API'nin yükleme sonrası verdiği `zip://<uuid>` adresi (ZIP kaynağında depo adresi yerine geçer). */
+export const ZIP_URL_PATTERN = /^zip:\/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Seçili kaynak için adres hazır mı: ZIP için tamamlanmış bir yükleme, diğerleri için http(s) depo adresi. */
+export const isSourceReady = (source: SourceKind, repoUrl: string) =>
+  source === "zip" ? ZIP_URL_PATTERN.test(repoUrl.trim()) : isRepositoryUrl(repoUrl);
 
 export function initialValues(overrides: Partial<FormValues> = {}): FormValues {
   return {
@@ -92,6 +100,8 @@ export function buildDeploymentPayload(values: FormValues, envVars: Array<{ key:
     repoUrl: repoUrl.trim(),
     source,
     ...(source === "gitea" ? { autoDeploy } : {}),
+    // ZIP deposunun tek dalı vardır (main); API belirler.
+    branch: source === "zip" ? undefined : branch.trim() || undefined,
     name: name.trim() || undefined,
     phpVersion: nixpacks && !isStatic ? phpVersion : undefined,
     exposure: compose ? "PUBLIC" : exposure,

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { api, HostingApiError, type ApiService, type RepositoryStartupInspection, type ZipUploadCapabilities } from "../../../api/client";
+import { zipSuggestedName } from "../../../api/zip-file";
 import type { ComposeIssueDto } from "./compose-issues";
 import { useApi } from "../../../api/use-api";
 import { apiMessage, githubCallbackMessage, type ApiMessage } from "../../../api/errors";
@@ -13,11 +15,13 @@ import { detectionDefaults, methodOf, methodSettings, type DetectionDefaults, ty
 import { emptyEnvNames } from "./env-names";
 import { deploymentDetailPath } from "./first-build";
 import { preferredSource } from "./source-default";
+import { buildDeploymentPayload, initialValues, isSourceReady, suggestedName, type FormValues, type SourceKind } from "./form-values";
 import { inspectRepository, useRepositoryBranches } from "./use-repository-lookup";
 import { useSourceConnections } from "./use-source-connections";
 import { generatePreviewPassword } from "../preview-password";
 import { installableTemplate, templateValues } from "./template-values";
 import { useAccountSubdomain } from "./use-account-subdomain";
+import { useZipUpload } from "./use-zip-upload";
 
 export type WizardStep = 1 | 2 | 3;
 export const FIRST_STEP: WizardStep = 1;
@@ -73,6 +77,8 @@ export function useDeploymentForm() {
   const [defaults, setDefaults] = useState<DetectionDefaults | null>(null);
   // Compose seçeneği yalnız sunucu bayrağı açıkken görünür; istek başarısızsa kapalı kalır.
   const [composeEnabled, setComposeEnabled] = useState(false);
+  // ZIP seçeneği yalnız API `zipUpload.enabled: true` dediğinde görünür (eski API'de alan yok = kapalı).
+  const [zipCaps, setZipCaps] = useState<ZipUploadCapabilities | null>(null);
   const [composeIssues, setComposeIssues] = useState<ComposeIssueDto[]>([]);
   const inspectedFor = useRef<string | null>(null);
   const nameTouched = useRef(false);
@@ -85,10 +91,20 @@ export function useDeploymentForm() {
 
   useEffect(() => {
     let active = true;
+    api.deploymentCapabilities().then((caps) => {
+      if (!active) return;
+      setComposeEnabled(caps?.compose?.enabled === true);
+      setZipCaps(caps?.zipUpload?.enabled === true ? caps.zipUpload : null);
+    }).catch(() => {});
     return () => { active = false; };
   }, []);
 
   const clearRepository = useCallback(() => update({ repoUrl: "", branch: "" }), [update]);
+  const zip = useZipUpload({
+    caps: zipCaps,
+    onUploaded: (result) => { update({ repoUrl: result.repoUrl, branch: result.branch }); setRepoError(null); setFormError(null); },
+    onCleared: clearRepository,
+  });
   const connections = useSourceConnections({ setFormError, clearRepository });
   const { giteaState, githubState, gitlabState, giteaConnectorAvailable } = connections;
   const branchLookup = useRepositoryBranches({
@@ -132,7 +148,12 @@ export function useDeploymentForm() {
   /** Switching provider tab clears the picked repository so a hidden URL is never submitted. */
   const chooseSource = useCallback((source: SourceKind) => {
     sourceChosen.current = true;
+    if (valuesRef.current.source !== source) {
+      update({ repoUrl: "", branch: "", ...(source === "gitea" ? { autoDeploy: false } : {}) });
+      zip.reset();
+    }
     update({ source });
+  }, [update, zip.reset]);
 
   const selectRepository = useCallback((repoUrl: string, branch: string) => {
     update({ repoUrl, branch });
@@ -147,6 +168,9 @@ export function useDeploymentForm() {
   const method = methodOf(values.buildPack, values.isStatic);
 
   const validateRepository = (): boolean => {
+    if (isSourceReady(values.source, values.repoUrl)) { setRepoError(null); return true; }
+    if (values.source === "zip") setFormError({ key: "dw.zipNeed" });
+    else if (values.source !== "public") setFormError({ key: "err.repoInvalid" });
     else setRepoError("err.repoInvalid");
     return false;
   };
@@ -197,6 +221,7 @@ export function useDeploymentForm() {
       });
       setInspecting(false);
     }
+    if (!nameTouched.current) update({ name: valuesRef.current.source === "zip" ? zipSuggestedName(zip.state.status === "done" ? zip.state.fileName : "") : suggestedName(valuesRef.current.repoUrl) });
     setStep(2);
   };
 
@@ -234,6 +259,7 @@ export function useDeploymentForm() {
 
   return {
     services, values, update, step, goToStep, method, setMethod, setName, chooseSource, selectRepository, clearRepository,
+    composeEnabled, zip, zipCaps, composeIssues, formError, setFormError, repoError, setRepoError, previewInvalid, advancedOpen, setAdvancedOpen,
     continueFromRepository, continueFromSettings, deploy,
   };
 }
