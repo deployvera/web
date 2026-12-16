@@ -207,6 +207,9 @@ const routes: Route[] = [
   [/^\/shared-deployments$/, () => ({ deployments: [] })],
   [/^\/deployments$/, () => ({ deployments })],
   [/^\/deployments\/([^/]+)$/, (m) => ({ deployment: findById(deployments, m[1]) ?? deployment })],
+  [/^\/deployments\/[^/]+\/preflight$/, () => ({ preflight: { checkedAt: NOW, mode: "enforce", blocked: false, findings: [
+    { code: "start_command_dev_replaced", severity: "fix", applied: true, fix: { field: "startCommand", from: "npm run dev", to: "npm start" }, message: { tr: "Başlatma komutu geliştirme sunucusuydu; npm start ile yayınladık.", en: "The start command was a dev server; we deployed with npm start." } },
+  ] } })],
   [/^\/deployments\/[^/]+\/sync$/, () => ({ deployment })],
   [/\/access$/, () => ({ role: "OWNER", view: true, deploy: true, manage: true, share: true })],
   [/\/shares$/, () => ({ shares: [] })],
