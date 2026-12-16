@@ -1487,6 +1487,7 @@ export type DeploymentBuildSettings = {
 };
 
 
+export type DeploymentStorage={available:boolean;defaultMountPath:string;mountPath:string|null;needsRedeploy:boolean};
 export type PublicPortProtocol = "TCP" | "UDP" | "TCP_UDP";
 export type PublicPortSlot = {publicPort:number;targetPort:number;protocol:PublicPortProtocol;host:string|null;address:string|null};
 
@@ -3279,6 +3280,11 @@ export const api = {
   deploymentPublicPort:(id:string)=>request<{publicPort:PublicPortSlot|null;available?:boolean}>(`/deployments/${id}/public-port`,{auth:true,unlock:true}),
   assignDeploymentPublicPort:(id:string,input:{targetPort:number;protocol:PublicPortProtocol})=>request<{publicPort:PublicPortSlot}>(`/deployments/${id}/public-port`,{method:"PUT",body:input,auth:true,unlock:true}),
   releaseDeploymentPublicPort:(id:string)=>request<{released:boolean}>(`/deployments/${id}/public-port`,{method:"DELETE",auth:true,unlock:true}),
+
+  // Kalıcı depolama: tek bir named volume; değişiklik bir sonraki dağıtımda uygulanır.
+  deploymentStorage:(id:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{auth:true,unlock:true}),
+  setDeploymentStorage:(id:string,mountPath:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{method:"PUT",body:{mountPath},auth:true,unlock:true}),
+  removeDeploymentStorage:(id:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{method:"DELETE",body:{confirm:true},auth:true,unlock:true}),
 
   setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
