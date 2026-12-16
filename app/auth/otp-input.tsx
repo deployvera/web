@@ -54,7 +54,25 @@ export default function OtpInput({
     if (code.length === OTP_LENGTH && !next.includes("")) onComplete?.(code);
   };
 
+  const fillFrom = (at: number, text: string) => {
+    // Kodun tamamı geldiyse hangi kutuda olunduğu önemsiz: baştan yaz.
+    const index = text.length >= OTP_LENGTH ? 0 : at;
+    const next = [...digits];
+    for (let offset = 0; offset < text.length && index + offset < OTP_LENGTH; offset++) {
+      next[index + offset] = text[offset];
+    }
+    commit(next);
+    focusAt(index + text.length);
+  };
+
   const handleChange = (index: number, raw: string) => {
+    const clean = raw.replace(/\D/g, "");
+    // Tarayıcı/telefon kod önerisi tüm kodu tek kutuya yazar: yapıştırma gibi dağıt.
+    if (clean.length > 1) {
+      fillFrom(index, clean);
+      return;
+    }
+    const digit = clean;
     const next = [...digits];
     next[index] = digit;
     commit(next);
@@ -87,9 +105,11 @@ export default function OtpInput({
     if (!pasted) return;
 
     event.preventDefault();
+    fillFrom(index, pasted);
   };
 
   return (
+    <fieldset disabled={disabled} className={`min-w-0 ${invalid ? "otp-shake" : ""}`}>
       <legend className="mb-2 block text-xs font-medium text-fg-muted">{label}</legend>
       <div className="flex justify-center gap-2 sm:gap-2.5">
         {Array.from({ length: OTP_LENGTH }, (_, index) => (
