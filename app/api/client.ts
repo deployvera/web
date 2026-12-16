@@ -35,6 +35,7 @@ import {
   adoptSession,
   forgetSession,
   getAccessToken,
+  isTailnetSession,
   millisUntilRefresh,
 } from "./session";
 import { internalMode } from "../lib/internal-mode";
@@ -540,6 +541,7 @@ export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemain
  */
 export const setAdminReauth = (token: string | null, expiresInSeconds = 0, intent?: ReauthIntent) =>
   adminSecurity.setReauth(token, expiresInSeconds, intent);
+export const hasValidAdminReauth = (intent?: ReauthIntent) => isTailnetSession() || adminSecurity.hasValidReauth(intent);
 export const clearAdminSecurity = () => adminSecurity.clear();
 
 async function rawRequest<T>(
