@@ -1,5 +1,6 @@
 import { brandName } from "../../lib/brand";
 import { internalMode } from "../../lib/internal-mode";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { ArrowRight, ChevronDown, ListOrdered, RefreshCw } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { api, type AdminDeployment, type ApiDeployment } from "../../api/client";
@@ -22,6 +23,7 @@ const copy = {
  zh:{title:"部署队列",active:"活动任务",recent:"结果",working:"运行中",waiting:"等待中",idle:"没有活动构建。",empty:"在这里跟踪首次部署。",loading:"正在获取状态…",unavailable:"无法获取状态。",refresh:"刷新部署队列",all:"全部部署",open:"查看构建和日志",scope:"此帐户内的等待顺序",global:"等待顺序",cancelled:"已取消",failed:"上次构建失败",previous:"上一版本仍在线",request:"已请求",queued:"已排队",result:"上次操作",create:"添加首个应用"},
 };
 
+export function useDeploymentQueueState(admin: boolean) {
   const state = useApi<QueueDeployment[]>(
     () => admin ? api.adminDeployments().then(result=>result.deployments) : api.deployments().then(result=>result.deployments), [admin],
   );
@@ -29,14 +31,28 @@ const copy = {
     if (path === (admin ? "/admin/deployments" : "/deployments")) {state.setData(updates);return;}
     if (state.data) state.setData(state.data.map(item=>{const update=updates.find(next=>next.id===item.id);return {...item,...update,source_provider:(update?.source_provider ?? item.source_provider) ?? undefined} as QueueDeployment;}));
   }), [admin, state.data, state.setData]);
+  return state;
+}
+
+export function DeploymentQueue({ admin = false, compact = false }: { admin?: boolean; compact?: boolean }) {
+  const state = useDeploymentQueueState(admin);
   return <DeploymentQueuePanel state={state} admin={admin} placement={compact ? "compact" : "rail"} />;
 }
 
+export type QueueTrigger = { ref: Ref<HTMLButtonElement>; expanded: boolean; toggle: () => void; controls: string };
+
+export function DeploymentQueuePanel({ state, admin = false, placement, lead: leadSlot, trigger, hidden = false, onClose }: {
   state: QueueState;
   admin?: boolean;
   placement: "rail" | "compact" | "dashboard";
   /** Dashboard only: content placed beside the queue header (the stat strip); stacks above it on narrow screens. */
   lead?: ReactNode;
+  /** Compact only: replaces the default header with a custom trigger (admin top-bar chip). */
+  trigger?: (props: QueueTrigger) => ReactNode;
+  /** Compact only: render nothing while closed (hooks and polling keep running). */
+  hidden?: boolean;
+  /** Compact only: called when an open popover closes. */
+  onClose?: () => void;
 }) {
   const { lang, pick } = usePreferences();const c=copy[lang];
   const location = useLocation();const bodyId=useId();
@@ -62,6 +78,8 @@ const copy = {
   const base=admin?"/tiramisu":"/clientarea";
   usePolling(() => void state.refresh(), active.length ? 8_000 : 30_000);
   useEffect(() => {setOpen(null);setTab(null);}, [location.pathname]);
+  const wasExpanded = useRef(false);
+  useEffect(() => { if (wasExpanded.current && !expanded) onClose?.(); wasExpanded.current = expanded; }, [expanded, onClose]);
   // Keep the popover mounted through its exit transition so it never pops out.
   const [present, setPresent] = useState(false);
   const [shown, setShown] = useState(false);
@@ -88,6 +106,7 @@ const copy = {
   const lead=state.error?c.unavailable:state.loading&&!state.data?c.loading:active.length?`${running.length} ${c.working.toLocaleLowerCase()} · ${waiting.length} ${c.waiting.toLocaleLowerCase()}`:sorted.length?c.idle:c.empty;
   const surface = dashboard
     ? ""
+    : popover && trigger ? "relative"
     : popover ? "relative w-full rounded-2xl border border-panel-border bg-panel-card shadow-sm sm:w-80"
     : `overflow-hidden rounded-2xl border border-panel-border bg-panel-card shadow-sm ${rail ? (engaged ? "mb-6 2xl:sticky 2xl:top-6 2xl:mb-0" : "mb-6") : "w-full sm:max-w-xs"}`;
   const list = <>
@@ -156,12 +175,16 @@ const copy = {
       </button>
       {(dashboard || expanded || popover) && <button type="button" disabled={state.loading} onClick={()=>void state.reload()} aria-label={c.refresh} className={`shrink-0 rounded-full border border-panel-border text-panel-muted hover:bg-panel-hover hover:text-fg disabled:opacity-50 ${dashboard ? "grid size-11 place-items-center" : "p-2"}`}><RefreshCw size={14} className={state.loading?'motion-safe:animate-spin':undefined}/></button>}
     </div>;
+  if (popover && hidden && !present) return null;
   return <aside ref={rootRef} data-deployment-queue data-queue-engaged={rail ? String(engaged) : undefined} aria-labelledby={dashboard ? titleId : undefined} className={surface}>
+    {popover && trigger ? trigger({ ref: triggerRef, expanded, toggle: () => setOpen(!expanded), controls: bodyId })
+      : dashboard && leadSlot ? <div className="flex flex-col xl:flex-row xl:items-stretch"><div className="xl:flex-none">{leadSlot}</div>{header}</div> : header}
     {rail && expanded && <div className="flex items-center gap-2 px-3 py-3">
       {!internalMode && <img src={sculpture} alt="" width="104" height="70" className="vera-portrait h-[70px] w-[104px] shrink-0 object-contain" loading="lazy"/>}
       <div className="min-w-0"><p className="text-sm font-medium text-fg">{brandName()}</p><p role="status" aria-live="polite" className="mt-1 text-xs leading-relaxed text-panel-muted">{lead}</p></div>
     </div>}
     {popover
+      ? present && <div id={bodyId} data-state={shown ? "open" : "closed"} inert={!shown} onClick={event => { if ((event.target as HTMLElement).closest("a")) setOpen(false); }} className={`pop-panel z-30 max-h-[28rem] overflow-y-auto overscroll-contain rounded-2xl border border-panel-border bg-panel-card shadow-xl ${trigger ? "fixed inset-x-3 top-[calc(var(--adm-top,56px)+8px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem]" : "absolute right-0 top-full mt-2 w-full sm:w-[22rem]"}`}>
         {list}
         <div className="border-t border-panel-border px-4 py-3">{allLink}</div>
       </div>

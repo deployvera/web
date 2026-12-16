@@ -13,6 +13,7 @@ import { AsyncSection, DetailLayout, StatusPill, type DetailTab } from "../ui";
 import { refreshCommitFreshness } from "./commit-freshness-badge";
 import { EnvSection } from "./env";
 import { isTransitional } from "./status";
+import { ReauthWindowNotice } from "../reauth-window-notice";
 import { DatabaseReauthDialog } from "../databases/database-reauth";
 import { OWNER_ACCESS } from "./share-roles";
 import { MoveProgressDialog } from "./move-progress-dialog";
@@ -288,6 +289,7 @@ export default function DeploymentDetail() {
         </button>
       )}
       {moveDialogOpen && deployment && <MoveProgressDialog deployment={deployment} progress={moveProgress} onClose={() => setMoveDialogOpen(false)} />}
+      <ReauthWindowNotice className="mt-4" />
       {logReauthOpen && (
         <DatabaseReauthDialog
           purpose="secrets"

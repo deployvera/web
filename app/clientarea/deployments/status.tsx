@@ -44,9 +44,14 @@ const LABELS: Record<DeploymentStatus, TranslationKey> = {
 export const isTransitional = (status: DeploymentStatus) =>
   status === "QUEUED" || status === "BUILDING" || status === "STARTING";
 
+/** Elle durdurulmuş uygulamaya push geldi: Başlat'ta yayınlanacak. */
+export const STOPPED_PENDING = { tr: "Durduruldu — yeni commit bekliyor", en: "Stopped — new commit waiting", de: "Angehalten — neuer Commit wartet", fr: "Arrêtée — nouveau commit en attente", zh: "已停止 — 有新提交待发布" };
+
+export function DeployStatus({ status, lastError, compact = false, blocked = null, pendingCommitAt = null }: { status: DeploymentStatus; lastError?: string | null; compact?: boolean; blocked?: BlockReason | null; pendingCommitAt?: string | null }) {
   const { t, pick } = usePreferences();
   // LIVE/BUILDING gerçek durumdur; engel yalnız bekleyen/başarısız/durdurulmuş satırın etiketini değiştirir.
   const block = status === "LIVE" || status === "BUILDING" || status === "STARTING" ? null : blocked ?? blockReasonFromError(lastError);
+  const label = block ? pick(BLOCK_LABELS[block]) : status === "STOPPED" && pendingCommitAt ? pick(STOPPED_PENDING) : t(lastError === "runtime_crash_loop" ? "dp.crashLoop" : lastError === "runtime_restarting" ? "dp.restarting" : LABELS[status]);
 
   return (
     <span

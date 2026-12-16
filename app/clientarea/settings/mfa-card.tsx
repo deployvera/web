@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import OtpInput, { EMPTY_OTP, OTP_LENGTH } from "../../auth/otp-input";
 import { Check, Copy, ShieldCheck, ShieldOff } from "lucide-react";
 import { api, databaseReauthIntent, type MfaState } from "../../api/client";
 import { useApi } from "../../api/use-api";
@@ -62,6 +63,8 @@ export default function MfaCard() {
 
   const state = useApi(() => api.mfaState(), []);
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [digits, setDigits] = useState(EMPTY_OTP);
+  const code = digits.join("");
   const [recovery, setRecovery] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
@@ -80,6 +83,22 @@ export default function MfaCard() {
   };
 
   const enabled = state.data?.enabled ?? false;
+
+  const enable = (value: string) =>
+    void run(async () => {
+      setDigits(EMPTY_OTP);
+      const result = await api.mfaEnable(value);
+      setRecovery(result.recoveryCodes);
+      setSetup(null);
+      await state.reload();
+    });
+
+  const disable = (value: string) =>
+    void run(async () => {
+      setDigits(EMPTY_OTP);
+      await api.mfaDisable(value);
+      await state.reload();
+    });
 
   return (
     <Card id="two-factor" data-tour="settings-security" className="p-5 sm:p-6">
@@ -144,9 +163,20 @@ export default function MfaCard() {
 
           <div>
             <p className="text-xs text-panel-muted">{t("mfa.confirmHint")}</p>
+            <div className="mt-2 max-w-sm space-y-3">
+              <OtpInput
+                digits={digits}
+                onChange={setDigits}
+                onComplete={enable}
+                disabled={busy}
+                invalid={Boolean(error)}
+                label={t("mfa.code")}
               />
               <button
                 type="button"
+                disabled={busy || code.length !== OTP_LENGTH}
+                onClick={() => enable(code)}
+                className="nv-btn nv-btn-primary w-full disabled:opacity-50"
               >
                 {t("mfa.enable")}
               </button>
@@ -194,9 +224,21 @@ export default function MfaCard() {
           ) : (
             <div className="mt-3">
               <p className="text-xs text-fg-subtle">{t("mfa.disableHint")}</p>
+              <div className="mt-2 max-w-sm space-y-3">
+                <OtpInput
+                  digits={digits}
+                  onChange={setDigits}
+                  onComplete={disable}
+                  disabled={busy}
+                  invalid={Boolean(error)}
+                  autoFocus={false}
+                  label={t("mfa.code")}
                 />
                 <button
                   type="button"
+                  disabled={busy || code.length !== OTP_LENGTH}
+                  onClick={() => disable(code)}
+                  className="w-full rounded-xl border border-panel-border px-5 py-2 text-sm text-fg transition-colors hover:bg-panel-hover disabled:opacity-50"
                 >
                   {t("mfa.disable")}
                 </button>

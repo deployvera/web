@@ -192,6 +192,7 @@ export function useDeploymentForm() {
       setAdvancedOpen(true);
       return false;
     }
+    const publishProblem = publishDirectoryProblem(values.publishDirectory, { allowRoot: values.source === "public" });
     if (values.isStatic && values.buildPack === "nixpacks" && publishProblem) {
       setFormError({ key: publishProblem === "root" ? "dp.publishDirectoryRoot" : "err.publishDirectoryInvalid", code: "PUBLISH_DIRECTORY_INVALID" });
       setAdvancedOpen(true);

@@ -83,6 +83,7 @@ export function DetectionCard({ form }: { form: DeploymentForm }) {
   const defaults = form.defaults ?? FALLBACK_DEFAULTS;
   const { method, values } = form;
   const portText = values.isStatic && values.buildPack === "nixpacks" ? null : portSourceText(t, defaults);
+  const publishProblem = method === "static" ? publishDirectoryProblem(values.publishDirectory, { allowRoot: values.source === "public" }) : null;
 
   return (
     <section aria-labelledby="detection-title" data-testid="detection-card" className="space-y-4">

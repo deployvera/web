@@ -28,12 +28,14 @@ import type { ErrorTrackingState, IssueStatus, TrackingEvent, TrackingIssue } fr
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
 import { adminSecurity, type ReauthIntent } from "./admin-security";
+import { openReauthWindow, clearReauthWindow } from "./reauth-window";
 import { applyAccountReauthGrant, type AccountReauthGrant } from "./account-reauth-grant";
 import { publishDeploymentUpdates } from "./deployment-updates";
 import {
   adoptSession,
   forgetSession,
   getAccessToken,
+  isTailnetSession,
   millisUntilRefresh,
 } from "./session";
 import { internalMode } from "../lib/internal-mode";
@@ -57,6 +59,9 @@ import {
 const API_PORT = import.meta.env.VITE_API_PORT ?? "8000";
 
 function resolveBaseUrl() {
+  // Tailnet adresi (<makine>.<tailnet>.ts.net): sunucudaki özel vekil API'yi aynı kaynaktan `/api` altında verir.
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".ts.net")) return `${window.location.origin}/api`;
+
   const configured = import.meta.env.VITE_API_URL;
   if (configured) return String(configured).replace(/\/+$/, "");
 
@@ -197,6 +202,7 @@ export type BuildPreflightFinding = {
   fix?: { field: string; from: string | number; to: string | number };
   applied?: boolean;
 };
+export type BuildPreflight = { checkedAt: string; mode: string; blocked: boolean; source?: string; findings: BuildPreflightFinding[]; /** Ağır derleme sinyalleri; eski API'de yok, panel build-signals.ts ile doğrular. */ buildSignals?: unknown };
 
 export class HostingApiError extends Error {
   httpStatus: number;
@@ -535,6 +541,7 @@ export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemain
  */
 export const setAdminReauth = (token: string | null, expiresInSeconds = 0, intent?: ReauthIntent) =>
   adminSecurity.setReauth(token, expiresInSeconds, intent);
+export const hasValidAdminReauth = (intent?: ReauthIntent) => isTailnetSession() || adminSecurity.hasValidReauth(intent);
 export const clearAdminSecurity = () => adminSecurity.clear();
 
 async function rawRequest<T>(
@@ -603,6 +610,8 @@ async function rawRequest<T>(
     // da düşürüyoruz — aksi halde bir sonraki tıklama ölü jetonla aynı
     // hatayı sessizce tekrarlar, kullanıcı hep "başarısız" görür.
     if (payload.code === "REAUTH_REQUIRED") adminSecurity.consumeReauth(reauth?.token);
+    // Sunucu pencereyi kabul etmediyse (süre doldu, jeton yenilendi) şifre penceresi yeniden görünsün.
+    if (payload.code === "ACCOUNT_REAUTH_REQUIRED" || payload.code === "SESSION_REVOKED") clearReauthWindow();
 
     throw new HostingApiError({
       httpStatus: response.status,
@@ -1344,6 +1353,10 @@ export type ApiDeployment = {
   last_error: string | null;
   /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
   quarantined_at?: string | null;
+  /** Elle durduruldu (API db/242): push'lar derlenmez, Başlat bekleyen commit'i yayınlar. */
+  stopped_by_user_at?: string | null;
+  pending_commit?: string | null;
+  pending_commit_at?: string | null;
   created_at: string;
   /**
    * Bağlı hizmetin durumu/deneme bayrağı. Askıdaki (ödeme gecikmesi ya da
@@ -1372,6 +1385,7 @@ export type AdminSourceMigration = {
 
 /** Coolify'daki bir derleme kaydı. */
 export type ApiBuild = {
+  failureDiagnosis?: { code: "database_credentials" | "dns" | "database_unreachable" | "database_schema" | "port" | "disk" | "permissions" | "missing_module" | "source_transfer" | "native_dependency" | "missing_start" | "node_version" | "memory" | "source_access" | "dependencies" | "configuration" | "publish_directory" | "compile" | "startup_error" | "unknown"; confidence: "detected" | "possible" } | null;
   startupWarning?: "missing_start" | "development_start" | null;
   id: string;
   status: string;
@@ -1477,6 +1491,7 @@ export type DeploymentBuildSettings = {
 };
 
 
+export type DeploymentStorage={available:boolean;defaultMountPath:string;mountPath:string|null;needsRedeploy:boolean};
 export type PublicPortProtocol = "TCP" | "UDP" | "TCP_UDP";
 export type PublicPortSlot = {publicPort:number;targetPort:number;protocol:PublicPortProtocol;host:string|null;address:string|null};
 
@@ -1558,6 +1573,8 @@ export type RepositoryDetection = {
   /** Environment variable NAMES found in the repository's env example file; values are never sent. */
   envNames?: string[];
   envFile?: string | null;
+  /** Heavy build signals (codes only); validated by build-signals.ts. */
+  buildSignals?: unknown;
 };
 
 export type GitHubStatus = {
@@ -2693,6 +2710,10 @@ export const api = {
 
   // Refresh token HttpOnly çerezden gider; erişim tokenını da ekleyerek
   // sunucunun onu anında kara listeye alabilmesini sağlarız.
+  logout: () => {
+    clearReauthWindow();
+    return request<{ status: string }>("/logout", { method: "POST", auth: true });
+  },
 
   /** Yanıt her zaman aynı: adres kayıtlı olsun olmasın "gönderildi". */
   forgotPassword: (email: string) =>
@@ -2923,6 +2944,8 @@ export const api = {
    * Paylaşımlı Adminer'a tek kullanımlık giriş bileti ister. Sunucu adresi/
    * kullanıcı adı/şifre BU YANITTA ASLA yer almaz — yalnızca açılacak `url`.
    */
+  accountReauth: async (password: string, code: string, intent: ReauthIntent) => {
+    const grant = applyAccountReauthGrant(
       await request<AccountReauthGrant>("/account/reauth", {
         // Admin hesabında aynı şifre + TOTP yönetim kilidini de açar; sunucu
         // rolü kendisi doğrular, müşteri hesabında alan yok sayılır.
@@ -2930,6 +2953,10 @@ export const api = {
         auth: true,
       }),
       adminSecurity.setUnlock,
+    );
+    openReauthWindow(grant.window);
+    return grant;
+  },
 
   openDatabaseSession: (connectionId: string, accountReauthToken: string) =>
     request<{ url: string; expiresInSeconds: number }>(
@@ -3274,6 +3301,11 @@ export const api = {
   assignDeploymentPublicPort:(id:string,input:{targetPort:number;protocol:PublicPortProtocol})=>request<{publicPort:PublicPortSlot}>(`/deployments/${id}/public-port`,{method:"PUT",body:input,auth:true,unlock:true}),
   releaseDeploymentPublicPort:(id:string)=>request<{released:boolean}>(`/deployments/${id}/public-port`,{method:"DELETE",auth:true,unlock:true}),
 
+  // Kalıcı depolama: tek bir named volume; değişiklik bir sonraki dağıtımda uygulanır.
+  deploymentStorage:(id:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{auth:true,unlock:true}),
+  setDeploymentStorage:(id:string,mountPath:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{method:"PUT",body:{mountPath},auth:true,unlock:true}),
+  removeDeploymentStorage:(id:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{method:"DELETE",body:{confirm:true},auth:true,unlock:true}),
+
   setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
       method: "PATCH", body: { exposure }, auth: true, unlock: true,
@@ -3531,8 +3563,15 @@ export const api = {
   // davranıp sayfayı yokmuş gibi gösteriyor.
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
+  adminSession: async () => {
+    const session = await request<{ mfaEnabled: boolean; mfaSetupRequired: boolean; internalMode: boolean; unlocked: boolean; brandName?: string; pm2Enabled?: boolean; unlock?: { token: string; expiresInSeconds: number } }>("/admin/session", {
       auth: true,
       unlock: true,
+    });
+    // Tailnet oturumu: sunucu kilidi kendisi açık sayar; panelin kilit sayacı bu süreyi benimser.
+    if (session.unlock) setAdminUnlock(session.unlock.token, session.unlock.expiresInSeconds);
+    return session;
+  },
 
   adminUnlock: (credential: string, internalMode = false) =>
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
@@ -3778,10 +3817,12 @@ export const api = {
     ),
 
   adminPlatformDatabaseLogs: () => request<{ logs: string; lines: number; fetchedAt: string }>(
+    "/admin/platform-database/logs", { auth: true, unlock: true },
   ),
   adminManagedDatabaseLogs: (databaseId: string) =>
     request<{ logs: string; lines: number; fetchedAt: string }>(
       `/admin/managed-databases/${encodeURIComponent(databaseId)}/logs`,
+      { auth: true, unlock: true },
     ),
   /** Müşterinin yönetilen veritabanını tarayıcı aracında açar; yalnız kısa ömürlü bilet içeren URL döner. */
   adminManagedDatabaseSession: (databaseId: string) =>
@@ -3839,6 +3880,7 @@ export const api = {
   adminDeploymentBuild: (id: string, buildId: string) =>
     request<{ build: ApiBuild }>(
       `/admin/deployments/${encodeURIComponent(id)}/builds/${encodeURIComponent(buildId)}`,
+      { auth: true, unlock: true },
     ),
 
   adminDeploymentSecurityNotice: (id: string) =>
@@ -4059,6 +4101,7 @@ export const api = {
   myHostServiceLogs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
     request<{ out: string[]; err: string[] }>(`/my/host-services/logs?host=${encodeURIComponent(host)}&kind=${kind}&name=${encodeURIComponent(name)}&lines=${lines}`, { auth: true }),
   adminPm2Logs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
+    request<{ out: string[]; err: string[] }>(`/admin/pm2/processes/${encodeURIComponent(name)}/logs?host=${encodeURIComponent(host)}&kind=${kind}&lines=${lines}`, { auth: true, unlock: true }),
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>

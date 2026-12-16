@@ -5,6 +5,7 @@ import type { Route } from "./+types/verify-otp";
 import { langFromMatches, metaFor } from "../i18n/meta";
 import AuthShell from "./auth-shell";
 import { SubmitButton } from "./form-fields";
+import OtpInput, { EMPTY_OTP, OTP_LENGTH } from "./otp-input";
 import { api, HostingApiError } from "../api/client";
 import { adoptSession } from "../api/session";
 import { apiMessage, type ApiMessage } from "../api/errors";
@@ -45,6 +46,7 @@ export default function VerifyOtp() {
   const next = safeClientPath(searchParams.get("next"));
   const initial = (location.state ?? {}) as VerifyState;
 
+  const [digits, setDigits] = useState<string[]>(EMPTY_OTP);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -102,6 +104,7 @@ export default function VerifyOtp() {
             ? { key: "otp.attemptsLeft", vars: { count: attemptsLeft } }
             : apiMessage(caught),
         );
+        setDigits(EMPTY_OTP);
         submittedCode.current = null;
       } finally {
         setPending(false);
@@ -129,6 +132,7 @@ export default function VerifyOtp() {
         devOtp: response.otp,
         expiresInSeconds: response.otpExpiresInSeconds,
       });
+      setDigits(EMPTY_OTP);
       submittedCode.current = null;
       setNotice(t("otp.resendSent"));
       setCooldown(60);

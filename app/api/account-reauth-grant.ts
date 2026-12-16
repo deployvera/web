@@ -3,6 +3,8 @@ export type AccountReauthGrant = {
   token: string;
   expiresInSeconds: number;
   mfaRequired: boolean;
+  /** Sunucunun açtığı mutlak yeniden doğrulama penceresi (yalnız izinli niyetlerde). */
+  window?: { expiresAt: number; expiresInSeconds: number };
   adminUnlock?: { token: string; expiresInSeconds: number };
 };
 

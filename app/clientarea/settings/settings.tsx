@@ -15,6 +15,9 @@ import { api, type ApiProfile } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage } from "../../api/errors";
 import { veyraTokenCopy } from "./veyra-tokens/copy";
+import { useHarman } from "../harman/harman-mode";
+import { HarmanAppearanceCard, HarmanProfileCard } from "../harman/account-cards";
+import { hc } from "../harman/copy";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("settings", langFromMatches(matches));
@@ -112,10 +115,16 @@ const COPY = {
 export default function Settings() {
   const { t, pick } = usePreferences();
   const profileState = useApi(() => api.me().then((result) => result.user), []);
+  const harman = useHarman();
+  // Harman reads as one calm column; the classic layout keeps its two-column flow.
+  const cols = harman ? "hm-stack" : "columns-1 gap-3 lg:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid";
 
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow={harman ? pick(hc.accountEyebrow) : undefined}
+        title={harman ? pick(hc.accountTitle) : t("pa.settingsTitle")}
+        description={harman ? pick(hc.accountLead) : t("pa.settingsLead")}
       />
 
       {/*
@@ -124,6 +133,8 @@ export default function Settings() {
         Sütun akışında kartlar doğal boylarıyla yerleşip boşluğu dolduruyor.
         `break-inside-avoid` bir kartın iki sütuna bölünmesini engelliyor.
       */}
+      <div className={cols}>
+        {harman && <HarmanProfileCard />}
         <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
             <GitBranch size={17} className="text-accent" />
@@ -138,10 +149,12 @@ export default function Settings() {
         <MfaCard />
         <PasswordCard />
         <SessionsCard />
+        {harman && <HarmanAppearanceCard />}
       </div>
 
       <details className="calm-section">
         <summary>{pick(COPY.advanced)}</summary>
+      <div className={cols}>
         <AgentAccessCard />
 
         <Card className="p-5 sm:p-6">

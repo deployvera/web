@@ -6,6 +6,7 @@ import { ProjectGrid, detailsLabel } from "./project-grid";
 import { FirstDeployReviewCard } from "./first-deploy-review-card";
 import { ReferralCard } from "./referral-card";
 import { ErrorTrackingAnnouncement } from "./error-tracking-announcement";
+import { FREE_CTA, FREE_SPEC, FREE_START, TRIAL_ENDED } from "./plan-notices";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -43,6 +44,8 @@ import { DeploymentQueuePanel } from "../deployments/deployment-queue";
 import { DeployStatus } from "../deployments/status";
 import { PANEL_TOUR_EVENT } from "../panel-tour";
 import { internalMode } from "../../lib/internal-mode";
+import { useHarman } from "../harman/harman-mode";
+import HarmanHome from "../harman/home";
 
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("dashboard", langFromMatches(matches));
@@ -54,7 +57,12 @@ export function meta({ matches }: Route.MetaArgs) {
  * Buradaki bütün sayaçlar canlı müşteri API'lerinden hesaplanır. Bir uç
  * nokta hata verirse diğer özetler çalışmaya devam eder.
  */
+/** Harman home by default; the previous overview stays for the `?eski=1` fallback. */
 export default function Dashboard() {
+  return useHarman() ? <HarmanHome /> : <LegacyDashboard />;
+}
+
+function LegacyDashboard() {
   const { t, lang, pick } = usePreferences();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -229,6 +237,7 @@ export default function Dashboard() {
       <SecurityNotices />
 
       {!internalMode && servicesState.data?.length === 0 && <Card className="free-plan-callout flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="permanent-free-notice">
+        <Link to="/clientarea/order?plan=container-free" className="nv-btn nv-btn-primary shrink-0">{pick(FREE_CTA)}<ArrowRight size={16}/></Link>
       </Card>}
 
 
@@ -312,6 +321,7 @@ export default function Dashboard() {
             <p className="text-sm text-fg">
               {trialService.status === "ACTIVE"
                 ? t("panel.trialActive", { days: Math.max(0, trialDaysLeft ?? 0) })
+                : pick(TRIAL_ENDED)}
             </p>
           </div>
           <Link

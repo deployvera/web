@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { api, type ReauthIntent } from "../../api/client";
+import { REAUTH_WINDOW_TOKEN, hasReauthWindowFor } from "../../api/reauth-window";
+import { isTailnetSession } from "../../api/session";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { ApiErrorText } from "../../api/error-text";
 import { usePreferences } from "../../i18n/context";
+import OtpInput, { EMPTY_OTP } from "../../auth/otp-input";
 
 export function DatabaseReauthDialog({
   intent,
@@ -23,12 +26,21 @@ export function DatabaseReauthDialog({
   const previousFocus=useRef<HTMLElement|null>(typeof document==="undefined"?null:document.activeElement as HTMLElement);
   useEffect(()=>()=>previousFocus.current?.focus(),[]);
   const [password, setPassword] = useState("");
+  const [digits, setDigits] = useState(EMPTY_OTP);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
+  // Açık pencere içinde şifre sorulmaz; sunucu pencereyi kabul etmezse istek hata verir ve pencere düşer.
+  useEffect(() => {
+    if (!windowOpen) return;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  const submit = async (code: string) => {
+    if (busy || !password) return;
     const preparedWindow = prepareWindow?.() ?? null;
     setBusy(true);
     setError(null);
+    setDigits(EMPTY_OTP);
     try {
       const grant = await api.accountReauth(password, code, intent);
       await onAuthorized(grant.token, preparedWindow);
@@ -40,6 +52,8 @@ export function DatabaseReauthDialog({
       setBusy(false);
     }
   };
+
+  if (windowOpen) return null;
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onKeyDown={e=>{if(e.key==="Escape"&&!busy){e.preventDefault();onClose()}if(e.key==="Tab"){const items=[...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href]")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}>
@@ -89,12 +103,22 @@ export function DatabaseReauthDialog({
           </button>
         </div>
 
+        <form onSubmit={(event) => { event.preventDefault(); void submit(digits.join("")); }} className="mt-5 space-y-3">
           <label className="block text-xs font-medium text-panel-muted">
             {t("pc.current")}
             <input type="password" autoComplete="current-password" autoFocus required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-panel-border bg-panel-bg px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent/60" />
           </label>
+          <OtpInput
+            digits={digits}
+            onChange={setDigits}
+            onComplete={(code) => void submit(code)}
+            disabled={busy}
+            invalid={Boolean(error)}
+            autoFocus={false}
+            label={pick({ tr: "Authenticator kodu (2FA açıksa)", en: "Authenticator code (if 2FA is enabled)",
  de: "Authentifizierungscode (wenn 2FA aktiviert ist)",
  fr: "Code de l'authentification (si 2FA est activé)", zh: "验证器代码（若已启用双重验证）" })}
+          />
           {error && <p role="alert" className="text-xs text-danger"><ApiErrorText error={error} /></p>}
           <button type="submit" disabled={busy || !password} className="nv-btn nv-btn-primary w-full disabled:opacity-50">
             {busy ? t("auth.pending") : pick({ tr: "Doğrula ve devam et", en: "Verify and continue",

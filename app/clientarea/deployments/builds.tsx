@@ -17,6 +17,7 @@ import { GitSourceNotice } from "./git-source-notice";
 import { sourceErrorNotice } from "./commit-source-notice";
 import { buildProgress } from "./build-phases";
 import { BuildProgressSteps } from "./build-progress";
+import { RunningBuildSignals } from "./build-signals-notice";
 import { DeployPhaseTimeline } from "./deploy-phase-timeline";
 import { currentPhaseLabel, phaseRows } from "./deploy-phases";
 import { cachedSavingsSeconds } from "./build-cache";
@@ -385,6 +386,16 @@ export function BuildsSection({
             </button>
           )}
         </div>
+      )}
+
+      {activeBuild && activeBuild.status !== "queued" && (
+        <RunningBuildSignals
+          key={activeBuild.id}
+          deploymentId={deploymentId}
+          startedAt={activeBuild.startedAt ?? null}
+          // Tek kayıt ve o da süren derleme: projenin ilk derlemesi.
+          firstBuild={(state.data?.length ?? 0) === 1}
+        />
       )}
 
       {onDeployCommit && commitsState.loading && (!latestCommit || !latestSuccessfulBuild) && (

@@ -154,6 +154,7 @@ const COUNT_KEYS = [
   "revenue_total_usd", "outstanding_usd", "stale_pending_users", "pilot_claimed", "pilot_remaining",
 ];
 // Yönetim paneli sayaçları: tümü "0" metni (API tipi string); gerçek veri değil.
+const adminCounts: Record<string, string> = { ...Object.fromEntries(COUNT_KEYS.map((key) => [key, "0"])), users: "12", active_users: "9", new_users_30d: "3", unpaid_invoices: "1", overdue_invoices: "1", failed_deployments: "1", live_deployments: "2" };
 
 // Yönetim liste sayfaları için örnek kayıtlar (gerçek veri değil).
 const adminUsers = [
@@ -173,6 +174,7 @@ const adminInvoices = [
   { id: "i2", number: "INV-1000", user_id: "u2", user_email: "mert@example.test", status: "PAID", currency: "USD", subtotal: "9.00", tax_rate: "0", tax_amount: "0", total: "9.00", issued_at: NOW, due_at: NOW, paid_at: NOW, service_id: null, description: null },
 ];
 
+const withMfa = () => String(sessionUser.email).includes("+2fa");
 const session = () => ({ status: "OK", token: "mock-token", expiresInSeconds: 3600, user: sessionUser });
 
 const findById = <T extends { id: string }>(list: T[], id: string): T | undefined => list.find((item) => item.id === id);
@@ -180,16 +182,34 @@ const findById = <T extends { id: string }>(list: T[], id: string): T | undefine
 const routes: Route[] = [
   // Şablon/sihirbaz kurulumu: dağıtım oluşturma yanıtı (GET listesi de aynı alanları okuyabilir).
   [/^\/services\/[^/]+\/deployments$/, (_m, body) => ({ deployment: { ...deployment, id: "mock-dep-new", name: typeof body.name === "string" ? body.name : deployment.name }, deployments, buildStarted: true })],
+  // Tek adımlı oluşturma: dal listesi, kök tespiti (env adları), git bağlantı durumu, DB bağlantısı.
+  [/^\/deployments\/repository-branches$/, () => ({ branches: ["main", "develop"] })],
+  [/^\/deployments\/inspect-repository$/, () => ({ inspection: {
+    manifestFound: true, packageName: "demo-app", startScript: "node server.js", suggestedStartCommand: null, warning: null,
+    detection: { packageJson: true, recommended: "nixpacks", portHint: 3000, portSource: "package", versionHints: { node: "22" },
+      envNames: ["NODE_ENV", "DATABASE_URL", "JWT_SECRET", "SESSION_SECRET", "STRIPE_SECRET_KEY", "PORT"], envFile: ".env.example" },
+  } })],
+  [/^\/github\/status$/, () => ({ github: { configured: true, connected: true, login: "demo" } })],
+  [/^\/gitlab\/status$/, () => ({ gitlab: { configured: true, connected: false, login: null } })],
+  [/^\/account\/reauth$/, () => ({ token: "mock-account-reauth", expiresInSeconds: 300, mfaRequired: false })],
+  [/^\/managed-databases\/[^/]+\/connection$/, () => ({ uri: "postgresql://app:mock@db.internal:5432/app", variable: "DATABASE_URL" })],
   [/^\/login$/, (_m, body) => {
     sessionUser = userFor(typeof body.email === "string" && body.email ? body.email : "demo@deployvera.test");
+    // "+2fa" içeren e-posta: giriş kod ister, yönetim alanı kilitli açılır (kutulu kod girişini görmek için).
+    if (withMfa()) return { status: "MFA required", code: "MFA_REQUIRED", challengeToken: "mock-challenge", expiresInSeconds: 300 };
     return session();
   }],
+  [/^\/login\/mfa$/, () => session()],
+  [/^\/admin\/unlock$/, () => ({ status: "Unlocked", token: "mock-unlock", expiresInSeconds: 1800 })],
   [/^\/refresh-token$/, () => session()],
   [/^\/logout$/, () => ({ status: "OK" })],
   [/^\/me$/, () => ({ status: "OK", user: sessionUser })],
   [/^\/shared-deployments$/, () => ({ deployments: [] })],
   [/^\/deployments$/, () => ({ deployments })],
   [/^\/deployments\/([^/]+)$/, (m) => ({ deployment: findById(deployments, m[1]) ?? deployment })],
+  [/^\/deployments\/[^/]+\/preflight$/, () => ({ preflight: { checkedAt: NOW, mode: "enforce", blocked: false, findings: [
+    { code: "start_command_dev_replaced", severity: "fix", applied: true, fix: { field: "startCommand", from: "npm run dev", to: "npm start" }, message: { tr: "Başlatma komutu geliştirme sunucusuydu; npm start ile yayınladık.", en: "The start command was a dev server; we deployed with npm start." } },
+  ] } })],
   [/^\/deployments\/[^/]+\/sync$/, () => ({ deployment })],
   [/\/access$/, () => ({ role: "OWNER", view: true, deploy: true, manage: true, share: true })],
   [/\/shares$/, () => ({ shares: [] })],
@@ -199,6 +219,7 @@ const routes: Route[] = [
   [/^\/services\/[^/]+\/error-tracking$/, () => ({ eligible: true, reason: null, enabled: false, status: null, dsn: null, ingestRateLimit: null, retentionDays: 30 })],
   [/^\/services\/[^/]+$/, () => ({ service, deployments })],
   [/^\/services\/[^/]+\/deployments$/, () => ({ deployments })],
+  [/^\/services\/[^/]+\/managed-databases$/, (_m, body) => ({ databases, quota: { used: databases.length, limit: 3 }, database: { ...databases[0], id: "mock-db-new", name: typeof body.name === "string" ? body.name : "app-db" } })],
   [/^\/managed-databases$/, () => ({ databases, quotaPerService: 3 })],
   [/^\/managed-databases\/[^/]+\/backups$/, () => ({ schedules: [], executions: [], fetchedAt: NOW })],
   [/^\/services\/[^/]+\/database-connections$/, () => ({ connections })],
@@ -221,7 +242,13 @@ const routes: Route[] = [
   [/^\/admin\/lock$/, () => ({ status: "OK" })],
   [/^\/admin\/reauth$/, () => ({ token: "mock-admin-reauth", expiresInSeconds: 300, view: { token: "mock-admin-view", expiresInSeconds: 300 } })],
   [/^\/admin\/overview$/, () => ({ counts: adminCounts, fx: null })],
+  [/^\/admin\/resource-usage$/, () => ({ report: { range: "1h", intervalMinutes: 5, latestAt: NOW, stale: false, systemName: "DeployVera", cpuCount: 4, host: { at: NOW, cpuPercent: 18, memoryMb: 3200, totalMemoryMb: 7936, swapUsedMb: 0, load: [0.9, 1.1, 1.0] }, hostTimeline: [], customers: [], resources: [], unmapped: [] } })],
   [/^\/admin\/users$/, () => ({ users: adminUsers })],
+  [/^\/admin\/users\/([^/]+)\/workspace$/, (m) => ({
+    user: { ...adminUsers[0], id: m[1], phone: null, address: null, city: "İstanbul", country: "TR" },
+    audience: { country_code: "TR", country_name: "Türkiye", city: "İstanbul", preferred_language: "tr", source: "google", medium: "organic", referrer_host: "google.com", signup_ip: "203.0.113.7", isp: "Örnek ISS", last_seen_ip: "203.0.113.9", ip_history: [] },
+    services: [], deployments: [], invoices: [], payments: [], payment_attempts: [], logins: [], tickets: [adminTickets[0]],
+  })],
   [/^\/admin\/tickets$/, () => ({ tickets: adminTickets })],
   [/^\/admin\/services$/, () => ({ services: adminServices })],
   [/^\/admin\/invoices$/, () => ({ invoices: adminInvoices })],
@@ -243,6 +270,7 @@ const routes: Route[] = [
   [/^\/admin\/pm2\/hosts$/, () => ({ hosts: [] })],
   [/^\/admin\/abuse-signals$/, () => ({ status: "ok", signals: [], allowlist: [] })],
   [/^\/admin\/deployments$/, () => ({ deployments })],
+  [/^\/admin\/session$/, () => ({ mfaEnabled: withMfa(), mfaSetupRequired: false, internalMode: false, unlocked: !withMfa(), pm2Enabled: false, brandName: "DeployVera" })],
 ];
 
 const fallback = (): Json => ({ deployments, services: [service], databases, connections, invoices: invoiceSummaries, tickets: ticketSummaries, domains, plans: [plan], quota: { used: 2, limit: 3 } });

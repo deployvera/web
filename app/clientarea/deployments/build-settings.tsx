@@ -12,6 +12,7 @@ import { publishDirectoryProblem } from "./publish-directory";
 
 const inputClass = "w-full min-w-0 rounded-xl border border-panel-border bg-panel-bg px-3 py-2.5 text-sm text-fg disabled:opacity-50";
 
+type BuildSettingsDeployment = Pick<ApiDeployment, "id" | "status" | "coolify_resource_kind"> & { source_provider?: string | null };
 
 export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   deployment: BuildSettingsDeployment;
@@ -37,6 +38,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   const blocked = disabled || busy || ["BUILDING", "STARTING"].includes(deployment.status);
   const save = async (redeploy: boolean) => {
     if (!settings) return;
+    const publishProblem = settings.isStatic ? publishDirectoryProblem(settings.publishDirectory || "", { allowRoot: deployment.source_provider === "PUBLIC" }) : null;
     if (publishProblem) { setNotice(null); setError({ key: publishProblem === "root" ? "dp.publishDirectoryRoot" : "err.publishDirectoryInvalid", code: "PUBLISH_DIRECTORY_INVALID" }); return; }
     setBusy(true); setError(null); setNotice(null);
     try {
@@ -73,11 +75,13 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
         </select></label>
         <p className="text-xs leading-relaxed text-panel-muted">{t("bs.methodHint")}</p>
       </div>}
+        <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.node")}<select aria-label={t("bs.node")} className={inputClass} disabled={blocked || !["nixpacks", "railpack"].includes(settings.buildPack)} value={settings.nodeVersion} onChange={e => setSettings({...settings,nodeVersion:e.target.value})}>
           <option value="auto">{t("bs.auto")}</option><option value="20">Node.js 20</option><option value="22">Node.js 22</option>{settings.nodeVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
         <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.php")}<select aria-label={t("bs.php")} className={inputClass} disabled={blocked || settings.buildPack !== "nixpacks" || settings.isStatic} value={settings.phpVersion} onChange={e => setSettings({...settings,phpVersion:e.target.value})}>
           <option value="auto">{t("bs.auto")}</option>{["8.2","8.3","8.4"].map(value => <option key={value} value={value}>PHP {value}</option>)}{settings.phpVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
+        <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.python")}<select aria-label={t("bs.python")} className={inputClass} disabled={blocked || !["nixpacks", "railpack"].includes(settings.buildPack)} value={settings.pythonVersion} onChange={e => setSettings({...settings,pythonVersion:e.target.value})}>
           <option value="auto">{t("bs.auto")}</option>{["3.10","3.11","3.12","3.13"].map(value => <option key={value} value={value}>Python {value}</option>)}{settings.pythonVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
       </div>

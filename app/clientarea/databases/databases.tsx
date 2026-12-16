@@ -26,6 +26,8 @@ import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
 import { langFromMatches, metaFor } from "../../i18n/meta";
 import { Card, MetricCard, PageHeader, SectionSkeleton } from "../ui";
+import { useHarman } from "../harman/harman-mode";
+import { fill, hc } from "../harman/copy";
 import { ManagedToolButtons, useDatabaseToolLauncher } from "./managed-tool-actions";
 
 
@@ -63,6 +65,9 @@ export default function Databases() {
   );
   const selectedServiceId = serviceId || services.find((service) => service.status === "ACTIVE")?.id || services[0]?.id || "";
   const databases = state.data?.managed.databases || [];
+  const harman = useHarman();
+  // Slots come from the API's per-service quota; Harman only adds them up for the heading.
+  const dbSlots = (state.data?.managed.quotaPerService ?? 0) * services.filter((service) => service.status === "ACTIVE").length;
   const filtered = filter === "ALL" ? databases : databases.filter((database) => database.status === filter);
   const serviceNames = new Map(services.map((service) => [service.id, serviceNameWithCode(service, pick(service.plan_name))]));
   const counts = {
@@ -122,6 +127,9 @@ export default function Databases() {
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow={harman ? pick(hc.dbEyebrow) : undefined}
+        title={harman && state.data ? (databases.length ? fill(pick(hc.dbCount), { n: databases.length }) : pick(hc.dbNone)) : t("db.pageTitle")}
+        description={harman && state.data && dbSlots > 0 ? fill(pick(hc.dbSlots), { slots: dbSlots, free: Math.max(0, dbSlots - databases.length) }) : t("db.pageLead")}
         action={
           <button type="button" onClick={() => setShowCreate((value) => !value)} className={`nv-btn ${showCreate ? "nv-btn-ghost" : "nv-btn-primary"} inline-flex items-center justify-center gap-2`}>
             <Plus size={16} />{t("svc.addDatabase")}

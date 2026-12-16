@@ -39,6 +39,8 @@ import { isInternalBlockedPath } from "../lib/internal-access";
 import { HOST_SERVICES_NAV_ITEM } from "./host-services/host-services";
 import { hueForPath } from "./hues";
 import { VeyraBubble } from "./veyra/veyra-bubble";
+import { HarmanProvider, useHarmanSwitch } from "./harman/harman-mode";
+import { HarmanShell } from "./harman/harman-shell";
 
 const LANDING_HOME = internalMode ? "/clientarea" : "https://deployvera.com/";
 
@@ -90,6 +92,7 @@ const shellCopy = {
   actions: { tr: "Hızlı eylemler", en: "Quick actions", de: "Schnellaktionen", fr: "Actions rapides", zh: "快捷操作" },
   newProject: { tr: "Yeni proje", en: "New project", de: "Neues Projekt", fr: "Nouveau projet", zh: "新项目" },
   connectDomain: { tr: "Alan adı bağla", en: "Connect a domain", de: "Domain verbinden", fr: "Connecter un domaine", zh: "连接域名" },
+  newView: { tr: "Yeni görünüme dön", en: "Back to the new view", de: "Zur neuen Ansicht", fr: "Revenir à la nouvelle vue", zh: "返回新视图" },
   newTicket: { tr: "Destek talebi aç", en: "Open a support ticket", de: "Support-Ticket öffnen", fr: "Ouvrir un ticket", zh: "提交工单" },
   locked: { tr: "Kilitli", en: "Locked", de: "Gesperrt", fr: "Verrouillé", zh: "已锁定" },
   unlockLeft: { tr: "Kilit süresi", en: "Unlock remaining", de: "Verbleibende Zeit", fr: "Temps restant", zh: "剩余解锁时间" },
@@ -176,6 +179,12 @@ function useNavLabel() {
             <Compass size={16} aria-hidden="true" />
             <span>{t("tour.replay")}</span>
           </button>
+          {!internalMode && (
+            <Link to="/clientarea?eski=0" onClick={onNavigate} className="dv-navlink dv-navlink--quiet">
+              <Rocket size={16} aria-hidden="true" />
+              <span>{pick(shellCopy.newView)}</span>
+            </Link>
+          )}
         </div>
         {user?.role === "admin" && (() => {
           const adminBoxClass = "dv-navlink dv-navlink--admin";
@@ -407,10 +416,16 @@ function ClientAreaChrome() {
   );
 }
 
+function ClientAreaFrame() {
+  const harman = useHarmanSwitch();
+  return <HarmanProvider value={harman}>{harman ? <HarmanShell /> : <ClientAreaChrome />}</HarmanProvider>;
+}
+
 export default function ClientAreaLayout() {
   return (
     <RequireSession>
       <AdminUnlockProvider>
+        <ClientAreaFrame />
       </AdminUnlockProvider>
     </RequireSession>
   );
