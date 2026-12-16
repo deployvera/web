@@ -154,6 +154,7 @@ const COUNT_KEYS = [
   "revenue_total_usd", "outstanding_usd", "stale_pending_users", "pilot_claimed", "pilot_remaining",
 ];
 // Yönetim paneli sayaçları: tümü "0" metni (API tipi string); gerçek veri değil.
+const adminCounts: Record<string, string> = { ...Object.fromEntries(COUNT_KEYS.map((key) => [key, "0"])), users: "12", active_users: "9", new_users_30d: "3", unpaid_invoices: "1", overdue_invoices: "1", failed_deployments: "1", live_deployments: "2" };
 
 // Yönetim liste sayfaları için örnek kayıtlar (gerçek veri değil).
 const adminUsers = [
@@ -226,7 +227,13 @@ const routes: Route[] = [
   [/^\/admin\/lock$/, () => ({ status: "OK" })],
   [/^\/admin\/reauth$/, () => ({ token: "mock-admin-reauth", expiresInSeconds: 300, view: { token: "mock-admin-view", expiresInSeconds: 300 } })],
   [/^\/admin\/overview$/, () => ({ counts: adminCounts, fx: null })],
+  [/^\/admin\/resource-usage$/, () => ({ report: { range: "1h", intervalMinutes: 5, latestAt: NOW, stale: false, systemName: "DeployVera", cpuCount: 4, host: { at: NOW, cpuPercent: 18, memoryMb: 3200, totalMemoryMb: 7936, swapUsedMb: 0, load: [0.9, 1.1, 1.0] }, hostTimeline: [], customers: [], resources: [], unmapped: [] } })],
   [/^\/admin\/users$/, () => ({ users: adminUsers })],
+  [/^\/admin\/users\/([^/]+)\/workspace$/, (m) => ({
+    user: { ...adminUsers[0], id: m[1], phone: null, address: null, city: "İstanbul", country: "TR" },
+    audience: { country_code: "TR", country_name: "Türkiye", city: "İstanbul", preferred_language: "tr", source: "google", medium: "organic", referrer_host: "google.com", signup_ip: "203.0.113.7", isp: "Örnek ISS", last_seen_ip: "203.0.113.9", ip_history: [] },
+    services: [], deployments: [], invoices: [], payments: [], payment_attempts: [], logins: [], tickets: [adminTickets[0]],
+  })],
   [/^\/admin\/tickets$/, () => ({ tickets: adminTickets })],
   [/^\/admin\/services$/, () => ({ services: adminServices })],
   [/^\/admin\/invoices$/, () => ({ invoices: adminInvoices })],
