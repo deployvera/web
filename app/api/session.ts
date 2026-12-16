@@ -23,6 +23,7 @@ import type { ApiUser } from "./client";
 
 /** Panelde gösterilen asgari kullanıcı bilgisi. */
 import { clearReadCache } from "./read-cache";
+import { isTailnetToken } from "./tailnet-token";
 
 export type SessionUser = {
   id: string;
@@ -61,6 +62,9 @@ export function setAccessToken(token: string, expiresInSeconds: number) {
 }
 
 /** Geçerli jeton yoksa (hiç alınmadıysa ya da süresi dolmak üzereyse) null. */
+/** Tailnet girişi mi: şifre pencereleri açılmaz (bkz. `tailnet-token.ts`). */
+export const isTailnetSession = () => isTailnetToken(accessToken);
+
 export function getAccessToken(): string | null {
   if (!accessToken) return null;
   if (Date.now() >= accessTokenExpiresAt - EXPIRY_MARGIN_MS) return null;
