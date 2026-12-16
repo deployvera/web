@@ -6,6 +6,7 @@ import { ProjectGrid, detailsLabel } from "./project-grid";
 import { FirstDeployReviewCard } from "./first-deploy-review-card";
 import { ReferralCard } from "./referral-card";
 import { ErrorTrackingAnnouncement } from "./error-tracking-announcement";
+import { FREE_CTA, FREE_SPEC, FREE_START, TRIAL_ENDED } from "./plan-notices";
 import { CommitFreshnessBadge, refreshCommitFreshness } from "../deployments/commit-freshness-badge";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -236,6 +237,7 @@ function LegacyDashboard() {
       <SecurityNotices />
 
       {!internalMode && servicesState.data?.length === 0 && <Card className="free-plan-callout flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="permanent-free-notice">
+        <Link to="/clientarea/order?plan=container-free" className="nv-btn nv-btn-primary shrink-0">{pick(FREE_CTA)}<ArrowRight size={16}/></Link>
       </Card>}
 
 
@@ -319,6 +321,7 @@ function LegacyDashboard() {
             <p className="text-sm text-fg">
               {trialService.status === "ACTIVE"
                 ? t("panel.trialActive", { days: Math.max(0, trialDaysLeft ?? 0) })
+                : pick(TRIAL_ENDED)}
             </p>
           </div>
           <Link

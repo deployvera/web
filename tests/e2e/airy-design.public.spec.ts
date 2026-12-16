@@ -33,6 +33,7 @@ test('trial context shares the priority region and secondary counts stay availab
  await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected');});
  const services=[{id:'trial',plan_id:'container-standard',plan_name:'Standart',status:'SUSPENDED',is_trial:true,period_ends_at:'2026-10-01',cpu_limit:2,memory_mb:4096,disk_gb:10,app_quota:3,monthly_price:'0',currency:'TRY'}];
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture',expiresInSeconds:3600}:p.endsWith('/me')?{user}:p.endsWith('/services')?{services}:p.endsWith('/invoices')?{invoices:[{id:'invoice',number:'INV-1',status:'UNPAID',total:'199',currency:'TRY'}]}:{deployments:[],tickets:[],items:[]}});});
+ await page.goto('/clientarea?eski=1');const priority=page.getByTestId('dashboard-priority');
  await expect(priority).toContainText('Önceki deneme hizmetiniz sona erdi');await expect(priority.getByRole('link',{name:'Ödemeye git'})).toBeVisible();
  await expect(page.locator('.overview-metrics .panel-metric')).toHaveCount(3);
  await page.locator('details.calm-section > summary').first().click();const account=page.locator('.dashboard-account-summary');await account.locator('summary').click();await expect(account).toContainText('Ödenmemiş fatura');await expect(account.locator('dd').first()).toHaveText('1');

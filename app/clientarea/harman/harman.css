@@ -217,3 +217,12 @@
 .hm-inv-main small { color: var(--hm-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .hm-inv-amount { font-weight: 600; font-size: 15px; white-space: nowrap; }
 @media (max-width: 640px) { .hm-inv { grid-template-columns: minmax(0, 1fr) auto; } .hm-inv .hm-btn { grid-column: 2; } }
+/* Deployment detail keeps the classic wide workspace (logs, terminal, files side by side). */
+.hm-main[data-wide="true"] { max-width: 104rem; }
+.hm-more { border: 1px solid var(--hm-line); border-radius: 14px; background: var(--hm-sunken); }
+.hm-more > summary { cursor: pointer; padding: 12px 14px; font-size: 14px; color: var(--hm-muted); }
+.hm-more[open] > summary { border-bottom: 1px solid var(--hm-line); }
+.hm-more > :not(summary) { margin: 12px; }
+.hm-main[data-wide="true"] { margin-inline: auto; }
+/* Same container as the classic .dv-page: page layouts (deployment detail) switch columns on @container. */
+.hm-page { container-type: inline-size; }

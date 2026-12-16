@@ -43,6 +43,7 @@ test('queue separates running jobs, account waiting order and recent outcomes',a
  const initial=[item('running','BUILDING'),item('waiting','QUEUED'),{...item('cancelled','LIVE'),latest_build:{id:'cancel',status:'cancelled-by-user',commit:'1234567',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:00:00Z'}},{...item('failed','LIVE'),latest_build:{id:'failure',status:'failed',commit:'abcdef1',createdAt:'2026-10-28',finishedAt:'2026-10-28T10:05:00Z'}},...Array.from({length:9},(_,i)=>item('older-'+i,'LIVE'))];
  const completed=initial.map(d=>d.id==='running'||d.id==='waiting'?{...d,status:'LIVE'}:d);
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;if(p.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});if(p.endsWith('/me'))return r.fulfill({json:{user}});if(p.endsWith('/deployments')){requests++;return r.fulfill({json:{deployments:version?completed:initial}});}return r.fulfill({json:{services:[],invoices:[],tickets:[]}});});
+ await page.setViewportSize({width:1700,height:1000});await page.goto('/clientarea/deployments?eski=1');const queue=page.locator('[data-deployment-queue]');
  // Off the dashboard the card starts collapsed: title, summary and an active-build dot only.
  const toggle=queue.locator('button[aria-expanded]').first();
  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toContainText('Dağıtım kuyruğu');

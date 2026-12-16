@@ -45,6 +45,7 @@ test('build history pages on the server instead of growing an unbounded list',as
 test('dashboard highlights the permanent free plan with the untinted mascot artwork and glass',async({page,baseURL})=>{
  const user=await login(page,baseURL!);await page.emulateMedia({colorScheme:'dark'});
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const p=new URL(r.request().url()).pathname;return r.fulfill({json:p.endsWith('/refresh-token')?{user,token:'fixture-token',expiresInSeconds:3600}:p.endsWith('/me')?{user}:{services:[],deployments:[],tickets:[],invoices:[],items:[]}})});
+ await page.goto('/clientarea?eski=1');const card=page.getByTestId('permanent-free-notice');await expect(card).toContainText('Süre sınırı yok');await expect(card.getByRole('link')).toHaveAttribute('href','/clientarea/order?plan=container-free');
  await expect(page.locator('.vera-portrait')).toHaveCount(1);for(const portrait of await page.locator('.vera-portrait').all()){await expect(portrait).toBeVisible();expect(await portrait.evaluate(e=>getComputedStyle(e).filter)).toBe('none');}
  expect(await page.locator('.client-glass-shell').evaluate(e=>getComputedStyle(e,'::before').backgroundImage)).toBe('none');
  await page.screenshot({path:'/tmp/deployvera-client-glass-free.png'});
@@ -80,6 +81,7 @@ test('dashboard integrates the queue with metrics and hides the free offer for p
   });
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/clientarea?eski=1');
   // The queue and metrics live in the collapsed "Tüm ayrıntılar" section while nothing needs attention.
   const openDetails = () => page.locator('details.calm-section:not([open]) > summary', { hasText: 'Tüm ayrıntılar' }).click({ timeout: 2000 }).catch(() => {});
   await openDetails();

@@ -152,4 +152,7 @@ export const hc = {
   dbCount: l("{n} veritabanın var.", "Databases: {n}.", "Datenbanken: {n}.", "Bases de données : {n}.", "你有 {n} 个数据库。"),
   dbNone: l("Henüz veritabanın yok.", "No databases yet.", "Noch keine Datenbanken.", "Pas encore de base de données.", "还没有数据库。"),
   dbSlots: l("Planında {slots} veritabanı yeri var · {free} boş. Yedekleri her gece biz alırız.", "Your plan has {slots} database slots · {free} free. We back them up every night.", "Dein Tarif hat {slots} Datenbankplätze · {free} frei. Wir sichern jede Nacht.", "Votre offre compte {slots} places · {free} libres. Sauvegarde chaque nuit.", "套餐含 {slots} 个数据库名额 · 剩余 {free} 个。我们每晚备份。"),
+  locked: l("Kilitli", "Locked", "Gesperrt", "Verrouillé", "已锁定"),
+  resourceUsage: l("Kaynak kullanımı", "Resource usage", "Ressourcennutzung", "Utilisation des ressources", "资源使用"),
+  unlockLeft: l("Kilit süresi", "Unlock remaining", "Verbleibende Zeit", "Temps restant", "剩余解锁时间"),
 };

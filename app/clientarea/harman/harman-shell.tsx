@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from "react-router";
+import { internalMode } from "../../lib/internal-mode";
 import { useApi } from "../../api/use-api";
 import { useAuth } from "../../api/auth";
 import { usePreferences } from "../../i18n/context";
@@ -10,6 +11,7 @@ import { LogoMark, LogoWordmark } from "../../components/logo";
 import { CommandMenu, type CommandEntry } from "../command-menu";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
 import { VeyraBubble } from "../veyra/veyra-bubble";
+import { DeploymentQueue } from "../deployments/deployment-queue";
 import { fill, hc } from "./copy";
 import "./harman.css";
 
@@ -34,6 +36,9 @@ type Pick = ReturnType<typeof usePreferences>["pick"];
 type Lang = ReturnType<typeof usePreferences>["lang"];
 
 /** "Ayda $9 · sonraki ödeme …" from the API's own price and period; the panel never computes an amount. */
+/** Plan name; older or partial service records may lack it, so fall back to the service label. */
+export const planName = (service: ApiService, pick: Pick): string => (service.plan_name ? pick(service.plan_name) : service.label ?? "");
+
 export function planFoot(service: ApiService, pick: Pick, lang: Lang): string {
   const price = Number(service.unit_price);
   if (service.plan_id === FREE_PLAN_ID || !Number.isFinite(price) || price <= 0) return pick(hc.freeFoot);
@@ -58,6 +63,7 @@ export function planFoot(service: ApiService, pick: Pick, lang: Lang): string {
   return (
     <Link to="/clientarea/invoices" className="hm-plan">
       <span className="hm-mono">{pick(hc.yourPlan)}</span>
+      <b>{planName(service, pick)} · {fill(pick(hc.planProjects), { used: projects, slots })}</b>
       <span className="hm-bar" aria-hidden="true"><i style={{ width: `${Math.round((used / slots) * 100)}%` }} /></span>
       <small>{foot}</small>
     </Link>
@@ -69,7 +75,10 @@ function AdminLink() {
   const unlock = useAdminUnlock();
   const { pick } = usePreferences();
   if (user?.role !== "admin") return null;
+  if (!internalMode && remaining === 0 && unlock?.canUnlock && !unlock.unlocked) {
+    return <button type="button" className="hm-nl hm-nl--quiet" data-admin-box="locked" onClick={() => void unlock.requestUnlock()}><ShieldCheck aria-hidden="true" /><span>{pick(hc.admin)}</span><span className="hm-cnt">{pick(hc.locked)}</span></button>;
   }
+  return <Link to="/tiramisu" className="hm-nl hm-nl--quiet" data-admin-box="open"><ShieldCheck aria-hidden="true" /><span>{pick(hc.admin)}</span>{!internalMode && remaining > 0 && <span className="hm-cnt hm-mono" aria-label={pick(hc.unlockLeft)}>{Math.floor(remaining / 60000)}:{String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}</span>}</Link>;
 }
 
 export function initialsOf(user: ReturnType<typeof useAuth>["user"]) {
@@ -80,6 +89,7 @@ export function HarmanShell() {
   const { pick, t } = usePreferences();
   const { user, logout } = useAuth();
   const location = useLocation();
+  const deploymentDetail = /^\/clientarea\/deployments\/[^/]+\/?$/.test(location.pathname) && !location.pathname.endsWith("/new");
   const navigate = useNavigate();
   const navigation = useNavigation();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -148,6 +158,8 @@ export function HarmanShell() {
             <Link to="/clientarea/support" className="hm-ib" aria-label={pick(hc.help)}><CircleHelp aria-hidden="true" /></Link>
             <Link to="/clientarea/settings" className="hm-av" aria-label={pick(hc.settings)}>{initialsOf(user)}</Link>
           </header>
+            {/* Not on home (rows show build state) or a deployment's own page, which shows its builds itself. */}
+            {showQueueRail && <DeploymentQueue />}
             <div key={location.pathname} className="hm-page">
             </div>
           </main>

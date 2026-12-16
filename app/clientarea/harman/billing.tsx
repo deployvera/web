@@ -6,6 +6,7 @@ import { formatPrice } from "../../data/plans";
 import { FREE_PLAN_ID } from "../../data/free-plan";
 import { money } from "../invoices/format";
 import { fill, hc } from "./copy";
+import { planFoot, planName } from "./harman-shell";
 
 const TONE: Record<ApiInvoice["status"], string> = { UNPAID: "busy", PAID: "ok", REFUNDED: "off", CANCELLED: "off" };
 
@@ -13,6 +14,7 @@ const TONE: Record<ApiInvoice["status"], string> = { UNPAID: "busy", PAID: "ok",
 export function useBillingHeading(service: ApiService | undefined) {
   const { pick, lang } = usePreferences();
   if (!service) return null;
+  return { title: planName(service, pick), lead: planFoot(service, pick, lang) };
 }
 
 /** Plan card: price per cycle and project slots used; the full plan list stays on /clientarea/order. */
@@ -26,6 +28,7 @@ export function HarmanPlanCard({ service }: { service: ApiService }) {
   return (
     <section className="panel-glass-card dv-card hm-set hm-plancard">
       <div className="hm-plancard-head">
+        <b>{planName(service, pick)}</b>
         {paid && <span className="hm-price">{formatPrice(price, lang, service.currency)}<small>{fill(pick(hc.perCycle), { cycle: pick(service.billing_cycle === "YEARLY" ? hc.yearShort : hc.monthShort) })}</small></span>}
       </div>
       {resources && <p className="hm-muted">{resources}</p>}
@@ -40,6 +43,7 @@ export function HarmanPlanCard({ service }: { service: ApiService }) {
 
 /** Invoice list in the terminal window; detail and payment keep their existing routes. */
 export function HarmanInvoiceRows({ invoices }: { invoices: ApiInvoice[] }) {
+  const { pick, lang, t } = usePreferences();
   return (
     <section className="hm-win hm-dark" aria-label={pick(hc.billingShort)}>
       <div className="hm-tb" aria-hidden="true"><i /><i /><i /><span className="hm-mono">{pick(hc.invoicesLog)}</span><span className="hm-mono hm-tb-end">{fill(pick(hc.invoiceCount), { n: invoices.length })}</span></div>
@@ -53,6 +57,8 @@ export function HarmanInvoiceRows({ invoices }: { invoices: ApiInvoice[] }) {
             </span>
             <b className="hm-inv-amount">{formatPrice(money(invoice.total), lang, invoice.currency)}</b>
             {invoice.status === "UNPAID"
+              ? <Link to={`/clientarea/invoices/${invoice.id}/pay`} className="hm-btn hm-btn--pri hm-btn--sm">{t("iv.pay")}</Link>
+              : <Link to={`/clientarea/invoices/${invoice.id}`} className="hm-btn hm-btn--sm">{t("iv.detail")}</Link>}
           </li>
         ))}
       </ul>

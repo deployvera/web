@@ -7,10 +7,17 @@ import { usePreferences } from "../../i18n/context";
 import { SecurityNotices } from "../security-notices";
 import { fill, hc } from "./copy";
 import { QuickCreate } from "./quick-create";
+import { planName } from "./harman-shell";
+import { HomeExtras, PlanNotices } from "./home-extras";
+import { gettingStartedState } from "../dashboard/getting-started-state";
+import { gettingStartedCopy } from "../dashboard/getting-started";
+import { ticketPrefillPath } from "../support/ticket-prefill";
+import { internalMode } from "../../lib/internal-mode";
 
 const COUNT_ORDER: Tone[] = ["ok", "busy", "err", "off"];
 
 export default function HarmanHome() {
+  const { pick, lang } = usePreferences();
   const { user } = useAuth();
   const services = useApi(() => api.services().then((result) => result.services), []);
   const deployments = useApi(() => api.deployments().then((result) => result.deployments), []);
@@ -39,6 +46,7 @@ export default function HarmanHome() {
   const live = list.filter((deployment) => deployment.status === "LIVE").length;
   const unpaid = (invoices.data ?? []).filter((invoice) => invoice.status === "UNPAID").length;
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
+  const offersFirstSetup = !internalMode && gettingStartedState(services.data ?? [], list).offersFirstSetup;
   const reload = () => { void deployments.reload(); void services.reload(); };
 
   return (
@@ -61,6 +69,8 @@ export default function HarmanHome() {
         )}
       </div>
 
+      <PlanNotices services={services.data} />
+
       <section className="hm-win hm-dark" aria-label={pick(hc.projects)}>
         <div className="hm-tb" aria-hidden="true"><i /><i /><i /><span className="hm-mono">{pick(hc.log)}</span>{live > 0 && <span className="hm-live">● {fill(pick(hc.live), { n: live })}</span>}</div>
         {deployments.error && !deployments.data ? (
@@ -76,8 +86,10 @@ export default function HarmanHome() {
         <QuickCreate services={services.data} onCreated={reload} />
       </section>
 
+      {first && offersFirstSetup && (
         <div className="hm-together">
           <p>{pick(hc.together)}<small>{pick(hc.togetherLead)}</small></p>
+          <Link to={ticketPrefillPath({ department: "TECHNICAL", subject: gettingStartedCopy[lang].helpSubject })} className="hm-btn hm-btn--sm">{pick(hc.askHelp)}</Link>
         </div>
       )}
       <div className="hm-after">

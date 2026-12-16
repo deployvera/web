@@ -16,6 +16,7 @@ const INTERNAL_FIRST_STEP: Record<string, string> = {
 };
 import { ticketPrefillPath } from "../support/ticket-prefill";
 import { ORDER_PATH, gettingStartedState } from "./getting-started-state";
+export const gettingStartedCopy = {
   tr: {
     lead: "Bir sonraki adımı buradan takip edebilirsin.",
     steps: ["Paketini etkinleştir", "Uygulamanı ekle", "İlk dağıtımını izle"],
@@ -77,6 +78,7 @@ export default function GettingStarted({
   deployments: ApiDeployment[];
 }) {
   const { lang, pick } = usePreferences();
+  const base = gettingStartedCopy[lang];
   const c = internalMode
     ? { ...base, steps: [INTERNAL_FIRST_STEP[lang] ?? INTERNAL_FIRST_STEP.en, base.steps[1], base.steps[2]] }
     : base;
