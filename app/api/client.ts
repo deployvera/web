@@ -1347,6 +1347,10 @@ export type ApiDeployment = {
   last_error: string | null;
   /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
   quarantined_at?: string | null;
+  /** Elle durduruldu (API db/242): push'lar derlenmez, Başlat bekleyen commit'i yayınlar. */
+  stopped_by_user_at?: string | null;
+  pending_commit?: string | null;
+  pending_commit_at?: string | null;
   created_at: string;
   /**
    * Bağlı hizmetin durumu/deneme bayrağı. Askıdaki (ödeme gecikmesi ya da
