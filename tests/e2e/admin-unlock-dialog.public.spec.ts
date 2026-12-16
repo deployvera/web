@@ -71,6 +71,12 @@ async function mockApi(context: BrowserContext, user: typeof admin, session: Rec
 
 const badgeAction = (page: Page) => page.getByRole('button', { name: /Commit bilgisi için yönetim kilidini aç/ });
 const dialogOf = (page: Page) => page.getByRole('dialog', { name: 'Yönetim kilidini aç' });
+// Kod altı kutuya yazılır; ilk kutu odak ve autocomplete taşır, 6. hanede kendiliğinden gönderilir.
+const codeField = (page: Page) => page.getByLabel('Doğrulama kodu 1', { exact: true });
+async function typeCode(page: Page, code: string) {
+  await codeField(page).focus();
+  await page.keyboard.type(code);
+}
 const badge = (page: Page) => page.locator('[data-commit-freshness]').first();
 
 async function open(browser: import('@playwright/test').Browser, baseURL: string, user = admin, session: Record<string, unknown> = {}) {
@@ -104,6 +110,7 @@ test('locked badge opens the dialog, a wrong code keeps it open and the right co
   await expect(codeField(page)).toHaveAttribute('inputmode', 'numeric');
   await expect(dialog.getByRole('link', { name: 'Admin panelini aç' })).toHaveAttribute('href', '/tiramisu');
 
+  await typeCode(page, WRONG_CODE);
   await expect(dialog.getByRole('alert')).toContainText('Kod doğrulanamadı');
   await expect(dialog).toBeVisible();
   await expect(codeField(page)).toHaveValue('');
@@ -112,6 +119,7 @@ test('locked badge opens the dialog, a wrong code keeps it open and the right co
   expect(api.statusHeaders.every((header) => header === undefined)).toBe(true);
 
   const before = api.statusHeaders.length;
+  await typeCode(page, '123 456');
   await expect(dialog).toBeHidden();
   expect(api.unlockBodies.at(-1)).toEqual({ code: GOOD_CODE });
   await expect(badge(page)).toHaveAttribute('data-commit-freshness', 'current');
@@ -126,6 +134,7 @@ test('locked badge opens the dialog, a wrong code keeps it open and the right co
 test('too many attempts shows the retry time and the dialog stays usable', async ({ browser, baseURL }) => {
   const { context, page } = await open(browser, baseURL!);
   await badgeAction(page).click();
+  await typeCode(page, LIMITED_CODE);
   await expect(dialogOf(page).getByRole('alert')).toContainText(/2 dk/);
   await expect(dialogOf(page)).toBeVisible();
   await expect(codeField(page)).toBeFocused();
@@ -167,6 +176,7 @@ test('another tab receives the unlock and retries its own locked read', async ({
 
   await tabA.bringToFront();
   await badgeAction(tabA).click();
+  await typeCode(tabA, GOOD_CODE);
   await expect(dialogOf(tabA)).toBeHidden();
 
   await expect(badge(tabB)).toHaveAttribute('data-commit-freshness', 'current');
@@ -182,6 +192,7 @@ test('the sidebar admin box opens the dialog while locked and links to /tiramisu
   await expect(box).toContainText('Kilitli');
   await box.click();
   await expect(dialogOf(page)).toBeVisible();
+  await typeCode(page, GOOD_CODE);
   await expect(dialogOf(page)).toBeHidden();
   const adminLink = page.locator('[data-admin-box="open"]');
   await expect(adminLink).toHaveAttribute('href', '/tiramisu');
@@ -189,6 +200,7 @@ test('the sidebar admin box opens the dialog while locked and links to /tiramisu
   await context.close();
 });
 
+test('keyboard-only flow: tab to the action, type the code, it submits on the sixth digit', async ({ browser, baseURL }) => {
   const { context, page } = await open(browser, baseURL!);
   await expect(badge(page)).toHaveAttribute('data-commit-freshness', 'locked');
   await badgeAction(page).focus();
@@ -203,6 +215,7 @@ test('the sidebar admin box opens the dialog while locked and links to /tiramisu
       return active === document.body || Boolean(active?.closest('dialog'));
     })).toBe(true);
   }
+  await typeCode(page, GOOD_CODE);
   await expect(dialogOf(page)).toBeHidden();
   await expect(badge(page)).toHaveAttribute('data-commit-freshness', 'current');
   await context.close();
@@ -257,6 +270,7 @@ test('a locked GitHub connect error offers the dialog and a manual retry then ca
   await expect(alert).toBeVisible();
   await expect(connect).toBeEnabled();
   await alert.getByRole('button', { name: 'Yönetim kilidini aç' }).click();
+  await typeCode(page, GOOD_CODE);
   await expect(dialogOf(page)).toBeHidden();
   // Yazma/yönlendirme işlemi kendiliğinden yeniden gönderilmez; kullanıcıya not kalır.
   await expect(alert.getByRole('status')).toContainText('Kilit açıldı, tekrar deneyin');
