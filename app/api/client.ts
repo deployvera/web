@@ -58,6 +58,9 @@ import {
 const API_PORT = import.meta.env.VITE_API_PORT ?? "8000";
 
 function resolveBaseUrl() {
+  // Tailnet adresi (<makine>.<tailnet>.ts.net): sunucudaki özel vekil API'yi aynı kaynaktan `/api` altında verir.
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".ts.net")) return `${window.location.origin}/api`;
+
   const configured = import.meta.env.VITE_API_URL;
   if (configured) return String(configured).replace(/\/+$/, "");
 
@@ -3534,8 +3537,15 @@ export const api = {
   // davranıp sayfayı yokmuş gibi gösteriyor.
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
+  adminSession: async () => {
+    const session = await request<{ mfaEnabled: boolean; mfaSetupRequired: boolean; internalMode: boolean; unlocked: boolean; brandName?: string; pm2Enabled?: boolean; unlock?: { token: string; expiresInSeconds: number } }>("/admin/session", {
       auth: true,
       unlock: true,
+    });
+    // Tailnet oturumu: sunucu kilidi kendisi açık sayar; panelin kilit sayacı bu süreyi benimser.
+    if (session.unlock) setAdminUnlock(session.unlock.token, session.unlock.expiresInSeconds);
+    return session;
+  },
 
   adminUnlock: (credential: string, internalMode = false) =>
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {
