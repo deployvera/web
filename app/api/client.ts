@@ -3777,10 +3777,12 @@ export const api = {
     ),
 
   adminPlatformDatabaseLogs: () => request<{ logs: string; lines: number; fetchedAt: string }>(
+    "/admin/platform-database/logs", { auth: true, unlock: true },
   ),
   adminManagedDatabaseLogs: (databaseId: string) =>
     request<{ logs: string; lines: number; fetchedAt: string }>(
       `/admin/managed-databases/${encodeURIComponent(databaseId)}/logs`,
+      { auth: true, unlock: true },
     ),
   /** Müşterinin yönetilen veritabanını tarayıcı aracında açar; yalnız kısa ömürlü bilet içeren URL döner. */
   adminManagedDatabaseSession: (databaseId: string) =>
@@ -3838,6 +3840,7 @@ export const api = {
   adminDeploymentBuild: (id: string, buildId: string) =>
     request<{ build: ApiBuild }>(
       `/admin/deployments/${encodeURIComponent(id)}/builds/${encodeURIComponent(buildId)}`,
+      { auth: true, unlock: true },
     ),
 
   adminDeploymentSecurityNotice: (id: string) =>
@@ -4058,6 +4061,7 @@ export const api = {
   myHostServiceLogs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
     request<{ out: string[]; err: string[] }>(`/my/host-services/logs?host=${encodeURIComponent(host)}&kind=${kind}&name=${encodeURIComponent(name)}&lines=${lines}`, { auth: true }),
   adminPm2Logs: (host: string, kind: Pm2Kind, name: string, lines = 200) =>
+    request<{ out: string[]; err: string[] }>(`/admin/pm2/processes/${encodeURIComponent(name)}/logs?host=${encodeURIComponent(host)}&kind=${kind}&lines=${lines}`, { auth: true, unlock: true }),
 
   /** Kullanıcıların giriş denemeleri — başarılı ve başarısız, IP'siyle. */
   adminLogins: (successOnly = false) =>
