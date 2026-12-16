@@ -19,3 +19,8 @@ test("flags other paths the API rejects", () => {
     assert.equal(publishDirectoryProblem(value), "invalid", value);
   }
 });
+
+test("public repositories may publish the repository root", () => {
+  for (const value of ["/", ".", "/./"]) assert.equal(publishDirectoryProblem(value, { allowRoot: true }), null, value);
+  assert.equal(publishDirectoryProblem("/..", { allowRoot: true }), "invalid");
+});

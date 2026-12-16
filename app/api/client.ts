@@ -1384,6 +1384,7 @@ export type AdminSourceMigration = {
 
 /** Coolify'daki bir derleme kaydı. */
 export type ApiBuild = {
+  failureDiagnosis?: { code: "database_credentials" | "dns" | "database_unreachable" | "database_schema" | "port" | "disk" | "permissions" | "missing_module" | "source_transfer" | "native_dependency" | "missing_start" | "node_version" | "memory" | "source_access" | "dependencies" | "configuration" | "publish_directory" | "compile" | "startup_error" | "unknown"; confidence: "detected" | "possible" } | null;
   startupWarning?: "missing_start" | "development_start" | null;
   id: string;
   status: string;
