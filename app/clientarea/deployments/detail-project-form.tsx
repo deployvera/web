@@ -58,6 +58,9 @@ export function ProjectSettingsForm({
     [item.id, item.branch, item.commit_deploy_supported],
   );
 
+  // ZIP projesinin kaynağı değişmez (API yalnız adı günceller): depo/dal alanları salt okunur gösterilir.
+  const zipSource = item.source_provider === "ZIP";
+  const repositoryUrl = zipSource ? null : safeExternalUrl(item.repo_url);
   const provider = (() => {
     try {
       const hostname = new URL(item.repo_url ?? "").hostname.toLowerCase();
@@ -69,6 +72,7 @@ export function ProjectSettingsForm({
     if (item.source_provider === "GITHUB") return "GitHub";
     if (item.source_provider === "GITLAB") return "GitLab";
     if (item.source_provider === "GITEA") return "Gitea";
+    if (zipSource) return "ZIP";
     return internalMode && item.repo_url ? "Gitea" : t("dp.publicRepository");
   })();
   const dirty = projectName.trim() !== item.name || repoUrl.trim() !== (item.repo_url ?? "") || repoBranch.trim() !== item.branch;
@@ -127,6 +131,7 @@ export function ProjectSettingsForm({
             <span className="rounded-full border border-panel-border bg-panel-bg px-2.5 py-1 text-[10px] font-medium text-fg">{t("dp.connectedVia", { provider })}</span>
           </span>
           <div className="flex gap-2">
+            <input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" value={repoUrl} onChange={(e) => setRepoUrl(e.currentTarget.value)} disabled={busy || zipSource} className={inputClass} />
             {repositoryUrl && (
               <a href={repositoryUrl} target="_blank" rel="noreferrer" aria-label={t("dp.openRepository")} title={t("dp.openRepository")} className={`${actionClass} shrink-0`}>
                 <ExternalLink size={14} />
@@ -137,6 +142,7 @@ export function ProjectSettingsForm({
 
         <label className="grid gap-1.5 sm:max-w-md">
           <span className="text-xs text-panel-muted">{t("dp.branch")}</span>
+          <select value={repoBranch} onChange={(e) => setRepoBranch(e.currentTarget.value)} disabled={busy || branches.loading || zipSource} className={`${inputClass} font-mono`}>
             {branchOptions.map((branch) => <option key={branch} value={branch}>{branch}</option>)}
           </select>
           {branches.loading && <span className="text-[11px] text-fg-subtle">{t("common.loading")}</span>}

@@ -5,6 +5,7 @@ import { RepositoryPicker } from "./repository-picker";
 import type { DeploymentForm } from "./use-deployment-form";
 import { internalMode } from "../../../lib/internal-mode";
 import { INTERNAL_PUBLIC_HINT, INTERNAL_PUBLIC_PLACEHOLDER } from "./source-options";
+import { ZipPanel } from "./zip-panel";
 
 const connectButtonClass = "mt-4 inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2 text-sm font-medium text-fg hover:border-fg";
 /** One-click provider connection: the first thing an agency with private repositories has to do. */
@@ -159,6 +160,7 @@ export function SourcePanel({ form }: { form: DeploymentForm }) {
   const { source } = form.values;
   const { githubState, gitlabState, giteaState, giteaConnectorAvailable } = form.connections;
   if (source === "public") return <PublicPanel form={form} />;
+  if (source === "zip") return <ZipPanel zip={form.zip} caps={form.zipCaps} />;
   const loading = (source === "github" && githubState.loading) || (source === "gitlab" && gitlabState.loading) || (source === "gitea" && giteaState.loading);
   if (loading) return <p className="text-sm text-panel-muted">{t("common.loading")}</p>;
   if (source === "github") return <GitHubPanel form={form} />;

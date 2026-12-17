@@ -152,6 +152,7 @@ export function AdvancedSettings({ form }: { form: DeploymentForm }) {
   const { values, update, advancedOpen, setAdvancedOpen } = form;
   const nixpacks = values.buildPack === "nixpacks";
   const compose = values.buildPack === "dockercompose";
+  const publishProblem = publishDirectoryProblem(values.publishDirectory, { allowRoot: values.source === "public" });
   return (
     <details data-testid="advanced-settings" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)} className="rounded-xl border border-panel-border">
       <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">

@@ -35,6 +35,7 @@ import {
   adoptSession,
   forgetSession,
   getAccessToken,
+  isTailnetSession,
   millisUntilRefresh,
 } from "./session";
 import { internalMode } from "../lib/internal-mode";
@@ -58,6 +59,9 @@ import {
 const API_PORT = import.meta.env.VITE_API_PORT ?? "8000";
 
 function resolveBaseUrl() {
+  // Tailnet adresi (<makine>.<tailnet>.ts.net): sunucudaki özel vekil API'yi aynı kaynaktan `/api` altında verir.
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".ts.net")) return `${window.location.origin}/api`;
+
   const configured = import.meta.env.VITE_API_URL;
   if (configured) return String(configured).replace(/\/+$/, "");
 
@@ -537,6 +541,7 @@ export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemain
  */
 export const setAdminReauth = (token: string | null, expiresInSeconds = 0, intent?: ReauthIntent) =>
   adminSecurity.setReauth(token, expiresInSeconds, intent);
+export const hasValidAdminReauth = (intent?: ReauthIntent) => isTailnetSession() || adminSecurity.hasValidReauth(intent);
 export const clearAdminSecurity = () => adminSecurity.clear();
 
 async function rawRequest<T>(
@@ -1324,6 +1329,7 @@ export type ApiDeployment = {
   service_id: string;
   name: string;
   repo_url: string | null;
+  source_provider?: "PUBLIC" | "GITHUB" | "GITLAB" | "GITEA" | "CONNECTOR" | "ZIP";
   /** API'nin doğruladığı, commit listesinden yeniden dağıtılabilen kaynak. */
   commit_deploy_supported?: boolean;
   coolify_resource_kind?: "APPLICATION" | "SERVICE";
@@ -1343,10 +1349,16 @@ export type ApiDeployment = {
   public_exposed_at?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
+  /** commitMessage/startedAt: host-api#391; older rows have neither. */
+  latest_build?: { id: string; status: string; commit: string | null; commitMessage?: string | null; createdAt: string | null; startedAt?: string | null; finishedAt: string | null } | null;
   last_deployed_at: string | null;
   last_error: string | null;
   /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
   quarantined_at?: string | null;
+  /** Elle durduruldu (API db/242): push'lar derlenmez, Başlat bekleyen commit'i yayınlar. */
+  stopped_by_user_at?: string | null;
+  pending_commit?: string | null;
+  pending_commit_at?: string | null;
   created_at: string;
   /**
    * Bağlı hizmetin durumu/deneme bayrağı. Askıdaki (ödeme gecikmesi ya da
@@ -1375,6 +1387,7 @@ export type AdminSourceMigration = {
 
 /** Coolify'daki bir derleme kaydı. */
 export type ApiBuild = {
+  failureDiagnosis?: { code: "database_credentials" | "dns" | "database_unreachable" | "database_schema" | "port" | "disk" | "permissions" | "missing_module" | "source_transfer" | "native_dependency" | "missing_start" | "node_version" | "memory" | "source_access" | "dependencies" | "configuration" | "publish_directory" | "compile" | "startup_error" | "unknown"; confidence: "detected" | "possible" } | null;
   startupWarning?: "missing_start" | "development_start" | null;
   id: string;
   status: string;
@@ -1480,14 +1493,30 @@ export type DeploymentBuildSettings = {
 };
 
 
+export type DeploymentStorage={available:boolean;defaultMountPath:string;mountPath:string|null;needsRedeploy:boolean};
 export type PublicPortProtocol = "TCP" | "UDP" | "TCP_UDP";
 export type PublicPortSlot = {publicPort:number;targetPort:number;protocol:PublicPortProtocol;host:string|null;address:string|null};
+
+/** ZIP yükleme sınırları; `enabled` false ise (ya da eski API'de alan yoksa) panel ZIP seçeneğini göstermez. */
+export type ZipUploadCapabilities = {
+  enabled: boolean;
+  maxUploadBytes?: number;
+  maxExpandedBytes?: number;
+  maxFiles?: number;
+  ttlHours?: number;
+};
+
+export type DeploymentCapabilities = {
+  compose: { enabled: boolean; maxBytes: number; maxServices: number };
+  zipUpload?: ZipUploadCapabilities;
+};
 
 export type NewDeploymentInput = {
   previewAuth?: {enabled:true;username:string;password:string};
   envVars?: Array<{ key: string; value: string }>;
   exposure?: "PUBLIC" | "PRIVATE";
   repoUrl: string;
+  source?: "public" | "github" | "gitlab" | "gitea" | "zip";
   autoDeploy?: boolean;
   branch?: string;
   name?: string;
@@ -1773,6 +1802,8 @@ export type AdminDeployment = {
   custom_domain?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
+  /** commitMessage/startedAt: host-api#391; older rows have neither. */
+  latest_build?: { id: string; status: string; commit: string | null; commitMessage?: string | null; createdAt: string | null; startedAt?: string | null; finishedAt: string | null } | null;
   last_deployed_at: string | null;
   last_error: string | null;
   /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
@@ -3226,6 +3257,7 @@ export const api = {
     }),
 
   /** Panel yalnız bayrak açıkken Compose seçeneğini gösterir; hata durumunda kapalı sayılır. */
+  deploymentCapabilities: () => request<DeploymentCapabilities>("/deployments/capabilities"),
 
   createDeployment: (serviceId: string, input: NewDeploymentInput) =>
     requestIdempotent<{ deployment: ApiDeployment; buildStarted?: boolean; buildStartError?: string }>(
@@ -3272,6 +3304,11 @@ export const api = {
   deploymentPublicPort:(id:string)=>request<{publicPort:PublicPortSlot|null;available?:boolean}>(`/deployments/${id}/public-port`,{auth:true,unlock:true}),
   assignDeploymentPublicPort:(id:string,input:{targetPort:number;protocol:PublicPortProtocol})=>request<{publicPort:PublicPortSlot}>(`/deployments/${id}/public-port`,{method:"PUT",body:input,auth:true,unlock:true}),
   releaseDeploymentPublicPort:(id:string)=>request<{released:boolean}>(`/deployments/${id}/public-port`,{method:"DELETE",auth:true,unlock:true}),
+
+  // Kalıcı depolama: tek bir named volume; değişiklik bir sonraki dağıtımda uygulanır.
+  deploymentStorage:(id:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{auth:true,unlock:true}),
+  setDeploymentStorage:(id:string,mountPath:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{method:"PUT",body:{mountPath},auth:true,unlock:true}),
+  removeDeploymentStorage:(id:string)=>request<{storage:DeploymentStorage}>(`/deployments/${id}/storage`,{method:"DELETE",body:{confirm:true},auth:true,unlock:true}),
 
   setDeploymentExposure: (id: string, exposure: "PUBLIC" | "PRIVATE") =>
     request<{ deployment: ApiDeployment }>(`/deployments/${id}/exposure`, {
@@ -3530,8 +3567,15 @@ export const api = {
   // davranıp sayfayı yokmuş gibi gösteriyor.
 
   /** Kilit istemez: panel "kod gir" ekranını gösterebilmek için sorar. */
+  adminSession: async () => {
+    const session = await request<{ mfaEnabled: boolean; mfaSetupRequired: boolean; internalMode: boolean; unlocked: boolean; brandName?: string; pm2Enabled?: boolean; unlock?: { token: string; expiresInSeconds: number } }>("/admin/session", {
       auth: true,
       unlock: true,
+    });
+    // Tailnet oturumu: sunucu kilidi kendisi açık sayar; panelin kilit sayacı bu süreyi benimser.
+    if (session.unlock) setAdminUnlock(session.unlock.token, session.unlock.expiresInSeconds);
+    return session;
+  },
 
   adminUnlock: (credential: string, internalMode = false) =>
     request<{ token: string; expiresInSeconds: number }>("/admin/unlock", {

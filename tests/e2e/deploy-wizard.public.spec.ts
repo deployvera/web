@@ -151,6 +151,14 @@ test("detection without the new field (older API) still lets the user continue",
   await expect(page.getByTestId("startup-notes")).toContainText("scripts.start bulundu");
 });
 
+test("a missing start script is not a question: the panel says we will pick the command at build time", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, { inspection: { manifestFound: true, packageName: "x", startScript: null, suggestedStartCommand: null, warning: "missing_start" } });
+  await toSettings(page);
+  const note = page.getByTestId("startup-notes");
+  await expect(note).toContainText("otomatik seçeceğiz");
+  await expect(note.getByRole("button")).toHaveCount(0);
+});
+
 test("Back keeps what was entered and does not inspect the same repository twice", async ({ page, baseURL }) => {
   const { state } = await setup(page, baseURL!, { inspection: inspection(detection({ packageJson: true, recommended: "nixpacks" })) });
   await toSettings(page);

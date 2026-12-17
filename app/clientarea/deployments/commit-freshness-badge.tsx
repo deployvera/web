@@ -12,10 +12,23 @@ import { REFRESH_EVENT, refreshCommitFreshness } from "./commit-freshness-refres
 
 export { refreshCommitFreshness };
 
+/** Whether the API can compare this project's live commit with its branch. */
+export const commitFreshnessSupported = (deployment: ApiDeployment) => Boolean(
+  deployment.repo_url && deployment.commit_deploy_supported !== false && deployment.coolify_resource_kind !== "SERVICE",
+);
+
+/** Read-cache key shared by every reader of one project's commit status, so they cost one request. */
+export const commitFreshnessKey = (deployment: ApiDeployment) => `commit-freshness:${JSON.stringify([deployment.id,
+  deployment.last_deployed_at, deployment.branch, deployment.repo_url, deployment.source_provider,
+  deployment.latest_build?.id, deployment.latest_build?.status, deployment.latest_build?.commit])}`;
+
 export function CommitFreshnessBadge({
   deployment,
+  compact = false,
 }: {
   deployment: ApiDeployment;
+  /** One line: the label only, without the live/branch commit lines (the caller shows the commit). */
+  compact?: boolean;
 }) {
   const { pick, t } = usePreferences();
   const ref = useRef<HTMLSpanElement>(null);
@@ -34,13 +47,16 @@ export function CommitFreshnessBadge({
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
+  const supported = commitFreshnessSupported(deployment);
   const active = ["QUEUED", "BUILDING", "STARTING"].includes(deployment.status);
   const enabled = visible && supported && deployment.status === "LIVE";
+  const cacheKey = commitFreshnessKey(deployment);
   const state = useApi(
     () => {
       if (!enabled) return Promise.resolve(null);
       const force = forceRead.current;
       forceRead.current = false;
+      return cachedRead(cacheKey, 180_000,
         () => api.deploymentCommitStatus(deployment.id, force));
     },
     [enabled, cacheKey, refreshVersion],
@@ -127,6 +143,7 @@ export function CommitFreshnessBadge({
           ? `Live: ${state.data.deployed ?? "—"} · Git: ${state.data.latest ?? "—"}`
           : label
       }
+      className={`${compact ? "" : "mt-1 "}inline-flex max-w-full items-center gap-1.5 text-xs ${tone}`}
     >
       <Icon
         size={12}
@@ -136,6 +153,8 @@ export function CommitFreshnessBadge({
         {locked && unlockCtx?.canUnlock
           ? <AdminUnlockAction className="block max-w-full text-left underline underline-offset-4">{label}</AdminUnlockAction>
           : <span className="block truncate">{label}</span>}
+        {!compact && deployed && <span className="mt-0.5 block truncate font-mono text-[11px]" title={deployed}>{deployment.status === "LIVE" ? "Live" : "Commit"}: {deployed.slice(0,7)}</span>}
+        {!compact && state.data?.latest && <span className="block truncate font-mono text-[11px] text-panel-muted" title={state.data.latest}>{deployment.branch}: {state.data.latest.slice(0,7)}</span>}
         <GitSourceNotice
           deploymentId={deployment.id}
           sourceError={state.data?.sourceError}
@@ -143,6 +162,7 @@ export function CommitFreshnessBadge({
           repoUrl={deployment.repo_url}
           linkClassName="block underline underline-offset-4"
         />
+        {!compact && active && deployment.latest_build?.commit && <span className="block font-mono text-[11px]">{deployment.latest_build.commit.slice(0,7)}</span>}
       </span>
     </span>
   );

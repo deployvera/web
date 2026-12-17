@@ -12,6 +12,7 @@ import { publishDirectoryProblem } from "./publish-directory";
 
 const inputClass = "w-full min-w-0 rounded-xl border border-panel-border bg-panel-bg px-3 py-2.5 text-sm text-fg disabled:opacity-50";
 
+type BuildSettingsDeployment = Pick<ApiDeployment, "id" | "status" | "coolify_resource_kind"> & { source_provider?: string | null };
 
 export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   deployment: BuildSettingsDeployment;
@@ -37,6 +38,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
   const blocked = disabled || busy || ["BUILDING", "STARTING"].includes(deployment.status);
   const save = async (redeploy: boolean) => {
     if (!settings) return;
+    const publishProblem = settings.isStatic ? publishDirectoryProblem(settings.publishDirectory || "", { allowRoot: deployment.source_provider === "PUBLIC" }) : null;
     if (publishProblem) { setNotice(null); setError({ key: publishProblem === "root" ? "dp.publishDirectoryRoot" : "err.publishDirectoryInvalid", code: "PUBLISH_DIRECTORY_INVALID" }); return; }
     setBusy(true); setError(null); setNotice(null);
     try {

@@ -92,11 +92,13 @@ test("the profile page stays put without a returnTo and ignores targets outside 
 });
 
   await openPanel(page, baseURL!, { lang: "en", services: [{ ...trialService, id: "svc-free", plan_id: "container-free", is_trial: false, unit_price: "0" }] });
+  await page.goto("/clientarea?eski=1");
   await expect(page.getByText("Follow your next step here.")).toBeVisible();
 });
 
 test("a customer with no service sees a primary call to action on the empty dashboard", async ({ page, baseURL }) => {
   await openPanel(page, baseURL!, { lang: "en", services: [] });
+  await page.goto("/clientarea?eski=1");
   const add = page.locator("main").getByRole("link", { name: "Add a service" }).last();
   await expect(add).toBeVisible();
   await expect(add).toHaveClass(/nv-btn-primary/);

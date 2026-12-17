@@ -3,6 +3,7 @@ import { usePreferences } from "../../i18n/context";
 import type { ApiService } from "../../api/client";
 import { Grid, Panel, Section } from "../ui";
 import { BuildSettings } from "./build-settings";
+import PersistentStorage from "./persistent-storage";
 import { ProjectSettingsForm } from "./detail-project-form";
 import { detailCopy } from "./detail-copy";
 import type { DetailCtx, MoveProgress } from "./detail-context";
@@ -48,6 +49,7 @@ export function SettingsTab({
           <BuildSettings deployment={item} disabled={busy || paymentBlocked} onUpdated={refreshAll} />
         </Section>
       </Grid>
+      {!item.adopted && <PersistentStorage deploymentId={item.id} disabled={busy || paymentBlocked} />}
       {access.delete && !item.adopted && (
         <Panel tone="danger" title={pick(detailCopy.danger)} description={pick(detailCopy.dangerLead)}>
           <button

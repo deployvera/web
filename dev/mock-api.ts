@@ -55,11 +55,13 @@ const service = {
   is_trial: false, resource_pool_state: "DISABLED", disk_pool_state: "DISABLED",
 };
 
+const MINUTES_AGO = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const deployment = {
   id: "mock-dep-1", service_id: "mock-svc", name: "Demo Uygulama", source_provider: "GITHUB",
   repo_url: "https://github.com/example/demo", branch: "main", build_pack: "nixpacks", port: 3000,
   domain: "demo.apps.deployvera.test", custom_domain: null, public_domain: null,
   status: "LIVE", exposure: "PUBLIC", auto_deploy: true,
+  latest_build: { id: "mock-build-1", status: "finished", commit: "a1b2c3d", commitMessage: "feat: ödeme sayfasına taksit seçeneği", createdAt: MINUTES_AGO(9), startedAt: MINUTES_AGO(8), finishedAt: MINUTES_AGO(6.8) },
   last_deployed_at: NOW, last_error: null, created_at: "2026-11-02T00:00:00Z",
   service_status: "ACTIVE", service_is_trial: false, service_payment_overdue: false,
 };
@@ -68,6 +70,23 @@ const blog = {
   domain: "blog.apps.deployvera.test", latest_build: { id: "mock-build-2", status: "BUILDING", commit: "d4e5f6a", createdAt: NOW, finishedAt: null },
   last_deployed_at: null,
 };
+const personal = { ...service, id: "mock-svc-2", label: "Kişisel", plan_id: "mock-plan", app_quota: 3, deployment_count: 2 };
+const stockApi = {
+  ...deployment, id: "mock-dep-3", name: "Stok API", repo_url: "https://github.com/example/stok-api", build_pack: "dockerfile", port: 8080,
+  domain: "stok.apps.deployvera.test", custom_domain: "api.ornek-sirket.test",
+  latest_build: { id: "mock-build-3", status: "finished", commit: "7c9e01b", commitMessage: "fix: sayım raporunda depo filtresi", createdAt: MINUTES_AGO(190), startedAt: MINUTES_AGO(189), finishedAt: MINUTES_AGO(186.5) },
+};
+const worker = {
+  ...deployment, id: "mock-dep-4", service_id: "mock-svc-2", name: "Haftalık Bülten", repo_url: "https://github.com/example/bulten", build_pack: "railpack",
+  domain: "bulten.apps.deployvera.test", status: "FAILED", last_error: "npm ERR! Missing script: \"start\"",
+  latest_build: { id: "mock-build-4", status: "failed", commit: "e41f2aa", commitMessage: "chore: bağımlılıkları güncelle", createdAt: MINUTES_AGO(40), startedAt: MINUTES_AGO(39), finishedAt: MINUTES_AGO(38.2) },
+};
+const site = {
+  ...deployment, id: "mock-dep-5", service_id: "mock-svc-2", name: "Kişisel Site", repo_url: "https://github.com/example/site", build_pack: "static",
+  domain: "site.apps.deployvera.test",
+  latest_build: { id: "mock-build-5", status: "finished", commit: "0b3d9f4", commitMessage: "docs: hakkımda sayfası", createdAt: MINUTES_AGO(2900), startedAt: MINUTES_AGO(2899), finishedAt: MINUTES_AGO(2898.6) },
+};
+const deployments = [deployment, blog, stockApi, worker, site];
 
 const databases = [{
   id: "mock-db-1", service_id: "mock-svc", name: "Demo Veritabanı", engine: "POSTGRESQL",
@@ -154,6 +173,7 @@ const COUNT_KEYS = [
   "revenue_total_usd", "outstanding_usd", "stale_pending_users", "pilot_claimed", "pilot_remaining",
 ];
 // Yönetim paneli sayaçları: tümü "0" metni (API tipi string); gerçek veri değil.
+const adminCounts: Record<string, string> = { ...Object.fromEntries(COUNT_KEYS.map((key) => [key, "0"])), users: "12", active_users: "9", new_users_30d: "3", unpaid_invoices: "1", overdue_invoices: "1", failed_deployments: "1", live_deployments: "2" };
 
 // Yönetim liste sayfaları için örnek kayıtlar (gerçek veri değil).
 const adminUsers = [
@@ -181,6 +201,17 @@ const findById = <T extends { id: string }>(list: T[], id: string): T | undefine
 const routes: Route[] = [
   // Şablon/sihirbaz kurulumu: dağıtım oluşturma yanıtı (GET listesi de aynı alanları okuyabilir).
   [/^\/services\/[^/]+\/deployments$/, (_m, body) => ({ deployment: { ...deployment, id: "mock-dep-new", name: typeof body.name === "string" ? body.name : deployment.name }, deployments, buildStarted: true })],
+  // Tek adımlı oluşturma: dal listesi, kök tespiti (env adları), git bağlantı durumu, DB bağlantısı.
+  [/^\/deployments\/repository-branches$/, () => ({ branches: ["main", "develop"] })],
+  [/^\/deployments\/inspect-repository$/, () => ({ inspection: {
+    manifestFound: true, packageName: "demo-app", startScript: "node server.js", suggestedStartCommand: null, warning: null,
+    detection: { packageJson: true, recommended: "nixpacks", portHint: 3000, portSource: "package", versionHints: { node: "22" },
+      envNames: ["NODE_ENV", "DATABASE_URL", "JWT_SECRET", "SESSION_SECRET", "STRIPE_SECRET_KEY", "PORT"], envFile: ".env.example" },
+  } })],
+  [/^\/github\/status$/, () => ({ github: { configured: true, connected: true, login: "demo" } })],
+  [/^\/gitlab\/status$/, () => ({ gitlab: { configured: true, connected: false, login: null } })],
+  [/^\/account\/reauth$/, () => ({ token: "mock-account-reauth", expiresInSeconds: 300, mfaRequired: false })],
+  [/^\/managed-databases\/[^/]+\/connection$/, () => ({ uri: "postgresql://app:mock@db.internal:5432/app", variable: "DATABASE_URL" })],
   [/^\/login$/, (_m, body) => {
     sessionUser = userFor(typeof body.email === "string" && body.email ? body.email : "demo@deployvera.test");
     // "+2fa" içeren e-posta: giriş kod ister, yönetim alanı kilitli açılır (kutulu kod girişini görmek için).
@@ -195,15 +226,26 @@ const routes: Route[] = [
   [/^\/shared-deployments$/, () => ({ deployments: [] })],
   [/^\/deployments$/, () => ({ deployments })],
   [/^\/deployments\/([^/]+)$/, (m) => ({ deployment: findById(deployments, m[1]) ?? deployment })],
+  [/^\/deployments\/[^/]+\/preflight$/, () => ({ preflight: { checkedAt: NOW, mode: "enforce", blocked: false, findings: [
+    { code: "start_command_dev_replaced", severity: "fix", applied: true, fix: { field: "startCommand", from: "npm run dev", to: "npm start" }, message: { tr: "Başlatma komutu geliştirme sunucusuydu; npm start ile yayınladık.", en: "The start command was a dev server; we deployed with npm start." } },
+  ] } })],
   [/^\/deployments\/[^/]+\/sync$/, () => ({ deployment })],
+  // Stok API is one commit behind its branch, the others are current.
+  [/^\/deployments\/([^/]+)\/commit-status$/, (m) => (m[1] === "mock-dep-3"
+    ? { state: "behind", latest: "9f8e7d6c5b4a", deployed: "7c9e01b" }
+    : { state: "current", latest: findById(deployments, m[1])?.latest_build?.commit ?? null, deployed: findById(deployments, m[1])?.latest_build?.commit ?? null })],
+  [/^\/referrals$/, () => ({ referralCode: "DEMO42", inviteUrl: "https://deployvera.com/r/DEMO42", totalInvited: 2, discountPercent: 20 })],
+  [/^\/feedback$/, () => ({ eligible: true, hasLiveDeployment: true, review: null, dismissed: false, firstDeploymentId: "mock-dep-1" })],
   [/\/access$/, () => ({ role: "OWNER", view: true, deploy: true, manage: true, share: true })],
   [/\/shares$/, () => ({ shares: [] })],
   [/\/security$/, () => ({ security: { latest: null } })],
   [/\/envs$/, () => ({ envs: [] })],
   [/\/logs$/, () => ({ logs: "" })],
   [/^\/services\/[^/]+\/error-tracking$/, () => ({ eligible: true, reason: null, enabled: false, status: null, dsn: null, ingestRateLimit: null, retentionDays: 30 })],
+  [/^\/services$/, () => ({ services: [service, personal] })],
   [/^\/services\/[^/]+$/, () => ({ service, deployments })],
   [/^\/services\/[^/]+\/deployments$/, () => ({ deployments })],
+  [/^\/services\/[^/]+\/managed-databases$/, (_m, body) => ({ databases, quota: { used: databases.length, limit: 3 }, database: { ...databases[0], id: "mock-db-new", name: typeof body.name === "string" ? body.name : "app-db" } })],
   [/^\/managed-databases$/, () => ({ databases, quotaPerService: 3 })],
   [/^\/managed-databases\/[^/]+\/backups$/, () => ({ schedules: [], executions: [], fetchedAt: NOW })],
   [/^\/services\/[^/]+\/database-connections$/, () => ({ connections })],
@@ -226,7 +268,13 @@ const routes: Route[] = [
   [/^\/admin\/lock$/, () => ({ status: "OK" })],
   [/^\/admin\/reauth$/, () => ({ token: "mock-admin-reauth", expiresInSeconds: 300, view: { token: "mock-admin-view", expiresInSeconds: 300 } })],
   [/^\/admin\/overview$/, () => ({ counts: adminCounts, fx: null })],
+  [/^\/admin\/resource-usage$/, () => ({ report: { range: "1h", intervalMinutes: 5, latestAt: NOW, stale: false, systemName: "DeployVera", cpuCount: 4, host: { at: NOW, cpuPercent: 18, memoryMb: 3200, totalMemoryMb: 7936, swapUsedMb: 0, load: [0.9, 1.1, 1.0] }, hostTimeline: [], customers: [], resources: [], unmapped: [] } })],
   [/^\/admin\/users$/, () => ({ users: adminUsers })],
+  [/^\/admin\/users\/([^/]+)\/workspace$/, (m) => ({
+    user: { ...adminUsers[0], id: m[1], phone: null, address: null, city: "İstanbul", country: "TR" },
+    audience: { country_code: "TR", country_name: "Türkiye", city: "İstanbul", preferred_language: "tr", source: "google", medium: "organic", referrer_host: "google.com", signup_ip: "203.0.113.7", isp: "Örnek ISS", last_seen_ip: "203.0.113.9", ip_history: [] },
+    services: [], deployments: [], invoices: [], payments: [], payment_attempts: [], logins: [], tickets: [adminTickets[0]],
+  })],
   [/^\/admin\/tickets$/, () => ({ tickets: adminTickets })],
   [/^\/admin\/services$/, () => ({ services: adminServices })],
   [/^\/admin\/invoices$/, () => ({ invoices: adminInvoices })],

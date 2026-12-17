@@ -212,6 +212,29 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.targetServiceInvalid" };
     case "REPOSITORY_CHANGE_UNSUPPORTED":
       return { key: "err.repositoryChangeUnsupported" };
+    case "ZIP_NOT_ZIP": return { key: "dw.zipErrNotZip" };
+    case "ZIP_INVALID":
+    case "ZIP_CORRUPT": return { key: "dw.zipErrInvalid" };
+    case "ZIP_EMPTY": return { key: "dw.zipErrEmpty" };
+    case "ZIP_TOO_LARGE": return { key: "dw.zipErrTooLarge" };
+    case "ZIP_TOO_MANY_FILES": return { key: "dw.zipErrTooMany" };
+    case "ZIP_EXPANDED_TOO_LARGE":
+    case "ZIP_RATIO_TOO_HIGH": return { key: "dw.zipErrExpanded" };
+    case "ZIP_ENCRYPTED": return { key: "dw.zipErrEncrypted" };
+    case "ZIP_UNSUPPORTED":
+    case "ZIP_SPECIAL_FILE": return { key: "dw.zipErrUnsupported" };
+    case "ZIP_UNSAFE_PATH":
+    case "ZIP_FORBIDDEN_ENTRY":
+    case "ZIP_DUPLICATE_ENTRY":
+    case "ZIP_SYMLINK": return { key: "dw.zipErrUnsafe" };
+    case "ZIP_UPLOAD_BUSY": return { key: "dw.zipErrBusy" };
+    case "ZIP_UPLOAD_QUOTA": return { key: "dw.zipErrQuota" };
+    case "ZIP_STORAGE_FULL":
+    case "ZIP_UPLOAD_NOT_CONFIGURED": return { key: "dw.zipErrStorage" };
+    case "ZIP_UPLOAD_DISABLED": return { key: "dw.zipErrDisabled" };
+    case "ZIP_UPLOAD_NOT_FOUND":
+    case "ZIP_UPLOAD_USED": return { key: "dw.zipErrGone" };
+    case "ZIP_UPLOAD_FAILED": return { key: "dw.zipErrFailed" };
     case "BUILD_NOT_RUNNING":
       return { key: "dp.buildNotRunning" };
     case "ROLLBACK_UNSUPPORTED":

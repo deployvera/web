@@ -38,3 +38,25 @@ export function queueRows<T extends Row>(rows: T[]): T[] {
    ? Date.parse(a.latest_build?.createdAt ?? a.created_at)-Date.parse(b.latest_build?.createdAt ?? b.created_at)
    : Date.parse(queueTime(b) ?? b.created_at)-Date.parse(queueTime(a) ?? a.created_at)));
 }
+
+/** Kuyruktaki bir derleme bu süreden uzun aktif kalırsa takılmış sayılır (yönetim çipi sarıya döner). */
+export const QUEUE_STUCK_MS = FIRST_BUILD_STALE_MS;
+/** Başarısız derleme bu süre boyunca yönetim çipini kırmızı tutar (görülene kadar). */
+export const QUEUE_FAILURE_WINDOW_MS = 30 * 60 * 1000;
+export type QueueAttention = { active: number; failed: number; stuck: number; tone: "bad" | "warn" | "quiet" } | null;
+
+/**
+ * Yönetim üst çubuğundaki kuyruk çipinin durumu. Çalışan derleme yoksa ve yeni (görülmemiş) bir
+ * hata da yoksa null: çip hiç çizilmez. `seenAt`: kurucunun kuyruğu en son kapattığı an.
+ */
+export function queueAttention(rows: Row[], now = Date.now(), seenAt = 0): QueueAttention {
+  const active = rows.filter(row => attemptActive(row));
+  const stuck = active.filter(row => now - Date.parse(row.latest_build?.createdAt ?? row.created_at) > QUEUE_STUCK_MS).length;
+  const failed = rows.filter(row => {
+    if (!attemptFailed(row)) return false;
+    const at = Date.parse(row.latest_build?.finishedAt ?? row.latest_build?.createdAt ?? "");
+    return Number.isFinite(at) && at > seenAt && now - at < QUEUE_FAILURE_WINDOW_MS;
+  }).length;
+  if (!active.length && !failed) return null;
+  return { active: active.length, failed, stuck, tone: failed ? "bad" : stuck ? "warn" : "quiet" };
+}
