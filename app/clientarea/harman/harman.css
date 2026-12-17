@@ -96,6 +96,7 @@
 .hm-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 12px; background: color-mix(in srgb, var(--hm-bg) 72%, transparent); backdrop-filter: blur(18px); border-bottom: 1px solid var(--hm-line); }
 .hm-sp { flex: 1; }
 .hm-body { min-width: 0; }
+.hm-main { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); max-width: 1000px; margin-inline: auto; outline: none; }
 @media (min-width: 1024px) { .hm-main { padding: 40px 48px 56px; } }
 .hm-motto { margin: 32px 2px 0; color: var(--hm-subtle); }
 .hm-motto a { color: inherit; text-transform: none; letter-spacing: 0; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -186,6 +187,7 @@
 /* Existing pages inside the Harman shell: same surfaces, single quiet column. */
 .hm .dv-card, .hm .panel-glass-card { border-radius: 18px; border-color: var(--hm-line); background: var(--hm-surface); box-shadow: none; }
 .hm .client-glass-shell { background: none; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .hm *, .hm *::before, .hm *::after { animation: none !important; transition-duration: 0s !important; }
