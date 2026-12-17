@@ -65,6 +65,8 @@ export const panelTr = {
 
   "bs.title": "Derleme ve çalışma ayarları",
   "bs.method": "Derleme yöntemi",
+  "bs.methodAuto": "Otomatik (Railpack)",
+  "bs.methodLegacy": "eski",
   "bs.methodDockerfile": "Dockerfile",
   "bs.methodHint": "Yöntem değişikliği sonraki dağıtımda uygulanır. Dockerfile seçerseniz sürüm ve başlatma ayarları Dockerfile'dan gelir. Docker Compose ve statik site ayrı akışlardır.",
   "bs.lead": "Sürüm, port veya statik site ayarını değiştirebilirsiniz. Kaydetmek mevcut containerı değiştirmez; yeni ayarlar sonraki dağıtımda uygulanır.",
@@ -438,6 +440,8 @@ export const panelEn: PanelDict = {
 
   "bs.title": "Build and runtime settings",
   "bs.method": "Build method",
+  "bs.methodAuto": "Automatic (Railpack)",
+  "bs.methodLegacy": "legacy",
   "bs.methodDockerfile": "Dockerfile",
   "bs.methodHint": "A method change applies on the next deployment. With Dockerfile, versions and the start command come from the Dockerfile. Docker Compose and static sites are separate flows.",
   "bs.lead": "Change versions, port or static mode. Saving keeps the current container running; new settings apply on the next deployment.",
@@ -796,6 +800,8 @@ export const panelDe: PanelDict = {
 
   "bs.title": "Build- und Laufzeiteinstellungen",
   "bs.method": "Build-Methode",
+  "bs.methodAuto": "Automatisch (Railpack)",
+  "bs.methodLegacy": "veraltet",
   "bs.methodDockerfile": "Dockerfile",
   "bs.methodHint": "Eine Änderung der Methode gilt ab dem nächsten Deployment. Mit Dockerfile kommen Versionen und Startbefehl aus dem Dockerfile. Docker Compose und statische Sites sind eigene Abläufe.",
   "bs.lead": "Ändern Sie Versionen, Port oder statischen Modus. Speichern lässt den aktuellen Container weiterlaufen; Änderungen gelten beim nächsten Deployment.",
@@ -1154,6 +1160,8 @@ export const panelFr: PanelDict = {
 
   "bs.title": "Réglages de compilation et d’exécution",
   "bs.method": "Méthode de build",
+  "bs.methodAuto": "Automatique (Railpack)",
+  "bs.methodLegacy": "ancien",
   "bs.methodDockerfile": "Dockerfile",
   "bs.methodHint": "Un changement de méthode s’applique au prochain déploiement. Avec Dockerfile, les versions et la commande de démarrage viennent du Dockerfile. Docker Compose et les sites statiques suivent des parcours distincts.",
   "bs.lead": "Modifiez les versions, le port ou le mode statique. L’enregistrement laisse le conteneur actuel actif ; les réglages s’appliquent au prochain déploiement.",
@@ -1513,6 +1521,8 @@ export const panelZh: PanelDict = {
 
   "bs.title": "构建与运行设置",
   "bs.method": "构建方式",
+  "bs.methodAuto": "自动（Railpack）",
+  "bs.methodLegacy": "旧版",
   "bs.methodDockerfile": "Dockerfile",
   "bs.methodHint": "构建方式的更改将在下次部署时生效。选择 Dockerfile 后，版本和启动命令由 Dockerfile 决定。Docker Compose 和静态站点是独立的流程。",
   "bs.lead": "可更改版本、端口或静态模式。保存后当前容器保持运行，新设置将在下次部署时生效。",

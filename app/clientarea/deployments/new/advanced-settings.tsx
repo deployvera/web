@@ -74,6 +74,7 @@ function CommandFields({ form }: { form: DeploymentForm }) {
   return (
     <Group title={t("dw.advCommands")}>
       <p className="text-xs leading-5 text-panel-muted">
+        {pick({ tr: "Boş bırakırsanız Railpack proje dosyalarından algılar. Komutları yalnızca otomatik algılama yeterli olmadığında girin.", en: "Leave these empty to let Railpack detect them from project files. Override only when automatic detection is not enough.", de: "Leer lassen, damit Railpack sie aus den Projektdateien erkennt. Nur überschreiben, wenn die automatische Erkennung nicht genügt.", fr: "Laissez vide pour que Railpack les détecte depuis les fichiers du projet. Remplacez-les uniquement si nécessaire.", zh: "留空以让 Railpack 根据项目文件自动检测。仅在自动检测不够时覆盖。" })}
       </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map(([key, labels, placeholder]) => (
