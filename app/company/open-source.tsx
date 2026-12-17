@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router";
 import type { Route } from "./+types/open-source";
 import PageShell from "../components/page-shell";
 import { COMPANY } from "../legal/documents";
+import { OSS_APPLY_PATH, withNext } from "../auth/next-path";
 import { isLanguage, type Language } from "../i18n/config";
 import { canonicalTag, ogTags } from "../i18n/meta";
 import { UNREVIEWED_PAGE_ROBOTS, alternateTags, isIndexedLocale } from "./vercel-alternates";
@@ -84,6 +85,22 @@ export default function OpenSourcePage() {
             </article>
           </section>
 
+          <section aria-labelledby="oss-limits" className={card}>
+            <h2 id="oss-limits" className="text-2xl font-semibold tracking-[-0.035em]">{c.limitsTitle}</h2>
+            <dl className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
+              {c.limits.map(([title, body]) => (
+                <div key={title}>
+                  <dt className="font-semibold">{title}</dt>
+                  <dd className="mt-2 text-sm leading-7 text-fg-muted">{body}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <Link viewTransition to="/legal/acceptable-use" className="text-accent">{c.aupLabel}</Link>
+              <Link viewTransition to="/pricing" className="text-accent">{c.pricingLabel}</Link>
+            </p>
+          </section>
+
           <section aria-labelledby="oss-badge" className={card}>
             <h2 id="oss-badge" className="text-2xl font-semibold tracking-[-0.035em]">{c.badgeTitle}</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-fg-muted">{c.badgeBody}</p>
@@ -106,6 +123,8 @@ export default function OpenSourcePage() {
               ))}
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Link viewTransition to="/register?program=open-source" className="nv-btn nv-btn-primary inline-flex items-center gap-2">{c.applyCta}<ArrowRight size={16} /></Link>
+              <Link viewTransition to={withNext("/login", OSS_APPLY_PATH)} className="nv-btn nv-btn-ghost inline-flex items-center gap-2">{c.loginCta}</Link>
               <a href={mailto} className="nv-btn nv-btn-ghost inline-flex items-center gap-2"><Mail size={15} />{c.emailCta}</a>
             </div>
           </section>

@@ -20,6 +20,10 @@ export const OSS_ALTERNATES = [
   { hrefLang: "x-default", path: OSS_PATHS.en },
 ] as const;
 
+/** Badge files in public/badge (deployed-on-deployvera.svg is the org badge from deployvera/.github badges/) and the UTM link the analytics tracker already records. */
+export const OSS_BADGE = { dark: "/badge/deployed-on-deployvera.svg", light: "/badge/deployed-on-light.svg" } as const;
+/** utm_content carries the project name (a-z 0-9 . _ - only, max 80: analytics.tsx drops anything else). */
 export const ossBadgeLink = (project: string, medium: "badge" | "footer" = "badge") =>
+  `https://deployvera.com/?utm_source=${medium === "badge" ? "github" : "website"}&utm_medium=${medium}&utm_campaign=deployed-on&utm_content=${project}`;
 export const ossBadgeMarkdown = (project: string) =>
   `[![Deployed on DeployVera](https://deployvera.com${OSS_BADGE.dark})](${ossBadgeLink(project)})`;

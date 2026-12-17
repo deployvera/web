@@ -24,6 +24,10 @@ for (const page of pages) {
 test("programme page shows the badge, the apply links and the empty hosted list", async ({ page }) => {
   await page.goto("/en/open-source");
   await expect(page.getByRole("img", { name: "Deployed on DeployVera" }).first()).toBeVisible();
+  await expect(page.locator("pre")).toContainText("utm_campaign=deployed-on");
+  await expect(page.getByRole("link", { name: "Sign up and apply" })).toHaveAttribute("href", "/register?program=open-source");
+  await expect(page.getByRole("link", { name: "I have an account: apply" })).toHaveAttribute("href", /^\/login\?next=%2Fclientarea%2Fsupport%3Fnew%3D1%26department%3DSALES%26program%3Dopen-source$/);
+  await expect(page.getByRole("link", { name: "Acceptable Use Policy" })).toHaveAttribute("href", "/legal/acceptable-use");
   await expect(page.getByRole("link", { name: "Send an email" })).toHaveAttribute("href", /^mailto:support@deployvera\.com\?subject=/);
   await expect(page.getByTestId("oss-hosted-empty")).toBeVisible();
 });

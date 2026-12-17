@@ -1,3 +1,6 @@
+/** Open-source programme application: a SALES ticket prefilled by clientarea/support/oss-application.ts. */
+export const OSS_APPLY_PATH = "/clientarea/support?new=1&department=SALES&program=open-source";
+
 /**
  * Ajan OAuth onay ekranı (`/oauth/authorize`, sorgu dizisi korunur) ve işlem
  * onay sayfası (`/approve/apr_…`): giriş sonrası dönülebilecek, panel dışındaki
@@ -41,6 +44,7 @@ export function authDestination(params: URLSearchParams, selectedPlan?: string):
     return `/clientarea/order?${order}`;
   }
   if (params.has("next")) return safeClientPath(params.get("next"));
+  if (params.get("program") === "open-source") return OSS_APPLY_PATH;
   return params.get("pilot") === "design-partner"
     ? "/clientarea/support?new=1&pilot=design-partner"
     : "/clientarea";

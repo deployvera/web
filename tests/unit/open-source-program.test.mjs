@@ -14,6 +14,8 @@ test("open-source copy exists for every locale and makes no unverified claims", 
     const c = ossCopy[lang];
     assert.equal(c.offer.length, 3, lang);
     assert.equal(c.steps.length, 3, lang);
+    assert.ok(c.fit.length >= 4 && c.limits.length >= 5 && c.faq.length >= 5, lang);
+    assert.ok(c.loginCta && c.aupLabel && c.pricingLabel && c.limitsTitle, lang);
     assert.match(c.factBody, /39\D{1,3}52/, lang);
     assert.doesNotMatch(JSON.stringify(c) + JSON.stringify(ossCaseLabels[lang]), UNVERIFIED, lang);
     assert.ok(OSS_PATHS[lang].startsWith(`/${lang}/`), lang);
@@ -37,7 +39,22 @@ test("no project is listed or named before the maintainer agrees", () => {
 test("badge files exist and the link uses the UTM fields the tracker records", () => {
   for (const file of Object.values(OSS_BADGE)) assert.ok(fs.existsSync(`public${file}`), file);
   const url = new URL(ossBadgeLink("my-icons", "footer"));
+  assert.equal(url.searchParams.get("utm_source"), "website");
   assert.equal(url.searchParams.get("utm_medium"), "footer");
+  assert.equal(url.searchParams.get("utm_campaign"), "deployed-on");
+  assert.equal(url.searchParams.get("utm_content"), "my-icons");
+  const badge = new URL(ossBadgeLink("my-icons"));
+  assert.equal(badge.searchParams.get("utm_source"), "github");
+  assert.equal(badge.searchParams.get("utm_medium"), "badge");
+  assert.match(badge.searchParams.get("utm_content"), /^[a-z0-9._-]{1,80}$/i);
   // The signup page reads ?ref= as a referral code; the badge must not fill it with a project name.
   assert.equal(url.searchParams.get("ref"), null);
+});
+
+test("programme terms are stated in every language: 14-day badge grace, 90-day activity, 12-month renewal", () => {
+  for (const lang of LANGS) {
+    const text = JSON.stringify(ossCopy[lang]);
+    for (const n of ["14", "90", "12"]) assert.match(text, new RegExp(`${n}`), `${lang} mentions ${n}`);
+    assert.match(text, /OSI/, lang);
+  }
 });
