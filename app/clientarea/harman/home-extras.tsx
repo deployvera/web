@@ -22,10 +22,13 @@ export function PlanNotices({ services }: { services?: ApiService[] }) {
   return null;
 }
 
+/** `?pilot=design-partner` links from the classic dashboard still open the pilot request. */
+export function HomeExtras() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
     if (searchParams.get("pilot") === "design-partner") navigate("/clientarea/support?new=1&pilot=design-partner", { replace: true });
   }, [navigate, searchParams]);
+  return null;
 }

@@ -65,6 +65,7 @@ test("Harman projects page groups by service, searches, shows commit details and
   await openPanel(page, baseURL!, {
     services: [service, personal],
     deployments: grouped,
+    extra: (path) => (path.endsWith("/commit-status") ? { state: "behind", latest: "ffffffff", deployed: "a1b2c3d4" } : path.endsWith("/shares") ? { shares: [] } : path.endsWith("/invoices") ? { invoices: [{ id: "inv-1", status: "UNPAID" }] } : null),
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/clientarea");
@@ -77,6 +78,7 @@ test("Harman projects page groups by service, searches, shows commit details and
   const attention = page.getByTestId("hm-attention");
   await expect(attention.getByText("Api")).toBeVisible();
   await expect(attention.getByText("Canlı sürüm dalın gerisinde")).toBeVisible();
+  await expect(attention.getByRole("link", { name: /Ödenmemiş fatura: 1/ })).toHaveAttribute("href", "/clientarea/invoices?status=unpaid");
   await expect(page.getByTestId("hm-setup")).toContainText("Ortam değişkenlerini ekle");
   await page.getByTestId("hm-setup").getByRole("button", { name: /Kapat/ }).click();
   await expect(page.getByTestId("hm-setup")).toHaveCount(0);
