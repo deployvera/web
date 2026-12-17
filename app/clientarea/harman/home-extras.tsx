@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import type { ApiService } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import { internalMode } from "../../lib/internal-mode";
 import { FREE_CTA, FREE_PLAN_PATH, FREE_SPEC, FREE_START, TRIAL_ENDED } from "../dashboard/plan-notices";

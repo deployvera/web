@@ -45,6 +45,7 @@ export function planFoot(service: ApiService, pick: Pick, lang: Lang): string {
   return fill(pick(hc.paidFoot), { cycle: pick(service.billing_cycle === "YEARLY" ? hc.year : hc.month), price: formatPrice(price, lang, service.currency), date: formatDate(service.period_ends_at, lang) });
 }
 
+function PlanCard({ services, deployments }: { services?: ApiService[]; deployments: ApiDeployment[] }) {
   const { pick, lang } = usePreferences();
   const service = activeService(services);
   if (!services) return <div className="hm-plan" aria-hidden="true" />;
@@ -58,6 +59,8 @@ export function planFoot(service: ApiService, pick: Pick, lang: Lang): string {
     );
   }
   const slots = Math.max(1, service.app_quota);
+  // Only this service's projects: accounts with several services must not add up across them.
+  const projects = deployments.filter((deployment) => deployment.service_id === service.id).length;
   const used = Math.min(projects, slots);
   const foot = planFoot(service, pick, lang);
   return (
@@ -90,6 +93,8 @@ export function HarmanShell() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const deploymentDetail = /^\/clientarea\/deployments\/[^/]+\/?$/.test(location.pathname) && !location.pathname.endsWith("/new");
+  const home = /^\/clientarea\/?$/.test(location.pathname);
+  const showQueueRail = !deploymentDetail && !home;
   const navigate = useNavigate();
   const navigation = useNavigation();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -144,6 +149,7 @@ export function HarmanShell() {
             <AdminLink />
             {navLink(HELP)}
           </nav>
+          <PlanCard services={services.data} deployments={deployments.data ?? []} />
           <div className="hm-user">
             <Link to="/clientarea/settings" className="hm-av" aria-label={pick(hc.settings)}>{initialsOf(user)}</Link>
             <span className="hm-user__name">{name}<small>{user?.email}</small></span>
@@ -158,6 +164,7 @@ export function HarmanShell() {
             <Link to="/clientarea/support" className="hm-ib" aria-label={pick(hc.help)}><CircleHelp aria-hidden="true" /></Link>
             <Link to="/clientarea/settings" className="hm-av" aria-label={pick(hc.settings)}>{initialsOf(user)}</Link>
           </header>
+          <main id="clientarea-main" tabIndex={-1} className="hm-main" data-testid="clientarea-content" data-wide={deploymentDetail || home ? "true" : undefined}>
             {/* Not on home (rows show build state) or a deployment's own page, which shows its builds itself. */}
             {showQueueRail && <DeploymentQueue />}
             <div key={location.pathname} className="hm-page">

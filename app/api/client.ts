@@ -1349,6 +1349,8 @@ export type ApiDeployment = {
   public_exposed_at?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
+  /** commitMessage/startedAt: host-api#391; older rows have neither. */
+  latest_build?: { id: string; status: string; commit: string | null; commitMessage?: string | null; createdAt: string | null; startedAt?: string | null; finishedAt: string | null } | null;
   last_deployed_at: string | null;
   last_error: string | null;
   /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
@@ -1800,6 +1802,8 @@ export type AdminDeployment = {
   custom_domain?: string | null;
   status: DeploymentStatus;
   auto_deploy: boolean;
+  /** commitMessage/startedAt: host-api#391; older rows have neither. */
+  latest_build?: { id: string; status: string; commit: string | null; commitMessage?: string | null; createdAt: string | null; startedAt?: string | null; finishedAt: string | null } | null;
   last_deployed_at: string | null;
   last_error: string | null;
   /** Kötüye kullanım karantinası (API db/167); varsa dağıtım kuyrukta beklemiyor. */
