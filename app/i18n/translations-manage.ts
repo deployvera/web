@@ -612,6 +612,7 @@ export const manageTr = {
   "dp.port": "Servis portu",
   "dp.portHint": "Uygulamanızın dinlediği port. Node için genelde 3000.",
   "dp.buildPack": "Derleme yöntemi",
+  "dp.buildPackAuto": "Otomatik algıla (Railpack)",
   "dp.buildPackAutoHint":
     "Depoda Dockerfile yoksa dili ve bağımlılıkları kendi bulur.",
   "dp.staticFrontend": "Statik frontend / SPA (Vite, React, Vue)",
@@ -1943,6 +1944,7 @@ export const manageEn: ManageDict = {
   "dp.port": "Service port",
   "dp.portHint": "The port your app listens on. Usually 3000 for Node.",
   "dp.buildPack": "Build method",
+  "dp.buildPackAuto": "Detect automatically (Railpack)",
   "dp.buildPackAutoHint":
     "Finds your language and dependencies when there is no Dockerfile.",
   "dp.staticFrontend": "Static frontend / SPA (Vite, React, Vue)",
@@ -3260,6 +3262,7 @@ export const manageDe: ManageDict = {
   "dp.port": "Service-Port",
   "dp.portHint": "Der Port, den Ihre App anhört. Normalerweise 3000 für Node.",
   "dp.buildPack": "Build-Methode",
+  "dp.buildPackAuto": "Automatisch erkennen (Railpack)",
   "dp.buildPackAutoHint":
     "Findet Ihre Sprache und Abhängigkeiten, wenn es kein Dockerfile gibt.",
   "dp.staticFrontend": "Statisches Frontend / SPA (Vite, React, Vue)",
@@ -4576,6 +4579,7 @@ export const manageFr: ManageDict = {
   "dp.port": "Port de service",
   "dp.portHint": "Le port que votre application écoute. Généralement 3000 pour Node.",
   "dp.buildPack": "Méthode de construction",
+  "dp.buildPackAuto": "Détecter automatiquement (Railpack)",
   "dp.buildPackAutoHint":
     "Trouvez votre langue et vos dépendances quand il n'y a pas de Dockerfile.",
   "dp.staticFrontend": "Frontend statique / SPA (Vite, React, Vue)",
@@ -5856,6 +5860,7 @@ export const manageZh: ManageDict = {
   "dp.port": "服务端口",
   "dp.portHint": "应用监听的端口。Node 通常为 3000。",
   "dp.buildPack": "构建方式",
+  "dp.buildPackAuto": "自动检测 (Railpack)",
   "dp.buildPackAutoHint": "仓库没有 Dockerfile 时自动识别语言与依赖。",
   "dp.staticFrontend": "静态前端 / SPA（Vite、React、Vue）",
   "dp.staticFrontendHint": "使用 Nginx 提供构建产物，启用 SPA 回退到 index.html，并使用 80 端口。",
