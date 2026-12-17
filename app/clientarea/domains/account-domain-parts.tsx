@@ -176,6 +176,7 @@ export function JoinedLabelField({
   );
 }
 
+type AccountOption = { id: string; domain: string; baseLabel?: string | null; autoAssign?: boolean };
 
 /**
  * Tek satırlık "alan adınızda yayınlayın": etiket + (gerekirse) alan adı seçimi,
@@ -201,9 +202,13 @@ export function SubdomainPublisher({
   const { t } = usePreferences();
   const id = useId();
   const [label, setLabel] = useState(suggestedLabel ?? "");
+  // The account default (autoAssign) is preselected, as in the new-project flow.
+  const defaultDomain = domains.find((item) => item.autoAssign) ?? domains[0];
+  const [domainId, setDomainId] = useState(defaultDomain?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
 
+  const selected = domains.find((item) => item.id === domainId) ?? defaultDomain;
   const valid = isValidLabel(label);
   const touched = label.length > 0;
   const preview = valid ? subdomainHost(label, selected?.domain, selected?.baseLabel) : null;
