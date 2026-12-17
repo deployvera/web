@@ -9,6 +9,9 @@ const deployments = [
   { id: "api", name: "Api", service_id: "svc", status: "FAILED", branch: "main", port: 8080, last_error: "npm ERR! missing script: start", created_at: "2026-12-01T10:00:00Z" },
 ];
 
+type Fixture = { services: unknown[]; deployments: unknown[]; extra?: (path: string) => unknown };
+
+async function openPanel(page: Page, baseURL: string, fixture: Fixture = { services: [service], deployments }) {
   await page.context().addCookies([
     { name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL },
     { name: "deployvera_lang", value: "tr", url: baseURL },
@@ -24,6 +27,9 @@ const deployments = [
     if (path.endsWith("/preflight")) return route.fulfill({ json: { preflight: { checkedAt: "2026-12-01T10:00:00Z", mode: "enforce", blocked: false, findings: [
       { code: "start_command_dev_replaced", severity: "fix", applied: true, message: { tr: "npm start ile yayınladık.", en: "Deployed with npm start." } },
     ] } } });
+    const extra = fixture.extra?.(path);
+    if (extra) return route.fulfill({ json: extra });
+    return route.fulfill({ json: { services: fixture.services, deployments: fixture.deployments, invoices: [], tickets: [], items: [], databases: [] } });
   });
 }
 
@@ -38,6 +44,7 @@ test("Harman home lists projects, opens a row with the API's fixes and keeps the
   await expect(row).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText("npm start ile yayınladık.")).toBeVisible();
   await page.getByRole("button", { name: "Detayları göster" }).click();
+  await expect(page.locator(".hm-facts").getByText("railpack")).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -47,4 +54,40 @@ test("Harman home lists projects, opens a row with the API's fixes and keeps the
   await expect(page.getByTestId("dashboard-priority")).toBeVisible();
   await page.goto("/clientarea?eski=0");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("2 projen var.");
+});
+
+test("Harman projects page groups by service, searches, shows commit details and a right rail", async ({ page, baseURL }) => {
+  const personal = { ...service, id: "svc-2", label: "Kişisel", app_quota: 3 };
+  const grouped = [
+    { ...deployments[0], latest_build: { id: "b1", status: "finished", commit: "a1b2c3d4", commitMessage: "feat: ödeme sayfası", createdAt: "2026-12-01T10:00:00Z", startedAt: "2026-12-01T10:00:00Z", finishedAt: "2026-12-01T10:01:12Z" } },
+    { ...deployments[1], service_id: "svc-2" },
+  ];
+  await openPanel(page, baseURL!, {
+    services: [service, personal],
+    deployments: grouped,
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/clientarea");
+
+  await expect(page.getByRole("button", { name: /^Hizmet/ })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: /^Kişisel/ })).toContainText("1/3 yer");
+  await expect(page.getByText("a1b2c3d")).toBeVisible();
+  await expect(page.getByText("feat: ödeme sayfası")).toBeVisible();
+
+  const attention = page.getByTestId("hm-attention");
+  await expect(attention.getByText("Api")).toBeVisible();
+  await expect(attention.getByText("Canlı sürüm dalın gerisinde")).toBeVisible();
+  await expect(page.getByTestId("hm-setup")).toContainText("Ortam değişkenlerini ekle");
+  await page.getByTestId("hm-setup").getByRole("button", { name: /Kapat/ }).click();
+  await expect(page.getByTestId("hm-setup")).toHaveCount(0);
+
+  await page.getByRole("searchbox", { name: "Projelerde ara" }).fill("api");
+  await expect(page.getByRole("button", { name: "Web", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Api", exact: true })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Projelerde ara" }).fill("");
+  await page.getByRole("button", { name: /^Hizmet/ }).click();
+  await expect(page.getByRole("button", { name: "Web", exact: true })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
