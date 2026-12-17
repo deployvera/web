@@ -120,8 +120,10 @@ export default function HarmanHome() {
       )}
       </div>
       {/* After the list on narrow screens, the right column on wide ones (CSS grid). */}
+      <HomeRail deployments={deployments.data} services={services.data} unpaid={unpaid} />
       <div className="hm-after">
         <SecurityNotices />
+        <HomeExtras />
         {list.length > 0 && <p className="hm-dim" style={{ margin: 0, fontSize: 13 }}><Link to="/clientarea/deployments" className="hm-link">{pick(hc.allProjects)} →</Link></p>}
       </div>
     </div>

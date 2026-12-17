@@ -7,6 +7,7 @@ import { Panel } from "../ui";
 import { cardView } from "../services/error-tracking";
 import { ANNOUNCE_KEY, dismiss, isDismissed, probeTargets } from "./announce-state";
 
+export const ERROR_TRACKING_COPY = {
   badge: { tr: "Yeni", en: "New", de: "Neu", fr: "Nouveau", zh: "新功能" },
   title: { tr: "Hata takibi artık panelde", en: "Error tracking is now in the panel", de: "Fehlerverfolgung jetzt im Panel", fr: "Le suivi des erreurs est dans le panel", zh: "错误追踪现已上线" },
   body: {
@@ -28,6 +29,8 @@ import { ANNOUNCE_KEY, dismiss, isDismissed, probeTargets } from "./announce-sta
  * (etkin konteyner hizmeti, uygun plan, henüz kapalı, API bu özelliği sunuyor) çizilir;
  * özellik yoksa ya da zaten açıksa hiçbir şey göstermez. Kapatma localStorage'da hatırlanır.
  */
+/** The service to offer error tracking on (null: nothing to offer or dismissed), and the dismiss action. */
+export function useErrorTrackingOffer(services: ApiService[]) {
   const [hidden, setHidden] = useState(true);
   const [targetId, setTargetId] = useState<string | null>(null);
   const targets = probeTargets(services);
@@ -48,20 +51,35 @@ import { ANNOUNCE_KEY, dismiss, isDismissed, probeTargets } from "./announce-sta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [probeKey]);
 
+  const close = () => { dismiss(window.localStorage); setHidden(true); };
+  return [hidden ? null : targetId, close] as const;
+}
+
+export function ErrorTrackingAnnouncement({ services }: { services: ApiService[] }) {
+  const { pick, lang } = usePreferences();
+  const [targetId, close] = useErrorTrackingOffer(services);
+  if (!targetId) return null;
   return (
     <Panel
       tone="accent"
+      title={<span className="inline-flex items-center gap-2"><Bug size={18} aria-hidden="true" />{pick(ERROR_TRACKING_COPY.title)}</span>}
       className="relative"
     >
       <button
         type="button"
         className="nv-btn nv-btn-ghost panel-btn-sm absolute right-3 top-3"
+        aria-label={pick(ERROR_TRACKING_COPY.close)}
         data-testid="announce-error-tracking-close"
+        onClick={close}
       >
         <X size={16} aria-hidden="true" />
       </button>
       <div data-testid="announce-error-tracking" data-key={ANNOUNCE_KEY}>
+        <p className="text-[length:var(--dv-text-body,14.5px)] leading-relaxed text-fg">{pick(ERROR_TRACKING_COPY.body)}</p>
+        <p className="mt-2 text-[13px] text-panel-muted">{pick(ERROR_TRACKING_COPY.facts)}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link className="nv-btn nv-btn-primary" to={`/clientarea/services/${targetId}#error-tracking`}>{pick(ERROR_TRACKING_COPY.open)}</Link>
+          <Link className="text-sm text-panel-muted underline" to={`/docs/${lang}/error-tracking`}>{pick(ERROR_TRACKING_COPY.learn)}</Link>
         </div>
       </div>
     </Panel>

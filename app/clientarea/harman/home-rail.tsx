@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Check, Copy, Star, X } from "lucide-react";
+import { api, type ApiDeployment, type ApiService } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { cachedRead } from "../../api/read-cache";
 import { usePreferences } from "../../i18n/context";
 import { internalMode } from "../../lib/internal-mode";
 import { commitFreshnessKey, commitFreshnessSupported } from "../deployments/commit-freshness-badge";
+import { ERROR_TRACKING_COPY, useErrorTrackingOffer } from "../dashboard/error-tracking-announcement";
+import { ResourceSummary } from "../resource-summary";
 import { fill, hc } from "./copy";
 import { toneOf } from "./project-row";
 
@@ -21,15 +24,18 @@ function useDismissed(key: string, stamp = "1") {
   return [dismissed, () => { writeStore(key, stamp); setDismissed(true); }] as const;
 }
 
+function RailCard({ title, onDismiss, children, testId, closeTestId }: { title: string; onDismiss: () => void; children: ReactNode; testId: string; closeTestId?: string }) {
   const { pick } = usePreferences();
   return (
     <section className="hm-card" aria-label={title} data-testid={testId}>
+      <header><h2>{title}</h2><button type="button" className="hm-x" aria-label={`${pick(hc.dismiss)}: ${title}`} data-testid={closeTestId} onClick={onDismiss}><X aria-hidden="true" /></button></header>
       {children}
     </section>
   );
 }
 
 /** Failed builds now; live versions behind their branch once the (cached, shared with the row badges) status arrives. */
+function AttentionCard({ deployments, unpaid }: { deployments: ApiDeployment[]; unpaid: number }) {
   const { pick } = usePreferences();
   const live = deployments.filter((deployment) => deployment.status === "LIVE" && toneOf(deployment) !== "err" && commitFreshnessSupported(deployment)).slice(0, 20);
   const behind = useApi(async () => {
@@ -38,13 +44,22 @@ function useDismissed(key: string, stamp = "1") {
     // Locked or unreachable sources stay silent here; the row badge explains them.
     return live.filter((_, index) => { const result = results[index]; return result.status === "fulfilled" && result.value.state === "behind"; });
   }, [live.map(commitFreshnessKey).join("|")]);
+  const project = (deployment: ApiDeployment, why: string, tone: string, hash = "") =>
+    ({ key: `${deployment.id}:${tone}`, name: deployment.name, why, tone, to: `/clientarea/deployments/${deployment.id}${hash}` });
   const items = [
+    ...(unpaid > 0 ? [{ key: `invoices:${unpaid}`, name: fill(pick(hc.unpaid), { n: unpaid }).replace(/[.。]$/, ""), why: pick(hc.toBilling), tone: "err", to: "/clientarea/invoices?status=unpaid" }] : []),
+    ...deployments.filter((deployment) => toneOf(deployment) === "err").map((deployment) => project(deployment, pick(hc.attnFailed), "err", "#tab=activity")),
+    ...(behind.data ?? []).map((deployment) => project(deployment, pick(hc.attnBehind), "warn")),
   ];
+  const stamp = items.map((item) => item.key).sort().join(",");
   const [dismissed, dismiss] = useDismissed("attention", stamp);
   if (items.length === 0 || dismissed) return null;
   return (
     <RailCard title={pick(hc.attention)} onDismiss={dismiss} testId="hm-attention">
       <ul className="hm-attn">
+        {items.map(({ key, name, why, tone, to }) => (
+          <li key={key} data-tone={tone}>
+            <Link to={to}><b>{name}</b><small>{why}</small></Link>
           </li>
         ))}
       </ul>
@@ -157,16 +172,42 @@ function ReviewCard({ deploymentId, onChanged }: { deploymentId?: string | null;
   );
 }
 
+/** The classic error-tracking announcement as a short rail card (same probe, dismissal and test ids). */
+function ErrorTrackingCard({ services }: { services: ApiService[] }) {
+  const { pick, lang } = usePreferences();
+  const [targetId, close] = useErrorTrackingOffer(services);
+  if (!targetId) return null;
+  return (
+    <RailCard title={pick(ERROR_TRACKING_COPY.title)} onDismiss={close} testId="announce-error-tracking" closeTestId="announce-error-tracking-close">
+      <p className="hm-card-lead">{pick(ERROR_TRACKING_COPY.facts)}</p>
+      <div className="hm-card-actions">
+        <Link className="hm-btn hm-btn--sm hm-btn--pri" to={`/clientarea/services/${targetId}#error-tracking`}>{pick(ERROR_TRACKING_COPY.open)}</Link>
+        <Link className="hm-link" to={`/docs/${lang}/error-tracking`}>{pick(ERROR_TRACKING_COPY.learn)}</Link>
+      </div>
+    </RailCard>
+  );
+}
+
 /** Right rail of the Projects page; every card hides when it does not apply or is dismissed. */
+export function HomeRail({ deployments, services, unpaid }: { deployments?: ApiDeployment[]; services?: ApiService[]; unpaid: number }) {
+  const { pick } = usePreferences();
   const [searchParams] = useSearchParams();
   const feedback = useApi(() => (internalMode ? Promise.resolve(null) : api.feedbackStatus()), []);
   const referrals = useApi(() => (internalMode ? Promise.resolve(null) : api.referrals()), []);
   const review = feedback.data;
   const askReview = review && !review.review && !review.dismissed && (review.eligible || searchParams.get("feedback") === "1");
+  if (!deployments) return null;
   return (
     <aside className="hm-rail">
+      <AttentionCard deployments={deployments} unpaid={unpaid} />
+      {!internalMode && deployments.length > 0 && <ChecklistCard deployments={deployments} />}
+      {!internalMode && services && <ErrorTrackingCard services={services} />}
       {referrals.data?.inviteUrl && <InviteCard inviteUrl={referrals.data.inviteUrl} totalInvited={referrals.data.totalInvited} discountPercent={referrals.data.discountPercent} />}
       {askReview && <ReviewCard deploymentId={review.firstDeploymentId} onChanged={() => void feedback.reload()} />}
+      <details className="hm-more">
+        <summary>{pick(hc.resourceUsage)}</summary>
+        <ResourceSummary collapsibleHistory />
+      </details>
     </aside>
   );
 }

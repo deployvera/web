@@ -234,6 +234,8 @@
 .hm-home-main { min-width: 0; }
 .hm-home > .hm-after { margin-top: 0; }
 @container (min-width: 60rem) {
+  /* A taller rail grows the second row, so the list area never stretches. */
+  .hm-home { grid-template-columns: minmax(0, 1fr) 19rem; grid-template-rows: auto 1fr; align-items: start; column-gap: 24px; }
   .hm-home > .hm-home-main, .hm-home > .hm-after { grid-column: 1; }
   .hm-rail { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; }
 }
@@ -299,3 +301,5 @@
   /* Icon only; the label stays in the badge's title. */
   .hm-fresh [data-commit-freshness] > span { display: none; }
 }
+.hm-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
+.hm-rail .hm-more { background: var(--hm-surface); }
