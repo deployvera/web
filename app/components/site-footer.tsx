@@ -263,6 +263,7 @@ export default function SiteFooter({
             <Link viewTransition
               to="/"
               className="site-footer-logo"
+              aria-label={`${BRAND_NAME} — ${t("nav.home")}`}
             >
               <LogoMark size={28} />
               <span>{BRAND_NAME}</span>
