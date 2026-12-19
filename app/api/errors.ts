@@ -435,6 +435,8 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return { key: "err.authorizationUnavailable" };
     case "PURCHASE_PROFILE_INCOMPLETE":
       return { key: "err.purchaseProfileIncomplete" };
+    case "OPEN_ORDER_EXISTS":
+      return { key: "err.openOrderExists" };
     case "PAYMENT_PROVIDER_ERROR":
       return { key: "err.paymentProviderError" };
     case "NO_REFRESH":
