@@ -48,6 +48,8 @@ test("client-side file check: extension, empty and size limit", () => {
   const limit = { maxUploadBytes: 50 * 1024 * 1024 };
   assert.equal(zipFileProblem({ name: "site.zip", size: 1000 }, limit), null);
   assert.equal(zipFileProblem({ name: "SITE.ZIP", size: 1000 }, limit), null);
+  for (const name of ["site.tar", "site.tgz", "site.tar.gz", "SITE.TAR.GZ"]) assert.equal(zipFileProblem({ name, size: 1000 }, limit), null, name);
+  for (const name of ["site.tar.bz2", "site.tar.gz.exe", "site.gz", "site.rar", "site"]) assert.equal(zipFileProblem({ name, size: 1000 }, limit), "ZIP_NOT_ZIP", name);
   assert.equal(zipFileProblem({ name: "site.zip.exe", size: 1000 }, limit), "ZIP_NOT_ZIP");
   assert.equal(zipFileProblem({ name: "site.zip", size: 0 }, limit), "ZIP_NOT_ZIP");
   assert.equal(zipFileProblem({ name: "site.zip", size: limit.maxUploadBytes + 1 }, limit), "ZIP_TOO_LARGE");
@@ -57,6 +59,9 @@ test("client-side file check: extension, empty and size limit", () => {
 
 test("suggested project name comes from the file name without the extension", () => {
   assert.equal(zipSuggestedName("my-site.zip"), "my-site");
+  assert.equal(zipSuggestedName("my-site.tar.gz"), "my-site");
+  assert.equal(zipSuggestedName("my-site.tgz"), "my-site");
+  assert.equal(zipSuggestedName("my-site.tar"), "my-site");
   assert.equal(zipSuggestedName("Proje Çalışma.ZIP"), "Proje Çalışma");
   assert.equal(zipSuggestedName("a<b>/..\\c.zip"), "ab..c");
   assert.equal(zipSuggestedName("x".repeat(200) + ".zip").length, 64);

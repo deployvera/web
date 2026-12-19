@@ -38,6 +38,7 @@ export function ZipPanel({ zip, caps }: { zip: ZipUpload; caps: ZipUploadCapabil
         <input
           ref={input}
           type="file"
+          accept=".zip,.tar,.tgz,.tar.gz,application/zip,application/x-zip-compressed,application/gzip,application/x-gzip,application/x-tar"
           className="sr-only"
           tabIndex={-1}
           aria-label={t("dw.zipChoose")}
