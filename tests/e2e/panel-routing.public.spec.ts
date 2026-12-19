@@ -25,6 +25,7 @@ test.afterAll(() => { server?.kill(); });
 
 test("guest admin requests return a real HTTP 404", async ({ request }) => {
   const response = await request.get(`${origin}/tiramisu`, {
+    headers: { "Accept-Language": "tr-TR" },
     maxRedirects: 0,
   });
   expect(response.status()).toBe(404);
@@ -52,6 +53,7 @@ for (const authenticated of [false, true]) {
     if (authenticated) {
       await expect(page).toHaveURL(/\/clientarea$/);
       await expect(page.getByRole("textbox", { name: "E-posta adresi" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "DeployVera", exact: true }).first()).toHaveAttribute("href", "https://deployvera.com/");
       await expect.poll(() => page.context().cookies().then(cookies => cookies.some(cookie => cookie.name === "deployvera_user"))).toBe(true);
     } else {
       await expect(page).toHaveURL(/\/login\?next=%2Fclientarea$/);

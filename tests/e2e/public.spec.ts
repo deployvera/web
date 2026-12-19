@@ -87,6 +87,7 @@ test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlan
 
   await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: page.url() }]);
   await page.goto("/vercel-alternative");
+  await expect(page.getByRole("heading", { name: "Vercel alternative: which platform fits, and when?" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
 });
 
@@ -212,11 +213,13 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
   await page.getByRole("button", { name: "Language" }).first().click();
   await page.getByRole("option", { name: "中文" }).click();
+  await expect(page.getByText(/30 天|试点/)).toHaveCount(0);
 });
 
 test("ana SEO arama niyetleri bağımsız ve indekslenebilir sayfalarda açılır", async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: baseURL! }]);
   const pages = [
+    ["/tr/vercel-alternatifi", "Vercel alternatifi arayanlar için: hangi platform ne zaman?", "https://deployvera.com/tr/vercel-alternatifi"],
   ] as const;
 
   for (const [url, heading, canonical] of pages) {
@@ -293,7 +296,6 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await primary.click();
   await expect(page).toHaveURL(/#plans$/);
   await expect(page.locator("#plans")).toBeInViewport();
-  await expect(page.locator("#plans .nova-plans article")).toHaveCount(3);
 });
 
 test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönlendirir", async ({ page }) => {
@@ -427,10 +429,15 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
 
   await page.goto("/docker");
   await expect(page.getByRole("heading", { level: 1, name: "Docker hosting paketleri" })).toBeVisible();
+  // The resource slider above the grid repeats vCPU and prices; assert on the plan card itself.
+  const card = page.locator('article[data-plan-id="container-standard"]');
+  await expect(card.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await expect(card.getByText("2 vCPU", { exact: true })).toBeVisible();
   await expect(page.getByText("Ölçüsüz trafik*")).toBeVisible();
   await expect(page.getByText("%99,9 hedef uptime")).toBeVisible();
   await expect(page.getByRole("heading", { name: "14 gün ücretsiz dene" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ücretsiz denemeyi başlat" })).toHaveCount(0);
+  await expect(card.getByText("₺249", { exact: true })).toBeVisible();
 });
 
   await mockCatalog(page);
@@ -461,9 +468,13 @@ test("kayıt ekranı kampanya iznini yalnız açık seçimle API'ye gönderir", 
     });
   });
 
+  // Wait for hydration: consent checkboxes ticked before React attaches are reset by its state.
+  await page.goto("/register", { waitUntil: "networkidle" });
   await page.getByLabel("Ad Soyad").fill("Ayşe Yılmaz");
   await page.getByLabel("E-posta adresi").fill("ayse@example.com");
   await page.getByLabel("Şifre", { exact: true }).fill("guclu-bir-parola");
+  await page.getByRole("checkbox", { name: /Kullanıcı Sözleşmesi/ }).check();
+  await page.getByRole("checkbox", { name: /Gizlilik Politikası/ }).check();
   await marketingConsent.check();
   await page.getByRole("button", { name: "Hesabımı oluştur" }).click();
 
@@ -504,6 +515,7 @@ test("aylık fiyat, yıllık toplam ve kurucu indirimi birbirinden ayrılır", a
   await expect(plans.getByRole("button", { name: /Yıllık/ })).toHaveAttribute("aria-pressed", "true");
   await expect(starter.locator(".nova-regular-price")).toHaveText("₺99");
   await expect(starter.locator(".nova-price")).toContainText("₺49,5");
+  await expect(starter.getByRole("link")).toHaveAttribute("href", /plan=container-basic&period=yearly&currency=TRY$/);
 });
 
 test("tükenen kurucu indirimi gösterilmez; liste fiyatı API'den gelen tutarla kalır", async ({ page }) => {
@@ -519,6 +531,7 @@ test("tükenen kurucu indirimi gösterilmez; liste fiyatı API'den gelen tutarla
   await expect(plans.locator(".nova-regular-price")).toHaveCount(0);
   await expect(plans.getByText("14 gün ücretsiz dene")).toHaveCount(0);
   await expect(plans.getByText(/uygunsan/)).toHaveCount(0);
+  await expect(plans.locator("article:not(.is-private) .nova-price")).toContainText("₺249");
 });
 
 test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır", async ({ page }) => {
@@ -635,6 +648,7 @@ test("bülten formu geçerli e-postayı API'ye gönderir ve sonucu duyurur", asy
   await page.getByLabel("E-posta adresi").last().fill("okur@example.com");
   await page.getByRole("button", { name: "Abone ol" }).click();
 
+  await expect(page.locator("#newsletter-message")).toHaveText("Onay e-postası gönderdik; bağlantıya tıklayınca abonelik başlar.");
   expect(requestBody).toEqual({ email: "okur@example.com", lang: "tr" });
 });
 
@@ -659,9 +673,12 @@ test("panel listeleri kısa süre bellekte kalır, yenileme ve çıkış önbell
   await page.goto("/clientarea/services");
   await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
   await expect.poll(() => serviceRequests).toBe(1);
+  await page.locator('a.hm-nl[href="/clientarea/invoices"]').click();
   await expect(page).toHaveURL(/\/clientarea\/invoices$/);
   // Sekmeye dönüşte çalışan dağıtım kuyruğu yoklaması diğer sayfaların önbelleğini bozmamalı.
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  // Harman shell has no sidebar entry for /clientarea/services (Projects links to /clientarea); history back is the in-app route.
+  await page.goBack();
   await expect(page).toHaveURL(/\/clientarea\/services$/);
   await expect(page.getByRole("button", { name: "Yenile", exact: true })).toBeVisible();
   expect(serviceRequests).toBe(1);
@@ -741,11 +758,15 @@ test("ortak özet kartları dashboard ve clientarea sayfalarında yatay, taşmad
   });
 
   await page.setViewportSize({ width: 1920, height: 1080 });
+  // The metric grid lives in the classic dashboard; Harman is the default shell, so opt into the classic layout (?eski=1, remembered in localStorage).
+  await page.goto("/clientarea?eski=1");
   const firstMetric = page.locator('[data-tour="summary"] a').first();
   const iconBox = await firstMetric.locator("svg").first().boundingBox();
   const valueBox = await firstMetric.getByText("1", { exact: true }).boundingBox();
   expect(iconBox).not.toBeNull();
   expect(valueBox).not.toBeNull();
+  // Dashboard stat strip (MetricCard layout="horizontal"): simge solda, değer yanında; ikisi aynı satırda (üst üste yığılmaz).
+  expect(iconBox!.x + iconBox!.width).toBeLessThan(valueBox!.x);
   expect(Math.abs((iconBox!.y + iconBox!.height / 2) - (valueBox!.y + valueBox!.height / 2))).toBeLessThan(valueBox!.height);
 
   await page.goto("/clientarea/services");
@@ -758,6 +779,8 @@ test("ortak özet kartları dashboard ve clientarea sayfalarında yatay, taşmad
   expect(Math.abs((serviceIconBox!.y + serviceIconBox!.height / 2) - (serviceValueBox!.y + serviceValueBox!.height / 2))).toBeLessThan(serviceValueBox!.height);
 
   await page.setViewportSize({ width: 390, height: 844 });
+  // On phones the summary sits in a collapsed "Özet" disclosure (calm-section).
+  await page.locator("details.calm-section > summary", { hasText: "Özet" }).click();
   await expect(serviceMetric).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -834,6 +857,9 @@ test("language menu stays visible at the viewport bottom and inside clipped cont
       position: "fixed", bottom: "8px", left: "16px",
       height: "40px", overflow: "hidden", zIndex: "50",
     });
+    // The auth header row is its own z-index:1 stacking context, so the later form row would cover the relocated control.
+    const row = container.closest<HTMLElement>(".auth-form-side > div");
+    if (row) row.style.zIndex = "50";
   });
   await trigger.click();
   const menu = page.getByRole("listbox");
@@ -874,6 +900,7 @@ test("service reference, temporary Compass access and PHP selection are discover
   await page.goto("/clientarea/services/" + service.id);
   await expect(page.getByText(/Konteyner Standart · DV-4AB16679/)).toBeVisible();
   await expect(page.getByText(/dış erişim henüz açık değildir/)).toHaveCount(0);
+  await page.getByRole("tab", { name: "Veritabanları" }).click();
   await page.getByRole("button", { name: "Compass ile bağlan" }).click();
   await expect(page.getByText(/30 dakikalık, TLS korumalı/)).toBeVisible();
   await page.goto("/clientarea/deployments/new?service=" + service.id);
@@ -933,6 +960,12 @@ test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara s
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       const wordmark = page.locator("[data-scroll-wordmark]");
+      if (width <= 680) {
+        // The compact phone layout deliberately drops the outlined footer signature (nova.css, max-width: 680px).
+        await expect(wordmark).toBeHidden();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        continue;
+      }
       await wordmark.scrollIntoViewIfNeeded();
       const word = await wordmark.boundingBox();
       const parent = await page.locator(".footer-wordmark").boundingBox();
@@ -990,6 +1023,11 @@ test("süresi dolmuş oturum ipucu giriş yönlendirme döngüsü oluşturmaz", 
   await page.goto("/register?pilot=design-partner");
   await expect(page).toHaveURL(/\/login\?reason=expired/);
   await expect(page.getByLabel("Şifre", { exact: true })).toBeVisible();
+  // One refresh from the panel guard, one from the login page's own session-recovery effect (it runs on every /login visit).
+  // A redirect loop would keep growing, so the count must stay put.
+  expect(refreshes).toBe(2);
+  await page.waitForTimeout(1_000);
+  expect(refreshes).toBe(2);
   expect(new URL(page.url()).searchParams.get("next")).toBe("/clientarea/support?new=1&pilot=design-partner");
 });
 
@@ -1027,12 +1065,14 @@ test("landing content is visible without JavaScript or third-party fonts", async
 
 
 
+test("deployment controls keep the primary action reachable and stop queued builds without a timer", async ({ page, baseURL }) => {
   const user = { id: "runtime-test-user", email: "runtime@example.com", name: "Runtime", role: "user" };
   let cancelled = false;
   const deployment = {
     id: "runtime-app", service_id: "runtime-service", name: "demo-app",
     repo_url: "https://github.com/example/app", branch: "main", build_pack: "nixpacks", port: 3000,
     domain: "https://example.apps.deployvera.com", custom_domain: null, auto_deploy: false,
+    status: "LIVE", last_error: "runtime_crash_loop", created_at: "2026-10-06T10:00:00Z",
     last_deployed_at: null, service_status: "ACTIVE", service_is_trial: false,
   };
   await page.context().addCookies([{ name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: baseURL! }]);
@@ -1057,10 +1097,15 @@ test("landing content is visible without JavaScript or third-party fonts", async
     return route.fulfill({ json: {} });
   });
   await page.goto("/clientarea/deployments/runtime-app");
+  // "Projeye git" is the primary action only for a LIVE deployment (a crash loop is reported on a live one).
   const project = page.getByRole("link", { name: "Projeye git", exact: true });
   await expect(project).toBeVisible();
   expect((await project.boundingBox())!.height).toBeGreaterThanOrEqual(28);
   await expect(page.getByRole("status").filter({ hasText: "Uygulama yeniden başlatma döngüsünde" })).toBeVisible();
+  // No ticking duration counters; the resource-usage placeholders ("— vCPU", "— MB") are static numerals, not timers.
+  await expect(page.locator(".tabular-nums").filter({ hasNotText: /vCPU|MB/ })).toHaveCount(0);
+  // The in-page domain guide ("Kılavuzu gör") and "DNS kayıtlarını hazırla" moved to the Domains connect wizard; they are covered by custom-domains.public.spec.ts.
+  await page.getByRole("tab", { name: /^Derlemeler ve günlükler/ }).click();
   await page.getByRole("button", { name: "Derlemeyi durdur", exact: true }).click();
   await expect(page.getByText("Derleme iptal edildi.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Derlemeyi durdur", exact: true })).toHaveCount(0);

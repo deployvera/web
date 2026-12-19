@@ -76,6 +76,11 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       tsconfigPaths: true,
     },
+    // Soğuk önbellekte bağımlılıklar sayfa gezilirken tek tek keşfedilince Vite yeniden paketleyip sayfayı
+    // yeniler (CI'da E2E testleri bu yarışta takılıyordu); tüm uygulama kaynağını baştan tarat.
+    optimizeDeps: {
+      entries: ["app/**/*.{ts,tsx}", "!app/**/*.d.ts"],
+    },
     server: {
       // Vite kendiliğinden PORT değişkenini okumuyor; okumadığı için atanan port
       // yerine hep 5173'ü deniyordu. Değişken yoksa varsayılan port kullanılır.

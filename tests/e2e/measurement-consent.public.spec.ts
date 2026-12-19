@@ -3,6 +3,7 @@ test.use({bypassCSP:true});
 test('optional journey starts only after acceptance and stops after withdrawal',async({page})=>{
  let events=0;await page.route(u=>u.pathname.startsWith('/api/'),async r=>{if(new URL(r.request().url()).pathname.endsWith('/measurement/journey'))events++;await r.fulfill({json:{plans:[]}});});
  await page.goto('/tr');const panel=page.getByRole('complementary',{name:'Ölçüm tercihi'});await expect(panel).toBeVisible();expect(events).toBe(0);
+ await panel.getByText('Ayrıntılar: tam olarak neyi ölçüyoruz?').click();await expect(panel.locator('ol li')).toHaveCount(25);await expect(panel).toContainText('25 aşamada yalnızca işlem türü, sonucu ve süresi ölçülür');
  await panel.getByRole('button',{name:'Kabul et',exact:true}).click();await expect.poll(()=>events).toBeGreaterThan(0);await expect(panel).toHaveCount(0);
  await page.locator('footer').getByRole('button',{name:'Çerez tercihleri'}).click();await expect(panel).toBeVisible();await panel.getByRole('button',{name:'Reddet',exact:true}).click();const atRejection=events;
  await page.goto('/docker');await expect(panel).toHaveCount(0);expect(events).toBe(atRejection);

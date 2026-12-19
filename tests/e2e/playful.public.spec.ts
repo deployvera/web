@@ -17,6 +17,7 @@ test("resource slider recommends the smallest plan, highlights its card and over
   await ram.fill("2");
   await expect(result).not.toContainText("Konteyner Ücretsiz");
   await expect(page.locator("article.pl-recommended")).toHaveCount(1);
+  await expect(result.getByRole("link", { name: "Bu paketi seç" })).toHaveAttribute("href", /\/register\?category=container&plan=/);
   const max = Number(await cpu.getAttribute("max"));
   await cpu.fill(String(max));
   await expect(result).toContainText("Business");

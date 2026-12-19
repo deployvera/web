@@ -9,6 +9,8 @@ async function session(page:import('@playwright/test').Page,baseURL:string,role=
 async function confirmAdminReauth(page:import('@playwright/test').Page){
  await expect(page.getByRole('heading',{name:'Kimliğinizi doğrulayın'})).toBeVisible();
  await page.locator('input[type="password"]').fill('fixture-password');
+ // The sixth digit completes the code and submits the dialog by itself.
+ await page.getByLabel('Authenticator kodu 1').fill('123456');
 }
 test('project versions, port, static mode and commands can be saved and redeployed',async({page,baseURL})=>{
  await page.setViewportSize({width:390,height:844});

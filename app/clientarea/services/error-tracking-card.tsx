@@ -323,6 +323,7 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
   const [phase, setPhase] = useState<"loading" | "ready" | "hidden" | "error">("loading");
   const [action, setAction] = useState<"enable" | "disable" | "access" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [access, setAccess] = useState<{ email: string; alreadyMember: boolean; url: string } | null>(null);
   const version = useRef(0);
 
   const load = useCallback(async () => {

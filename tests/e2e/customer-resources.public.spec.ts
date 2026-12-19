@@ -15,6 +15,7 @@ async function fixture(page:any,baseURL:string,missing=false){
  });return queries;
 }
 test('dashboard shows measured usage and filters history without remounting the page',async({page,baseURL})=>{
+ const queries=await fixture(page,baseURL!);await page.goto('/clientarea');await page.locator('summary').filter({hasText:/^Kaynak kullanımı$/}).click();const card=page.getByTestId('resource-usage');await expect(card).toContainText('512');await expect(card).toContainText(/0[.,]4/);await expect(card.getByRole('meter')).toHaveCount(2);await card.locator('summary').filter({hasText:/Projelere göre kullanım/}).click();await expect(card.getByRole('link',{name:'My project'})).toBeVisible();
  await page.evaluate(()=>{(window as any).resourceCard=document.querySelector('[data-testid="resource-usage"]');});await card.locator('select').selectOption('1h');await expect.poll(()=>queries.at(-1)).toBe('1h');expect(await page.evaluate(()=>(window as any).resourceCard===document.querySelector('[data-testid="resource-usage"]'))).toBe(true);
  await page.setViewportSize({width:390,height:844});await card.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'/tmp/deployvera-resource-mobile.png'});
 });

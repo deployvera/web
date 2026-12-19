@@ -103,14 +103,22 @@ test("static detection preselects a static site and posts port 80 with the hinte
   await next(page).click();
   await deploy(page).click();
   await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0]).toMatchObject({ buildPack: "railpack", isStatic: true, port: 80, publishDirectory: "/build", nodeVersion: "22" });
   expect(bodies[0].phpVersion).toBeUndefined();
   expect(bodies[0].startCommand).toBeUndefined();
 });
 
+// Public repositories may publish "/" (commit 531fa04); the root limitation stays for other sources (unit-tested in publish-directory.test.mjs).
+test("plain index.html at the root of a public repository is published from / without a root warning", async ({ page, baseURL }) => {
   const { bodies } = await setup(page, baseURL!, { inspection: inspection(detection({ staticIndex: true, staticSite: true, recommended: "static" })) });
   await toSettings(page);
+  await expect(page.getByTestId("selected-method")).toHaveText("Statik site");
+  await expect(page.getByTestId("detection-card").getByRole("alert")).toHaveCount(0);
   await next(page).click();
   await expect(heading(page)).toHaveText("Gözden geçirin ve dağıtın");
+  await deploy(page).click();
+  await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0]).toMatchObject({ isStatic: true, port: 80, publishDirectory: "/" });
 });
 
 test("compose files are called out as not run as-is and never become the method", async ({ page, baseURL }) => {
@@ -141,6 +149,8 @@ for (const mode of ["empty", "error"] as const) {
     await next(page).click();
     await deploy(page).click();
     await expect.poll(() => bodies.length).toBe(1);
+    expect(bodies[0]).toMatchObject({ buildPack: "railpack", isStatic: false, port: 3000, nodeVersion: "auto", pythonVersion: "auto" });
+    expect(bodies[0].phpVersion).toBeUndefined();
   });
 }
 
@@ -202,6 +212,7 @@ test("Advanced settings start collapsed and their values still reach the payload
   await expect.poll(() => bodies.length).toBe(1);
   expect(bodies[0]).toMatchObject({
     envVars: [{ key: "API_KEY", value: "super-secret-value" }, { key: "MODE", value: "prod" }],
+    nodeVersion: "22", installCommand: "npm ci", startCommand: "node server.js", baseDirectory: "apps/web", buildPack: "railpack",
   });
 });
 
@@ -225,6 +236,7 @@ test("changing the method lets the user override the detected one", async ({ pag
   await next(page).click();
   await deploy(page).click();
   await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0].buildPack).toBe("railpack");
   expect(bodies[0].dockerfileLocation).toBeUndefined();
 });
 
@@ -265,6 +277,7 @@ test("the whole flow can be completed with the keyboard only", async ({ page, ba
   await expect(deploy(page)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0]).toMatchObject({ repoUrl: REPO, name: "my-shop", buildPack: "railpack" });
 });
 
 test("step indicator exposes the current step and finished steps are keyboard operable buttons", async ({ page, baseURL }) => {
