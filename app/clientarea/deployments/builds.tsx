@@ -58,6 +58,7 @@ function BuildRow({
   canRollback,
   rollbackDisabled,
   onRollback,
+  onRedeployCommit,
   onCancel,
   onRetry,
   cancelDisabled = false,
@@ -74,6 +75,8 @@ function BuildRow({
   canRollback: boolean;
   rollbackDisabled: boolean;
   onRollback?: (build: ApiBuild) => Promise<void>;
+  /** Elde imajı kalmamış eski derlemenin commit'ini kaynaktan yeniden derleyip yayınlar. */
+  onRedeployCommit?: (build: ApiBuild) => Promise<void>;
   onCancel?: (build: ApiBuild) => Promise<void>;
   onRetry?: () => Promise<void>;
   cancelDisabled?: boolean;
@@ -210,6 +213,19 @@ function BuildRow({
           >
             <Square size={13} />
             {t("dp.cancelBuild")}
+          </button>
+        )}
+
+        {!canRollback && onRedeployCommit && (
+          <button
+            type="button"
+            disabled={rollbackDisabled}
+            onClick={() => void onRedeployCommit(build)}
+            title={t("dp.buildAndDeploy")}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/30 px-3 py-1.5 text-[11px] font-medium text-accent transition-colors hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <GitCommit size={13} />
+            <span className="hidden sm:inline">{t("dp.buildAndDeploy")}</span>
           </button>
         )}
 
@@ -438,6 +454,31 @@ export function BuildsSection({
               {t("dp.buildAndDeploy")}
             </button>
           </div>
+          {(commitsState.data ?? []).length > 0 && (
+            <ul data-testid="repository-commit-list" className="mt-3 max-h-72 divide-y divide-panel-border overflow-auto rounded-xl border border-panel-border bg-panel-bg">
+              {(commitsState.data ?? []).map((commit) => (
+                <li key={commit.sha} className="flex items-center gap-3 px-3 py-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs text-fg" title={commit.message}>{commit.message.split("\n")[0] || "—"}</span>
+                    <span className="block truncate font-mono text-[11px] text-panel-muted">
+                      {commit.shortSha}{commit.authorName ? ` · ${commit.authorName}` : ""}
+                      {commit.authoredAt && <> · <TimeAgo value={commit.authoredAt} /></>}
+                      {latestSuccessfulBuild && commit.sha.startsWith(latestSuccessfulBuild.slice(0, 7)) ? ` · ${t("dp.metricLive")}` : ""}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={rollbackDisabled}
+                    onClick={() => void onDeployCommit(commit)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/30 px-3 py-1.5 text-[11px] font-medium text-accent transition-colors hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <GitCommit size={13} />
+                    {t("dp.buildAndDeploy")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {commitsState.loading && (
             <p className="mt-2 text-[11px] text-panel-muted">{t("common.loading")}</p>
           )}
@@ -475,6 +516,12 @@ export function BuildsSection({
                   canRollback={canRollback}
                   rollbackDisabled={rollbackDisabled}
                   onRollback={onRollback}
+                  onRedeployCommit={
+                    onDeployCommit && build.status === "finished" && build.commit &&
+                    !(latestSuccessfulBuild && build.commit.toLowerCase().startsWith(latestSuccessfulBuild.slice(0, 7).toLowerCase()))
+                      ? (item) => onDeployCommit({ sha: item.commit ?? "", shortSha: (item.commit ?? "").slice(0, 7), message: item.commitMessage ?? "", authorName: null, authoredAt: null, url: null })
+                      : undefined
+                  }
                   onCancel={onCancel}
                   onRetry={onRetry}
                   cancelDisabled={cancelDisabled}
