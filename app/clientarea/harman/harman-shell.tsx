@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from "react-router";
+import { CircleHelp, CreditCard, Database, Globe, History, LayoutGrid, LifeBuoy, LogOut, MessageSquarePlus, Plus, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
 import { internalMode } from "../../lib/internal-mode";
 import { useApi } from "../../api/use-api";
 import { useAuth } from "../../api/auth";
@@ -12,6 +13,7 @@ import { CommandMenu, type CommandEntry } from "../command-menu";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
 import { VeyraBubble } from "../veyra/veyra-bubble";
 import { DeploymentQueue } from "../deployments/deployment-queue";
+import { ClassicSwitchDialog } from "./classic-switch";
 import { fill, hc } from "./copy";
 import "./harman.css";
 
@@ -99,6 +101,7 @@ export function HarmanShell() {
   const navigation = useNavigation();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [classicOpen, setClassicOpen] = useState(false);
   const services = useApi(() => api.services().then((result) => result.services), []);
   const deployments = useApi(() => api.deployments().then((result) => result.deployments), []);
   const databases = useApi(() => api.managedDatabasesAll().then((result) => result.databases).catch(() => []), []);
@@ -148,6 +151,7 @@ export function HarmanShell() {
             <span className="hm-side__push" />
             <AdminLink />
             {navLink(HELP)}
+            <button type="button" className="hm-nl hm-nl--switch" onClick={() => setClassicOpen(true)}><History aria-hidden="true" /><span>{pick(hc.switchClassic)}</span></button>
           </nav>
           <PlanCard services={services.data} deployments={deployments.data ?? []} />
           <div className="hm-user">
@@ -161,6 +165,7 @@ export function HarmanShell() {
           <header className="hm-top">
             <a href="https://deployvera.com/" className="hm-brand" aria-label="DeployVera"><span className="hm-tile"><LogoMark size={18} /></span><LogoWordmark /></a>
             <span className="hm-sp" />
+            <button type="button" className="hm-ib" onClick={() => setClassicOpen(true)} aria-label={pick(hc.switchClassic)} title={pick(hc.switchClassic)}><History aria-hidden="true" /></button>
             <Link to="/clientarea/support" className="hm-ib" aria-label={pick(hc.help)}><CircleHelp aria-hidden="true" /></Link>
             <Link to="/clientarea/settings" className="hm-av" aria-label={pick(hc.settings)}>{initialsOf(user)}</Link>
           </header>
@@ -169,6 +174,7 @@ export function HarmanShell() {
             {showQueueRail && <DeploymentQueue />}
             <div key={location.pathname} className="hm-page">
             </div>
+            <p className="hm-motto hm-mono">{pick(hc.motto)}</p>
           </main>
         </div>
       </div>
@@ -184,6 +190,7 @@ export function HarmanShell() {
       </nav>
 
       <CommandMenu open={paletteOpen} onClose={() => setPaletteOpen(false)} entries={commands} />
+      {classicOpen && <ClassicSwitchDialog onClose={() => setClassicOpen(false)} onSwitch={() => navigate({ pathname: location.pathname, search: "?eski=1" })} />}
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
     </div>
   );

@@ -3643,6 +3643,10 @@ export const api = {
       auth: true,
     }),
 
+  /** Harman -> eski görünüm geçişinde isteğe bağlı neden/not (API: POST /ui-feedback). */
+  sendUiFeedback: (input: { kind: "harman_to_classic"; reasons: string[]; note: string }) =>
+    request<void>("/ui-feedback", { method: "POST", body: input, auth: true, invalidateReadCache: false }),
+
   dismissFeedback: () =>
     request<{ dismissed: boolean }>("/feedback/dismiss", { method: "POST", auth: true }),
 
@@ -3659,6 +3663,7 @@ export const api = {
         allow_public: boolean;
         created_at: string;
       }>;
+      uiFeedback?: Array<{ id: string; user_email: string; kind: string; reasons: string[]; note: string; created_at: string }>;
     }>("/admin/feedback", { auth: true, unlock: true }),
 
   adminOverview: () =>
