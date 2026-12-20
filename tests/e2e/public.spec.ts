@@ -205,6 +205,7 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await mockCatalog(page);
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
+  await expect(proof.locator(".nova-quote")).toContainText("Meltem Tekeli Akdağ");
   await page.goto("/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
@@ -305,6 +306,7 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await primary.click();
   await expect(page).toHaveURL(/#plans$/);
   await expect(page.locator("#plans")).toBeInViewport();
+  await expect(page.locator("#plans .nova-plans article")).toHaveCount(3);
 });
 
 test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönlendirir", async ({ page }) => {
@@ -312,6 +314,7 @@ test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönl
   await page.goto("/tr");
   const flow = page.locator("#docker");
   const steps = flow.locator(".nova-steps li");
+  await expect(steps).toHaveCount(3);
   await flow.scrollIntoViewIfNeeded();
     const step = page.locator(`#publish-step-${index}`);
     await step.scrollIntoViewIfNeeded();
@@ -320,6 +323,7 @@ test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönl
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await flow.scrollIntoViewIfNeeded();
+  for (let index = 0; index < 3; index++) {
     const step = page.locator(`#publish-step-${index}`);
     await step.scrollIntoViewIfNeeded();
     await expect(step).toBeVisible();
@@ -337,6 +341,7 @@ test("azaltılmış hareket tercihi yayın adımlarını ve bölümleri hemen g�
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr#docker");
   const steps = page.locator("#docker .nova-steps li");
+  await expect(steps).toHaveCount(3);
   for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1"); // reduced motion: 150ms opacity fade, no travel
   await expect(page.locator(".orbit-scene")).toBeVisible(); // reduced motion: static inline-SVG composition
   await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));

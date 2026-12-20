@@ -40,6 +40,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   // live catalogue: no free plan, so the hero offers a plain start
   await expect(page.getByTestId("trial-line")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
+  await expect(page.locator(".nova-plans article")).toHaveCount(2); // Studio and Agency; Private is a contact link under the cards
   await expect(page.locator(".nova-founder")).toHaveCount(0);
   await expect(page.locator(".nova-plans .is-free")).toHaveCount(0);
   await expect(page.getByTestId("trial-badge")).toHaveCount(0);
@@ -100,6 +101,7 @@ test('native page scroll moves the hero away; nothing pins the viewport and no W
  await expect(page.locator('#veyra')).toHaveCount(0);
  await page.locator('#docker').scrollIntoViewIfNeeded();
  expect(await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(titleTop-100);
+ await expect(page.locator('#docker .nova-steps li')).toHaveCount(3);
  await expect(page.locator('#docker .nova-steps li').first()).toBeVisible();
  await page.evaluate(()=>scrollTo(0,0));
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.orbit-scene')).toBeVisible();expect(await page.locator('.orbit-hero .orbit-ln-i').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');

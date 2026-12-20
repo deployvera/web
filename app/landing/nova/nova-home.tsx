@@ -17,11 +17,12 @@ import HeroLoop from "./hero-loop";
 import OrbitHero from "./orbit-hero";
 import { classicHeroCopy } from "./hero-classic-copy";
 
-
+const STEP_ICONS: LucideIcon[] = [GitBranch, Rocket, Zap];
 
 export default function NovaHome() {
   const { lang, t, pick } = usePreferences();
   const c = motionCopy[lang];
+  const s = simpleCopy[lang];
   const hero = classicHeroCopy[lang];
   const freeCopy = freePlanCopy(lang);
   const session = useSessionHint();
@@ -43,6 +44,8 @@ export default function NovaHome() {
   const start = session ? "/clientarea" : `/register?plan=${startPlan}&currency=${currency}`;
   const freeStart: string | null = null;
   const trialLine = freeOpen ? platformOffer(lang).trialNote : null;
+  // "2 months free" only when every paid plan's catalog totals really give two free months.
+  const paid = (catalog ?? []).filter((plan) => Number(plan.monthly_price) > 0);
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
@@ -88,22 +91,45 @@ export default function NovaHome() {
 
       <section id="docker" className="nova-section nova-pipeline" aria-labelledby="process-heading">
         <header className="nova-head" data-reveal>
+          <h2 id="process-heading">{s.howTitle}</h2>
         </header>
         <ol className="nova-steps">
+            const Icon = STEP_ICONS[i];
+            return (
+              <li key={title} id={`publish-step-${i}`} data-reveal style={{ "--i": i } as CSSProperties}>
+                <span className="nova-step-head"><span className="nova-step-number">0{i + 1}</span><Icon className="nova-card-icon" size={18} aria-hidden="true" /></span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
+      {/* ───────── Deploy from a coding assistant (MCP) ───────── */}
+      <AiAgentsSection />
+
+      {/* ───────── Proof: the real testimonial and one quiet line ───────── */}
+      <section id="live-proof" className="nova-section nova-proof" aria-label={pick({ tr: "Kullanıcı görüşü", en: "Customer voice", de: "Kundenstimme", fr: "Avis client", zh: "用户评价" })}>
+        <figure className="nova-quote" data-reveal>
+          <blockquote>{c.quote}</blockquote>
+          <figcaption>
+            <strong>Meltem Tekeli Akdağ</strong>
+          </figcaption>
+        </figure>
       </section>
 
       {/* ───────── Pricing (amounts always come from the API) ───────── */}
       <section id="plans" className="nova-section nova-pricing" aria-labelledby="plans-heading">
         <header className="nova-head nova-head-split" data-reveal>
+          <h2 id="plans-heading">{s.plansTitle}</h2>
           <div className="nova-plan-controls">
             <span data-track="currency-switch" className="contents"><CurrencySelect value={currency} onChange={setCurrency} /></span>
             <div className="nova-billing" role="group" aria-label={t("plans.monthly")}>
               {(["monthly", "yearly"] as const).map((value) => (
                 <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
                   {t(value === "monthly" ? "plans.monthly" : "plans.yearly")}
+                  {value === "yearly" && twoMonthsFree && <small>{s.twoFree}</small>}
                 </button>
               ))}
             </div>
@@ -111,6 +137,7 @@ export default function NovaHome() {
         </header>
         {founderPercent > 0 && (
           <p className="nova-founder">
+            <span>{t("plans.founderOffer", { percent: founderPercent, count: plans.data?.founderOffer?.remaining ?? 0 })}</span>
           </p>
         )}
         {plans.loading && !plans.data ? (
@@ -154,6 +181,7 @@ export default function NovaHome() {
       {/* ───────── FAQ ───────── */}
       <section id="faq" className="nova-section nova-faq" aria-labelledby="faq-heading">
         <header className="nova-head" data-reveal>
+          <h2 id="faq-heading">{s.faqTitle}</h2>
         </header>
         <div>
           {c.faq.filter(([q, a]) => q && a).map(([q, a], faqIndex) => (

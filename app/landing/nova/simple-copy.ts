@@ -1,0 +1,56 @@
+// Copy for the simplified landing sections below the hero (why, how, proof, pricing labels).
+// Prices, quotas and plan limits never appear here; they come from the API at runtime.
+import type { Language } from "../../i18n/config";
+
+type Pair = readonly [title: string, body: string];
+
+export const simpleCopy: Record<Language, {
+  howTitle: string;
+  faqTitle: string;
+  plansTitle: string;
+  twoFree: string;
+  save: (amount: string) => string;
+  privateLink: string;
+}> = {
+  tr: {
+    howTitle: "Üç adımda yayında.",
+    ],
+    faqTitle: "Sık sorulanlar",
+    twoFree: "2 ay bedava",
+    save: (amount) => `Yılda ${amount} tasarruf`,
+  },
+  en: {
+    howTitle: "Live in three steps.",
+    ],
+    faqTitle: "Common questions",
+    plansTitle: "One flat price. No surprise bills.",
+    twoFree: "2 months free",
+    save: (amount) => `Save ${amount}/yr`,
+    privateLink: "Contact us",
+  },
+  de: {
+    howTitle: "In drei Schritten live.",
+    ],
+    faqTitle: "Häufige Fragen",
+    twoFree: "2 Monate gratis",
+    save: (amount) => `${amount} pro Jahr sparen`,
+    privateLink: "Kontakt aufnehmen",
+  },
+  fr: {
+    howTitle: "En ligne en trois étapes.",
+    ],
+    faqTitle: "Questions fréquentes",
+    twoFree: "2 mois offerts",
+    save: (amount) => `Économisez ${amount}/an`,
+    privateLink: "Nous contacter",
+  },
+  zh: {
+    howTitle: "三步上线。",
+    ],
+    faqTitle: "常见问题",
+    plansTitle: "固定价格，没有意外账单。",
+    twoFree: "送 2 个月",
+    save: (amount) => `每年节省 ${amount}`,
+    privateLink: "联系我们",
+  },
+};

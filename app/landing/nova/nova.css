@@ -377,11 +377,14 @@
    full-viewport-wide box centred on the section; .nova clips overflow-x. Strength is --nv-sg (2 dark, .6 light); off for reduced transparency.
    The three older glows (#ai-agents, #plans, closing) are unchanged. */
 .nova { --nv-sg: 2; --nv-gk: 1; }
+.nova-proof, .nova-pipeline, .nova-why, .nova-faq { isolation: isolate; }
+.nova-proof::before, .nova-pipeline::before, .nova-why::before, .nova-faq::before {
   content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none;
 }
 /* product story: blue, left */
 /* product strip: faint lime horizon bridging the hero showcase and the AI agents glow */
 @media (prefers-reduced-transparency: reduce) {
+  .nova-proof::before, .nova-pipeline::before, .nova-why::before, .nova-faq::before { content: none; }
 }
 
 /* Plan cards: name, price and billing note live in .nova-plan-head. On desktop the cards share three subgrid rows (head, features, button), so every price, divider and first feature line aligns whatever the head holds (trial pill, after-trial note). Phones keep the natural flex flow. */
@@ -396,3 +399,42 @@
 .nova-multi-note { color: var(--nv-mute); text-align: center; }
 .nova-agency-note { color: var(--nv-mute); text-align: center; max-width: 720px; margin-inline: auto; }
 .nova-agency-note p + p { margin-top: 8px; }
+
+
+/* ───────── Simplified landing: one spacing scale, one primary action ─────────
+   Sections below the hero share --nv-s-section above and below and --nv-s-head between head and content. */
+.nova { --nv-s-section: clamp(72px, 9vw, 128px); --nv-s-head: clamp(32px, 4vw, 56px); --nv-s-gap: clamp(20px, 2.4vw, 32px); }
+.nova-section { padding-block: var(--nv-s-section); }
+.nova-head { margin-bottom: var(--nv-s-head); }
+.nova-pricing { padding-bottom: var(--nv-s-section); }
+.nova .nova-founder span { font-weight: 550; color: var(--nv-ink); }
+.nova-closing { padding: var(--nv-s-section) 24px calc(var(--nv-s-section) * 1.4); }
+@media (max-width: 680px) {
+  .nova { --nv-s-section: 56px; --nv-s-head: 28px; }
+  .nova-closing { padding-inline: 20px; }
+}
+
+/* why: three plain reasons, hairline-topped, no cards */
+.nova-why-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--nv-s-gap); }
+.nova-why-list li { display: grid; gap: 10px; align-content: start; padding-top: 24px; border-top: 1px solid var(--nv-border); }
+.nova-why-list h3 { font-size: 20px; font-weight: 550; line-height: 1.2; letter-spacing: -.015em; margin-top: 10px; }
+.nova-why-list p { font-size: 15.5px; line-height: 1.55; color: var(--nv-lead); max-width: 34ch; }
+@media (max-width: 760px) { .nova-why-list { grid-template-columns: 1fr; } .nova-why-list li { padding-top: 18px; } }
+
+/* how: three steps */
+.nova-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--nv-s-gap); }
+@media (max-width: 1000px) { .nova-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .nova-steps { grid-template-columns: 1fr; gap: 12px; } }
+
+/* coding assistant: copy, buttons, transcript */
+.nova-agents { gap: var(--nv-s-head); }
+.nova-agents-install { margin-top: 28px; }
+
+/* proof: the real quote and one quiet line */
+.nova-proof { display: grid; justify-items: center; gap: 20px; padding-block: calc(var(--nv-s-section) / 2); text-align: center; }
+
+/* pricing */
+.nova-plans { grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); justify-content: center; gap: var(--nv-s-gap); }
+.nova-billing button small { margin-left: 8px; padding: 3px 7px; border-radius: 999px; background: var(--nv-accent); color: var(--nv-accent-ink); font: 600 11.5px/1 var(--nv-sans); letter-spacing: 0; }
+.nova-plan-save { font-size: 14px; font-weight: 550; color: var(--nv-ink); }
+.nova-plan-foot { margin-top: var(--nv-s-head); gap: 14px; }

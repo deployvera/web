@@ -35,6 +35,7 @@ test("in-page anchors from the hero and footer resolve to real sections", async 
 test("pricing cards come from the API fixture and every CTA keeps plan, period and currency", async ({ page }) => {
   await page.goto("/tr");
   const cards = page.locator("#plans .nova-plans article");
+  await expect(cards).toHaveCount(catalog.plans.length);
   for (const plan of catalog.plans) {
     const card = cards.filter({ has: page.getByRole("heading", { name: plan.name.tr, exact: true }) });
     await expect(card).toHaveCount(1);
@@ -112,5 +113,7 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
   for (let i = 1; i < order.length; i++) expect(order[i - 1]).toBeLessThan(order[i]);
 });
 
+test("dedicated setup is a quiet contact link under the plan cards, not a priced card", async ({ page }) => {
   await page.goto("/tr");
+  await expect(page.locator("#plans .nova-plans article")).toHaveCount(catalog.plans.length);
 });

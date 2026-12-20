@@ -38,6 +38,7 @@ export default function AiAgentsSection() {
         <p className="nova-agents-lead">{pick(copy.lead)}</p>
         <div className="nova-agents-install">
           <div className="nova-agents-links">
+            <Link viewTransition className="nova-button nova-button-ghost" to={aiIntegrationPath(lang)}>{pick(AI_HUB_CTA)}</Link>
             <a className="nova-button nova-button-ghost" href={MCP_DIRECTORY} target="_blank" rel="noopener noreferrer">{pick(copy.directory)}</a>
             <a className="nova-button nova-button-ghost nova-agents-cursor" href={MCP_CURSOR} target="_blank" rel="noopener noreferrer">{pick(copy.cursor)}</a>
           </div>
