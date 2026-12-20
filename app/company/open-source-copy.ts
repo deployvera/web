@@ -77,6 +77,7 @@ export const ossCopy: Record<Language, OssCopy> = {
       ["Ücretsiz plandan farkı ne?", "Program, giriş seviyesi ücretli planın kaynaklarını ve kendi alan adınızı bağlama imkânını ücretsiz verir. Ücretsiz plan tek uygulama içindir ve özel alan adı bağlanamaz."],
       ["Vazgeçersem ne olur?", "Bize yazmanız yeterli; siteyi kaldırır, listeden çıkarırız. Alan adınızı istediğiniz yere yönlendirebilirsiniz."],
       ["Ticari bir ürünün sitesi olabilir mi?", "Hayır. Program açık kaynak projelerin kendi siteleri, dokümanları ve demoları içindir. Ticari ürünler için paketlerimize bakabilirsiniz."],
+      ["DeployVera'nın kendisi açık kaynak mı?", "Şimdilik hayır, platformun kodu kapalı. Bu program sizin açık kaynak projenizi barındırmakla ilgilidir."],
     ],
   },
   en: {
@@ -132,6 +133,7 @@ export const ossCopy: Record<Language, OssCopy> = {
       ["How is this different from the free plan?", "The programme gives you the resources of the entry-level paid plan and lets you connect your own domain, for free. The free plan is for a single app and has no custom domain."],
       ["What if I change my mind?", "Write to us; we take the site down and remove it from the list. You can point your domain anywhere."],
       ["Can it be a commercial product's site?", "No. The programme is for open-source projects' own sites, docs and demos. For commercial products, see our plans."],
+      ["Is DeployVera itself open source?", "Not for now: the platform's code is closed. This programme is about hosting your open-source project."],
     ],
   },
   de: {
@@ -188,6 +190,7 @@ export const ossCopy: Record<Language, OssCopy> = {
       ["Was unterscheidet das vom kostenlosen Tarif?", "Das Programm gibt Ihnen kostenlos die Ressourcen des günstigsten kostenpflichtigen Tarifs und die Anbindung Ihrer eigenen Domain. Der kostenlose Tarif gilt für eine einzelne App und hat keine eigene Domain."],
       ["Was, wenn ich es mir anders überlege?", "Schreiben Sie uns; wir nehmen die Seite offline und entfernen sie aus der Liste. Ihre Domain können Sie beliebig umleiten."],
       ["Darf es die Website eines kommerziellen Produkts sein?", "Nein. Das Programm gilt für die eigenen Websites, Dokus und Demos von Open-Source-Projekten. Für kommerzielle Produkte sehen Sie sich unsere Tarife an."],
+      ["Ist DeployVera selbst Open Source?", "Vorerst nein, der Code der Plattform ist geschlossen. Dieses Programm dient dazu, dein Open-Source-Projekt zu hosten."],
     ],
   },
   fr: {
@@ -244,6 +247,7 @@ export const ossCopy: Record<Language, OssCopy> = {
       ["En quoi est-ce différent de l'offre gratuite ?", "Le programme offre gratuitement les ressources de l'offre payante d'entrée de gamme et la connexion de votre propre domaine. L'offre gratuite vise une seule application et n'a pas de domaine personnalisé."],
       ["Et si je change d'avis ?", "Écrivez-nous ; nous retirons le site et la mention de la liste. Vous pouvez faire pointer votre domaine où vous voulez."],
       ["Peut-on y mettre le site d'un produit commercial ?", "Non. Le programme est réservé aux sites, documentations et démos des projets open source eux-mêmes. Pour les produits commerciaux, voyez nos offres."],
+      ["DeployVera est-il lui-même open source ?", "Pas pour le moment, le code de la plateforme est fermé. Ce programme sert à héberger votre projet open source."],
     ],
   },
   zh: {
@@ -299,6 +303,7 @@ export const ossCopy: Record<Language, OssCopy> = {
       ["和免费套餐有什么区别？", "本计划免费提供入门级付费套餐的资源，并允许绑定你自己的域名。免费套餐只支持一个应用，也不能绑定自定义域名。"],
       ["如果我改变主意呢？", "告诉我们即可；我们会下线网站并从列表中移除。你可以把域名指向任何地方。"],
       ["商业产品的网站可以吗？", "不可以。本计划面向开源项目自己的网站、文档和演示。商业产品请查看我们的套餐。"],
+      ["DeployVera 本身是开源的吗？", "目前不是，平台代码是闭源的。本计划是为您的开源项目提供托管。"],
     ],
   },
 };
