@@ -96,6 +96,7 @@
 .hm-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 12px; background: color-mix(in srgb, var(--hm-bg) 72%, transparent); backdrop-filter: blur(18px); border-bottom: 1px solid var(--hm-line); }
 .hm-sp { flex: 1; }
 .hm-body { min-width: 0; }
+.hm-main { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); max-width: 1000px; margin-inline: auto; outline: none; }
 @media (min-width: 1024px) { .hm-main { padding: 40px 48px 56px; } }
 .hm-motto { margin: 32px 2px 0; color: var(--hm-subtle); }
 .hm-motto a { color: inherit; text-transform: none; letter-spacing: 0; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -186,6 +187,7 @@
 /* Existing pages inside the Harman shell: same surfaces, single quiet column. */
 .hm .dv-card, .hm .panel-glass-card { border-radius: 18px; border-color: var(--hm-line); background: var(--hm-surface); box-shadow: none; }
 .hm .client-glass-shell { background: none; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .hm *, .hm *::before, .hm *::after { animation: none !important; transition-duration: 0s !important; }
@@ -303,3 +305,22 @@
 }
 .hm-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
 .hm-rail .hm-more { background: var(--hm-surface); }
+
+/* Classic-view switch: quiet entry points + optional "what didn't you like" dialog */
+.hm-nl--switch { font-size: 13px; }
+.hm-dlg { position: fixed; inset: 0; margin: auto; width: min(30rem, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--hm-line2); border-radius: 18px; background: var(--hm-surface); color: var(--hm-fg); overflow: auto; box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
+.hm-dlg::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur(2px); }
+.hm-dlg__box { display: flex; flex-direction: column; gap: 16px; padding: 22px 22px 20px; font-family: inherit; }
+.hm-dlg__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hm-dlg__head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.hm-dlg__lead { margin: -6px 0 0; color: var(--hm-muted); font-size: 13.5px; line-height: 1.5; }
+.hm-dlg__reasons { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 440px) { .hm-dlg__reasons { grid-template-columns: minmax(0, 1fr); } }
+.hm-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--hm-line); border-radius: 12px; font-size: 13.5px; cursor: pointer; }
+.hm-chk input { width: 16px; height: 16px; flex: none; accent-color: var(--hm-accent); }
+.hm-chk:has(input:checked) { border-color: var(--hm-accent); background: color-mix(in srgb, var(--hm-accent) 10%, transparent); }
+.hm-chk:has(input:focus-visible) { outline: 2px solid var(--hm-accent); outline-offset: 2px; }
+.hm-dlg__note { display: flex; flex-direction: column; gap: 6px; color: var(--hm-muted); font-size: 12.5px; }
+.hm-dlg__note textarea { width: 100%; resize: vertical; padding: 10px 12px; border: 1px solid var(--hm-line2); border-radius: 12px; background: var(--hm-bg); color: var(--hm-fg); font: inherit; font-size: 14px; line-height: 1.5; }
+.hm-dlg__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+@media (hover: hover) and (pointer: fine) { .hm-chk:hover { background: var(--hm-elev); } }

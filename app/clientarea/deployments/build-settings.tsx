@@ -72,6 +72,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
       {["nixpacks", "railpack", "dockerfile"].includes(settings.buildPack) && <div className="grid gap-1.5">
         <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.method")}<select aria-label={t("bs.method")} className={inputClass} disabled={blocked} value={settings.buildPack === "dockerfile" ? "dockerfile" : settings.buildPack}
           onChange={e => { const buildPack = e.target.value; setSettings(settings.isStatic && buildPack === "dockerfile" ? { ...withStaticMode(settings, false), buildPack, nodeVersion: "keep", phpVersion: "keep", pythonVersion: "keep" } : { ...settings, buildPack, ...(buildPack === "dockerfile" ? { nodeVersion: "keep", phpVersion: "keep", pythonVersion: "keep" } : {}) }); }}>
+          <option value="railpack">Railpack</option>{settings.buildPack === "nixpacks" && <option value="nixpacks">Nixpacks ({t("bs.methodLegacy")})</option>}<option value="dockerfile">{t("bs.methodDockerfile")}</option>
         </select></label>
         <p className="text-xs leading-relaxed text-panel-muted">{t("bs.methodHint")}</p>
       </div>}

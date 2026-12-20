@@ -240,6 +240,13 @@ const routes: Route[] = [
   [/\/shares$/, () => ({ shares: [] })],
   [/\/security$/, () => ({ security: { latest: null } })],
   [/\/envs$/, () => ({ envs: [] })],
+  [/\/builds$/, () => ({ builds: [
+    { id: "b3", status: "finished", commit: "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", commitMessage: "Yeni ana sayfa", createdAt: "2026-12-18T10:00:00Z", finishedAt: "2026-12-18T10:02:00Z" },
+    { id: "b2", status: "finished", commit: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", commitMessage: "Sepet düzeltmesi", createdAt: "2026-12-17T10:00:00Z", finishedAt: "2026-12-17T10:02:00Z" },
+    { id: "b1", status: "finished", commit: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", commitMessage: "İlk sürüm", createdAt: "2026-12-16T10:00:00Z", finishedAt: "2026-12-16T10:02:00Z" },
+  ] })],
+  [/\/repository-commits$/, () => ({ commits: ["c3", "b2", "a1"].map((x, i) => ({ sha: x.repeat(20), shortSha: x.repeat(20).slice(0, 7), message: ["Yeni ana sayfa", "Sepet düzeltmesi", "İlk sürüm"][i], authorName: "Demo", authoredAt: "2026-12-1" + (8 - i) + "T10:00:00Z", url: null })) })],
+  [/\/rollback-options$/, () => ({ options: [] })],
   [/\/logs$/, () => ({ logs: "" })],
   [/^\/services\/[^/]+\/error-tracking$/, () => ({ eligible: true, reason: null, enabled: false, status: null, dsn: null, ingestRateLimit: null, retentionDays: 30 })],
   [/^\/services$/, () => ({ services: [service, personal] })],

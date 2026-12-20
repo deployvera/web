@@ -100,13 +100,19 @@ async function sendJourney(step: ProductJourneyStep, state: ProductJourneyState,
   }
 }
 
+const CONSENT_SYNCED_KEY="deployvera_measurement_consent_synced";
+
 export default function MarketingMeasurement() {
   const session=useSessionHint();
+  const sessionId=session?.id;
   const location = useLocation();
   const [allowed,setAllowed]=useState(false);
   useEffect(()=>{const sync=()=>{const enabled=measurementAllowed();if(!enabled)purgeOptionalMeasurementStorage();setAllowed(enabled);};sync();window.addEventListener(MEASUREMENT_CONSENT_EVENT,sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener(MEASUREMENT_CONSENT_EVENT,sync);window.removeEventListener("storage",sync);};},[]);
   useEffect(()=>{
+   // Send the choice once per user and change: the session object is recreated on every refresh, and each PUT is an audit-log row.
+   const sync=()=>{const choice=readMeasurementChoice();if(!sessionId||!choice)return;const key=`${CONSENT_SYNCED_KEY}:${sessionId}`;try{if(localStorage.getItem(key)===choice)return;}catch{/* storage blocked: send anyway */}void api.saveMeasurementConsent(choice).then(()=>{try{localStorage.setItem(key,choice);}catch{/* ignore */}}).catch(()=>{});};
    sync();window.addEventListener(MEASUREMENT_CONSENT_EVENT,sync);return()=>window.removeEventListener(MEASUREMENT_CONSENT_EVENT,sync);
+  },[sessionId]);
   const active = useRef<{ step: ProductJourneyStep; enteredAt: number } | null>(null);
 
   useEffect(() => {

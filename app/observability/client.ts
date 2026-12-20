@@ -40,10 +40,25 @@ function loadSdk(): Promise<SentryModule | null> {
   return sdk;
 }
 
+/** Idle fallback after load; first user input starts the SDK sooner (first paint and PageSpeed's measuring window stay free of its ~55 KB). */
+const SDK_IDLE_DELAY_MS = 8000;
+const SDK_START_EVENTS = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+
+/** Starts the SDK after load: on first user input or after a long idle delay, whichever comes first. Early errors are queued (queueEarly). */
 export function initErrorTracking() {
   if (!errorTrackingEnabled || typeof window === "undefined" || sdk) return;
   window.addEventListener("error", queueEarly);
   window.addEventListener("unhandledrejection", queueEarly);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const start = () => {
+    clearTimeout(timer);
+    for (const name of SDK_START_EVENTS) window.removeEventListener(name, start);
+    void loadSdk();
+  };
+  for (const name of SDK_START_EVENTS) window.addEventListener(name, start, { once: true, passive: true });
+  const arm = () => { timer = setTimeout(start, SDK_IDLE_DELAY_MS); };
+  if (document.readyState === "complete") arm();
+  else window.addEventListener("load", arm, { once: true });
 }
 
 /** Route ErrorBoundary hook: reports unexpected render/loader errors. */

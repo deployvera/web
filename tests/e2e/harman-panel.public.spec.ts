@@ -93,3 +93,32 @@ test("Harman projects page groups by service, searches, shows commit details and
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("classic-view switch asks what was missing, is optional and always switches", async ({ page, baseURL }) => {
+  await openPanel(page, baseURL!);
+  const sent: unknown[] = [];
+  await page.route("**/api/ui-feedback", (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ status: 204 }); });
+  await page.goto("/clientarea");
+
+  const open = page.getByRole("button", { name: "Eski görünüme geç" }).first();
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Yeni görünümde neyi beğenmediniz?" });
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(new URL(page.url()).search).toBe("");
+
+  await open.click();
+  await dialog.getByLabel("Yavaş").check();
+  await dialog.getByLabel("Eklemek istediğiniz bir şey var mı?").fill("Menü yerleşimi");
+  await dialog.getByRole("button", { name: "Gönder ve geç" }).click();
+  await expect(page.getByTestId("dashboard-priority")).toBeVisible();
+  expect(sent).toEqual([{ kind: "harman_to_classic", reasons: ["slow"], note: "Menü yerleşimi" }]);
+
+  await page.goto("/clientarea?eski=0");
+  await page.getByRole("button", { name: "Eski görünüme geç" }).first().click();
+  await page.getByRole("button", { name: "Atla ve geç" }).click();
+  await expect(page.getByTestId("dashboard-priority")).toBeVisible();
+  expect(sent).toHaveLength(1);
+});

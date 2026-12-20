@@ -46,6 +46,7 @@ test("planFor returns a plan only where protection is worth its cost", () => {
   assert.equal(planFor("admin", "tiny-A.js", 1_000), null, "admin eşiğinin altı");
   assert.deepEqual(planFor("clientarea", "deployment-detail-A.js", 124_000).intensities, ["maximum", "balanced"]);
   assert.equal(planFor("clientarea", "x-A.js", 7_999), null);
+  assert.equal(planFor("public", "landing-C37dNhUH.js", 88_000), null, "landing sertleştirilmez (açık kaynak, hız öncelikli)");
   assert.equal(planFor("public", "components-A.js", 88_000), null, "ortak public chunk'a dokunulmaz");
   assert.equal(planFor("public", "landing-tr-A.js", 300), null, "0 KB'lık dil kapıları");
   assert.equal(planFor("other", "pricing-A.js", 90_000), null);

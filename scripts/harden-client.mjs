@@ -5,6 +5,7 @@
 // herkese-açık olanına göre bir katmana girer ve o katmanın bütçesine sığan EN GÜÇLÜ yoğunluk seçilir:
 //   admin      (yalnız yönetici yükler)   bankrupt → maximum → balanced   (bütçe geniş; ziyaretçiye maliyeti yok)
 //   clientarea (giriş yapmış müşteri)     maximum → balanced              (bütçe dar; hızlı açılış korunur)
+//   public     (landing)                  sertleştirilmez                 (açık kaynak; herkes indirir, hız öncelikli)
 // Herkesin yüklediği ortak chunk'lara (entry, root, components, api istemcisi...) ve diğer sayfalara dokunulmaz.
 //
 // Güvenlik ağı: her çıktı `node --check` + export arayüzü eşitliği ile doğrulanır; hata, bütçe aşımı ya da zaman
@@ -41,6 +42,7 @@ const RANK = { public: 0, other: 1, clientarea: 2, admin: 3 };
 export const TIER_PLANS = {
   admin: { intensities: ["bankrupt", "maximum", "balanced"], minBytes: 2_000, maxRawBytes: 8_000_000, maxBrotliDelta: 400_000 },
   clientarea: { intensities: ["maximum", "balanced"], minBytes: 8_000, maxRawBytes: 800_000, maxBrotliDelta: 60_000 },
+  // public (landing) sertleştirilmez: kod açık kaynak, sertleştirme landing JS'ini ~2 kat büyütüp mobil LCP'yi geciktiriyordu.
 };
 
 /** Rota kimliği → katman. Önek sınırı '/' (adminlike/... admin sayılmaz). */
@@ -170,6 +172,7 @@ export async function main(env = process.env, log = console) {
     const plan = planFor(tier, name, size);
     if (plan) targets.push({ name, tier, size, plan });
   }
+  const counts = Object.fromEntries(["admin", "clientarea", "public"].map((tier) => [tier, targets.filter((t) => t.tier === tier).length]));
   log.log(`[bla] plan: ${targets.length} chunk (admin ${counts.admin}, clientarea ${counts.clientarea}, public ${counts.public})`);
   if (env.BLA_PLAN_ONLY === "1") return targets.forEach((t) => log.log(`[bla]   ${t.tier}\t${(t.size / 1024).toFixed(0)} KB\t${t.name}\t${t.plan.intensities.join(">")}`));
 

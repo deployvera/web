@@ -8,6 +8,7 @@ async function expectNoFakePricing(page: Page) {
     + [...document.querySelectorAll("body *")].filter((el) => getComputedStyle(el).textDecorationLine.includes("line-through")).length);
   expect(struck).toBe(0);
   const hrefs = await page.locator("[data-testid=setup-packages] a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  expect(hrefs.length).toBe(5); // 4 setup packages + Business waitlist link
   for (const href of hrefs) expect(href).not.toContain("category=");
 }
 

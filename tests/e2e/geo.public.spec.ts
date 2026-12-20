@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const REVIEWED = "2026-11-12";
+const COMPETITOR_FACTS_QUESTION = "Is there a free Vercel alternative?";
+// Vercel decision pages carry their own modified date (VERCEL_PAGE_MODIFIED); source retrieval dates stay at REVIEWED.
+const PAGE_MODIFIED = "2026-11-16";
 const AI_AGENTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"];
 const DISALLOW = ["/clientarea/", "/tiramisu/", "/login", "/register", "/verify-otp", "/forgot-password", "/reset-password", "/api/"];
 
@@ -14,6 +17,7 @@ for (const [path, heading, faqHeading, firstQuestion, lastQuestion] of [
   test(`${path} has the decision section, FAQ and dated JSON-LD`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.locator("time", { hasText: PAGE_MODIFIED }).first()).toBeVisible();
     await expect(page.locator("main")).toContainText("vercel.com/kb/guide/docker");
     await expect(page.locator("main")).toContainText(path === "/vercel-alternative" ? "retrieved 2026-11-12" : "erişim 2026-11-12");
     await expect(page.getByText(firstQuestion)).toBeVisible();
@@ -21,10 +25,14 @@ for (const [path, heading, faqHeading, firstQuestion, lastQuestion] of [
     expect(await page.locator("main").innerText()).not.toMatch(/Vercel (cannot|can't|can not) run Docker/i);
     const graph = (await jsonLd(page)).flatMap((doc) => doc["@graph"] ?? [doc]);
     const webPage = graph.find((node) => node["@type"] === "WebPage");
+    expect(webPage.dateModified).toBe(PAGE_MODIFIED);
     const faq = graph.find((node) => node["@type"] === "FAQPage");
     const names: string[] = faq.mainEntity.map((q: { name: string }) => q.name);
     expect(names).toEqual(expect.arrayContaining([firstQuestion, lastQuestion]));
     expect(names.length).toBeGreaterThanOrEqual(9);
+    // DeployVera prices are API-owned and never appear in FAQ answers; the competitor-facts entry may quote a vendor price.
+    const withPrices = faq.mainEntity.filter((q: { name: string; acceptedAnswer: { text: string } }) => q.name !== COMPETITOR_FACTS_QUESTION && /\d+\s?(USD|EUR|TL)|[$€₺]\s?\d/.test(q.acceptedAnswer.text));
+    expect(withPrices).toEqual([]);
     await expect(page.getByRole("heading", { name: faqHeading }).or(page.getByRole("heading", { name: /sık sorulan sorular|Frequently asked/ })).first()).toBeVisible();
   });
 }

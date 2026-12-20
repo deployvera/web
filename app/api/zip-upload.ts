@@ -19,6 +19,7 @@ function send(file: File, token: string | null, onProgress: (fraction: number) =
     const request = new XMLHttpRequest();
     request.open("POST", apiUrl(ZIP_UPLOAD_PATH));
     request.withCredentials = true;
+    request.setRequestHeader("Content-Type", "application/octet-stream"); // biçimi sunucu ilk baytlardan anlar (zip, tar, tar.gz)
     if (token) request.setRequestHeader("Authorization", `Bearer ${token}`);
     const unlock = adminSecurity.headerUnlock();
     if (unlock) request.setRequestHeader("X-Admin-Unlock", unlock.token);

@@ -175,13 +175,16 @@ export default function Databases() {
       <section className="space-y-4" data-tour="databases-list">
         {state.loading && !state.data && <SectionSkeleton rows={4} />}
         {state.data && filtered.length === 0 && <Card className="p-8 text-center"><Database className="mx-auto text-panel-muted" /><p className="mt-3 text-sm font-medium text-fg">{t("db.empty")}</p><p className="mt-1 text-xs text-panel-muted">{t("db.emptyLead")}</p></Card>}
+        <div className={"grid gap-4 lg:grid-cols-2"}>
           {filtered.map((database) => {
             const running = database.status === "RUNNING";
             const pending = database.status === "PROVISIONING";
             const serviceActive = database.service_status === "ACTIVE";
             const statusClass = running ? "bg-success/10 text-success" : database.status === "FAILED" ? "bg-danger/10 text-danger" : pending ? "bg-warning/10 text-warning" : "bg-elev text-panel-muted";
+            return <Card key={database.id} className="p-4">
               <div className="flex items-start gap-3"><span className="rounded-xl bg-accent/10 p-2 text-accent"><Database size={18} /></span><div className="min-w-0 flex-1"><h2 className="truncate text-sm font-semibold text-fg">{database.name}</h2><p className="mt-1 text-xs text-panel-muted">{database.engine === "POSTGRESQL" ? "PostgreSQL" : database.engine === "MYSQL" ? "MySQL" : database.engine === "REDIS" ? "Redis" : "MongoDB"} · {database.database_name}</p><p className="mt-1 truncate text-xs text-panel-muted">{serviceNames.get(database.service_id) || database.service_label || t("db.unknownService")}</p></div><span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${statusClass}`}>{t(`svc.databaseStatus.${database.status}` as "svc.databaseStatus.RUNNING")}</span></div>
               <DatabaseConnectionHelp engine={database.engine} copied={copied===database.id} disabled={!running||busy!==null} onCopy={()=>void copy(database.id)}/>
+              <div className="mt-3 flex flex-wrap gap-2">
                 <ManagedToolButtons id={database.id} engine={database.engine} disabled={!running || !serviceActive} opening={opening} openingTool={openingTool} onOpen={openUrl} iconSize={13} className="nv-btn nv-btn-ghost panel-btn-sm inline-flex items-center gap-1.5 disabled:opacity-40" />
                 {running ? <button type="button" disabled={busy !== null} onClick={() => void control(database.id, "stop")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Square size={13} />{t("svc.stopDatabase")}</button> : <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "start")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><Play size={13} />{t("svc.startDatabase")}</button>}
                 <button type="button" disabled={!serviceActive || pending || busy !== null} onClick={() => void control(database.id, "restart")} className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-3.5 py-2 text-xs text-fg disabled:opacity-40"><RefreshCw size={13} />{t("svc.restartDatabase")}</button>

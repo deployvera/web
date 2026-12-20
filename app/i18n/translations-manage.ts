@@ -612,6 +612,7 @@ export const manageTr = {
   "dp.port": "Servis portu",
   "dp.portHint": "Uygulamanızın dinlediği port. Node için genelde 3000.",
   "dp.buildPack": "Derleme yöntemi",
+  "dp.buildPackAuto": "Otomatik algıla (Railpack)",
   "dp.buildPackAutoHint":
     "Depoda Dockerfile yoksa dili ve bağımlılıkları kendi bulur.",
   "dp.staticFrontend": "Statik frontend / SPA (Vite, React, Vue)",
@@ -1171,6 +1172,8 @@ export const manageTr = {
   "err.authorizationUnavailable": "Yetki doğrulaması şu anda kullanılamıyor. Güvenlik nedeniyle işlem başlatılmadı.",
   "err.purchaseProfileIncomplete":
     "Sipariş vermeden önce zorunlu fatura ve kimlik bilgilerinizi tamamlayın.",
+  "err.openOrderExists":
+    "Ödemesi bekleyen bir siparişiniz var. Önce Faturalar sayfasından onu ödeyin ya da Hizmetler sayfasından iptal edin; sonra yeni sipariş verebilirsiniz.",
   "pa.encryptionNotice":
     "Telefon, açık adres ve kimlik/vergi numarası AES-256-GCM ile şifrelenerek saklanır. * işaretli alanlar ücretsiz pilot veya ücretli hizmet başvurusu için zorunludur. Kimlik numarası normal panel yanıtında gösterilmez; işleme amaçları ve haklarınız için KVKK Aydınlatma Metni'ni inceleyin.",
   "pa.nationalIdPurchaseHint":
@@ -1943,6 +1946,7 @@ export const manageEn: ManageDict = {
   "dp.port": "Service port",
   "dp.portHint": "The port your app listens on. Usually 3000 for Node.",
   "dp.buildPack": "Build method",
+  "dp.buildPackAuto": "Detect automatically (Railpack)",
   "dp.buildPackAutoHint":
     "Finds your language and dependencies when there is no Dockerfile.",
   "dp.staticFrontend": "Static frontend / SPA (Vite, React, Vue)",
@@ -2493,6 +2497,8 @@ export const manageEn: ManageDict = {
   "err.authorizationUnavailable": "Authorization is temporarily unavailable. The action was not started for security reasons.",
   "err.purchaseProfileIncomplete":
     "Complete your required billing and identity details before placing an order.",
+  "err.openOrderExists":
+    "You already have an order waiting for payment. Pay it from Invoices or cancel it under Services, then you can place a new order.",
   "pa.encryptionNotice":
     "Your phone, street address and identity or tax number are stored with AES-256-GCM encryption. Fields marked * are required for a free pilot or paid service application. Your identity number is not included in normal panel responses; review the KVKK privacy notice for processing purposes and your rights.",
   "pa.nationalIdPurchaseHint":
@@ -3260,6 +3266,7 @@ export const manageDe: ManageDict = {
   "dp.port": "Service-Port",
   "dp.portHint": "Der Port, den Ihre App anhört. Normalerweise 3000 für Node.",
   "dp.buildPack": "Build-Methode",
+  "dp.buildPackAuto": "Automatisch erkennen (Railpack)",
   "dp.buildPackAutoHint":
     "Findet Ihre Sprache und Abhängigkeiten, wenn es kein Dockerfile gibt.",
   "dp.staticFrontend": "Statisches Frontend / SPA (Vite, React, Vue)",
@@ -3809,6 +3816,8 @@ export const manageDe: ManageDict = {
   "err.authorizationUnavailable": "Die Autorisierung ist vorübergehend nicht verfügbar. Die Aktion wurde aus Sicherheitsgründen nicht gestartet.",
   "err.purchaseProfileIncomplete":
     "Ergänzen Sie Ihre erforderlichen Rechnungs- und Identitätsangaben vor der Bestellung.",
+  "err.openOrderExists":
+    "Sie haben bereits eine Bestellung, die auf Zahlung wartet. Bezahlen Sie sie unter Rechnungen oder stornieren Sie sie unter Dienste, danach können Sie neu bestellen.",
   "pa.encryptionNotice":
     "Telefon, Straßenadresse und Identitäts- oder Steuernummer werden mit AES-256-GCM verschlüsselt gespeichert. Mit * markierte Felder sind für eine kostenlose Pilot- oder kostenpflichtige Serviceanfrage erforderlich. Die Identitätsnummer wird nicht in normalen Panel-Antworten ausgegeben.",
   "pa.nationalIdPurchaseHint":
@@ -4576,6 +4585,7 @@ export const manageFr: ManageDict = {
   "dp.port": "Port de service",
   "dp.portHint": "Le port que votre application écoute. Généralement 3000 pour Node.",
   "dp.buildPack": "Méthode de construction",
+  "dp.buildPackAuto": "Détecter automatiquement (Railpack)",
   "dp.buildPackAutoHint":
     "Trouvez votre langue et vos dépendances quand il n'y a pas de Dockerfile.",
   "dp.staticFrontend": "Frontend statique / SPA (Vite, React, Vue)",
@@ -5125,6 +5135,8 @@ export const manageFr: ManageDict = {
   "err.authorizationUnavailable": "L'autorisation n'est pas disponible temporairement. L'action n'a pas été entreprise pour des raisons de sécurité.",
   "err.purchaseProfileIncomplete":
     "Remplissez les détails de facturation et d'identité requis avant de passer une commande.",
+  "err.openOrderExists":
+    "Vous avez déjà une commande en attente de paiement. Payez-la dans Factures ou annulez-la dans Services, puis vous pourrez en passer une nouvelle.",
   "pa.encryptionNotice":
     "Le téléphone, l'adresse et le numéro d'identité ou fiscal sont chiffrés avec AES-256-GCM. Les champs marqués * sont requis pour une demande de pilote gratuit ou de service payant. Le numéro d'identité n'apparaît pas dans les réponses ordinaires du panneau.",
   "pa.nationalIdPurchaseHint":
@@ -5856,6 +5868,7 @@ export const manageZh: ManageDict = {
   "dp.port": "服务端口",
   "dp.portHint": "应用监听的端口。Node 通常为 3000。",
   "dp.buildPack": "构建方式",
+  "dp.buildPackAuto": "自动检测 (Railpack)",
   "dp.buildPackAutoHint": "仓库没有 Dockerfile 时自动识别语言与依赖。",
   "dp.staticFrontend": "静态前端 / SPA（Vite、React、Vue）",
   "dp.staticFrontendHint": "使用 Nginx 提供构建产物，启用 SPA 回退到 index.html，并使用 80 端口。",
@@ -6369,6 +6382,7 @@ export const manageZh: ManageDict = {
   "err.adminUnlockRequired": "管理员账户执行基础设施操作前，请先解锁管理面板。",
   "err.authorizationUnavailable": "暂时无法完成权限验证。出于安全原因，该操作未启动。",
   "err.purchaseProfileIncomplete": "下单前请完善必填的账单及身份资料。",
+  "err.openOrderExists": "您已有一个待支付的订单。请先在“发票”中支付，或在“服务”中取消，然后再下新订单。",
   "pa.encryptionNotice":
     "电话、详细地址及身份或税号使用 AES-256-GCM 加密保存。标有 * 的字段为免费试点或付费服务申请所必填。身份号码不会出现在普通面板响应中。",
   "pa.identityDocumentHint": "土耳其境外账单地址请输入护照号或税号。",

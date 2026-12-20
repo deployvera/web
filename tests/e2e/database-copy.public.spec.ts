@@ -9,6 +9,7 @@ test('database copy provides a complete URI after reauthentication with clear DA
  if(path.endsWith('/fixture-pg/connection')){reads++;expect(r.request().headers()['x-account-reauth']).toBe('fixture-reauth');return r.fulfill({json:{uri,variable:'DATABASE_URL'}})}
  if(path.endsWith('/managed-databases'))return r.fulfill({json:{databases:[{id:'fixture-pg',service_id:'service',service_label:'Fixture',engine:'POSTGRESQL',name:'Example database',database_name:'app',status:'RUNNING',service_status:'ACTIVE',internal_endpoint:{host:'dv-fixture-pg',port:5432,address:'dv-fixture-pg:5432',scope:'SERVICE'}}],quotaPerService:3}});
  return r.fulfill({json:{services:[],connections:[],deployments:[],invoices:[],tickets:[]}})});
+ await page.goto('/clientarea/databases');const help=page.getByRole('region',{name:'Uygulamaya bağla'});await help.getByRole('button',{name:'Adım adım açıklama'}).click();await expect(help).toContainText('DATABASE_URL ortam değişkenine yapıştırın');await expect(help).toContainText('Ad alanına DATABASE_URL');await expect(help).toContainText('Değer alanına');await expect(help).toContainText('Başına http:// veya https:// eklemeyin');await expect(page.getByText('dv-fixture-pg:5432',{exact:true})).not.toBeVisible();
  await help.getByRole('button',{name:'Tam bağlantıyı kopyala',exact:true}).click();expect(reads).toBe(0);const dialog=page.getByRole('dialog');await dialog.locator('input[type=password]').fill('fixture-account-password');await dialog.getByRole('button',{name:'Doğrula ve devam et'}).click();await expect(help.getByRole('status')).toContainText('DATABASE_URL');expect(await page.evaluate(()=>(window as any).__copiedDatabase)).toBe(uri);expect(reads).toBe(1);await expect(page.getByText(uri,{exact:true})).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -24,6 +25,7 @@ test('Redis databases explain REDIS_URL, hide browser management and can be crea
  await page.goto('/clientarea/databases');
  await expect(page.getByText('Redis · session_cache')).toBeVisible();
  const help=page.getByRole('region',{name:'Uygulamaya bağla'});
+ await help.getByRole('button',{name:'Adım adım açıklama'}).click();await expect(help).toContainText('REDIS_URL ortam değişkenine yapıştırın');await expect(help).toContainText('Ad alanına REDIS_URL');await expect(help).not.toContainText('DATABASE_URL');await expect(help).toContainText('redis://default:PASSWORD@HOST:6379/0');
  await expect(page.getByRole('button',{name:'Yönet'})).toHaveCount(0);
  await page.goto('/clientarea/databases?create=1');
  await expect(page.locator('select option[value="REDIS"]')).toHaveText('Redis');
