@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { autoRenewNotice, availableTrialPlan, directPurchaseOffer, planPrice, offerCopy, yearlyDeal } from "../../app/data/offer-copy.ts";
 
 const starter = {
   id: "container-basic", active: true, trial_days: 14,
@@ -50,4 +51,14 @@ test("auto-renewal notice names the selected period and period-end cancellation 
     assert.notEqual(monthly, yearly, lang);
     assert.ok(monthly.length > 30, lang);
   }
+});
+
+test("yearly deal uses catalog totals: real shape gives 2 free months and a 58 saving, not the rounded 57.96", () => {
+  const plan = { id: "container-basic", active: true, monthly_price: "29.00", yearly_price: "24.17", yearly_total: "290.00" };
+  const deal = yearlyDeal(plan);
+  assert.equal(deal.saved, 58);
+  assert.ok(Math.abs(deal.months - 2) < 0.02);
+  const legacy = { ...plan, yearly_total: undefined };
+  assert.notEqual(yearlyDeal(legacy).saved, 58); // without yearly_total the deal is not presented as exactly two months
+  assert.equal(yearlyDeal({ ...plan, monthly_price: "0.00", yearly_price: "0.00", yearly_total: "0.00" }).months, 0);
 });

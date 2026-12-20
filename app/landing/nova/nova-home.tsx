@@ -6,6 +6,8 @@ import { freePlanCopy } from "../../data/free-plan";
 import { formatPrice } from "../../data/plans";
 import { appQuotaPerPlanKey } from "../../data/plan-quota";
 import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
+import { autoRenewNotice, directPurchaseOffer, offerCopy, planPrice, platformOffer, yearlyDeal } from "../../data/offer-copy";
+import { simpleCopy } from "./simple-copy";
 import { usePreferences } from "../../i18n/context";
 import { useSessionHint } from "../../api/auth";
 import { api } from "../../api/client";
@@ -46,6 +48,8 @@ export default function NovaHome() {
   const trialLine = freeOpen ? platformOffer(lang).trialNote : null;
   // "2 months free" only when every paid plan's catalog totals really give two free months.
   const paid = (catalog ?? []).filter((plan) => Number(plan.monthly_price) > 0);
+  const dealOf = (plan: (typeof paid)[number]) => yearlyDeal(plan, founderPercent);
+  const twoMonthsFree = paid.length > 0 && paid.every((plan) => Math.abs(dealOf(plan).months - 2) < 0.02);
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
@@ -158,6 +162,7 @@ export default function NovaHome() {
                   <p className="nova-plan-cycle">
                     {free ? freeCopy.permanent : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}
                   </p>
+                  {!free && period === "yearly" && dealOf(plan).saved > 0 && <p className="nova-plan-save" data-testid="yearly-saving">{s.save(formatPrice(dealOf(plan).saved, lang, plan.currency))}</p>}
                   </div>
                   <ul>
                       <li key={spec}><Check size={16} />{spec}</li>

@@ -29,6 +29,14 @@ export function planPrice(plan: ApiPlan, period: "monthly" | "yearly", discountP
   return { monthly: total / months, total };
 }
 
+/** Yearly saving and free months from catalog totals only (monthly*12 minus yearly total); never from per-month rounded prices. */
+export function yearlyDeal(plan: ApiPlan, discountPercent = 0) {
+  const monthlyTotal = planPrice(plan, "monthly", discountPercent).total;
+  const yearlyTotal = planPrice(plan, "yearly", discountPercent).total;
+  const saved = Math.round((monthlyTotal * 12 - yearlyTotal) * 100) / 100;
+  return { saved, months: monthlyTotal > 0 ? saved / monthlyTotal : 0 };
+}
+
 const copy = {
   tr: {
     regularPrice: "Liste fiyatı",
