@@ -38,6 +38,26 @@ const TONES: Record<string, string> = {
  * Sunucudan saniye başı veri çekmek anlamsız: başlangıç anı belli, gerisi
  * saymaca. Coolify'ın kendi arayüzündeki gibi akan bir sayaç.
  */
+const LOG_UPDATED = {
+  tr: (n: number) => `${n} sn önce güncellendi`,
+  en: (n: number) => `Updated ${n} s ago`,
+  de: (n: number) => `Vor ${n} Sek. aktualisiert`,
+  fr: (n: number) => `Mis à jour il y a ${n} s`,
+  zh: (n: number) => `${n} 秒前更新`,
+};
+
+/** Honest freshness of a polled log: seconds since the last successful fetch, no progress guess. */
+function LogUpdatedAgo({ at }: { at: number }) {
+  const { lang } = usePreferences();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.round((now - at) / 1000));
+  return <p role="status" className="mt-1.5 text-[11px] text-panel-muted">{(LOG_UPDATED[lang] ?? LOG_UPDATED.en)(seconds)}</p>;
+}
+
 function Elapsed({ startedAt }: { startedAt: string }) {
   const { lang } = usePreferences();
   const [now, setNow] = useState(() => Date.now());
@@ -90,6 +110,8 @@ function BuildRow({
   const [log, setLog] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<ApiBuild["failureDiagnosis"]>(null);
   const [loading, setLoading] = useState(false);
+  const [logFailed, setLogFailed] = useState(false);
+  const [logUpdatedAt, setLogUpdatedAt] = useState<number | null>(null);
 
   const running = RUNNING.has(build.status);
   // The row names the real phase instead of calling the whole deployment a build.
@@ -109,7 +131,10 @@ function BuildRow({
       const { build: full } = await api.build(deploymentId, build.id, sensitiveAccessToken);
       setLog(full.log ?? "");
       setDiagnosis(full.failureDiagnosis);
+      setLogFailed(false);
+      setLogUpdatedAt(Date.now());
     } catch (error) {
+      setLogFailed(true);
       console.warn("[builds] kayıt alınamadı", error);
     }
   }, [deploymentId, build.id, sensitiveAccessToken]);
@@ -265,8 +290,10 @@ function BuildRow({
 
       {open && (
         <LogOutput className="mt-3 max-h-80 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
+          {log === null && !logFailed ? t("common.loading") : log?.trim() || t("dp.logsEmpty")}
         </LogOutput>
       )}
+      {open && running && logUpdatedAt !== null && <LogUpdatedAgo at={logUpdatedAt} />}
     </div>
   );
 }
@@ -342,6 +369,8 @@ export function BuildsSection({
   };
   const commitRefValid = /^[0-9a-f]{7,40}$/i.test(commitRef);
 
+  // Derleme sürerken hızlı, yoksa seyrek: boştaki sekme API'yi boşuna yormasın.
+  usePolling(() => void state.refresh(), state.data?.some((build) => RUNNING.has(build.status)) ? 10_000 : 30_000);
 
   return (
     <Card className="p-5 sm:p-6">
@@ -359,6 +388,9 @@ export function BuildsSection({
         )}
       </div>
       <p className="mt-1 text-xs text-panel-muted">
+        {pick({ tr: "Derleme sürerken liste ve açık log 10 saniyede bir, aksi halde 30 saniyede bir güncellenir.", en: "While a build runs the list and open log refresh every 10 seconds; otherwise every 30 seconds.",
+ de: "Während ein Build läuft, aktualisieren sich Liste und offenes Protokoll alle 10 Sekunden, sonst alle 30 Sekunden.",
+ fr: "Pendant un build, la liste et le journal ouvert se rafraîchissent toutes les 10 secondes, sinon toutes les 30 secondes.", zh: "构建进行时，列表和已打开的日志每 10 秒刷新一次，否则每 30 秒刷新一次。" })}
       </p>
 
       {onDeployCommit && ((freshness.error && !isQuietBackgroundError(freshness.error)) || sourceErrorNotice(freshness.data?.sourceError).kind !== "none") && <div role="status" className="mt-4 text-sm text-panel-muted">
@@ -415,6 +447,7 @@ export function BuildsSection({
       )}
 
       {onDeployCommit && commitsState.loading && (!latestCommit || !latestSuccessfulBuild) && (
+        <div role="status" aria-label={t("common.loading")} className="mt-4 motion-safe:animate-pulse rounded-xl border border-panel-border bg-panel-bg/60 p-3">
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-panel-border" />
             <div className="min-w-0 flex-1 space-y-2">

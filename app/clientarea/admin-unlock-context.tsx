@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { adminUnlockMillisRemaining, hasAdminUnlock, subscribeAdminSecurity } from "../api/client";
 import { useAuth } from "../api/auth";
 import { createUnlockRequests } from "../api/admin-unlock-logic";
 import { usePreferences } from "../i18n/context";
@@ -30,6 +31,25 @@ const AdminUnlockContext = createContext<AdminUnlockValue | null>(null);
 /** Sağlayıcı dışında (ör. yönetim alanında) güvenli no-op döner. */
 export function useAdminUnlock(): AdminUnlockValue | null {
   return useContext(AdminUnlockContext);
+}
+
+/** Kalan kilit süresi (ms). Sayaç yalnız yönetici ve açık kilit varken çalışır; süre bitince durur. */
+export function useAdminUnlockRemaining(): number {
+  const ctx = useContext(AdminUnlockContext);
+  const active = Boolean(ctx?.canUnlock && ctx.unlocked);
+  const [remaining, setRemaining] = useState(0);
+  useEffect(() => {
+    if (!active) { setRemaining(0); return; }
+    const update = () => {
+      const left = adminUnlockMillisRemaining();
+      setRemaining(left);
+      if (left === 0) window.clearInterval(timer);
+    };
+    const timer = window.setInterval(update, 1000);
+    update();
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return remaining;
 }
 
 /**

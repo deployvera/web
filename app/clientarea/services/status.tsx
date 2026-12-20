@@ -20,6 +20,7 @@ export function ServiceStatusBadge({ status }: { status: ServiceStatus }) {
       className="status-pill"
     >
       {status === "PROVISIONING" && (
+        <span className="h-1.5 w-1.5 motion-safe:animate-pulse rounded-full bg-current" />
       )}
       {t(`svc.status.${status}` as TranslationKey)}
     </span>

@@ -89,6 +89,7 @@ function OAuthConnectionCard({
         <div className="flex flex-wrap gap-2">
           {!status.connected ? (
             <button type="button" disabled={!status.configured || busy} onClick={onConnect} className={`nv-btn ${provider === "github" ? "nv-btn-primary" : "nv-btn-ghost"} inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50`}>
+              <RefreshCw size={15} className={busy ? "motion-safe:animate-spin" : ""} />
               {busy ? pick({ tr: "Bağlanıyor…", en: "Connecting…", zh: "正在连接…", de: "Verbindung wird hergestellt…", fr: "Connexion…" }) : pick({ tr: `${name} ile bağlan (OAuth)`, en: `Connect ${name} (OAuth)`, zh: `通过 OAuth 连接 ${name}`, de: `${name} verbinden (OAuth)`, fr: `Connecter ${name} (OAuth)` })}
             </button>
           ) : (
@@ -271,6 +272,7 @@ export default function GitConnections() {
                     </p>
                   </div>
                   <button type="button" disabled={giteaOAuthBusy} onClick={() => void connectGiteaOAuth()} className="inline-flex items-center gap-2 rounded-full border border-panel-border px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/50 disabled:opacity-50">
+                    <RefreshCw size={15} className={giteaOAuthBusy ? "motion-safe:animate-spin" : ""} />
                     {giteaOAuthBusy
                       ? pick({ tr: "Gitea’ya yönlendiriliyor…", en: "Redirecting to Gitea…", zh: "正在跳转到 Gitea…", de: "Weiterleitung zu Gitea…", fr: "Redirection vers Gitea…" })
                       : gitea.connected
@@ -303,6 +305,7 @@ export default function GitConnections() {
                   disabled={!token.trim() || !gitea.configured || !gitea.connectorAllowed || busy}
                   className="nv-btn nv-btn-ghost inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  <RefreshCw size={15} className={busy ? "motion-safe:animate-spin" : ""} />
                   {busy
                     ? pick({ tr: "Bağlanıyor…", en: "Connecting…", zh: "正在连接…", de: "Verbindung wird hergestellt…", fr: "Connexion…" })
                     : gitea.connected

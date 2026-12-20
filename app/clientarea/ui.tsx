@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   Ban,
   CheckCircle2,
@@ -172,6 +173,17 @@ export function SkeletonBlock({ className = "" }: { className?: string }) {
       className={`block rounded-lg bg-elev-2 motion-safe:animate-pulse ${className}`}
     />
   );
+}
+
+/** Hızlı geçişlerde titremesin: `active` en az `delay` ms sürerse true olur; o ana dek önceki içerik görünür kalır. */
+export function useAfterDelay(active: boolean, delay = 180): boolean {
+  const [elapsed, setElapsed] = useState(false);
+  useEffect(() => {
+    if (!active) { setElapsed(false); return; }
+    const timer = window.setTimeout(() => setElapsed(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [active, delay]);
+  return active && elapsed;
 }
 
 /** Liste ve detay sayfalarının ilk API isteği için ortak yüklenme iskeleti. */
@@ -382,6 +394,7 @@ export function RefreshButton({
         aria-live="polite"
         className="nv-btn nv-btn-ghost disabled:opacity-60"
       >
+        <RefreshCw size={14} className={pending ? "motion-safe:animate-spin" : undefined} />
         {t("dp.refresh")}
       </button>
     </span>

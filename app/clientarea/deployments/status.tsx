@@ -62,6 +62,7 @@ export function DeployStatus({ status, lastError, compact = false, blocked = nul
     >
       {/* Geçiş halindeyken nokta yanıp söner: bir şeyin sürdüğü belli olsun. */}
       {!block && isTransitional(status) && (
+        <span className="h-1.5 w-1.5 motion-safe:animate-pulse rounded-full bg-current" />
       )}
       <span className="min-w-0 whitespace-normal">{compact && lastError === "runtime_crash_loop" ? pick({ tr: "Başlatma hatası", en: "Startup failure", de: "Startfehler", fr: "Échec au démarrage", zh: "启动失败" }) : label}</span>
     </span>

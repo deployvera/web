@@ -19,6 +19,7 @@ export function meta() {
 }
 
 const copy = {
+  lead: { tr: "Size atanmış PM2 süreçleri ve Windows servisleri. Başlatabilir, durdurabilir, yeniden başlatabilir ve kayıtlarına bakabilirsiniz. Liste kendiliğinden yenilenir.", en: "The PM2 processes and Windows services assigned to you. You can start, stop, restart them and read their logs. The list refreshes automatically.", de: "Die Ihnen zugewiesenen PM2-Prozesse und Windows-Dienste. Sie können sie starten, stoppen, neu starten und ihre Logs lesen. Die Liste aktualisiert sich automatisch.", fr: "Les processus PM2 et services Windows qui vous sont attribués. Vous pouvez les démarrer, les arrêter, les redémarrer et lire leurs journaux. La liste se rafraîchit automatiquement.", zh: "分配给您的 PM2 进程和 Windows 服务。您可以启动、停止、重启它们并查看日志。列表会自动刷新。" },
   emptyTitle: { tr: "Size atanmış sunucu servisi yok.", en: "No server services are assigned to you.", de: "Ihnen sind keine Server-Dienste zugewiesen.", fr: "Aucun service serveur ne vous est attribué.", zh: "没有分配给您的服务器服务。" },
   emptyHint: { tr: "Bir servis size atandığında burada görünür.", en: "A service appears here once it is assigned to you.", de: "Ein Dienst erscheint hier, sobald er Ihnen zugewiesen wird.", fr: "Un service apparaît ici dès qu’il vous est attribué.", zh: "服务分配给您后会显示在这里。" },
   name: { tr: "Ad", en: "Name", de: "Name", fr: "Nom", zh: "名称" },
@@ -201,6 +202,9 @@ export default function HostServices() {
   const [range, setRange] = useState<AccessRange>(() => parseAccessRange(null));
   const state = useApi(async () => (await api.myHostServices()).hosts, []);
   const accessState = useServiceAccess(isAdmin, range);
+  // Fast only while a service is starting/stopping; otherwise back off.
+  const transitioning = (state.data ?? []).some((host) => host.items.some((item) => /launch|wait|stopping|pending/i.test(item.status)));
+  usePolling(() => void state.refresh(), transitioning ? 10_000 : 30_000, true);
 
   const hosts = state.data ?? [];
   const accessIndex = useMemo(() => (isAdmin && accessState.data ? indexConnections(accessState.data) : null), [isAdmin, accessState.data]);

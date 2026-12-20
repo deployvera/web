@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from "react-router";
 import { CircleHelp, CreditCard, Database, Globe, History, LayoutGrid, LifeBuoy, LogOut, MessageSquarePlus, Plus, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
+import { api, type ApiDeployment, type ApiService } from "../../api/client";
 import { internalMode } from "../../lib/internal-mode";
 import { useApi } from "../../api/use-api";
 import { useAuth } from "../../api/auth";
@@ -12,6 +13,8 @@ import { LogoMark, LogoWordmark } from "../../components/logo";
 import { CommandMenu, type CommandEntry } from "../command-menu";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
 import { VeyraBubble } from "../veyra/veyra-bubble";
+import { useAdminUnlock, useAdminUnlockRemaining } from "../admin-unlock-context";
+import { SectionSkeleton, useAfterDelay } from "../ui";
 import { DeploymentQueue } from "../deployments/deployment-queue";
 import { ClassicSwitchDialog } from "./classic-switch";
 import { fill, hc } from "./copy";
@@ -79,6 +82,7 @@ function AdminLink() {
   const { user } = useAuth();
   const unlock = useAdminUnlock();
   const { pick } = usePreferences();
+  const remaining = useAdminUnlockRemaining();
   if (user?.role !== "admin") return null;
   if (!internalMode && remaining === 0 && unlock?.canUnlock && !unlock.unlocked) {
     return <button type="button" className="hm-nl hm-nl--quiet" data-admin-box="locked" onClick={() => void unlock.requestUnlock()}><ShieldCheck aria-hidden="true" /><span>{pick(hc.admin)}</span><span className="hm-cnt">{pick(hc.locked)}</span></button>;
@@ -99,6 +103,7 @@ export function HarmanShell() {
   const showQueueRail = !deploymentDetail && !home;
   const navigate = useNavigate();
   const navigation = useNavigation();
+  const showSkeleton = useAfterDelay(navigation.state === "loading" && navigation.location?.pathname !== location.pathname);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [classicOpen, setClassicOpen] = useState(false);
@@ -173,6 +178,7 @@ export function HarmanShell() {
             {/* Not on home (rows show build state) or a deployment's own page, which shows its builds itself. */}
             {showQueueRail && <DeploymentQueue />}
             <div key={location.pathname} className="hm-page">
+              {showSkeleton ? <SectionSkeleton rows={5} /> : <Outlet />}
             </div>
             <p className="hm-motto hm-mono">{pick(hc.motto)}</p>
           </main>

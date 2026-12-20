@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { FeedbackDialog } from "./feedback/feedback-dialog";
+import { AdminUnlockProvider, useAdminUnlock, useAdminUnlockRemaining } from "./admin-unlock-context";
 import "./com.css";
 import "./client-panel.css";
 import "./shell.css";
@@ -37,6 +38,7 @@ import { DeploymentQueue } from "./deployments/deployment-queue";
 import { internalMode } from "../lib/internal-mode";
 import { isInternalBlockedPath } from "../lib/internal-access";
 import { HOST_SERVICES_NAV_ITEM } from "./host-services/host-services";
+import { SectionSkeleton, useAfterDelay } from "./ui";
 import { hueForPath } from "./hues";
 import { VeyraBubble } from "./veyra/veyra-bubble";
 import { HarmanProvider, useHarmanSwitch } from "./harman/harman-mode";
@@ -118,6 +120,7 @@ function useNavLabel() {
   const { user, logout } = useAuth();
   const adminUnlock = useAdminUnlock();
   const navLabel = useNavLabel();
+  const unlockRemaining = useAdminUnlockRemaining();
 
   // API ad ve soyadı ayrı tutuyor; ikisi de boşsa e-postanın baş harfi kalsın.
   const displayName =
@@ -263,6 +266,7 @@ function ClientAreaChrome() {
   const activeNav = sections.flatMap((section) => section.items).filter((item) => location.pathname === item.to || location.pathname.startsWith(item.to + "/")).sort((a, b) => b.to.length - a.to.length)[0];
 
   const navigation = useNavigation();
+  const showSkeleton = useAfterDelay(navigation.state === "loading" && navigation.location?.pathname !== location.pathname);
 
   const commands = useMemo<CommandEntry[]>(() => {
     const pages: CommandEntry[] = sections.flatMap((section) =>
@@ -405,6 +409,7 @@ function ClientAreaChrome() {
               </div>
             )}
             <div key={location.pathname} className="dv-page min-w-0">
+              {showSkeleton ? <SectionSkeleton rows={5} /> : <Outlet />}
             </div>
           </div>
         </div>

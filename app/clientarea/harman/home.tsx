@@ -17,6 +17,7 @@ import { ticketPrefillPath } from "../support/ticket-prefill";
 import { internalMode } from "../../lib/internal-mode";
 import { ProjectRow, toneOf, urlOf, type Tone } from "./project-row";
 import { HomeRail } from "./home-rail";
+import { SkeletonBlock } from "../ui";
 
 const COUNT_ORDER: Tone[] = ["ok", "busy", "err", "off"];
 
@@ -69,6 +70,7 @@ export default function HarmanHome() {
         ) : (
           <>
             <span className="hm-mono">{pick(hc.projects)}</span>
+            {loading ? <h1 aria-hidden="true"><SkeletonBlock className="h-8 w-40" /></h1> : <h1>{list.length === 1 ? pick(hc.oneProject) : fill(pick(hc.projectsCount), { n: list.length })}</h1>}
             {!loading && (
               <ul className="hm-counts" aria-label={pick(hc.filterBy)}>
                 {COUNT_ORDER.filter((tone) => count(tone)).map((tone) => (
@@ -91,6 +93,8 @@ export default function HarmanHome() {
         <div className="hm-tb" aria-hidden="true"><i /><i /><i /><span className="hm-mono">{pick(hc.log)}</span>{live > 0 && <span className="hm-live">● {fill(pick(hc.live), { n: live })}</span>}</div>
         {deployments.error && !deployments.data ? (
           <p className="hm-cmt">{pick(hc.loadError)} <button type="button" className="hm-btn hm-btn--sm" onClick={() => void deployments.reload()}>{pick(hc.retry)}</button></p>
+        ) : loading ? (
+          <HomeRowsSkeleton />
         ) : first ? (
           <ol className="hm-cmt">
             <li># 1  <b>{pick(hc.steps[0])}</b>   github.com/…/…</li>
@@ -126,6 +130,23 @@ export default function HarmanHome() {
         <HomeExtras />
         {list.length > 0 && <p className="hm-dim" style={{ margin: 0, fontSize: 13 }}><Link to="/clientarea/deployments" className="hm-link">{pick(hc.allProjects)} →</Link></p>}
       </div>
+    </div>
+  );
+}
+
+/** Placeholder rows while the first project list loads, so "no match" never flashes before data arrives. */
+function HomeRowsSkeleton() {
+  const { t } = usePreferences();
+  return (
+    <div role="status" aria-busy="true" className="hm-sk">
+      <span className="sr-only">{t("common.loading")}</span>
+      {[0, 1, 2].map((index) => (
+        <div key={index} className="hm-sk-row" aria-hidden="true">
+          <SkeletonBlock className="size-2 rounded-full" />
+          <div className="hm-sk-text"><SkeletonBlock className="h-3.5 w-2/5" /><SkeletonBlock className="h-3 w-3/5" /></div>
+          <SkeletonBlock className="h-4 w-14" />
+        </div>
+      ))}
     </div>
   );
 }
