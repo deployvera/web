@@ -15,12 +15,16 @@ export const motionCopy = {
       ],
       [
         "Fiyat gerçekten sabit mi?",
+        "Evet. Her paketin aylık fiyatı sabit; kullandıkça ek fatura çıkmaz. CPU, RAM, disk ve uygulama sınırları her paketin kartında yazıyor.",
       ],
       [
+        "PostgreSQL, MySQL, MongoDB ya da Redis'i nasıl eklerim?",
       ],
       [
+        "Botum yok, sadece bir web uygulamam var. Olur mu?",
       ],
       [
+        "Kaynaklarımı sonradan artırabilir miyim?",
       ],
     ],
   },
@@ -28,19 +32,29 @@ export const motionCopy = {
     title: "Close the laptop.",
     accent: "Your bot keeps running.",
     audience: "For agencies and bot builders",
+    quote: "I just commit and push. DeployVera handles the rest.",
     role: "IoT Software Development Team Lead",
+    loop: {"panel": "deploy log", "push": "git push origin main", "log": ["Cloning repository", "Detected Node.js (Railpack)", "Installing dependencies", "Building image", "Starting container"], "building": "Building", "live": "Live", "url": "bot.example.com", "offline": "laptop closed", "running": "bot running", "ask": "are you there?", "reply": "Yes, still here.", "demo": "Example flow. Not real project data.", "label": "Example flow: the build log reaches Live; at 03:14 with the laptop closed the bot still answers a message."},
     faq: [
       [
         "Who is DeployVera for?",
+        "Agencies that build voice bots, WhatsApp bots, n8n flows or MCP servers for clients, and founders whose business runs on one. Your bot runs on a server with a fixed monthly price, not on your laptop or a free tier that goes to sleep. Your other web apps can live right next to it.",
       ],
       [
         "Is the price really fixed?",
+        "Yes. Every plan has a fixed monthly price, with no usage-based bills on top. CPU, RAM, disk and app limits are listed on each plan card.",
       ],
       [
+        "How do I add PostgreSQL, MySQL, MongoDB or Redis?",
+        "You add managed PostgreSQL, MySQL, MongoDB and Redis databases from the service screen, and they don't use up application slots. Database quotas are separate and the service's resource limits apply, so databases aren't unlimited. PostgreSQL, MySQL and MongoDB are backed up automatically every day, and this can't be turned off. The last 7 backups are kept on the server; there is no off-server copy yet. For PostgreSQL you can also download an instant backup (up to 256 MB) and restore from a backup file; both ask you to re-authenticate and confirm the database name. You can restore any scheduled backup from the panel. Redis is not backed up, and its data isn't guaranteed to be written to disk. There is no high availability. Adminer opens from the panel for PostgreSQL and MySQL.",
       ],
       [
+        "No bot, just a web app. Will it work?",
+        "Yes. Websites, APIs and background workers that build with a Dockerfile or Railpack work the same way: pick a GitHub or GitLab repo and branch, set the build method, port and environment variables, and DeployVera builds the image and starts your app. Watch status, build output and logs from the panel.",
       ],
       [
+        "Can I get more resources later?",
+        "Self-serve upgrades aren't live yet. If you need more, open a support ticket. Nothing changes and nothing is charged without your OK.",
       ],
     ],
   },

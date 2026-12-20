@@ -12,6 +12,7 @@ test('optional journey starts only after acceptance and stops after withdrawal',
 });
 test('stored acceptance never flashes a consent prompt on initial render',async({page})=>{
  await page.addInitScript(()=>{localStorage.setItem('deployvera_measurement_consent',JSON.stringify({choice:'accepted',policyVersion:'measurement-2026-12-08'}));(window as any).consentFlashes=0;new MutationObserver(()=>{if(document.querySelector('.measurement-choice'))(window as any).consentFlashes++;}).observe(document,{childList:true,subtree:true});});
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:{plans:[]}}));await page.goto('/tr');await expect(page.getByRole('heading',{name:'Bilgisayarı kapatınca müşterinin botu da mı susuyor?'})).toBeVisible();expect(await page.evaluate(()=>(window as any).consentFlashes)).toBe(0);
 });
 test('account preference is checked before any prompt is shown',async({page,baseURL})=>{
  const user={id:'fixture',email:'fixture@example.invalid',name:'Fixture',surname:'User',role:'user',status:'ACTIVE',email_verified:true};

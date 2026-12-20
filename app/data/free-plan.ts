@@ -9,6 +9,7 @@ const copy = {
     start: "Ücretsiz başla",
     alt: "Ücretsiz paketle başla",
     activate: "Ücretsiz etkinleştir",
+    permanent: "Süre sınırı yok. Kart ve fatura da yok.",
     scope:
     resources: "Paylaşımlı altyapıda CPU, RAM ve disk limitleri pakete bağlı uygulamalar arasında ortak kullanılır.",
     paidProfile:
@@ -23,6 +24,7 @@ const copy = {
     start: "Start free",
     alt: "Or start on the free plan",
     activate: "Activate free plan",
+    permanent: "No time limit. No card, no invoice.",
     scope:
     resources: "On shared infrastructure, CPU, RAM and disk limits are shared by applications within the plan.",
     paidProfile:

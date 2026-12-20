@@ -41,6 +41,8 @@ const copy = {
   tr: {
     regularPrice: "Liste fiyatı",
     taxIncluded: "KDV dahil",
+    monthlyBilling: "Her ay faturalanır.",
+    annualBilling: (amount: string) => `Yılda bir kez ${amount} ödenir (KDV dahil).`,
     monthlyEquivalent: "aylık karşılığı",
     directOffer: (percent: number, amount: string) => `Doğrudan ücretli siparişte, uygunsan %${percent} indirimle ${amount}/ay (KDV dahil).`,
     directOfferAnnual: (percent: number, amount: string) => `Doğrudan ücretli siparişte, uygunsan %${percent} indirimle yıllık ${amount} (KDV dahil).`,
@@ -55,7 +57,9 @@ const copy = {
   en: {
     regularPrice: "List price",
     taxIncluded: "Tax included",
+    taxNote: "Prices include tax. You'll see the tax breakdown and any discount at checkout and on your invoice.",
     monthlyBilling: "Billed monthly.",
+    annualBilling: (amount: string) => `Billed ${amount} once a year (tax included).`,
     monthlyEquivalent: "monthly equivalent",
     directOffer: (percent: number, amount: string) => `If eligible, direct paid orders receive ${percent}% off: ${amount}/month (tax included).`,
     directOfferAnnual: (percent: number, amount: string) => `If eligible, direct paid orders receive ${percent}% off: ${amount}/year (tax included).`,
@@ -189,6 +193,7 @@ const platform = {
 export const platformOffer = (lang: Language) => platform[lang];
 
 const renewal = {
+  en: { monthly: "month", yearly: "year", text: (unit: string) => `Your subscription renews automatically each ${unit} at the price shown until you cancel. Cancel anytime from the panel; your service stays on until the end of the period you paid for.` },
   fr: { monthly: "mois", yearly: "an", text: (unit: string) => `Votre abonnement se renouvelle automatiquement chaque ${unit} au prix affiché, jusqu’à votre résiliation. Vous pouvez résilier à tout moment dans le panneau ; le service reste actif jusqu’à la fin de la période payée.` },
 };
 

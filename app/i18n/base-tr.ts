@@ -35,6 +35,7 @@ export const tr = {
     "GitHub deponuzu ve dalınızı seçin; DeployVera kaynak kodunuzu alıp konteyner imajını oluştursun.",
   "hero.right":
     "Dağıtım durumunu, build kayıtlarını ve uygulama loglarını panelden izleyin; ortam değişkenlerini deponuza yazmadan yönetin.",
+  "hero.cta": "Hemen başla",
   "hero.scroll": "Keşfet",
   "hero.scrollLabel": "Paketlere git",
 
@@ -78,6 +79,7 @@ export const tr = {
   "plans.noCommitment": "KDV ve vergiler dahildir; kesin dağılım ödeme öncesinde gösterilir",
   "plans.select": "Paketi seç",
   "plans.footnote": "Tüm aktif paketlerde Git dağıtımı, ortam değişkenleri ve build/uygulama logları bulunur.",
+  "plans.founderOffer": "Doğrudan verilen uygun ücretli siparişlerde %{percent} kurucu indirimi · {count} kontenjan",
   "plans.founderOfferApplied": "Bu siparişe %{percent} kurucu indirimi uygulandı.",
   "plans.containerTagline": "Push ile derlenen, izlenen ve otomatik yayınlanan yönetilen konteyner.",
   "plans.multiNote": "Her paket kendi kaynaklarıyla ayrı bir hizmettir. İhtiyacın büyüdükçe aynı paketten veya farklı paketlerden istediğin kadar ekleyebilirsin.",

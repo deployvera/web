@@ -18,12 +18,16 @@ export const simpleCopy: Record<Language, {
     cards: [
     ],
     faqTitle: "Sık sorulanlar",
+    plansTitle: "Fiyat sabit. Sürpriz fatura yok.",
     twoFree: "2 ay bedava",
     save: (amount) => `Yılda ${amount} tasarruf`,
+    privateLink: "Bize yaz",
   },
   en: {
     howTitle: "Live in three steps.",
     cards: [
+      ["Connect GitHub or GitLab", "Pick a repo. That's it."],
+      ["Push. We build and ship.", "Dockerfile or Railpack, your call."],
     ],
     faqTitle: "Common questions",
     plansTitle: "One flat price. No surprise bills.",

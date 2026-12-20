@@ -27,6 +27,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(
+    page.getByRole("heading", { name: "Bilgisayarı kapatınca müşterinin botu da mı susuyor?" }),
   ).toBeVisible();
   // The colleague's quote sits small in the proof section (the hero carries no card any more).
   await expect(
@@ -39,6 +40,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   for (const id of ["ai-agents", "live-proof", "docker", "plans", "faq"]) await expect(page.locator(`#${id}`)).toBeAttached();
   await expect(page.locator("#veyra")).toHaveCount(0);
   // live catalogue: no free plan, so the hero offers a plain start
+  await expect(page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Hemen başla" })).toHaveAttribute("href", /\/register\?plan=container-basic/);
   await expect(page.getByTestId("trial-line")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
   await expect(page.locator(".nova-plans article")).toHaveCount(2); // Studio and Agency; Private is a contact link under the cards

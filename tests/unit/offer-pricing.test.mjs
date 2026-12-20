@@ -51,6 +51,7 @@ test("auto-renewal notice names the selected period and period-end cancellation 
     assert.notEqual(monthly, yearly, lang);
     assert.ok(monthly.length > 30, lang);
   }
+  assert.match(autoRenewNotice("en", "yearly"), /each year .* until the end of the period you paid for/);
 });
 
 test("yearly deal uses catalog totals: real shape gives 2 free months and a 58 saving, not the rounded 57.96", () => {

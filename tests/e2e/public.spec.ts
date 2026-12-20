@@ -165,11 +165,16 @@ test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yaz
     return tops.every((top, index) => index === 0 || top > tops[index - 1]);
   }).toBe(true);
   // Ürün kapsamı (PostgreSQL/MySQL/MongoDB/Redis, ölçüsüz değil sınırlı kaynak) eski "kapsam" kartının yerine SSS'de.
+  const databases = page.locator("#faq details").filter({ hasText: "PostgreSQL, MySQL, MongoDB ya da Redis'i nasıl eklerim?" });
   await databases.locator("summary").click();
+  await expect(databases).toContainText("Veritabanı kotası ayrıdır");
+  await expect(databases).toContainText("sınırsız veritabanı yok");
+  await expect(page.locator("#plans")).toContainText("Fiyatlara KDV ve geçerli vergiler dahil");
   await expect(page.locator("footer").getByRole("link", { name: "Blog" }).first()).toHaveAttribute("href", "/tr/blog");
 
   await page.goto("/en");
   expect(await page.locator("#faq summary").count()).toBeGreaterThanOrEqual(5);
+  await expect(page.locator("#plans")).toContainText("Prices include tax");
 });
 
 test("İngilizce Docker hosting sayfası İngilizce içerik ve karşılıklı hreflang sunar", async ({ page }) => {
@@ -265,6 +270,8 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.locator("#offer-heading")).toContainText("Your client's bot shouldn't");
+  await expect(page.locator("#offer-heading")).toContainText("stop when your laptop does.");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect
     .poll(
@@ -279,6 +286,7 @@ test("ilk ziyarette tarayıcı dili seçilir ve kullanıcının sonraki tercihi 
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.locator("#offer-heading")).toContainText("Bilgisayarı kapatınca");
   await expect(page.getByRole("link", { name: "Giriş yap" })).toBeVisible();
 
   await context.close();
@@ -308,6 +316,7 @@ test("ana teklif paket koşullarına yönlendirir", async ({ page }) => {
   await expect(page).toHaveURL(/#plans$/);
   await expect(page.locator("#plans")).toBeInViewport();
   await expect(page.locator("#plans .nova-plans article")).toHaveCount(3);
+  await expect(page.locator("#plans")).toContainText("Fiyatlara KDV ve geçerli vergiler dahil");
 });
 
 test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönlendirir", async ({ page }) => {
@@ -363,6 +372,7 @@ test("landing yalnız sunulan Docker ürününü gösterir ve sık sorulan sorul
   await expect(page.locator("#veyra")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Veyra ile tanış" })).toHaveCount(0);
 
+  await page.locator("#faq summary", { hasText: "Kaynaklarımı sonradan artırabilir miyim?" }).click();
 });
 
 test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
@@ -459,6 +469,7 @@ test("kayıt ekranı canlı Docker kataloğunu ve kurucu indirimini kullanır", 
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
+  await expect(page.getByText("Yılda bir kez ₺2.268 ödenir (KDV dahil).")).toBeVisible();
   await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText(/gün ücretsiz dene/)).toHaveCount(0);
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
@@ -534,6 +545,7 @@ test("aylık fiyat, yıllık toplam ve kurucu indirimi birbirinden ayrılır", a
   await expect(plans.getByRole("button", { name: /Yıllık/ })).toHaveAttribute("aria-pressed", "true");
   await expect(starter.locator(".nova-regular-price")).toHaveText("₺99");
   await expect(starter.locator(".nova-price")).toContainText("₺49,5");
+  await expect(starter).toContainText("Yılda bir kez ₺594 ödenir (KDV dahil)");
   await expect(starter.getByRole("link")).toHaveAttribute("href", /plan=container-basic&period=yearly&currency=TRY$/);
 });
 
@@ -584,12 +596,14 @@ test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveAttribute("id", "offer-heading");
+  await expect(page.locator("h1")).toHaveText("Bilgisayarı kapatınca müşterinin botu da mı susuyor?");
   const hero = page.locator(".nova-hero");
   await expect(hero.locator(".nova-actions a")).toHaveCount(2); // primary and ghost plans link
   await expect(hero.locator(".nova-button-primary")).toHaveCount(1);
   await expect(hero.locator(".orbit-scene")).toBeAttached();
   await expect(hero.locator(".nova-hud, .nova-stage, .nova-hero-quote, canvas")).toHaveCount(0);
   await expect(hero.locator(".orbit-pill")).toContainText("MCP");
+  await expect(hero.locator(".orbit-pill")).toContainText("Claude bağlayıcı dizininde yer alıyor");
   await expect(page.getByText("Veyra ile tanış")).toHaveCount(0);
   await expect(page.locator('a[href="#veyra"]')).toHaveCount(0); // the Veyra section is not rendered, so the cue is a label
 });
@@ -634,6 +648,8 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
 
 test("beş dilde SEO başlığı ve tek H1 SSR çıktısında bulunur; slogan H1 değildir", async ({ request }) => {
   const expected = {
+    tr: ["DeployVera — Bot ve uygulamalar için 7/24 çalışan hosting", "Bilgisayarı kapatınca"],
+    en: ["DeployVera — Always-on hosting for your bots and apps", "Your client's bot shouldn't"],
     zh: ["DeployVera — 机器人与应用 7×24 托管", "客户的机器人"],
   } as const;
   for (const [lang, [title, heading]] of Object.entries(expected)) {
@@ -977,6 +993,7 @@ test("kapanış CTA'sı ve footer açık koyu temada mobil ve geniş ekranlara s
       const cta = page.locator(".nova-closing");
       await cta.scrollIntoViewIfNeeded();
       await expect(cta).toBeVisible();
+      await expect(cta.getByRole("link", { name: "Hemen başla" })).toHaveAttribute("href", /\/register\?plan=container-basic&currency=TRY$/); // primary entry: Studio is paid from day one, no trial
       const box = await cta.boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
