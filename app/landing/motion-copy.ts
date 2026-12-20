@@ -15,12 +15,16 @@ export const motionCopy = {
       ],
       [
         "Fiyat gerçekten sabit mi?",
+        "Evet. Her paketin aylık fiyatı sabit; kullandıkça ek fatura çıkmaz. CPU, RAM, disk ve uygulama sınırları her paketin kartında yazıyor.",
       ],
       [
+        "PostgreSQL, MySQL, MongoDB ya da Redis'i nasıl eklerim?",
       ],
       [
+        "Botum yok, sadece bir web uygulamam var. Olur mu?",
       ],
       [
+        "Kaynaklarımı sonradan artırabilir miyim?",
       ],
     ],
   },
@@ -28,19 +32,29 @@ export const motionCopy = {
     title: "Close the laptop.",
     accent: "Your bot keeps running.",
     audience: "For agencies and bot builders",
+    quote: "I just commit and push. DeployVera handles the rest.",
     role: "IoT Software Development Team Lead",
+    loop: {"panel": "deploy log", "push": "git push origin main", "log": ["Cloning repository", "Detected Node.js (Railpack)", "Installing dependencies", "Building image", "Starting container"], "building": "Building", "live": "Live", "url": "bot.example.com", "offline": "laptop closed", "running": "bot running", "ask": "are you there?", "reply": "Yes, still here.", "demo": "Example flow. Not real project data.", "label": "Example flow: the build log reaches Live; at 03:14 with the laptop closed the bot still answers a message."},
     faq: [
       [
         "Who is DeployVera for?",
+        "Agencies that build voice bots, WhatsApp bots, n8n flows or MCP servers for clients, and founders whose business runs on one. Your bot runs on a server with a fixed monthly price, not on your laptop or a free tier that goes to sleep. Your other web apps can live right next to it.",
       ],
       [
         "Is the price really fixed?",
+        "Yes. Every plan has a fixed monthly price, with no usage-based bills on top. CPU, RAM, disk and app limits are listed on each plan card.",
       ],
       [
+        "How do I add PostgreSQL, MySQL, MongoDB or Redis?",
+        "You add managed PostgreSQL, MySQL, MongoDB and Redis databases from the service screen, and they don't use up application slots. Database quotas are separate and the service's resource limits apply, so databases aren't unlimited. PostgreSQL, MySQL and MongoDB are backed up automatically every day, and this can't be turned off. The last 7 backups are kept on the server; there is no off-server copy yet. For PostgreSQL you can also download an instant backup (up to 256 MB) and restore from a backup file; both ask you to re-authenticate and confirm the database name. You can restore any scheduled backup from the panel. Redis is not backed up, and its data isn't guaranteed to be written to disk. There is no high availability. Adminer opens from the panel for PostgreSQL and MySQL.",
       ],
       [
+        "No bot, just a web app. Will it work?",
+        "Yes. Websites, APIs and background workers that build with a Dockerfile or Railpack work the same way: pick a GitHub or GitLab repo and branch, set the build method, port and environment variables, and DeployVera builds the image and starts your app. Watch status, build output and logs from the panel.",
       ],
       [
+        "Can I get more resources later?",
+        "Self-serve upgrades aren't live yet. If you need more, open a support ticket. Nothing changes and nothing is charged without your OK.",
       ],
     ],
   },
@@ -60,6 +74,7 @@ export const motionCopy = {
         "Ist der Preis wirklich fest?",
       ],
       [
+        "Verwaltete PostgreSQL-, MySQL-, MongoDB- und Redis-Datenbanken werden im Servicebereich hinzugefügt und belegen keine Anwendungsplätze. Es gelten eigene Datenbankkontingente und Ressourcenlimits; Datenbanken sind nicht unbegrenzt. PostgreSQL, MySQL und MongoDB werden täglich automatisch gesichert, das lässt sich nicht abschalten. Die letzten 7 Backups bleiben auf dem Server, eine Kopie außerhalb des Servers gibt es noch nicht. Für PostgreSQL gibt es zusätzlich einen sofortigen Backup-Download (bis 256 MB) und die Wiederherstellung aus einer Backup-Datei, die erneute Anmeldung und den Datenbanknamen verlangen. Jedes geplante Backup lässt sich im Panel wiederherstellen. Für Redis gibt es kein Backup, und die Persistenz der Daten auf der Festplatte ist nicht garantiert. Hochverfügbarkeit wird nicht angeboten. Adminer lässt sich im Panel für PostgreSQL und MySQL öffnen.",
       ],
       [
         "Ich habe keinen Bot, nur eine Web-App. Geht das auch?",
@@ -101,22 +116,29 @@ export const motionCopy = {
     title: "合上电脑，",
     accent: "机器人照常运行。",
     audience: "面向开发机器人的代理商和创始人",
+    quote: "我只管 commit 和 push，剩下的都交给 DeployVera。",
     role: "物联网软件开发团队负责人",
     disclosure: "创始人的同事",
     loop: {"panel": "部署日志", "push": "git push origin main", "log": ["正在克隆仓库", "检测到 Node.js（Railpack）", "正在安装依赖", "正在构建镜像", "正在启动容器"], "building": "构建中", "live": "已上线", "url": "bot.example.com", "offline": "电脑已合上", "running": "机器人运行中", "ask": "你在吗？", "reply": "在，一直都在。", "demo": "示例流程，并非真实项目数据。", "label": "示例流程：构建日志到达“已上线”；凌晨 03:14 电脑合上时，机器人仍在回复消息。"},
     faq: [
       [
         "DeployVera 适合谁？",
+        "适合为客户搭建语音机器人、WhatsApp 机器人、n8n 工作流或 MCP 服务器的团队，以及业务依赖这类机器人的创业者。机器人跑在固定月费的服务器上，而不是你的电脑或一闲置就休眠的免费套餐里。你的其他 Web 应用也可以放在同一处运行。",
       ],
       [
         "价格真的固定吗？",
+        "是的。每个套餐都是固定月费，不按用量额外收费。CPU、内存、磁盘和应用数量上限都写在套餐卡片上。",
       ],
       [
+        "如何添加 PostgreSQL、MySQL、MongoDB 或 Redis？",
       ],
       [
+        "没有机器人，只有一个 Web 应用，也能用吗？",
+        "能。用 Dockerfile 或 Railpack 构建的网站、API 和后台任务都一样：选好 GitHub 或 GitLab 仓库和分支，设置构建方式、端口和环境变量，DeployVera 就会构建镜像并启动应用。运行状态、构建输出和日志都能在面板里查看。",
       ],
       [
         "之后可以增加资源吗？",
+        "暂不支持在面板中自助升级。资源不够用时，提交工单即可；未经你确认，不会改动配置，也不会收费。",
       ],
     ],
   },

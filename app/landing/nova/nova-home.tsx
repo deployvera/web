@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLoaderData } from "react-router";
+import { ArrowRight, ArrowUpRight, Check, GitBranch, Minus, Plus, Rocket, Zap, type LucideIcon } from "lucide-react";
 import CurrencySelect from "../../components/currency-select";
 import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
 import { freePlanCopy } from "../../data/free-plan";
 import { formatPrice } from "../../data/plans";
 import { appQuotaPerPlanKey } from "../../data/plan-quota";
 import { formatPlanCpu, formatPlanMemory } from "../../i18n/config";
+import { autoRenewNotice, directPurchaseOffer, offerCopy, planPrice, platformOffer, yearlyDeal } from "../../data/offer-copy";
+import { simpleCopy } from "./simple-copy";
 import { usePreferences } from "../../i18n/context";
 import { useSessionHint } from "../../api/auth";
 import { api } from "../../api/client";
@@ -17,11 +20,12 @@ import HeroLoop from "./hero-loop";
 import OrbitHero from "./orbit-hero";
 import { classicHeroCopy } from "./hero-classic-copy";
 
-
+const STEP_ICONS: LucideIcon[] = [GitBranch, Rocket, Zap];
 
 export default function NovaHome() {
   const { lang, t, pick } = usePreferences();
   const c = motionCopy[lang];
+  const s = simpleCopy[lang];
   const hero = classicHeroCopy[lang];
   const freeCopy = freePlanCopy(lang);
   const session = useSessionHint();
@@ -43,6 +47,10 @@ export default function NovaHome() {
   const start = session ? "/clientarea" : `/register?plan=${startPlan}&currency=${currency}`;
   const freeStart: string | null = null;
   const trialLine = freeOpen ? platformOffer(lang).trialNote : null;
+  // "2 months free" only when every paid plan's catalog totals really give two free months.
+  const paid = (catalog ?? []).filter((plan) => Number(plan.monthly_price) > 0);
+  const dealOf = (plan: (typeof paid)[number]) => yearlyDeal(plan, founderPercent);
+  const twoMonthsFree = paid.length > 0 && paid.every((plan) => Math.abs(dealOf(plan).months - 2) < 0.02);
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
@@ -86,24 +94,49 @@ export default function NovaHome() {
         <HeroLoop />
       </section>
 
+      {/* ───────── How it works: three cards, title + one short line ───────── */}
       <section id="docker" className="nova-section nova-pipeline" aria-labelledby="process-heading">
         <header className="nova-head" data-reveal>
+          <h2 id="process-heading">{s.howTitle}</h2>
         </header>
         <ol className="nova-steps">
+          {s.cards.map(([title, body], i) => {
+            const Icon = STEP_ICONS[i];
+            return (
+              <li key={title} id={`publish-step-${i}`} data-reveal style={{ "--i": i } as CSSProperties}>
+                <span className="nova-step-head"><span className="nova-step-number">0{i + 1}</span><Icon className="nova-card-icon" size={18} aria-hidden="true" /></span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
+      {/* ───────── Deploy from a coding assistant (MCP) ───────── */}
+      <AiAgentsSection />
+
+      {/* ───────── Proof: the real testimonial and one quiet line ───────── */}
+      <section id="live-proof" className="nova-section nova-proof" aria-label={pick({ tr: "Kullanıcı görüşü", en: "Customer voice", de: "Kundenstimme", fr: "Avis client", zh: "用户评价" })}>
+        <figure className="nova-quote" data-reveal>
+          <blockquote>{c.quote}</blockquote>
+          <figcaption>
+            <strong>Meltem Tekeli Akdağ</strong>
+          </figcaption>
+        </figure>
       </section>
 
       {/* ───────── Pricing (amounts always come from the API) ───────── */}
       <section id="plans" className="nova-section nova-pricing" aria-labelledby="plans-heading">
         <header className="nova-head nova-head-split" data-reveal>
+          <h2 id="plans-heading">{s.plansTitle}</h2>
           <div className="nova-plan-controls">
             <span data-track="currency-switch" className="contents"><CurrencySelect value={currency} onChange={setCurrency} /></span>
             <div className="nova-billing" role="group" aria-label={t("plans.monthly")}>
               {(["monthly", "yearly"] as const).map((value) => (
                 <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
                   {t(value === "monthly" ? "plans.monthly" : "plans.yearly")}
+                  {value === "yearly" && twoMonthsFree && <small>{s.twoFree}</small>}
                 </button>
               ))}
             </div>
@@ -111,6 +144,7 @@ export default function NovaHome() {
         </header>
         {founderPercent > 0 && (
           <p className="nova-founder">
+            <span>{t("plans.founderOffer", { percent: founderPercent, count: plans.data?.founderOffer?.remaining ?? 0 })}</span>
           </p>
         )}
         {plans.loading && !plans.data ? (
@@ -131,6 +165,7 @@ export default function NovaHome() {
                   <p className="nova-plan-cycle">
                     {free ? freeCopy.permanent : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}
                   </p>
+                  {!free && period === "yearly" && dealOf(plan).saved > 0 && <p className="nova-plan-save" data-testid="yearly-saving">{s.save(formatPrice(dealOf(plan).saved, lang, plan.currency))}</p>}
                   </div>
                   <ul>
                       <li key={spec}><Check size={16} />{spec}</li>
@@ -149,11 +184,17 @@ export default function NovaHome() {
             })}
           </div>
         )}
+        <p className="nova-note nova-plan-foot" data-testid="plan-fineprint">
+          {paid.length > 0 && <><span data-testid="auto-renew-notice">{autoRenewNotice(lang, period)}</span>{" · "}</>}
+          {terms.taxNote}{" · "}
+          <Link viewTransition data-track="pricing-private-cta" className="nova-textlink" to="/contact">{s.privateLink}</Link>
+        </p>
       </section>
 
       {/* ───────── FAQ ───────── */}
       <section id="faq" className="nova-section nova-faq" aria-labelledby="faq-heading">
         <header className="nova-head" data-reveal>
+          <h2 id="faq-heading">{s.faqTitle}</h2>
         </header>
         <div>
           {c.faq.filter(([q, a]) => q && a).map(([q, a], faqIndex) => (
@@ -175,6 +216,7 @@ export default function NovaHome() {
             <span className="nova-motto-line" aria-hidden="true" />
             <span className="nova-motto-w nova-motto-done">Done.<Check className="nova-motto-check" aria-hidden="true" strokeWidth={3} /></span>
           </p>
+          <h2>{hero.closingTitle}</h2>
           <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
             {session ? t("nav.panel") : startLabel}
             <i><ArrowRight size={18} /></i>

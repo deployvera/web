@@ -11,8 +11,13 @@ export type ClassicHeroCopy = {
 
 export const classicHeroCopy: Record<Language, ClassicHeroCopy> = {
   tr: {
+    title: "Bilgisayarı kapatınca",
+    accent: "müşterinin botu da mı susuyor?",
+    aiLine: "Claude bağlayıcı dizininde yer alıyor",
   },
   en: {
+    title: "Your client's bot shouldn't",
+    accent: "stop when your laptop does.",
     aiLine: "Listed in the Claude connector directory",
   },
   de: {
@@ -22,6 +27,8 @@ export const classicHeroCopy: Record<Language, ClassicHeroCopy> = {
     aiLine: "Référencé dans l'annuaire des connecteurs Claude",
   },
   zh: {
+    title: "笔记本一合上，",
+    accent: "客户的机器人也跟着停？",
     aiLine: "已收录于 Claude 连接器目录",
   },
 };

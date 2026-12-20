@@ -6,6 +6,7 @@ test('mobile hero prioritizes its action and footer disclosures keep legal links
  await page.addInitScript(()=>localStorage.setItem('deployvera_measurement_consent','rejected'));
  await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));
  await page.setViewportSize({width:390,height:844});await page.goto('/tr');
+ const button=page.locator('.nova-actions').getByRole('link',{name:'Hemen başla'});
  await expect(button).toBeVisible();const bounds=await button.boundingBox();expect(bounds!.y+bounds!.height).toBeLessThan(800);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:'/tmp/deployvera-airy-after-mobile.png'});

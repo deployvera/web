@@ -18,7 +18,9 @@ test('permanent free activation needs no billing profile and never posts a paid 
  });
  await page.goto('/clientarea/order?plan=container-free');
  const activate=page.getByRole('button',{name:'Ücretsiz etkinleştir',exact:true});await expect(activate).toBeDisabled();await page.locator('div[data-tour=order-plans] input[name=acceptedTerms]').first().check();await expect(activate).toBeEnabled();
+ await expect(page.getByText('Süre sınırı yok. Kart ve fatura da yok.',{exact:true})).toBeVisible();await expect(page.getByText(/14 gün/)).toHaveCount(0);
 });
+test('registration carries the permanent free selection without trial or discount claims',async({page})=>{await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));await page.goto('/register?plan=container-free');await expect(page.getByText(/Süre sınırı yok/).first()).toBeVisible();await expect(page.getByText(/Deneme sonrası devam/)).toHaveCount(0);});
 
 test('registration requires separate unchecked agreement and privacy acknowledgements, with optional marketing',async({page})=>{
  const requests:Record<string,unknown>[]=[];

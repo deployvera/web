@@ -27,6 +27,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(
+    page.getByRole("heading", { name: "Bilgisayarı kapatınca müşterinin botu da mı susuyor?" }),
   ).toBeVisible();
   // The colleague's quote sits small in the proof section (the hero carries no card any more).
   await expect(
@@ -36,10 +37,13 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   // Orbit hero: original inline-SVG scene, no video, no canvas, no WebGL.
   await expect(page.locator(".nova-hero .orbit-scene")).toBeAttached();
   await expect(page.locator(".nova-hero video, .nova-hero canvas")).toHaveCount(0);
+  for (const id of ["ai-agents", "live-proof", "docker", "plans", "faq"]) await expect(page.locator(`#${id}`)).toBeAttached();
   await expect(page.locator("#veyra")).toHaveCount(0);
   // live catalogue: no free plan, so the hero offers a plain start
+  await expect(page.locator(".nova-hero .nova-actions").getByRole("link", { name: "Hemen başla" })).toHaveAttribute("href", /\/register\?plan=container-basic/);
   await expect(page.getByTestId("trial-line")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
+  await expect(page.locator(".nova-plans article")).toHaveCount(2); // Studio and Agency; Private is a contact link under the cards
   await expect(page.locator(".nova-founder")).toHaveCount(0);
   await expect(page.locator(".nova-plans .is-free")).toHaveCount(0);
   await expect(page.getByTestId("trial-badge")).toHaveCount(0);
@@ -100,9 +104,12 @@ test('native page scroll moves the hero away; nothing pins the viewport and no W
  await expect(page.locator('#veyra')).toHaveCount(0);
  await page.locator('#docker').scrollIntoViewIfNeeded();
  expect(await page.locator('#offer-heading').evaluate(e=>e.getBoundingClientRect().top)).toBeLessThan(titleTop-100);
+ await expect(page.locator('#docker .nova-steps li')).toHaveCount(3);
  await expect(page.locator('#docker .nova-steps li').first()).toBeVisible();
  await page.evaluate(()=>scrollTo(0,0));
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.orbit-scene')).toBeVisible();expect(await page.locator('.orbit-hero .orbit-ln-i').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+ await page.locator('#docker').scrollIntoViewIfNeeded();
+ for(const el of await page.locator('#docker [data-reveal]').all())await expect(el).toHaveCSS('opacity','1');
 });
 
 test('phone hero scene stays inside the viewport and the copy never overflows',async({page})=>{

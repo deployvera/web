@@ -28,6 +28,7 @@ export function pricingMarkdown(byCurrency: Record<BillingCurrency, ApiPlan[] | 
         ? `${currency}: free`
         : `${currency}: ${money(monthly, currency)} / month, ${money(yearly, currency)} / year`;
     });
+    return `## ${plan.name.en}\n\n- Limits: ${limits(plan)}\n${prices.map((line) => `- ${line}`).join("\n")}\n`;
   });
   return `# DeployVera pricing
 

@@ -35,6 +35,7 @@ test("in-page anchors from the hero and footer resolve to real sections", async 
 test("pricing cards come from the API fixture and every CTA keeps plan, period and currency", async ({ page }) => {
   await page.goto("/tr");
   const cards = page.locator("#plans .nova-plans article");
+  await expect(cards).toHaveCount(catalog.plans.length);
   for (const plan of catalog.plans) {
     const card = cards.filter({ has: page.getByRole("heading", { name: plan.name.tr, exact: true }) });
     await expect(card).toHaveCount(1);
@@ -56,11 +57,13 @@ test("live catalogue: Studio shows no trial, Agency follows, and no free plan or
   const cards = page.locator("#plans .nova-plans article");
   const studio = cards.filter({ has: page.getByRole("heading", { name: "Studio", exact: true }) });
   await expect(studio.getByTestId("trial-badge")).toHaveCount(0);
+  await expect(page.locator("#plans").getByTestId("auto-renew-notice")).toContainText("kendiliğinden yenilenir");
   await expect(studio.getByText("2 vCPU", { exact: true })).toBeVisible();
   await expect(studio.getByText("2 GB RAM", { exact: true })).toBeVisible();
   const agency = cards.filter({ has: page.getByRole("heading", { name: "Agency", exact: true }) });
   await expect(agency.getByText("3 vCPU", { exact: true })).toBeVisible();
   await expect(agency.getByText("4 GB RAM", { exact: true })).toBeVisible();
+  await expect(page.locator(".nova-hero .nova-button-primary")).toContainText("Hemen başla");
   await expect(page.locator(".nova-founder")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(/Konteyner (Ücretsiz|Eko|Standart|Pro)/);
   await page.goto("/en");
@@ -106,11 +109,17 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
   await expect(page.locator(".nova-hero .orbit-pill-chip")).toHaveText("MCP");
   await expect(page.locator(".nova-hero .orbit-pill-label")).toHaveText("Listed in the Claude connector directory");
   await expect(page.locator("main")).not.toContainText(/approved|certified|official connector/i);
+  await expect(page.locator("#ai-agents").getByRole("link", { name: "View in Claude directory" })).toHaveAttribute("href", "https://claude.ai/directory/connectors/deployvera");
+  await expect(page.getByTestId("home-ai-agents")).toContainText("deploy for you");
   await expect(page.locator("#ai-agents").getByRole("link", { name: "Deploy from your coding assistant" })).toHaveAttribute("href", "/ai-integration");
   await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");
   // Hero, the coding-assistant (MCP) section right after the product strip, then proof, how it works and what is included.
+  const order = await page.evaluate(() => ["offer-heading", "process-heading", "agents-heading", "plans-heading"].map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY));
   for (let i = 1; i < order.length; i++) expect(order[i - 1]).toBeLessThan(order[i]);
 });
 
+test("dedicated setup is a quiet contact link under the plan cards, not a priced card", async ({ page }) => {
   await page.goto("/tr");
+  await expect(page.locator("#plans").getByRole("link", { name: "Bize yaz" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("#plans .nova-plans article")).toHaveCount(catalog.plans.length);
 });
