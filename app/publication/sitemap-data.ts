@@ -64,6 +64,13 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { hrefLang: "zh", path: "/zh/trust" },
     { hrefLang: "x-default", path: "/en/trust" },
   ];
+  // Open-source programme: same indexing rule as the trust page.
+  const openSource: Alternate[] = [
+    { hrefLang: "tr", path: "/tr/acik-kaynak" },
+    { hrefLang: "en", path: "/en/open-source" },
+    { hrefLang: "zh", path: "/zh/open-source" },
+    { hrefLang: "x-default", path: "/en/open-source" },
+  ];
   const entries: SitemapEntry[] = [
     ...dockerHosting.map(({ path }) => ({ path, alternates: dockerHosting })),
     ...sources.vercel.alternates
@@ -91,6 +98,7 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { path: "/help" },
     { path: "/security" },
     ...trust.filter((alternate) => alternate.hrefLang !== "x-default").map(({ path }) => ({ path, alternates: trust })),
+    ...openSource.filter((alternate) => alternate.hrefLang !== "x-default").map(({ path }) => ({ path, alternates: openSource })),
     { path: "/status" },
     { path: "/tools/compose-check" },
     { path: "/legal" },

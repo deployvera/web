@@ -13,6 +13,7 @@ import { formatTicketNumber } from "../../lib/ticket-number";
 import type { TranslationKey } from "../../i18n/translations";
 import { AttachmentPicker } from "./ticket-attachments";
 import { parseTicketPrefill } from "./ticket-prefill";
+import { OSS_APPLICATION_MESSAGE, OSS_APPLICATION_SUBJECT, isOssApplication } from "./oss-application";
 import { internalMode } from "../../lib/internal-mode";
 
 export function meta({ matches }: Route.MetaArgs) { return metaFor("support", langFromMatches(matches)); }
@@ -57,6 +58,9 @@ export default function Support() {
   const prefill = parseTicketPrefill(searchParams);
   const [department, setDepartment] = useState<TicketDepartment>(internalMode ? "TECHNICAL" : prefill.department);
   const [priority, setPriority] = useState<TicketPriority>("NORMAL");
+  const ossApplication = isOssApplication(searchParams);
+  const [subject, setSubject] = useState(ossApplication ? pick(OSS_APPLICATION_SUBJECT) : prefill.subject);
+  const [message, setMessage] = useState(ossApplication ? pick(OSS_APPLICATION_MESSAGE) : "");
   const [projectName, setProjectName] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
   const [stack, setStack] = useState("");

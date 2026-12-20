@@ -84,6 +84,17 @@ const allRoutes = [
   route("de/trust", "company/trust.tsx", { id: "trust-de" }),
   route("fr/trust", "company/trust.tsx", { id: "trust-fr" }),
   route("zh/trust", "company/trust.tsx", { id: "trust-zh" }),
+  // Açık kaynak programı ve vaka çalışmaları (taslaklar yalnız geliştirmede görünür).
+  route("tr/acik-kaynak", "company/open-source.tsx", { id: "oss-tr" }),
+  route("en/open-source", "company/open-source.tsx", { id: "oss-en" }),
+  route("de/open-source", "company/open-source.tsx", { id: "oss-de" }),
+  route("fr/open-source", "company/open-source.tsx", { id: "oss-fr" }),
+  route("zh/open-source", "company/open-source.tsx", { id: "oss-zh" }),
+  route("tr/acik-kaynak/:slug", "company/open-source-case.tsx", { id: "oss-case-tr" }),
+  route("en/open-source/:slug", "company/open-source-case.tsx", { id: "oss-case-en" }),
+  route("de/open-source/:slug", "company/open-source-case.tsx", { id: "oss-case-de" }),
+  route("fr/open-source/:slug", "company/open-source-case.tsx", { id: "oss-case-fr" }),
+  route("zh/open-source/:slug", "company/open-source-case.tsx", { id: "oss-case-zh" }),
   route("tools/compose-check", "tools/compose-check.tsx"),
 
   // Kimlik doğrulama

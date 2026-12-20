@@ -1,5 +1,6 @@
 import { blogIndexPath } from "../company/blog-paths";
 import { STATUS_URL, trustPath } from "../company/trust-paths";
+import { ossPath } from "../company/open-source-paths";
 import { Link, useLocation } from "react-router";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
@@ -297,6 +298,7 @@ export default function SiteFooter({
                   ))}
                   {column.title === "footer.colCompany" && <>
                     <li><Link viewTransition to={trustPath(lang)} data-track="footer-trust">{pick({tr:"Güven ve şeffaflık",en:"Trust and transparency",de:"Vertrauen und Transparenz",fr:"Confiance et transparence",zh:"信任与透明"})}</Link></li>
+                    <li><Link viewTransition to={ossPath(lang)} data-track="footer-open-source">{pick({tr:"Açık kaynak programı",en:"Open-source programme",de:"Open-Source-Programm",fr:"Programme open source",zh:"开源计划"})}</Link></li>
                     <li><a href={STATUS_URL} data-track="footer-status-page" target="_blank" rel="noopener noreferrer">{pick({tr:"Canlı durum sayfası",en:"Live status page",de:"Live-Statusseite",fr:"Page d'état en direct",zh:"实时状态页面"})}</a></li>
                   </>}
                   {column.title === "footer.colPlatform" && <li><Link viewTransition to="/docs" data-track="footer-docs">{pick({tr:"Teknik dokümantasyon",en:"Technical documentation",de:"Technische Dokumentation",fr:"Documentation technique",zh:"技术文档"})}</Link></li>}
