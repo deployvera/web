@@ -57,6 +57,8 @@ export const simpleCopy: Record<Language, {
   zh: {
     howTitle: "三步上线。",
     cards: [
+      ["连接 GitHub 或 GitLab", "选个仓库，就这么简单。"],
+      ["推送代码，自动上线", "Dockerfile 或 Railpack，随你选。"],
     ],
     faqTitle: "常见问题",
     plansTitle: "固定价格，没有意外账单。",

@@ -108,6 +108,9 @@ const copy = {
   zh: {
     regularPrice: "目录价格",
     taxIncluded: "已含税",
+    taxNote: "价格已含税。结账页面和发票会列出税费明细及优惠。",
+    monthlyBilling: "按月付费。",
+    annualBilling: (amount: string) => `每年一次性支付 ${amount}（含税）。`,
     monthlyEquivalent: "月均价格",
     directOffer: (percent: number, amount: string) => `符合条件的直接付费订单可优惠 ${percent}%，价格为每月 ${amount}（含税）。`,
     directOfferAnnual: (percent: number, amount: string) => `符合条件的直接付费订单可优惠 ${percent}%，全年 ${amount}（含税）。`,
@@ -181,6 +184,7 @@ const platform = {
   zh: {
     founderShort: "仅适用于符合条件的直接付费订单。",
     trial: "可以免费开始，无需银行卡。Studio 从第一天起即为按月计费的付费套餐。",
+    trialNote: "免费开始，无需绑卡。",
     paidPlans: "付费 Studio 和 Agency 套餐的价格与限制以实时目录为准；需要专属部署时可通过报价获得 Private 层级。",
     sources: "GitHub 和 GitLab 仓库",
     databases: "托管的 PostgreSQL、MySQL、MongoDB 和 Redis 数据库",
@@ -195,6 +199,7 @@ export const platformOffer = (lang: Language) => platform[lang];
 const renewal = {
   en: { monthly: "month", yearly: "year", text: (unit: string) => `Your subscription renews automatically each ${unit} at the price shown until you cancel. Cancel anytime from the panel; your service stays on until the end of the period you paid for.` },
   fr: { monthly: "mois", yearly: "an", text: (unit: string) => `Votre abonnement se renouvelle automatiquement chaque ${unit} au prix affiché, jusqu’à votre résiliation. Vous pouvez résilier à tout moment dans le panneau ; le service reste actif jusqu’à la fin de la période payée.` },
+  zh: { monthly: "月", yearly: "年", text: (unit: string) => `在你取消之前，订阅会按所示价格每${unit}自动续订。你可以随时在面板中取消，服务会持续到已付费周期结束。` },
 };
 
 /** Auto-renewal disclosure shown next to paid plans and before the payment page. Cancelling stops the next renewal; the service runs until period_ends_at. */

@@ -903,6 +903,7 @@ const zh: Dictionary = {
   "plans.noCommitment": "价格已含税；付款前会显示明细",
   "plans.select": "选择套餐",
   "plans.footnote": "所有启用的套餐均包含 Git 部署、环境变量和构建/应用日志。",
+  "plans.founderOffer": "符合条件的直接付费订单享 {percent}% 创始用户优惠 · 限 {count} 个名额",
   "plans.founderOfferApplied": "此订单已应用 {percent}% 创始用户优惠。",
   "plans.containerTagline": "每次 push 自动构建、监控并发布的托管容器。",
   "plans.multiNote": "每个套餐都是独立的服务，拥有各自的资源。业务增长时，可以随时再买同一套餐或不同套餐，数量不限。",

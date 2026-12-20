@@ -27,6 +27,8 @@ export const classicHeroCopy: Record<Language, ClassicHeroCopy> = {
     aiLine: "Référencé dans l'annuaire des connecteurs Claude",
   },
   zh: {
+    title: "笔记本一合上，",
+    accent: "客户的机器人也跟着停？",
     aiLine: "已收录于 Claude 连接器目录",
   },
 };

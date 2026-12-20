@@ -53,6 +53,7 @@ test("every locale has the shared offer sentences", () => {
   for (const lang of LANGS) {
     const copy = platformOffer(lang);
     for (const key of ["trial", "trialNote", "paidPlans", "founderShort", "sources", "databases", "backups", "compose", "honestLimits"]) {
+      assert.ok(copy[key]?.length > 9, `${lang}.${key}`);
     }
     assert.doesNotMatch(copy.trial, /14/);
     assert.match(copy.trial, /Studio/);

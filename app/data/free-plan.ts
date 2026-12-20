@@ -69,6 +69,7 @@ const copy = {
     start: "免费开始",
     alt: "或从免费套餐开始",
     activate: "启用免费套餐",
+    permanent: "不限时长。无需绑卡，不产生账单。",
     scope:
     resources: "在共享基础设施中，套餐内应用共享 CPU、内存和磁盘配额。",
     paidProfile:
