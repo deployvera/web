@@ -28,6 +28,7 @@ export function publicationFor(
     "/sitemap.xml",
     "/llms.txt",
     "/llms-full.txt",
+    "/pricing.md",
     "/docs/llms.txt",
     "/docs/platform.json",
     "/__manifest",

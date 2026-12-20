@@ -53,6 +53,8 @@ export function parsePlan(raw: unknown): ApiPlan | null {
     name,
     monthly_price: monthly,
     yearly_price: yearly,
+    // The API's real annual amount; dropping it made `planPrice` fall back to yearly_price * 12 (290.04 instead of 290).
+    yearly_total: priceText(raw.yearly_total),
     currency: raw.currency,
     cpu_limit: (raw.cpu_limit as string | null | undefined) ?? null,
     memory_mb: (raw.memory_mb as number | null | undefined) ?? null,

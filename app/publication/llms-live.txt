@@ -94,6 +94,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [Full technical text](https://deployvera.com/llms-full.txt): All English technical articles in one plain-text file.
 - [Machine-readable platform capabilities](https://deployvera.com/docs/platform.json): JSON with runtime, billing, database, persistence, backup and Compose facts, plus dated fit and comparison data.
 - [Live catalog (JSON)](https://api.deployvera.com/api/plans): Current public plans, limits and prices.
+- [Pricing (Markdown)](https://deployvera.com/pricing.md): Dated plan, price and quota table generated from the live catalog; paid plans auto-renew until cancelled.
 
 ## Primary pages
 

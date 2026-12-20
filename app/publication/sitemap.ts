@@ -36,6 +36,7 @@ export function loader({ request }: { request: Request }) {
     status: hidden ? 410 : 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": hidden ? "no-store" : "public, max-age=3600",
       ...(hidden ? { "X-Robots-Tag": NOINDEX } : {}),
     },
   });

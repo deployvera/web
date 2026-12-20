@@ -45,6 +45,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
   const home: Alternate[] = [
     { hrefLang: "tr", path: "/tr" },
+    { hrefLang: "en", path: "/" },
     { hrefLang: "zh", path: "/zh" },
     { hrefLang: "x-default", path: "/" },
   ];
@@ -72,6 +73,7 @@ export function sitemapEntries(sources: SitemapSources): SitemapEntry[] {
     { hrefLang: "x-default", path: "/en/open-source" },
   ];
   const entries: SitemapEntry[] = [
+    ...["/", "/tr", "/zh"].map((path) => ({ path, alternates: home })),
     ...dockerHosting.map(({ path }) => ({ path, alternates: dockerHosting })),
     ...sources.vercel.alternates
       .filter((alternate) => alternate.hrefLang !== "x-default")

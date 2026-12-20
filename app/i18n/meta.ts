@@ -219,6 +219,7 @@ export function canonicalTag(path: string): Record<string, string> {
 export function homeAlternateTags(): Array<Record<string, string>> {
   return [
     { tagName: "link", rel: "alternate", hrefLang: "tr", href: `${SITE_URL}/tr` },
+    { tagName: "link", rel: "alternate", hrefLang: "en", href: `${SITE_URL}/` },
     { tagName: "link", rel: "alternate", hrefLang: "zh", href: `${SITE_URL}/zh` },
     { tagName: "link", rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}/` },
   ];
@@ -312,6 +313,9 @@ export function ogTags({
  * bırakılırsa hepsi sunucunun varsayılan diline (tr) düşerdi. Kural basit:
  * Dile sabitlenmiş yollar her zaman kendi kart dilini kullanır.
  */
+export function metaFor(page: keyof typeof META, lang: Language, path?: string): Array<Record<string, unknown>> {
+  // `/en` serves the same English home as `/`; fold it into `/` so only one URL is indexed.
+  if (page === "home" && path === "/en") return metaFor("homeRoot", lang, "/");
   const entry = META[page][lang] ?? META[page][DEFAULT_LANGUAGE];
   const tags: Array<Record<string, string>> = [{ title: brandText(entry.title) }];
   if (entry.description) {

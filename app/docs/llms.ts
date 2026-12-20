@@ -26,6 +26,7 @@ ${list('tr')}
 - [Full English technical text](https://deployvera.com/llms-full.txt): Every English article in one file.
 - [Site summary for AI](https://deployvera.com/llms.txt): Product overview, quick answers, deployment steps and unsupported features.
 - [Deploy from AI agents (MCP)](https://deployvera.com/docs/en/mcp.md): Hosted MCP server at https://mcp.deployvera.com/mcp; install per client, scopes, approvals and limits. Walkthrough pages: https://deployvera.com/deploy-from-claude-code and https://deployvera.com/tr/claude-code-ile-deploy.
+- [Pricing (Markdown)](https://deployvera.com/pricing.md): Dated table generated from the live catalog; paid plans auto-renew until cancelled.
 - [Live catalog (JSON)](https://api.deployvera.com/api/plans): Current public plans, quotas and prices; the authority for any amount.
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });

@@ -18,6 +18,7 @@ const allRoutes = [
   route("robots.txt", "publication/robots.ts"),
   route("internal.webmanifest", "publication/internal-manifest.ts"),
   route("sitemap.xml", "publication/sitemap.ts"),
+  route("pricing.md", "publication/pricing-md.ts"),
   route("llms.txt", "publication/llms.ts"),
   route("llms-full.txt", "docs/llms-full.ts"),
   route("docs/llms.txt", "docs/llms.ts"),

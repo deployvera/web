@@ -89,6 +89,7 @@ test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlan
 
   await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: page.url() }]);
   await page.goto("/vercel-alternative");
+  await expect(page).toHaveTitle(/Vercel Alternatives for Docker & Always-On Apps \(2026\)/);
   await expect(page.getByRole("heading", { name: "Vercel alternative: which platform fits, and when?" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/vercel-alternative");
 });
@@ -141,10 +142,13 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
   await page.goto("/tr");
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr");
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", "https://deployvera.com/");
   await expect.poll(() => page.locator('script[type="application/ld+json"]').textContent()).toContain("Organization");
 
   await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  // /en is the same English home as /: it canonicalises to / and is not listed separately.
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/");
 
   await page.goto("/zh");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh");

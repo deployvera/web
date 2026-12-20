@@ -42,6 +42,7 @@ const content = {
     ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
+    title: "Vercel Alternatives for Docker & Always-On Apps (2026)",
     description: "Vercel alternatives compared: Netlify, Render, Railway, Fly.io, Coolify and DeployVera. Sourced facts, TRY plans, Docker and deploys from AI agents.",
     eyebrow: "DeployVera PaaS · Vercel alternative",
     heading: "Vercel alternative: which platform fits, and when?",
