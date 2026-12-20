@@ -90,6 +90,7 @@ test("the opt-in Vite proxy preserves local auth while rejecting external reques
     assert.equal(forwarded.body, body);
     assert.equal(forwarded.headers.origin, "https://deployvera.com");
     assert.equal(forwarded.headers.host, new URL(upstreamOrigin).host);
+    assert.equal(forwarded.headers.cookie, "__Host-deployvera_refresh=old-fixture");
     for (const header of ["referer", "forwarded", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip"]) {
       assert.equal(forwarded.headers[header], undefined, header);
     }
@@ -105,6 +106,7 @@ test("the opt-in Vite proxy preserves local auth while rejecting external reques
       headers: { Origin: localOrigin, Cookie: "deployvera_refresh=fixture-refresh; other_app_session=private" },
     });
     assert.equal(refresh.status, 200);
+    assert.equal(received.at(-1).headers.cookie, "__Host-deployvera_refresh=fixture-refresh");
     const authHeaders = {
       Authorization: "Bearer fixture-access",
       "X-Admin-Unlock": "fixture-unlock",

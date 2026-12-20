@@ -47,6 +47,9 @@ test("cross-site metadata never grants access even with an otherwise accepted Or
 });
 
 test("only DeployVera's refresh cookie leaves the local development server", () => {
+  // Local legacy-named cookie is sent upstream under the name the API trusts.
+  assert.equal(filterDevAuthCookie("other_session=private; deployvera_refresh=token%2Fabc; unrelated=secret"), "__Host-deployvera_refresh=token%2Fabc");
+  assert.equal(filterDevAuthCookie("__Host-deployvera_refresh=host-token"), "__Host-deployvera_refresh=host-token");
   assert.equal(filterDevAuthCookie("unrelated=secret; not_deployvera_refresh=token"), undefined);
   assert.equal(filterDevAuthCookie(undefined), undefined);
 });
@@ -67,6 +70,19 @@ test("cookie localization preserves security attributes and expiry while normali
   assert.deepEqual(localizeDevAuthCookies(["deployvera_refresh=pathless; Secure; HttpOnly; SameSite=Lax"], false), [
     "deployvera_refresh=pathless; HttpOnly; SameSite=Lax; Path=/api",
   ]);
+});
+
+test("upstream __Host- cookie is localized to the legacy name that http://localhost can store", () => {
+  const rewritten = localizeDevAuthCookies([
+    "__Host-deployvera_refresh=rotated; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax",
+    "__Host-deployvera_refresh=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
+    "other=x; Path=/; Secure",
+  ], false);
+  assert.deepEqual(rewritten, [
+    "deployvera_refresh=rotated; Path=/api; Max-Age=3600; HttpOnly; SameSite=Lax",
+    "deployvera_refresh=; Path=/api; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax",
+  ]);
+  assert.ok(localizeDevAuthCookies(["__Host-deployvera_refresh=a; Path=/; Secure"], true)[0].startsWith("deployvera_refresh=a;"));
 });
 
 test("upstream configuration requires HTTPS and never accepts credential or path injection", () => {

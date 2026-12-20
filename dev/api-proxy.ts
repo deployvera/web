@@ -3,7 +3,13 @@ import type { TLSSocket } from "node:tls";
 import type { Plugin, ProxyOptions } from "vite";
 
 const API_PATH = "^/api(?:/|\\?|$)";
+// Local browser name. Production sets `__Host-deployvera_refresh`, which a browser
+// refuses on http://localhost (no Secure, Path must be "/"), so locally the cookie is
+// stored under the legacy name and translated in both directions.
 const AUTH_COOKIE = "deployvera_refresh";
+const UPSTREAM_AUTH_COOKIE = "__Host-deployvera_refresh";
+const AUTH_COOKIE_NAMES = [AUTH_COOKIE, UPSTREAM_AUTH_COOKIE];
+const hasAuthCookieName = (cookie: string) => AUTH_COOKIE_NAMES.some((name) => cookie.startsWith(`${name}=`));
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(?::([1-9]\d{0,4}))?$/i;
 const LOOPBACK_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -59,10 +65,17 @@ export function isAllowedDevApiRequest(req: LocalRequest): boolean {
 
 /** Other apps on localhost must not have their cookies forwarded externally. */
 export function filterDevAuthCookie(header: string | undefined): string | undefined {
+  const cookie = header?.split(";").map((part) => part.trim()).find(hasAuthCookieName);
+  // The API only trusts the `__Host-` name; the legacy name is a time-limited migration path.
+  return cookie && `${UPSTREAM_AUTH_COOKIE}=${cookie.slice(cookie.indexOf("=") + 1)}`;
 }
 
 /** Keep separate Set-Cookie lines, including expiry dates containing commas. */
 export function localizeDevAuthCookies(cookies: string[], localHttps: boolean): string[] {
+  return cookies.filter(hasAuthCookieName).map((cookie) => {
+    const hostOnly = cookie
+      .replace(new RegExp(`^${UPSTREAM_AUTH_COOKIE}=`), `${AUTH_COOKIE}=`)
+      .replace(/;\s*domain\s*=[^;]*/gi, "");
     // The local bridge is always /api, including when the production API
     // historically lived below a different reverse-proxy prefix.
     const localPath = /;\s*path\s*=/i.test(hostOnly)
