@@ -145,6 +145,7 @@ for (const mode of ["empty", "error"] as const) {
     const { bodies } = await setup(page, baseURL!, { inspect: mode });
     await toSettings(page);
     await expect(page.getByTestId("detection-card")).toContainText("Projenizi otomatik olarak algılayamadık; otomatik derleme algılamasını kullanacağız.");
+    await expect(page.getByTestId("selected-method")).toHaveText("Otomatik algıla (Railpack)");
     await expect(page.getByTestId("compose-notice")).toHaveCount(0);
     await next(page).click();
     await deploy(page).click();
@@ -233,6 +234,8 @@ test("changing the method lets the user override the detected one", async ({ pag
   const { bodies } = await setup(page, baseURL!, { inspection: inspection(detection({ dockerfile: true, recommended: "dockerfile" })) });
   await toSettings(page);
   await page.getByRole("button", { name: "Yöntemi değiştir" }).click();
+  await page.getByRole("radio", { name: "Otomatik algıla (Railpack)" }).check();
+  await expect(page.getByTestId("selected-method")).toHaveText("Otomatik algıla (Railpack)");
   await next(page).click();
   await deploy(page).click();
   await expect.poll(() => bodies.length).toBe(1);

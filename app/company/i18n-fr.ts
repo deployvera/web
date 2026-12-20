@@ -33,6 +33,8 @@ const CURSOR_JSON = `{
 }`;
 
 const netlify: GuideCopy = {
+  title: "Alternative à Netlify : migrer vers DeployVera — DeployVera",
+  description: "Alternative à Netlify : quand Netlify convient mieux, quand choisir DeployVera, et comment migrer build, dossier publié et variables du netlify.toml.",
   eyebrow: "DeployVera PaaS · Alternative à Netlify",
   heading: "Alternative à Netlify : quand choisir DeployVera, quand rester chez Netlify",
   intro: "Netlify est une plateforme éprouvée pour les projets front-end. DeployVera fait tourner des applications Docker ou statiques depuis GitHub, avec un forfait mensuel fixe. Cette page explique dans quels cas chacune convient et où se retrouvent, sur DeployVera, les réglages de votre netlify.toml.",
@@ -45,12 +47,14 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera peut mieux convenir", tone: "fit", items: [
       "Votre application est une API ou une application web basée sur un Dockerfile, qui doit tourner en continu.",
+      "Vous voulez PostgreSQL, MySQL, MongoDB ou Redis managés à côté de l’application.",
       "Vous voulez gérer vos déploiements depuis un agent IA comme Claude ou Cursor.",
     ] },
     { heading: "Ce que DeployVera ne propose pas", tone: "limit", items: [
       "Pas de déploiements de prévisualisation par pull request, pas de fonctions serverless ou edge, pas de CDN mondial.",
       "Les règles de redirection et d’en-têtes du netlify.toml ne sont pas lues.",
       "Pas d’équivalent aux services de la plateforme comme Netlify Forms ou Identity.",
+      "Les sauvegardes planifiées existent pour PostgreSQL, MySQL et MongoDB, le téléchargement et la restauration depuis un fichier uniquement pour PostgreSQL.",
     ] },
   ],
   mapHeading: "Où vont les réglages du netlify.toml sur DeployVera ?",
@@ -94,6 +98,7 @@ const netlify: GuideCopy = {
 
 const supabase: GuideCopy = {
   title: "Migrer depuis Supabase : application et Postgres sur DeployVera",
+  description: "Migration Supabase vers DeployVera : déplacer l’application, transférer Postgres avec pg_dump et savoir ce qui reste chez Supabase (Auth, Storage, Realtime).",
   eyebrow: "DeployVera PaaS · Migration depuis Supabase",
   heading: "Migrer de Supabase vers DeployVera",
   author: AUTHOR_FR, reviewed: "Dernière révision", pricing: "Voir les forfaits",
@@ -138,15 +143,18 @@ const supabase: GuideCopy = {
   related: [{ to: "/fr/vercel-alternative", label: "Alternative à Vercel" }, { to: "/fr/netlify-alternative", label: "Alternative à Netlify" }, { to: "/docs/en/backups", label: "Sauvegardes et exports" }, { to: "/docs/en/plans-and-databases", label: "Forfaits et PostgreSQL" }],
   faqHeading: "Questions fréquentes sur la migration depuis Supabase",
   faq: [
+    ["DeployVera remplace-t-il Supabase ?", "Non. Supabase est un ensemble composé de Postgres, Auth, Storage, Realtime et Edge Functions. DeployVera propose un runtime d’application et un PostgreSQL managé. Vous pouvez continuer à utiliser Supabase pour Auth, Storage et Realtime."],
     ["Puis-je migrer l’application vers DeployVera en laissant Supabase tel quel ?", "Oui. Votre application se connecte à Supabase à son adresse habituelle ; définissez l’URL et les clés Supabase comme variables d’environnement. Vous n’avez pas à migrer la base de données."],
     ["Comment migrer les données Postgres ?", "Exportez un dump depuis Supabase avec pg_dump, puis chargez-le avec pg_restore dans le PostgreSQL que vous créez sur DeployVera. Comme le point de terminaison privé n’est pas forcément joignable depuis Internet, l’import se fait souvent avec l’aide du support."],
     ["Mes utilisateurs Supabase Auth sont-ils migrés ?", "Non. Les sessions utilisateur et le schéma Auth ne sont pas transférés vers DeployVera. Si vous utilisez Auth, gardez Supabase pour cela."],
+    ["Y a-t-il un SLA pour la base de données ?", "Non. Aucun SLA n’est proposé."],
   ],
   ctaBody: "Publiez l’application sur DeployVera sans toucher à Supabase ; vous déciderez plus tard pour la base de données.",
   ctaButton: "Créer un compte gratuit",
 };
 
 const claudeCode: GuideCopy = {
+  title: "Déployer avec Claude Code et Cursor : serveur MCP — DeployVera",
   eyebrow: "DeployVera · Déployer depuis des agents IA",
   heading: "Déployer avec Claude Code et Cursor grâce au serveur MCP hébergé",
   intro: "DeployVera exploite un serveur MCP hébergé. Une fois votre code poussé, demandez à l’agent de Claude Code ou de Cursor de déployer le projet : il lance le déploiement, attend la fin du build et, en cas d’échec, en explique la cause. Les actions risquées, comme un rollback, attendent toujours votre validation dans le navigateur.",
@@ -218,6 +226,7 @@ const decision = {
   chooseDeployvera: { heading: "Choisissez DeployVera si", items: [
     "votre application est une API, un site web ou un worker basé sur un Dockerfile, qui doit tourner en continu, sans mise en veille ;",
     "vous voulez un forfait mensuel fixe avec CPU, RAM et disque visibles ;",
+    "vous voulez PostgreSQL, MySQL, MongoDB ou Redis managés à côté de l’application ;",
   ] },
   chooseVercel: { heading: "Choisissez Vercel si", items: [
     "vous développez avec Next.js et utilisez les fonctionnalités de sa plateforme ;",
@@ -243,6 +252,7 @@ const decision = {
   faq: [
     ["Mon application se met-elle en veille quand elle est inactive ?", "Non. Les conteneurs tournent en continu. La mise en veille automatique et la mise à l’échelle à zéro ne sont pas utilisées ; un worker ou une API reste donc disponible entre les requêtes."],
     ["Puis-je exécuter mon docker-compose.yml tel quel ?", "Non. Les fichiers Compose ne sont pas exécutés tels quels. Vous découpez le projet en applications distinctes et en bases de données managées ; le guide de migration et le contrôle Compose gratuit, exécuté uniquement dans le navigateur, montrent à quoi correspond chaque service."],
+    ["Quelles bases de données sont disponibles ?", "PostgreSQL, MySQL, MongoDB et Redis managés, avec un quota de bases de données distinct de celui des applications. La persistance de Redis sur disque n’est pas garantie : réservez-le au cache, aux sessions et aux files d’attente reconstructibles."],
   ],
 };
 
@@ -373,6 +383,7 @@ const mcpDoc: DocPage = {
       ],
       items: [
         "`list_projects`, `get_project` : les projets et leur état actuel.",
+        "`list_databases`, `get_database_logs` : les bases de données managées et leurs journaux.",
         "`deploy` : lancer le déploiement d’un projet connecté. Nécessite le scope `deploy`.",
         "`get_build` : état du build ; `wait_seconds` (0 à 120) fait attendre l’appel jusqu’à la fin du build.",
         "`get_build_logs` : journaux de build ou d’exécution.",

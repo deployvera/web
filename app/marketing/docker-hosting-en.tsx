@@ -16,6 +16,7 @@ import RelatedLinks from "./related-links";
 import { ENTRY_SIGNUP_PATH, platformOffer } from "../data/offer-copy";
 
 const path = "/en/docker-hosting";
+const title = "Docker Hosting from Git — Managed Containers — DeployVera";
 const offer = platformOffer("en");
 
 export function meta(_: Route.MetaArgs) {

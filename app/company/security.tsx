@@ -6,8 +6,11 @@ import { COMPANY } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+const META_TITLE: Record<keyof typeof copy, string> = { tr: "Docker Hosting Güvenliği", en: "Docker Hosting Security", de: "Sicherheit beim Docker-Hosting", fr: "Sécurité de l’hébergement Docker", zh: "Docker 托管安全" };
+
 export function meta({ matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
+  const title = `${META_TITLE[lang]} — DeployVera`;
   const description = copy[lang].lead;
   return [{ title }, { name: "description", content: description }, canonicalTag("/security"), ...ogTags({ title, description, path: "/security", lang })];
 }

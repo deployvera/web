@@ -34,6 +34,7 @@ const CURSOR_JSON = `{
 }`;
 
 const netlify: GuideCopy = {
+  title: "Netlify 替代方案：从 Netlify 迁移到 DeployVera — DeployVera",
   description: "在找 Netlify 替代方案？了解何时 Netlify 更合适、何时适合 DeployVera，以及如何迁移 netlify.toml 中的构建命令、发布目录、重定向和环境变量。",
   eyebrow: "DeployVera PaaS · Netlify 替代方案",
   heading: "Netlify 替代方案：何时选择 DeployVera，何时继续用 Netlify",
@@ -47,12 +48,14 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera 可能更合适", tone: "fit", items: [
       "你的应用是基于 Dockerfile 的 API 或 Web 应用，需要持续运行。",
+      "希望在应用旁边使用托管的 PostgreSQL、MySQL、MongoDB 或 Redis。",
       "希望通过 Claude 或 Cursor 等 AI 智能体管理部署。",
     ] },
     { heading: "DeployVera 不提供的功能", tone: "limit", items: [
       "没有按 Pull Request 生成的预览部署，没有 Serverless 或边缘函数，也没有全球 CDN。",
       "不会读取 netlify.toml 中的重定向和响应头规则。",
       "没有与 Netlify Forms、Identity 等平台服务对应的功能。",
+      "定时备份适用于 PostgreSQL、MySQL 和 MongoDB，下载和从文件恢复仅限 PostgreSQL。",
     ] },
   ],
   mapHeading: "netlify.toml 中的设置在 DeployVera 上对应什么？",
@@ -93,6 +96,7 @@ const netlify: GuideCopy = {
 };
 
 const supabase: GuideCopy = {
+  title: "从 Supabase 迁移：将应用和 Postgres 迁移到 DeployVera — DeployVera",
   description: "从 Supabase 迁移到 DeployVera 的指南：如何迁移应用、如何用 pg_dump 迁移 Postgres 数据，以及哪些服务应继续留在 Supabase（Auth、Storage、Realtime）。",
   eyebrow: "DeployVera PaaS · 从 Supabase 迁移",
   heading: "从 Supabase 迁移到 DeployVera",
@@ -136,15 +140,18 @@ const supabase: GuideCopy = {
   related: [{ to: "/zh/vercel-alternative", label: "Vercel 替代方案" }, { to: "/zh/netlify-alternative", label: "Netlify 替代方案" }, { to: "/docs/en/backups", label: "备份与导出" }, { to: "/docs/en/plans-and-databases", label: "套餐与 PostgreSQL" }],
   faqHeading: "关于从 Supabase 迁移的常见问题",
   faq: [
+    ["DeployVera 能替代 Supabase 吗？", "不能。Supabase 是 Postgres、Auth、Storage、Realtime 和 Edge Functions 的组合。DeployVera 提供的是应用运行环境和托管 PostgreSQL。你可以继续使用 Supabase 的 Auth、Storage 和 Realtime。"],
     ["可以只把应用迁移到 DeployVera，Supabase 保持不变吗？", "可以。应用通过 Supabase 自己的地址连接它；把 Supabase 的 URL 和密钥设置为环境变量即可，不必迁移数据库。"],
     ["如何迁移 Postgres 数据？", "用 pg_dump 从 Supabase 导出，再用 pg_restore 加载到你在 DeployVera 上创建的 PostgreSQL 中。由于私有端点可能无法从互联网访问，导入通常需要在支持团队的协助下完成。"],
     ["Supabase Auth 的用户会一起迁移吗？", "不会。用户会话和 Auth schema 不会迁移到 DeployVera。如果你在使用 Auth，请继续使用 Supabase。"],
+    ["数据库有 SLA 吗？", "没有。不提供 SLA。"],
   ],
   ctaBody: "不动 Supabase，先在 DeployVera 上发布应用；数据库之后再决定。",
   ctaButton: "创建免费账户",
 };
 
 const claudeCode: GuideCopy = {
+  title: "用 Claude Code 部署：Cursor 与 DeployVera MCP 服务器 — DeployVera",
   eyebrow: "DeployVera · 通过 AI 智能体部署",
   heading: "用托管的 MCP 服务器在 Claude Code 和 Cursor 中部署",
   intro: "DeployVera 提供托管的 MCP 服务器。推送代码之后，只需在 Claude Code 或 Cursor 中让智能体部署项目：它会启动部署、等待构建完成，如果构建失败还会解释原因。回退等有风险的操作，始终需要你在浏览器中批准。",
@@ -214,12 +221,14 @@ const decision = {
   chooseDeployvera: { heading: "这些情况适合选择 DeployVera", items: [
     "你的应用是基于 Dockerfile 的 API、网站或 worker，需要持续运行，不希望出现空闲休眠；",
     "你想要固定的月付套餐，并能看到明确的 CPU、内存和磁盘；",
+    "你想在应用旁边使用托管的 PostgreSQL、MySQL、MongoDB 或 Redis；",
   ] },
   chooseVercel: { heading: "这些情况适合选择 Vercel", items: [
     "你基于 Next.js 开发，并使用它的平台功能；",
     "你需要 Serverless 或边缘函数、全球 CDN，或者在较大团队中使用预览部署。",
   ] },
   ourLimits: { heading: "DeployVera 的限制", items: [
+    "",
     "定时备份适用于 PostgreSQL、MySQL 和 MongoDB，下载和从文件恢复仅限 PostgreSQL；",
     "Docker Compose 文件不会原样运行；",
     "不提供 SLA 承诺。",
@@ -239,6 +248,7 @@ const decision = {
   faq: [
     ["应用空闲时会休眠吗？", "不会。容器持续运行，不使用自动空闲休眠和缩容到零，因此 worker 或 API 在请求间隙也保持在线。"],
     ["可以直接运行我的 docker-compose.yml 吗？", "不可以。Compose 文件不会原样运行。需要把项目拆分为多个独立的应用和托管数据库；迁移指南以及无需上传、在浏览器中运行的免费 Compose 检查工具会说明每个服务如何对应。"],
+    ["提供哪些数据库？", "托管的 PostgreSQL、MySQL、MongoDB 和 Redis，且数据库配额与应用配额分开计算。Redis 不保证数据持久化到磁盘，请用于缓存、会话和可重建的队列。"],
   ],
 } as const;
 
@@ -361,6 +371,7 @@ const mcpDoc: DocPage = {
       body: ["该服务器提供 21 个工具。"],
       items: [
         "`list_projects`、`get_project`：项目及其当前状态。",
+        "`list_databases`、`get_database_logs`：托管数据库及其日志。",
         "`deploy`：启动已连接项目的部署。需要 `deploy` 权限。",
         "`get_build`：构建状态；`wait_seconds`（0 到 120）会让调用等待构建完成。",
         "`get_build_logs`：构建日志或运行日志。",

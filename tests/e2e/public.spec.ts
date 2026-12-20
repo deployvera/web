@@ -83,6 +83,8 @@ test("reset-password measurement never exposes its token and the reset flow stil
 
 test("SEO başlığı, canonical adresi ve Vercel alternative sayfası yayınlanır", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveTitle(/DeployVera — Bot ve uygulamalar için 7\/24 çalışan hosting/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /7\/24 çevrimiçi tutun/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/");
 
   await page.context().addCookies([{ name: "deployvera_lang", value: "en", url: page.url() }]);
@@ -157,6 +159,7 @@ test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yaz
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY), order);
     return tops.every((top, index) => index === 0 || top > tops[index - 1]);
   }).toBe(true);
+  // Ürün kapsamı (PostgreSQL/MySQL/MongoDB/Redis, ölçüsüz değil sınırlı kaynak) eski "kapsam" kartının yerine SSS'de.
   await databases.locator("summary").click();
   await expect(page.locator("footer").getByRole("link", { name: "Blog" }).first()).toHaveAttribute("href", "/tr/blog");
 
@@ -242,6 +245,7 @@ test("dil sinyali olmayan istemci (tarayıcı olmayan bot) İngilizce alır; tr 
   const html = async (headers: Record<string, string>) => (await fetch(new URL("/", baseURL!), { headers })).text();
   const bare = await html({});
   expect(bare).toMatch(/<html[^>]*\blang="en"/);
+  expect(bare).toContain("Always-on hosting for your bots and apps");
   expect(await html({ "Accept-Language": "tr-TR,tr;q=0.9" })).toMatch(/<html[^>]*\blang="tr"/);
   expect(await html({ Cookie: "deployvera_lang=tr" })).toMatch(/<html[^>]*\blang="tr"/);
   expect(await html({ "Accept-Language": "ja" })).toMatch(/<html[^>]*\blang="tr"/);
@@ -614,6 +618,7 @@ test("ürün landing mobilde taşmaz ve hareket azaltma tercihini izler", async 
 
 test("beş dilde SEO başlığı ve tek H1 SSR çıktısında bulunur; slogan H1 değildir", async ({ request }) => {
   const expected = {
+    zh: ["DeployVera — 机器人与应用 7×24 托管", "客户的机器人"],
   } as const;
   for (const [lang, [title, heading]] of Object.entries(expected)) {
     const response = await request.get("/", { headers: { Cookie: `deployvera_lang=${lang}` } });

@@ -38,8 +38,11 @@ const N8N_SOURCES = [
 
 export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
   en: {
+    title: "Managed n8n Hosting at a Fixed Monthly Price — DeployVera",
+    description: "Run n8n always on as a Docker app with managed PostgreSQL, your own domain with HTTPS and scheduled daily backups. Fixed monthly price; first setup together.",
     eyebrow: "DeployVera · n8n hosting",
     heading: "Managed n8n hosting at a fixed monthly price",
+    intro: "DeployVera runs the platform: the always-on container, the proxy, HTTPS for your domain, managed PostgreSQL and scheduled backups. You run n8n itself: its version, workflows and credentials. There is no one-click n8n template. You deploy n8n's official Docker image from a small Git repository, and for Studio and Agency customers the first deployment is set up together.",
     author: "Yusuf Celal Çelik · DeployVera founder", reviewed: "Last reviewed", pricing: "See plans",
     blocks: [
       { heading: "Who this fits", tone: "fit", items: [
@@ -50,6 +53,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "What you get", tone: "fit", items: [
         "A container that keeps running: no idle sleep and no scale to zero.",
         "Your own domain with HTTPS; DeployVera gives the DNS records to create and issues the certificate.",
+        "A managed PostgreSQL database on the private network of your service, kept apart from the app container so a redeploy does not reset it.",
         "Build and runtime logs in the panel, and rollback to an earlier deployment.",
       ] },
       { heading: "Where it does not fit", tone: "limit", items: [
@@ -92,17 +96,22 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
     ],
     faqHeading: "Frequently asked questions",
     faq: [
+      ["Can I host n8n on DeployVera?", "Yes. Deploy n8n's official Docker image from a repository with a one-line Dockerfile, point it at a managed PostgreSQL database and attach your own domain. n8n uses one application slot and the database counts against the separate database quota."],
       ["Is there a one-click n8n template?", "No. The setup is manual: a Dockerfile, environment variables, a database and a domain. For Studio and Agency customers the first deployment is done together."],
       ["Does my data survive a redeploy?", "Workflows and credentials are stored in PostgreSQL, which is separate from the application container, so redeploying the app does not reset them. Deleting the database or the service can delete data. Keep a copy of N8N_ENCRYPTION_KEY; it is not stored in the database."],
       ["Does n8n go to sleep when idle?", "No. Containers run continuously on DeployVera, so webhooks are answered at any hour. There is no idle sleep and no scale to zero."],
       ["Can I run n8n for my clients?", "Technically yes: one app and one database per client, or several clients per service within its limits. Whether your n8n licence allows offering it as a paid service is your responsibility; see the licence note above."],
+      ["Is queue mode with workers supported?", "It is not documented or tested here. DeployVera can run several applications and a Redis database in one service, but this page covers a single n8n instance."],
     ],
     ctaHeading: "Put n8n online, set up together",
     ctaButton: "Get started",
   },
   tr: {
+    title: "n8n Sunucu: Yönetilen n8n Hosting, Sabit Fiyat — DeployVera",
+    description: "n8n'i kesintisiz çalıştırın: yönetilen PostgreSQL, kendi alan adınız ve HTTPS, zamanlanmış günlük yedek. Sabit aylık paket; ilk kurulumu birlikte yapalım.",
     eyebrow: "DeployVera · n8n sunucu",
     heading: "Yönetilen n8n sunucusu, sabit aylık fiyat",
+    intro: "DeployVera platformu işletir: sürekli çalışan konteyner, proxy, alan adınız için HTTPS, yönetilen PostgreSQL ve zamanlanmış yedek. n8n’in kendisi sizin işinizdir: sürümü, akışları ve kimlik bilgileri. Tek tıkla n8n şablonu yoktur; n8n’in resmî Docker imajı küçük bir Git deposundan yayınlanır. Studio ve Agency müşterilerinde ilk kurulum birlikte yapılır.",
     author: "Yusuf Celal Çelik · DeployVera kurucusu", reviewed: "Son gözden geçirme", pricing: "Paketleri incele",
     blocks: [
       { heading: "Kime uygun?", tone: "fit", items: [
@@ -113,6 +122,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "Ne alırsınız?", tone: "fit", items: [
         "Sürekli çalışan konteyner: boşta uyku ve sıfıra ölçekleme yok.",
         "Kendi alan adınız ve HTTPS; DeployVera oluşturulacak DNS kayıtlarını verir ve sertifikayı düzenler.",
+        "Hizmetinizin özel ağında yönetilen PostgreSQL; uygulama konteynerinden ayrıdır, yeniden dağıtım onu sıfırlamaz.",
         "Panelde build ve çalışma logları, önceki dağıtıma geri alma.",
       ] },
       { heading: "Nerede uygun değil?", tone: "limit", items: [
@@ -153,10 +163,12 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
     ],
     faqHeading: "Sık sorulan sorular",
     faq: [
+      ["n8n’i DeployVera’da barındırabilir miyim?", "Evet. n8n’in resmî Docker imajını tek satırlık Dockerfile içeren bir depodan yayınlayın, yönetilen PostgreSQL veritabanına bağlayın ve kendi alan adınızı bağlayın. n8n bir uygulama yuvası kullanır; veritabanı ayrı veritabanı kotasından sayılır."],
       ["Tek tıkla n8n şablonu var mı?", "Hayır. Kurulum elle yapılır: Dockerfile, ortam değişkenleri, veritabanı ve alan adı. Studio ve Agency müşterilerinde ilk kurulum birlikte yapılır."],
       ["Yeniden dağıtımda verim korunur mu?", "Akışlar ve kimlik bilgileri uygulama konteynerinden ayrı olan PostgreSQL’de durur; uygulamayı yeniden dağıtmak onları sıfırlamaz. Veritabanını ya da hizmeti silmek veriyi silebilir. N8N_ENCRYPTION_KEY’in bir kopyasını saklayın; veritabanında tutulmaz."],
       ["n8n boşta uyur mu?", "Hayır. DeployVera’da konteynerler sürekli çalışır; webhook’lar her saat yanıtlanır. Boşta uyku ve sıfıra ölçekleme yoktur."],
       ["Müşterilerim için n8n çalıştırabilir miyim?", "Teknik olarak evet: müşteri başına bir uygulama ve veritabanı ya da sınırlar içinde bir hizmette birkaç müşteri. n8n lisansınızın ücretli hizmet sunmaya izin verip vermediği sizin sorumluluğunuzdadır; yukarıdaki lisans notuna bakın."],
+      ["İşçili kuyruk modu destekleniyor mu?", "Burada belgelenmedi ve denenmedi. DeployVera bir hizmette birkaç uygulama ve bir Redis veritabanı çalıştırabilir, ancak bu sayfa tek bir n8n örneğini anlatır."],
     ],
     ctaHeading: "n8n’i yayına alın, kurulumu birlikte yapalım",
     ctaButton: "Başlayın",
@@ -190,6 +202,7 @@ const MCP_SMOKE = `curl -sS https://mcp.example.com/mcp \\
 
 export const mcpHostingCopy: { en: GuideCopy } = {
   en: {
+    title: "MCP Server Hosting: Run Remote MCP Servers 24/7 — DeployVera",
     description: "Host your remote MCP server (Streamable HTTP) as an always-on Docker app with your own domain and HTTPS. Fixed monthly price, no idle sleep.",
     eyebrow: "DeployVera · MCP server hosting",
     heading: "Host your remote MCP server, always on",
@@ -199,6 +212,7 @@ export const mcpHostingCopy: { en: GuideCopy } = {
       { heading: "What fits", tone: "fit", items: [
         "Servers that speak Streamable HTTP (a single /mcp endpoint). stdio-only servers need an HTTP wrapper first.",
         "Servers you want to reach 24/7 from several machines or teammates, on your own domain.",
+        "Servers that need a database next to them: managed PostgreSQL, MySQL, MongoDB or Redis can run in the same service on a private network.",
         "Stateless servers are the safest shape: the container can be replaced on every deploy without losing sessions.",
       ] },
       { heading: "What to know first", tone: "limit", items: [
@@ -261,6 +275,7 @@ export const AGENCY_PATHS = { tr: "/tr/ajanslar-icin", en: "/for-agencies" } as 
 
 export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
   en: {
+    title: "Hosting for Agencies: Client Bots, One Fixed Bill — DeployVera",
     description: "Host your clients' voice bots, WhatsApp bots, n8n flows and apps on one fixed monthly plan, on your client's domain, with the first deployment set up together.",
     eyebrow: "DeployVera · for agencies",
     heading: "Host your clients' bots and apps on one fixed bill",
@@ -270,6 +285,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "What the Agency plan covers", tone: "fit", items: [
         "Several applications in one service, for example one app per client or per bot. Applications and databases of a service share its resources.",
         "Always-on containers with no idle sleep, so webhooks and voice or WhatsApp bots answer at any hour.",
+        "Managed PostgreSQL, MySQL, MongoDB and Redis next to the apps, with scheduled daily backups for PostgreSQL, MySQL and MongoDB.",
         "Deployments from GitHub or GitLab, build and runtime logs, rollback, and deploys from Claude Code or Cursor through the hosted MCP server.",
       ] },
       { heading: "Client domains", tone: "fit", items: [
@@ -280,6 +296,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
         "One bill per account: DeployVera does not split an invoice per client.",
         "No contractual SLA, no serverless or edge functions and no global CDN.",
         "Docker Compose files are not run as written; each service becomes its own application.",
+        "Any scheduled backup can be restored from the panel.",
       ] },
     ],
     stepsHeading: "How an agency usually starts",
@@ -310,6 +327,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
     ctaButton: "Get started",
   },
   tr: {
+    title: "Ajanslar için Hosting: Müşteri Botları, Tek Fatura — DeployVera",
     description: "Müşterilerinizin ses botunu, WhatsApp botunu, n8n akışını ve uygulamasını tek sabit aylık pakette, müşterinin alan adında barındırın; ilk kurulum birlikte yapılır.",
     eyebrow: "DeployVera · ajanslar için",
     intro: "Müşterileriniz için bot ve otomasyon kuruyorsanız zor kısım, teslimden sonra onları ayakta tutmaktır. DeployVera her müşterinin uygulamasını sizin ya da müşterinin sahip olduğu alan adında, aylık fiyatı sabit bir pakette hep açık bir Docker konteyneri olarak çalıştırır. İlk dağıtım sizinle birlikte yapılır; sonrası tekrarlanabilir bir süreçtir.",
@@ -318,6 +336,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "Agency paketi neyi kapsar?", tone: "fit", items: [
         "Bir hizmette birden çok uygulama, örneğin müşteri ya da bot başına bir uygulama. Bir hizmetin uygulamaları ve veritabanları kaynakları paylaşır.",
         "Boşta uykuya geçmeyen, sürekli çalışan konteynerler; webhook’lar ile ses ve WhatsApp botları her saat yanıt verir.",
+        "Uygulamaların yanında yönetilen PostgreSQL, MySQL, MongoDB ve Redis; PostgreSQL, MySQL ve MongoDB için zamanlanmış günlük yedek.",
         "GitHub veya GitLab’dan dağıtım, build ve çalışma logları, geri alma ve barındırılan MCP sunucusuyla Claude Code veya Cursor’dan yayın.",
       ] },
       { heading: "Müşteri alan adları", tone: "fit", items: [

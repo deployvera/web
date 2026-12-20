@@ -138,6 +138,7 @@ export const pageCopy: Record<ComposeCopyLang, PageCopy> = {
     },
   },
   en: {
+    metaTitle: "Docker Compose compatibility check for DeployVera",
     metaDescription:
       "Paste a docker-compose.yml to see how each service maps to DeployVera apps and managed databases, and what cannot move. Runs in-browser; nothing is uploaded.",
     eyebrow: "FREE TOOL",

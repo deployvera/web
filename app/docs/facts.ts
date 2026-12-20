@@ -11,6 +11,7 @@ export const platformFacts = {
   },
   exampleSituations: [
     { situation: 'A WhatsApp bot built with Claude Code stops when the laptop is closed.', outcome: 'The code is deployed from GitHub and the bot keeps answering at any hour; secrets are kept as environment variables.' },
+    { situation: 'n8n flows run only while the computer is on.', outcome: 'n8n runs as an always-on app with a managed PostgreSQL database and your own domain; single instance.' },
     { situation: 'A small web app made with Cursor or Lovable has no place to live.', outcome: 'From a GitHub or GitLab repository with a Dockerfile or a supported automatic build, it gets a web address and optionally a domain with HTTPS.' },
     { situation: 'An agency runs small apps for several clients.', outcome: 'One fixed monthly plan holds several apps; the number of applications per plan is in the live catalog.' },
     { situation: 'A coding agent should deploy for the user.', outcome: 'The hosted MCP server lets the agent deploy, read build logs and explain failures; rollbacks and domain changes need approval in the browser.' },
@@ -27,6 +28,7 @@ export const platformFacts = {
     authoritativePrices:'Live catalog and pre-payment invoice; no price in this document is a checkout quote.',
   },
   postgresql: {
+    availability:'available',
     attachedTo:'active container service',
     separateSubscriptionCreated:false,
     quota:'Separate database quota; public-installation default 3 per service. Use the account-scoped limit.',

@@ -16,6 +16,7 @@ import StructuredData from "../components/structured-data";
 export function meta({ matches, location }: MetaArgs) {
   // `location.pathname`, `/tr` ve `/en` takma adlarında paylaşım kartının
   // (`og:url`) gerçek adresi göstermesi için kullanılıyor.
+  return metaFor(location.pathname === "/" ? "homeRoot" : "home", langFromMatches(matches), location.pathname);
 }
 
 export default function Landing() {

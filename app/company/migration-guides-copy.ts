@@ -29,6 +29,8 @@ const TOML = `[build]
 
 export const netlifyCopy: { tr: GuideCopy; en: GuideCopy } = {
   tr: {
+    title: "Netlify Alternatifi: Netlify’dan DeployVera’ya Geçiş — DeployVera",
+    description: "Netlify alternatifi: Netlify ne zaman daha iyi, DeployVera ne zaman uygun? netlify.toml’daki build komutu, yayın klasörü ve ortam değişkenlerini taşıma.",
     eyebrow: "DeployVera PaaS · Netlify alternatifi",
     heading: "Netlify alternatifi: ne zaman DeployVera, ne zaman Netlify?",
     author: AUTHOR, reviewed: "Son gözden geçirme", pricing: "Paketleri incele",
@@ -40,12 +42,14 @@ export const netlifyCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera daha uygun olabilir", tone: "fit", items: [
         "Uygulamanız Dockerfile ile çalışan bir API veya web uygulamasıysa ve kesintisiz çalışması gerekiyorsa.",
+        "Uygulamanın yanında yönetilen PostgreSQL, MySQL, MongoDB veya Redis arıyorsanız.",
         "Dağıtımı Claude veya Cursor gibi bir AI ajanından yönetmek istiyorsanız.",
       ] },
       { heading: "DeployVera’nın sunmadıkları", tone: "limit", items: [
         "Pull request başına önizleme dağıtımı, serverless veya edge fonksiyonlar ve küresel CDN yoktur.",
         "netlify.toml dosyasındaki yönlendirme (redirect) ve header kuralları okunmaz.",
         "Netlify Forms, Identity gibi platform servislerinin karşılığı yoktur.",
+        "Zamanlanmış yedek PostgreSQL, MySQL ve MongoDB için, indirme ve dosyadan geri yükleme yalnız PostgreSQL içindir.",
       ] },
     ],
     mapHeading: "netlify.toml ayarları DeployVera’da nereye gider?",
@@ -85,6 +89,7 @@ export const netlifyCopy: { tr: GuideCopy; en: GuideCopy } = {
     ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
+    title: "Netlify Alternative: Move from Netlify — DeployVera",
     description: "Looking for a Netlify alternative? When Netlify is the better fit, when DeployVera fits, and how to move netlify.toml build, publish, redirects and env vars.",
     eyebrow: "DeployVera PaaS · Netlify alternative",
     heading: "Netlify alternative: when to pick DeployVera, when to stay",
@@ -97,12 +102,14 @@ export const netlifyCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera may fit better", tone: "fit", items: [
         "Your app is a Dockerfile-based API or web app that must run continuously.",
+        "You want managed PostgreSQL, MySQL, MongoDB or Redis next to the app.",
         "You want to manage deployments from an AI agent such as Claude or Cursor.",
       ] },
       { heading: "What DeployVera does not offer", tone: "limit", items: [
         "No per-pull-request preview deployments, serverless or edge functions, or global CDN.",
         "Redirect and header rules in netlify.toml are not read.",
         "No equivalent of platform services such as Netlify Forms or Identity.",
+        "Scheduled backups exist for PostgreSQL, MySQL and MongoDB, download and restore from a file for PostgreSQL only.",
       ] },
     ],
     mapHeading: "Where do netlify.toml settings go on DeployVera?",
@@ -189,9 +196,11 @@ export const supabaseCopy: { tr: GuideCopy; en: GuideCopy } = {
     related: [{ to: "/tr/vercel-alternatifi", label: "Vercel alternatifi" }, { to: "/tr/netlify-alternatifi", label: "Netlify alternatifi" }, { to: "/docs/tr/backups", label: "Yedekler ve dışa aktarma" }, { to: "/docs/tr/plans-and-databases", label: "Paketler ve PostgreSQL" }],
     faqHeading: "Supabase’den geçiş hakkında sık sorulan sorular",
     faq: [
+      ["DeployVera Supabase’in yerine geçer mi?", "Hayır. Supabase bir Postgres, Auth, Storage, Realtime ve Edge Functions paketidir. DeployVera uygulama çalışma ortamı ve yönetilen PostgreSQL sunar. Auth, Storage ve Realtime için Supabase’i kullanmaya devam edebilirsiniz."],
       ["Uygulamayı DeployVera’ya taşıyıp Supabase’i bırakabilir miyim?", "Evet. Uygulamanız Supabase’e kendi adresiyle bağlanır; ortam değişkenlerinde Supabase adresini ve anahtarlarını tanımlamanız yeterlidir. Veritabanını taşımak zorunda değilsiniz."],
       ["Postgres verisini nasıl taşırım?", "Supabase’den pg_dump ile döküm alıp DeployVera’da oluşturduğunuz PostgreSQL’e pg_restore ile aktarırsınız. İç ağ adresi internetten erişilebilir olmayabileceği için içe aktarım çoğu zaman destek eşliğinde yapılır."],
       ["Supabase Auth kullanıcılarım taşınır mı?", "Hayır. Kullanıcı oturumları ve Auth şeması DeployVera’ya taşınmaz. Auth kullanıyorsanız Supabase’i Auth için tutun."],
+      ["Veritabanı için SLA var mı?", "Hayır. SLA taahhüdü verilmez."],
     ],
     ctaBody: "Supabase’e dokunmadan uygulamayı DeployVera’da yayınlayın; veritabanını taşıma kararını sonra verin.",
     ctaButton: "Ücretsiz hesap oluştur",
@@ -242,9 +251,11 @@ export const supabaseCopy: { tr: GuideCopy; en: GuideCopy } = {
     related: [{ to: "/vercel-alternative", label: "Vercel alternative" }, { to: "/netlify-alternative", label: "Netlify alternative" }, { to: "/docs/en/backups", label: "Backups and exports" }, { to: "/docs/en/plans-and-databases", label: "Plans and PostgreSQL" }],
     faqHeading: "Frequently asked questions about moving from Supabase",
     faq: [
+      ["Does DeployVera replace Supabase?", "No. Supabase is a bundle of Postgres, Auth, Storage, Realtime and Edge Functions. DeployVera offers an application runtime and managed PostgreSQL. You can keep using Supabase for Auth, Storage and Realtime."],
       ["Can I move the app to DeployVera and leave Supabase as is?", "Yes. Your app connects to Supabase at its own address; define the Supabase URL and keys as environment variables. You do not have to move the database."],
       ["How do I move the Postgres data?", "Take a dump from Supabase with pg_dump and load it into the PostgreSQL you create on DeployVera with pg_restore. Because the private endpoint may not be reachable from the internet, the import often happens with support."],
       ["Do my Supabase Auth users move?", "No. User sessions and the Auth schema are not moved to DeployVera. If you use Auth, keep Supabase for it."],
+      ["Is there an SLA for the database?", "No. No SLA is offered."],
     ],
     ctaBody: "Publish the app on DeployVera without touching Supabase; decide about the database later.",
     ctaButton: "Create a free account",

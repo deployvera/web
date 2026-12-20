@@ -6,6 +6,7 @@ import { COMPANY, LEGAL_DOCUMENTS, findLegalDocument } from "./documents";
 import { LEGAL_TRANSLATIONS } from "./translations";
 import { LOCALES } from "../i18n/config";
 import { usePreferences } from "../i18n/context";
+import { canonicalTag, langFromMatches, metaFor, ogTags } from "../i18n/meta";
 
 export function loader({ params }: Route.LoaderArgs) {
   const document = findLegalDocument(params.slug);
@@ -18,6 +19,10 @@ export function loader({ params }: Route.LoaderArgs) {
 export function meta({ loaderData, matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
   if (!loaderData) return metaFor("notFound", lang);
+  const title = `${loaderData.document.title[lang]} — DeployVera`;
+  const description = loaderData.document.summary[lang];
+  const path = `/legal/${loaderData.document.slug}`;
+  return [{ title }, { name: "description", content: description }, canonicalTag(path), ...ogTags({ title, description, path, lang })];
 }
 
 export default function LegalDocument({ loaderData }: Route.ComponentProps) {

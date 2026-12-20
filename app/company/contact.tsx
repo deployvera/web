@@ -8,8 +8,11 @@ import { COMPANY } from "../legal/documents";
 import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+const META_TITLE: Record<keyof typeof copy, string> = { tr: "Docker Hosting Desteği ve İletişim", en: "Contact Docker Hosting Support", de: "Docker-Hosting-Support kontaktieren", fr: "Contacter le support d’hébergement Docker", zh: "联系 Docker 托管支持" };
+
 export function meta({ matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
+  const title = `${META_TITLE[lang]} — DeployVera`;
   const description = copy[lang].lead;
   return [{ title }, { name: "description", content: description }, canonicalTag("/contact"), ...ogTags({ title, description, path: "/contact", lang })];
 }

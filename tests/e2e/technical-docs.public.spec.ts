@@ -12,7 +12,9 @@ test('technical reference is readable without JavaScript or sign-in',async({brow
  await context.close();
 });
 
+test('machine-readable references state actual database availability and backup limitations',async({request})=>{
  const facts=await request.get('/docs/platform.json');expect(facts.status()).toBe(200);expect(facts.headers()['content-type']).toContain('application/json');const body=await facts.json();
+ expect(body.runtime.automaticIdleSleep).toBe(false);expect(body.postgresql.availability).toBe('available');expect(body.backups.selfServiceBackupDownload).toBe(true);expect(body.backups.selfServiceBackupDownloadEngines).toEqual(['postgresql']);expect(body.backups.selfServiceRestoreEngines).toEqual(['postgresql']);expect(body.backups.scheduledBackup.redis).toBe(false);
  const md=await request.get('/docs/en/backups.md');expect(md.status()).toBe(200);expect(md.headers()['content-type']).toContain('text/markdown');const text=await md.text();expect(text).toMatch(/^# Backups, exports and restoration\n\n/);expect(text).toContain('## Current customer-panel scope');expect(text).not.toContain('<html');
  const full=await request.get('/llms-full.txt');expect(full.status()).toBe(200);expect(await full.text()).toContain('DATABASE_URL');
  const index=await request.get('/llms.txt');expect(await index.text()).toContain('/docs/platform.json');

@@ -27,6 +27,7 @@ CMD ["deno", "run", "--allow-net", "--allow-env", "main.ts"]`;
 
 export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
   en: {
+    title: "Moving from Zeabur to DeployVera: migration guide — DeployVera",
     description: "Zeabur has announced it is shutting down by 31 December 2026. What to export and how to redeploy on a fixed-price plan, with the first setup done together.",
     eyebrow: "DeployVera · moving from Zeabur",
     heading: "Moving your Zeabur apps to DeployVera",
@@ -35,6 +36,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     blocks: [
       { heading: "What moves over easily", tone: "fit", items: [
         "Apps built from a Git repository with a Dockerfile: connect the repository on GitHub or GitLab, set the port and the environment variables, and deploy.",
+        "PostgreSQL, MySQL, MongoDB and Redis databases: DeployVera has managed databases next to the apps. Move the data with a dump and a restore.",
         "Custom domains: attach the domain to the app, create the DNS records the panel shows, and HTTPS is issued after verification.",
         "Deploys from Claude Code or Cursor through the hosted MCP server, if you already work with an AI agent.",
       ] },
@@ -43,6 +45,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
         "Zeabur Marketplace templates and its one-click services have no direct equivalent. Put the service in a small repository with a Dockerfile instead.",
         "Deployments need a Git repository; there is no field for pasting an image name.",
         "No serverless or edge functions, no global CDN and no contractual SLA. Resources are one shared pool per service.",
+        "Self-service download and restore from a file exists for PostgreSQL; any scheduled backup can be restored from the panel.",
       ] },
     ],
     stepsHeading: "Move one app, in this order",
@@ -80,6 +83,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     ctaButton: "Get started",
   },
   tr: {
+    title: "Zeabur’dan DeployVera’ya geçiş: uygulamalı rehber — DeployVera",
     description: "Zeabur, 31 Aralık 2026’ya kadar kapanacağını duyurdu. Neyin aktarılacağı ve sabit fiyatlı pakette yeniden yayına alma; ilk kurulum birlikte yapılır.",
     eyebrow: "DeployVera · Zeabur’dan geçiş",
     heading: "Zeabur uygulamalarını DeployVera’ya taşıyın",
@@ -88,6 +92,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     blocks: [
       { heading: "Kolay taşınanlar", tone: "fit", items: [
         "Dockerfile içeren bir Git deposundan derlenen uygulamalar: depoyu GitHub ya da GitLab’dan bağlayın, portu ve ortam değişkenlerini girin, dağıtın.",
+        "PostgreSQL, MySQL, MongoDB ve Redis veritabanları: DeployVera’da uygulamaların yanında yönetilen veritabanı vardır. Veriyi dump ve geri yükleme ile taşıyın.",
         "Özel alan adları: alan adını uygulamaya bağlayın, panelin gösterdiği DNS kayıtlarını oluşturun; doğrulamadan sonra HTTPS düzenlenir.",
         "Zaten bir yapay zekâ ajanıyla çalışıyorsanız barındırılan MCP sunucusuyla Claude Code veya Cursor’dan dağıtım.",
       ] },
@@ -136,6 +141,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
 
 export const denoDeployCopy: { en: GuideCopy } = {
   en: {
+    title: "Moving from Deno Deploy to DeployVera — DeployVera",
     description: "Deno Deploy is being sunset in April 2027. Run a Deno app as an always-on Docker container on a fixed plan; what does not carry over; first setup together.",
     eyebrow: "DeployVera · moving from Deno Deploy",
     heading: "Moving a Deno app from Deno Deploy to DeployVera",
@@ -146,6 +152,7 @@ export const denoDeployCopy: { en: GuideCopy } = {
         "A Deno HTTP server (Deno.serve) packaged in a Dockerfile and run as a normal always-on container, with no cold start and no idle sleep.",
         "Environment variables, which you set in the application's advanced settings.",
         "A custom domain: attach it to the app, create the DNS records the panel shows, and HTTPS is issued after verification.",
+        "Managed PostgreSQL, MySQL, MongoDB and Redis next to the app.",
         "Deploys from GitHub or GitLab, and from Claude Code or Cursor through the hosted MCP server.",
       ] },
       { heading: "What does not carry over", tone: "limit", items: [

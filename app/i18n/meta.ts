@@ -39,6 +39,28 @@ export const META: Record<string, MetaText> = {
       description:
     },
   },
+  // Düz `/` x-default'tur (ziyaretçi diline göre açılır); /en ile aynı başlık/açıklamayı paylaşmasın diye ayrı kart metni.
+  homeRoot: {
+    tr: {
+      title: "DeployVera — Bot ve uygulamalar için 7/24 çalışan hosting",
+      description: "Botunuzu, otomasyonunuzu ya da uygulamanızı sabit aylık fiyatla 7/24 çevrimiçi tutun. GitHub veya GitLab’dan bağlayın, Dockerfile ya da Railpack ile yayınlayın.",
+    },
+    en: {
+      title: "DeployVera — Always-on hosting for your bots and apps",
+      description: "Keep your bot, automation or app online 24/7 for one fixed monthly price. Connect GitHub or GitLab and deploy from a Dockerfile or Railpack.",
+    },
+    de: {
+      description: "Halten Sie Bot, Automation oder App rund um die Uhr online, zu einem festen Monatspreis. GitHub oder GitLab verbinden, mit Dockerfile oder Railpack deployen.",
+    },
+    fr: {
+      title: "DeployVera — Hébergement 24 h/24 pour bots et applications",
+      description: "Gardez votre bot, automatisation ou application en ligne 24 h/24 à prix mensuel fixe. Connectez GitHub ou GitLab, déployez avec Dockerfile ou Railpack.",
+    },
+    zh: {
+      title: "DeployVera — 机器人与应用 7×24 托管",
+      description: "固定月费，让机器人、自动化和应用 7×24 在线。连接 GitHub 或 GitLab，用 Dockerfile 或 Railpack 部署。",
+    },
+  },
   login: {
     tr: { title: "Giriş Yap — DeployVera" },
     en: { title: "Sign in — DeployVera" },
@@ -305,6 +327,7 @@ export function ogTags({
   const cardEntry = META[page][cardLang] ?? META[page][DEFAULT_LANGUAGE];
   tags.push(...ogTags({ title: brandText(cardEntry.title), description: cardEntry.description && brandText(cardEntry.description), path: path ?? "/", lang: cardLang }));
   if (path) tags.push(canonicalTag(path));
+  if (page.startsWith("home")) tags.push(...homeAlternateTags());
 
   // Hesap/panel sayfalarının robots meta'sı app/root.tsx'te tek yerden üretilir
   // (publicationFor.noindex); burada ikinci bir etiket eklenmez.

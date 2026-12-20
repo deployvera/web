@@ -16,6 +16,7 @@ import RelatedLinks from "./related-links";
 import { ENTRY_SIGNUP_PATH, platformOffer } from "../data/offer-copy";
 
 const path = "/tr/docker-hosting";
+const title = "Docker Hosting: Git’ten Yönetilen Konteyner — DeployVera";
 const offer = platformOffer("tr");
 
 export function meta(_: Route.MetaArgs) {
@@ -64,6 +65,7 @@ export default function DockerHostingLanding() {
             <ol className="mt-5 space-y-3">
               {[
                 [GitBranch, "GitHub veya GitLab deponuzu ve branch’i seçin"],
+                [Container, "Dockerfile veya Railpack (otomatik) ile build alın"],
                 [ScrollText, "Build ve uygulama loglarını izleyin"],
                 [ListChecks, "Durumu ve geçici uygulama adresini görün"],
               ].map(([Icon, label], index) => (
@@ -80,6 +82,7 @@ export default function DockerHostingLanding() {
 
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-24">
         <div className="grid gap-5 md:grid-cols-3">
+          {["GitHub ve GitLab bağlantısı, otomatik deploy", "Dockerfile veya Railpack (otomatik) build", "Build durumu ve uygulama logları"].map((feature) => (
             <div key={feature} className="rounded-2xl border border-line bg-surface p-5 text-sm text-fg-muted"><Check size={17} className="mb-3 text-accent" />{feature}</div>
           ))}
         </div>

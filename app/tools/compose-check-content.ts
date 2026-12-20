@@ -77,6 +77,7 @@ export const explainerCopy: Record<ComposeCopyLang, ExplainerCopy> = {
     faq: [
       { question: "Is my docker-compose.yml uploaded anywhere?", answer: "No. The file is analysed in your browser. Nothing is uploaded, stored or sent to a server, so you can paste a real file." },
       { question: "Will my docker-compose.yml run on DeployVera as written?", answer: "No. DeployVera does not run Compose files as they are. The check shows how to split yours into applications and managed databases." },
+      { question: "Which databases become managed databases?", answer: "Services using a PostgreSQL, MySQL, MongoDB or Redis image. Redis data is not guaranteed to persist to disk." },
       { question: "What does a blocker mean?", answer: "A blocker is a setting that cannot be carried over, such as privileged mode, host networking or a host folder mount. Remove it or redesign that part before you move the service." },
       { question: "Does \"No blockers found\" mean the project will deploy?", answer: "No. It is a static check. It does not build the image, test the ports or secrets, or confirm that your plan has enough capacity." },
       { question: "How many applications and databases can I run?", answer: "That depends on your plan. Application and database quotas, prices and limits of each plan are in the live catalog on the Docker plans page." },
@@ -116,6 +117,7 @@ export const explainerCopy: Record<ComposeCopyLang, ExplainerCopy> = {
     faq: [
       { question: "docker-compose.yml dosyam bir yere yükleniyor mu?", answer: "Hayır. Dosya tarayıcınızda analiz edilir. Hiçbir şey yüklenmez, saklanmaz ya da sunucuya gönderilmez; gerçek dosyanızı yapıştırabilirsiniz." },
       { question: "docker-compose.yml dosyam DeployVera'da olduğu gibi çalışır mı?", answer: "Hayır. DeployVera Compose dosyalarını olduğu gibi çalıştırmaz. Denetim, dosyanızı uygulamalara ve yönetilen veritabanlarına nasıl böleceğinizi gösterir." },
+      { question: "Hangi veritabanları yönetilen veritabanı olur?", answer: "PostgreSQL, MySQL, MongoDB veya Redis imajı kullanan servisler. Redis verisinin diske kalıcılığı garanti edilmez." },
       { question: "Engel (blocker) ne demek?", answer: "Engel, ayrıcalıklı mod, ana makine ağı veya sunucu klasörü bağlama gibi taşınamayan bir ayardır. Servisi taşımadan önce bu ayarı kaldırın ya da o bölümü yeniden tasarlayın." },
       { question: "\"Engelleyici ayar bulunmadı\" projenin yayınlanacağı anlamına mı gelir?", answer: "Hayır. Bu statik bir denetimdir. İmajı derlemez, portları ya da gizli değerleri denemez, paketinizin kapasitesinin yettiğini doğrulamaz." },
       { question: "Kaç uygulama ve veritabanı çalıştırabilirim?", answer: "Bu paketinize bağlıdır. Her paketin uygulama ve veritabanı kotaları, fiyatları ve sınırları Docker paketleri sayfasındaki canlı katalogdadır." },

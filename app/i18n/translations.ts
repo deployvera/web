@@ -58,11 +58,13 @@ const en: Dictionary = {
   "features.titleA": "From repository to production",
   "features.titleB": "in one clear flow.",
   "features.lead":
+    "Deploy your frontend, backend and API from GitHub, and manage PostgreSQL or MongoDB from the same panel. Application slots, database quotas and resource limits depend on your service.",
   "features.nvme.title": "Defined resource limits",
   "features.nvme.body":
     "Compare CPU, memory, storage and application limits across plans, then choose for your project’s needs.",
   "features.ssl.title": "Automatic image builds",
   "features.ssl.body":
+    "Use your Dockerfile or let Railpack create a runnable image for a supported project.",
   "features.backup.title": "Build and application logs",
   "features.backup.body":
     "Inspect build history and recent logs from the running container on the same deployment screen.",
@@ -328,11 +330,13 @@ const de: Dictionary = {
   "features.titleA": "Vom Repository zur Produktion",
   "features.titleB": "in einem übersichtlichen Ablauf.",
   "features.lead":
+    "Stellen Sie Ihr Frontend, Backend und API von GitHub bereit und verwalten Sie PostgreSQL oder MongoDB aus demselben Panel. Anwendungsslots, Datenbankquoten und Ressourcenlimits hängen von Ihrem Service ab.",
   "features.nvme.title": "Definierte Ressourcengrenzen",
   "features.nvme.body":
     "Vergleichen Sie CPU, Arbeitsspeicher, Speicherplatz und Anwendungslimits und wählen Sie den passenden Tarif für Ihr Projekt.",
   "features.ssl.title": "Automatische Bilderstellung",
   "features.ssl.body":
+    "Verwenden Sie Ihr Dockerfile oder lassen Sie Railpack ein lauffähiges Bild für ein unterstütztes Projekt erstellen.",
   "features.backup.title": "Build- und Anwendungsprotokolle",
   "features.backup.body":
     "Überprüfen Sie die Erstellung der Historie und neuer Protokolle aus dem laufenden Container auf dem gleichen Bereitstellungsbildschirm.",
@@ -596,11 +600,13 @@ const fr: Dictionary = {
   "features.titleA": "Du dépôt à la production",
   "features.titleB": "dans un parcours clair.",
   "features.lead":
+    "Déployez votre frontend, votre backend et votre API depuis GitHub, et gérez PostgreSQL ou MongoDB depuis le même panneau. Les créneaux d'application, les quotas de base de données et les limites de ressources dépendent de votre service.",
   "features.nvme.title": "Limites de ressources définies",
   "features.nvme.body":
     "Comparez le processeur, la mémoire vive, le stockage et les limites d’applications pour choisir l’offre adaptée à votre projet.",
   "features.ssl.title": "Création automatique de l'image",
   "features.ssl.body":
+    "Utilisez votre Dockerfile ou laissez Railpack créer une image exécutable pour un projet pris en charge.",
   "features.backup.title": "Journaux de build et d’application",
   "features.backup.body":
     "Inspecter l'historique de construction et les journaux récents à partir du conteneur courant sur le même écran de déploiement.",
@@ -863,11 +869,13 @@ const zh: Dictionary = {
   "features.titleA": "从仓库到上线",
   "features.titleB": "一个清晰流程。",
   "features.lead":
+    "从 GitHub 部署前端、后端和 API，并在同一面板中管理 PostgreSQL 或 MongoDB。应用数量、数据库配额和资源限制取决于所选服务。",
   "features.nvme.title": "明确的资源限制",
   "features.nvme.body":
     "比较各套餐的 CPU、内存、存储和应用数量限制，根据项目需求选择。",
   "features.ssl.title": "自动构建镜像",
   "features.ssl.body":
+    "可使用仓库中的 Dockerfile，或由 Railpack 为受支持的项目生成可运行镜像。",
   "features.backup.title": "构建与应用日志",
   "features.backup.body":
     "在同一部署页面查看构建历史与运行中容器的最新日志。",

@@ -5,8 +5,11 @@ import PageShell from "../components/page-shell";
 import { usePreferences } from "../i18n/context";
 import { canonicalTag, ogTags, langFromMatches } from "../i18n/meta";
 
+const META_TITLE: Record<keyof typeof copy, string> = { tr: "Docker Hosting Platformumuz Hakkında", en: "About Our Docker Hosting Platform", de: "Über unsere Docker-Hosting-Plattform", fr: "À propos de notre hébergement Docker", zh: "关于我们的 Docker 托管平台" };
+
 export function meta({ matches }: Route.MetaArgs) {
   const lang = langFromMatches(matches);
+  const title = `${META_TITLE[lang]} — DeployVera`;
   const description = copy[lang].lead;
   return [{ title }, { name: "description", content: description }, canonicalTag("/about"), ...ogTags({ title, description, path: "/about", lang })];
 }

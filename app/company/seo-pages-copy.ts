@@ -32,6 +32,7 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "Bilmeniz gerekenler", tone: "limit", items: [
         "Paylaşımlı altyapıda CPU, RAM ve disk limitleri paket içindeki uygulamalar arasında ortak kullanılır.",
+        "Zamanlanmış yedek PostgreSQL, MySQL ve MongoDB için, indirme ve dosyadan geri yükleme yalnız PostgreSQL içindir.",
         "docker-compose.yml olduğu gibi çalıştırılmaz; servisler ayrı uygulamalara bölünür.",
       ] },
     ],
@@ -71,6 +72,7 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "What to know", tone: "limit", items: [
         "On shared infrastructure, CPU, RAM and disk limits are shared by the applications within the plan.",
+        "Scheduled backups exist for PostgreSQL, MySQL and MongoDB, download and restore from a file for PostgreSQL only.",
         "A docker-compose.yml is not run as-is; services are split into separate applications.",
       ] },
     ],
@@ -117,6 +119,8 @@ CMD ["npm", "start"]`;
 
 export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
   tr: {
+    title: "Heroku Alternatifi: Heroku’dan DeployVera’ya Geçiş — DeployVera",
+    description: "Heroku alternatifi: Heroku Şubat 2026’da sustaining engineering modeline geçti. Procfile, config vars ve Postgres’i taşıma adımları; ne zaman kalmalı?",
     eyebrow: "DeployVera PaaS · Heroku alternatifi",
     heading: "Heroku alternatifi: Heroku’dan DeployVera’ya geçiş",
     intro: "Heroku, 6 Şubat 2026 tarihli resmî duyurusunda “sustaining engineering” modeline (kararlılık, güvenlik, güvenilirlik ve destek odaklı) geçtiğini açıkladı. Bugün Heroku kullanan müşteriler için değişiklik olmadığı da aynı duyuruda yazıyor; yani acil bir taşınma gerekmiyor. Yine de yeni bir alternatif değerlendiriyorsanız, bu sayfa Procfile, config vars ve Heroku Postgres’in DeployVera’da nereye karşılık geldiğini ve nerede karşılık gelmediğini anlatır.",
@@ -129,10 +133,12 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera daha uygun olabilir", tone: "fit", items: [
         "Uygulamanız Dockerfile veya desteklenen bir otomatik build ile çalışıyor ve kesintisiz çalışması gerekiyorsa.",
+        "Uygulamanın yanında yönetilen PostgreSQL, MySQL, MongoDB veya Redis arıyorsanız.",
       ] },
       { heading: "DeployVera’nın sunmadıkları", tone: "limit", items: [
         "Heroku eklenti pazarının karşılığı yoktur.",
         "Procfile okunmaz; web komutu Dockerfile veya build’deki başlatma komutuna taşınır.",
+        "Zamanlanmış yedek PostgreSQL, MySQL ve MongoDB için, indirme ve dosyadan geri yükleme yalnız PostgreSQL içindir. SLA taahhüdü verilmez.",
         "Docker Compose dosyaları olduğu gibi çalıştırılmaz.",
       ] },
     ],
@@ -144,6 +150,8 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Procfile’daki worker süreci", "Ayrı bir uygulama", "Her süreç türü ayrı bir uygulamaya bölünür; her paketin uygulama kotası canlı katalogda yazılıdır."],
       ["release süreci (release phase)", "Başlatma komutu veya elle çalıştırma", "Heroku’da release komutu sürüm aşamasında çalışır; DeployVera’da bunun otomatik karşılığı belgelenmemiştir, migration’ları kendiniz planlayın."],
       ["Config vars", "Ortam değişkenleri", "Heroku belgesine göre config vars uygulamaya ortam değişkeni olarak sunulur; aynı adlarla panelden tanımlanır."],
+      ["Heroku Postgres", "Yönetilen PostgreSQL", "pg:backups ile alınan döküm pg_restore ile aktarılır; içe aktarım çoğu zaman destek eşliğinde yapılır."],
+      ["Add-on’lar", "Karşılığı yok", "Redis, MySQL ve MongoDB yönetilen veritabanı olarak vardır; diğer eklentiler için harici hizmet kullanın."],
     ],
     stepsHeading: "Geçiş adımları",
     stepsIntro: "Önce uygulamayı DeployVera’da paralel çalıştırın; veriyi taşımadan önce hiçbir şeyi kapatmayın.",
@@ -151,6 +159,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       { title: "Procfile’ı Dockerfile’a çevirin", body: "web satırındaki komutu Dockerfile CMD’sine taşıyın. Uygulama 0.0.0.0 adresinde ve PORT ortam değişkenindeki portta dinlemelidir. worker gibi diğer süreçler için ayrı uygulama açın.", code: PROCFILE },
       { title: "Config vars değerlerini taşıyın", body: "Heroku’da heroku config komutu tüm config vars değerlerini listeler. Gizli değerleri güvenli bir yoldan alıp DeployVera panelinde ortam değişkeni olarak tanımlayın; repoya yazmayın." },
       { title: "Heroku Postgres yedeğini alın", body: "Heroku belgesindeki komutlarla yedek alıp indirin.", code: "heroku pg:backups:capture --app APP_NAME\nheroku pg:backups:download --app APP_NAME   # latest.dump" },
+      { title: "DeployVera’da PostgreSQL oluşturup içe aktarın", body: "Panelin Veritabanları sayfasında PostgreSQL oluşturun. İç ağ adresi internetten erişilebilir olmayabilir; doğrudan ağ yolunuz yoksa destek talebiyle operatör eşliğinde içe aktarım isteyin. Doğrudan erişiminiz varsa pg_restore kullanabilirsiniz." },
       { title: "DATABASE_URL’i değiştirip doğrulayın", body: "Uygulamanın çalışma ortamındaki DATABASE_URL değerini yeni veritabanına çevirip yeniden dağıtın; satır sayılarını ve kritik sorguları eski veritabanıyla karşılaştırın. Heroku uygulamasını her şey doğrulanana kadar tutun." },
     ],
     notesHeading: "Bilmeniz gerekenler",
@@ -173,6 +182,8 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
     ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
+    title: "Heroku Alternative: Moving from Heroku to DeployVera — DeployVera",
+    description: "Heroku alternative: Heroku moved to a sustaining engineering model in February 2026. How to move Procfile, config vars and Postgres, and when to stay.",
     eyebrow: "DeployVera PaaS · Heroku alternative",
     heading: "Heroku alternative: moving from Heroku to DeployVera",
     intro: "In its official post dated February 6, 2026, Heroku said it is transitioning to a “sustaining engineering” model focused on stability, security, reliability and support. The same post says nothing changes for customers using Heroku today, so no urgent move is required. If you are still evaluating an alternative, this page shows where the Procfile, config vars and Heroku Postgres map on DeployVera, and where they do not.",
@@ -185,10 +196,12 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera may fit better", tone: "fit", items: [
         "Your app runs from a Dockerfile or a supported automatic build and should run continuously.",
+        "You want managed PostgreSQL, MySQL, MongoDB or Redis next to the app.",
       ] },
       { heading: "What DeployVera does not offer", tone: "limit", items: [
         "There is no equivalent of the Heroku add-on marketplace.",
         "The Procfile is not read; the web command moves to the Dockerfile or the build’s start command.",
+        "Scheduled backups exist for PostgreSQL, MySQL and MongoDB, download and restore from a file for PostgreSQL only. No SLA is offered.",
         "Docker Compose files are not run as-is.",
       ] },
     ],
@@ -200,6 +213,8 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["The worker process in the Procfile", "A separate application", "Each process type becomes its own application; each plan’s application quota is in the live catalog."],
       ["The release process (release phase)", "The start command or a manual step", "On Heroku the release command runs in the release phase; DeployVera documents no automatic equivalent, so plan migrations yourself."],
       ["Config vars", "Environment variables", "Per Heroku’s documentation, config vars are exposed to the app as environment variables; define the same names in the panel."],
+      ["Heroku Postgres", "Managed PostgreSQL", "Dump with pg:backups and load with pg_restore; the import often happens with support."],
+      ["Add-ons", "No equivalent", "Redis, MySQL and MongoDB exist as managed databases; use an external service for other add-ons."],
     ],
     stepsHeading: "Migration steps",
     stepsIntro: "Run the app on DeployVera in parallel first; do not switch anything off before moving data.",
@@ -208,6 +223,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       { title: "Move the config vars", body: "On Heroku the heroku config command lists all config vars. Take the secret values through a safe channel and define them as environment variables in the DeployVera panel; keep them out of the repository." },
       { title: "If you use a database, stop writes", body: "Data must not change while you dump it. Plan a maintenance window; do not delete the Heroku app until the move is verified." },
       { title: "Take a Heroku Postgres backup", body: "Capture and download a backup with the commands from Heroku’s documentation.", code: "heroku pg:backups:capture --app APP_NAME\nheroku pg:backups:download --app APP_NAME   # latest.dump" },
+      { title: "Create PostgreSQL on DeployVera and import", body: "On the panel’s Databases page create PostgreSQL. The private endpoint may not be reachable from the internet; without a direct network path, ask support for an operator-assisted import. With direct access you can use pg_restore." },
       { title: "Switch DATABASE_URL and verify", body: "Point DATABASE_URL in the application’s runtime environment at the new database and redeploy; compare row counts and critical queries with the old one. Keep the Heroku app until everything is verified." },
     ],
     notesHeading: "What to know",

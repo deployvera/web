@@ -16,6 +16,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Ücretin kapsamı",
           "body": [
             "Web uygulaması veya HTTP API, hizmetinizin uygulama kotasını ve ortak CPU/RAM/disk havuzunu kullanır. API barındırma için ayrı bir ürün almanız gerekmez.",
+            "Yönetilen PostgreSQL etkin konteyner hizmetine bağlanır; ayrı veritabanı kotası vardır ve hizmet kaynaklarını paylaşır. Uygulama kotasıyla veritabanı kotası aynı değildir. Sayısal limit ve satın alma tutarı için canlı paket ekranını esas alın."
           ]
         },
         {
@@ -85,7 +86,11 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
         },
         {
           "id": "node-version",
+          "title": "Node.js sürümü yetmiyorsa (Railpack)",
           "body": [
+            "Otomatik (Railpack) derlemede Node.js sürümü Derleme ve çalışma ayarlarından ya da `RAILPACK_NODE_VERSION=22` ortam değişkeniyle seçilir. Astro gibi bir araç Node.js 22.12 veya üstünü isterse ve seçilen sürüm yetmezse derleme `Node.js v22.11.0 is not supported` gibi bir hatayla durur.",
+            "Çözüm: ana sürümü yükseltin (`RAILPACK_NODE_VERSION`) ve package.json `engines.node` alanını uyumlu tutun. Kesin bir alt sürüm gerekiyorsa Dockerfile derleme yöntemine geçip `FROM node:22.13-slim` gibi sabit bir imaj kullanın."
+          ]
         },
         {
           "id": "faster-builds",
@@ -135,8 +140,11 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Node.js sürüm uyumsuzluğu",
           "body": [
             "Günlükte görünümü: `Unsupported engine`, `EBADENGINE` veya `Node.js v22.11.0 is not supported`.",
+            "Nedeni: bir bağımlılık veya araç daha yeni Node.js ister; otomatik (Railpack) derlemede seçili Node.js sürümü yetmez."
           ],
           "items": [
+            "Ortam değişkenlerine `RAILPACK_NODE_VERSION=22` ekleyin (ya da Derleme ve çalışma ayarlarından Node.js sürümünü seçin) ve package.json `engines.node` alanını uyumlu tutun.",
+            "Alt sürüm gerekiyorsa Derleme ve çalışma ayarlarında Dockerfile yöntemine geçip `FROM node:22.12-slim` gibi kesin bir imaj kullanın.",
             "Doğrulama: yeniden dağıtımda engine hatası görünmez."
           ]
         },
@@ -323,6 +331,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "body": [],
           "items": [
             "`index.html` dosyasını ve kullandığı CSS, JavaScript ve görsel dosyalarını depo kökündeki `public/` klasörüne taşıyın; göreli bağlantılar aynı kalır.",
+            "`package.json` eklemeyin. Otomatik derleme yöntemi (Railpack) `public/` klasörünü statik site olarak tanır.",
             "Panelde derleme yöntemini otomatik bırakın, Statik frontend / SPA seçeneğini açın ve yayın klasörüne `/public` yazın. Port otomatik olarak 80 olur.",
             "Dağıtımı başlatın; derleme logu bittiğinde adresi açın."
           ],
@@ -348,6 +357,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     {
       "slug": "plans-and-databases",
       "title": "Paketler ve PostgreSQL",
+      "summary": "Uygulama kotası, kaynak havuzu ve veritabanı kapsamı.",
       "sections": [
         {
           "id": "plans",
@@ -368,6 +378,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "postgres",
           "title": "Yönetilen PostgreSQL",
           "body": [
+            "PostgreSQL, konteyner hizmetine bağlı yönetilen veritabanı olarak oluşturulabilir. Genel kurulumda yönetilen veritabanı kotası hizmet başına 3’tür; panelin o hizmet için döndürdüğü limit geçerlidir. Oluşturma işlemi ayrı bir veritabanı aboneliği oluşturmaz.",
             "Veritabanının iç ağ uç noktasını ve bağlantı bilgilerini panelden alın. Uygulama ile veritabanını aynı hizmetin özel ağına bağlayın. `DATABASE_URL` değerini uygulamanın gerçek çalışma ortamına ekleyin; depoya yazmayın."
           ]
         },
@@ -566,6 +577,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     },
     {
       "slug": "nextjs",
+      "title": "Next.js yayınlama (standalone, ISR, Proxy)",
+      "summary": "Next.js uygulamasını Docker konteyneri olarak çalıştırma: output standalone, PORT ve HOSTNAME, next start altında çalışanlar (ISR, next/image, Proxy).",
       "sections": [
         {
           "id": "fit",
@@ -622,6 +635,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "limits",
           "title": "Sınırlar",
           "body": [
+            "Vercel’e özgü altyapıya dayanan Next.js özellikleri sağlanmaz. DeployVera’da yedek kapsamı için Yedekler belgesine bakın (indirme ve dosyadan geri yükleme yalnız PostgreSQL için).",
             "Next.js belgesi ile projenizin Next.js sürümü ayrışırsa kendi sürümünüzün belgesi geçerlidir. Fiyat ve paket limitleri /docker adresindeki canlı katalogdadır."
           ]
         }
@@ -716,6 +730,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           ],
           "items": [
             "`list_projects`, `get_project`: projeler ve güncel durumları.",
+            "`list_databases`, `get_database_logs`: yönetilen veritabanları ve logları.",
             "`deploy`: bağlı bir projenin dağıtımını başlatır. `deploy` yetkisi gerekir.",
             "`get_build`: build durumu; `wait_seconds` (0 ile 120) çağrının build bitene kadar beklemesini sağlar.",
             "`get_build_logs`: build veya çalışma logları.",
@@ -786,6 +801,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
         {
           "id": "limits",
           "body": [
+            "Garanti verilmeyen bir özelliği (ör. Redis kalıcılığı) garantili gibi sunmayın. Uygulamanın yayında olması, son commit’i çalıştırdığı veya yedeğinin doğrulandığı anlamına gelmez. Proje dosya sistemi, kalıcı volume ve yönetilen veritabanını ayrı değerlendirin."
           ]
         }
       ]
@@ -802,6 +818,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "What the service price covers",
           "body": [
             "A web application or HTTP API uses an application slot and the service’s shared CPU, RAM and disk pool. API hosting does not require a separate product.",
+            "Managed PostgreSQL attaches to an active container service, has a separate database quota, and shares that service’s resources. Database quota and application quota are different. Use the live catalog for current limits, prices and purchase terms."
           ]
         },
         {
@@ -873,7 +890,11 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
         },
         {
           "id": "node-version",
+          "title": "When the Node.js version is too old (Railpack)",
           "body": [
+            "With the automatic (Railpack) build, the Node.js version is chosen in Build and runtime settings or with the `RAILPACK_NODE_VERSION=22` environment variable. When a tool such as Astro needs Node.js 22.12 or newer and the selected version is too old, the build stops with an error like `Node.js v22.11.0 is not supported`.",
+            "Fix: raise the major version (`RAILPACK_NODE_VERSION`) and keep `engines.node` in package.json consistent. If you need an exact minor version, switch to the Dockerfile build method and use a pinned image such as `FROM node:22.13-slim`."
+          ]
         },
         {
           "id": "faster-builds",
@@ -923,8 +944,11 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Node.js version mismatch",
           "body": [
             "In the log: `Unsupported engine`, `EBADENGINE` or `Node.js v22.11.0 is not supported`.",
+            "Why it happens: a dependency or tool needs a newer Node.js than the selected version of the automatic (Railpack) build provides."
           ],
           "items": [
+            "Add `RAILPACK_NODE_VERSION=22` under Environment variables (or pick the Node.js version in Build and runtime settings) and keep `engines.node` in package.json consistent.",
+            "If you need an exact minor version, switch to the Dockerfile method under Build and runtime settings and use an exact image such as `FROM node:22.12-slim`.",
             "Verify: the engine error no longer appears on redeploy."
           ]
         },
@@ -1111,6 +1135,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "body": [],
           "items": [
             "Move `index.html` and the CSS, JavaScript and image files it uses into a `public/` folder at the repository root; relative links stay the same.",
+            "Do not add a `package.json`. The automatic build method (Railpack) recognises the `public/` folder as a static site.",
             "In the panel, keep the automatic build method, enable Static frontend / SPA and set the publish directory to `/public`. The port is set to 80 automatically.",
             "Start the deployment and open the address once the build log finishes."
           ],
@@ -1136,6 +1161,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     {
       "slug": "plans-and-databases",
       "title": "Plans and PostgreSQL",
+      "summary": "Application slots, shared resources and database scope.",
       "sections": [
         {
           "id": "plans",
@@ -1157,6 +1183,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "postgres",
           "title": "Managed PostgreSQL",
           "body": [
+            "PostgreSQL can be created as a managed database attached to a container service. The public installation’s default quota is three managed databases per service; the limit reported for the particular service is authoritative. Creating a database does not create a separate database subscription.",
             "Get the private endpoint and credentials from the panel. Connect the application and database through the service’s private network. Set DATABASE_URL in the actual application runtime; keep it out of the repository."
           ]
         },
@@ -1355,6 +1382,8 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     },
     {
       "slug": "nextjs",
+      "title": "Deploying Next.js (standalone, ISR, Proxy)",
+      "summary": "Run a Next.js app as a Docker container: output standalone, PORT and HOSTNAME, and what works under next start (ISR, next/image with sharp, Proxy).",
       "sections": [
         {
           "id": "fit",
@@ -1412,6 +1441,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "limits",
           "title": "Limits",
           "body": [
+            "Next.js features that rely on Vercel-specific infrastructure are not provided. See the Backups page for coverage (download and restore from a file are PostgreSQL-only).",
             "Where the Next.js documentation and your project’s Next.js version differ, the documentation for your version applies. Prices and plan limits are in the live catalog at /docker."
           ]
         }
@@ -1506,6 +1536,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           ],
           "items": [
             "`list_projects`, `get_project`: projects and their current state.",
+            "`list_databases`, `get_database_logs`: managed databases and their logs.",
             "`deploy`: start a deployment of a connected project. Needs the `deploy` scope.",
             "`get_build`: build status; `wait_seconds` (0 to 120) makes the call wait for the build to finish.",
             "`get_build_logs`: build or runtime logs.",
@@ -1577,6 +1608,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "limits",
           "title": "Keep these facts separate",
           "body": [
+            "Do not describe a feature without a guarantee (for example Redis persistence) as guaranteed. A running application does not prove it runs the newest commit or has a verified backup. Distinguish container files, persistent volumes and managed databases."
           ]
         }
       ]
@@ -1590,6 +1622,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
  * - access mode "Yalnız iç ağ" (exposure PRIVATE) with an internal address dv-<id>:<port> for apps/databases of the same service;
  * - managed PostgreSQL under "Veritabanları"; env vars are per application;
  * - build directory / Dockerfile path is gated by SOURCE_LOCATION_ENABLED (default off), so the example uses one root Dockerfile
+ *   and an APP_ROLE variable (or two Railpack start commands) instead;
  * - MCP create_project takes no exposure/startCommand field, so the access mode stays a panel step.
  * Code blocks are shared by every language so they cannot drift.
  */
@@ -1781,6 +1814,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     web: ["2. Web uygulamasını yayınlayın", [
       "Yeni uygulama sihirbazında depoyu ve dalı seçin, derleme yöntemi olarak Dockerfile'ı seçin ve portu 3000 yapın. Erişim modu \"İnternete açık\" kalır.",
       "Gelişmiş ayarlardan `DATABASE_URL` ortam değişkenini ekleyin (1. adımda kopyaladığınız adres). Dockerfile içindeki varsayılan `APP_ROLE=web` olduğundan başka bir değişken gerekmez. Dağıtımı başlatın; yayına çıkınca web adresinde `/jobs` yolu boş bir liste döndürür.",
+      "Dockerfile yerine Otomatik algıla (Railpack) yöntemini kullanacaksanız başlatma komutu olarak web uygulamasında `node src/web.js`, worker uygulamasında `node src/worker.js` girin; bu durumda Dockerfile ve `APP_ROLE` gerekmez.",
     ]],
     worker: ["3. Worker'ı ikinci uygulama olarak yayınlayın", [
       "Aynı depodan ikinci bir uygulama oluşturun (aynı hizmet, aynı dal). Derleme yöntemi Dockerfile, port 3000, erişim modu \"Yalnız iç ağ\" olsun. Ortam değişkenleri: aynı `DATABASE_URL` ve `APP_ROLE=worker`.",
@@ -1825,6 +1859,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     web: ["2. Deploy the web app", [
       "In the new application wizard choose the repository and branch, pick Dockerfile as the build method and set the port to 3000. The access mode stays \"Public\".",
       "Under advanced settings add the environment variable `DATABASE_URL` (the URL you copied in step 1). The Dockerfile defaults to `APP_ROLE=web`, so no other variable is needed. Start the deployment; once it is live, the `/jobs` path on the web address returns an empty list.",
+      "If you prefer Detect automatically (Railpack) over the Dockerfile, enter `node src/web.js` as the start command of the web app and `node src/worker.js` for the worker; the Dockerfile and `APP_ROLE` are then not needed.",
     ]],
     worker: ["3. Deploy the worker as a second application", [
       "Create a second application from the same repository (same service, same branch). Use the Dockerfile build method, port 3000 and access mode \"Internal network only\". Environment variables: the same `DATABASE_URL` and `APP_ROLE=worker`.",
@@ -1869,6 +1904,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     web: ["2. Web-App bereitstellen", [
       "Wählen Sie im Assistenten für neue Anwendungen Repository und Branch, als Build-Methode Dockerfile und Port 3000. Der Zugriffsmodus bleibt \"Öffentlich\".",
       "Fügen Sie unter den erweiterten Einstellungen die Umgebungsvariable `DATABASE_URL` hinzu (die URL aus Schritt 1). Das Dockerfile nutzt standardmäßig `APP_ROLE=web`, weitere Variablen sind nicht nötig. Starten Sie das Deployment; danach liefert `/jobs` unter der Web-Adresse eine leere Liste.",
+      "Statt Dockerfile können Sie Automatisch erkennen (Railpack) nutzen: Startbefehl `node src/web.js` für die Web-App und `node src/worker.js` für den Worker; Dockerfile und `APP_ROLE` entfallen dann.",
     ]],
     worker: ["3. Worker als zweite Anwendung bereitstellen", [
       "Erstellen Sie aus demselben Repository eine zweite Anwendung (gleicher Dienst, gleicher Branch): Build-Methode Dockerfile, Port 3000, Zugriffsmodus \"Nur internes Netzwerk\". Umgebungsvariablen: dieselbe `DATABASE_URL` und `APP_ROLE=worker`.",
@@ -1913,6 +1949,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     web: ["2. Déployer l'application web", [
       "Dans l'assistant de nouvelle application, choisissez le dépôt et la branche, la méthode de build Dockerfile et le port 3000. Le mode d'accès reste « Public ».",
       "Dans les paramètres avancés, ajoutez la variable `DATABASE_URL` (l'URL copiée à l'étape 1). Le Dockerfile utilise `APP_ROLE=web` par défaut, aucune autre variable n'est nécessaire. Lancez le déploiement ; une fois en ligne, `/jobs` sur l'adresse web renvoie une liste vide.",
+      "Pour utiliser Détection automatique (Railpack) à la place du Dockerfile, saisissez comme commande de démarrage `node src/web.js` pour l'application web et `node src/worker.js` pour le worker ; le Dockerfile et `APP_ROLE` ne sont alors plus nécessaires.",
     ]],
     worker: ["3. Déployer le worker comme seconde application", [
       "Créez une seconde application depuis le même dépôt (même service, même branche) : méthode Dockerfile, port 3000, mode d'accès « Réseau interne uniquement ». Variables : la même `DATABASE_URL` et `APP_ROLE=worker`.",
@@ -1956,6 +1993,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     web: ["2. 部署 Web 应用", [
       "在新建应用向导中选择仓库和分支，构建方式选 Dockerfile，端口填 3000，访问模式保持“公开”。",
       "在高级设置中添加环境变量 `DATABASE_URL`（第 1 步复制的地址）。Dockerfile 默认 `APP_ROLE=web`，无需其他变量。启动部署；上线后访问 Web 地址的 `/jobs` 会返回空列表。",
+      "如果想用“自动检测（Railpack）”代替 Dockerfile，请把 Web 应用的启动命令填为 `node src/web.js`，worker 填为 `node src/worker.js`；这时不再需要 Dockerfile 和 `APP_ROLE`。",
     ]],
     worker: ["3. 把 worker 部署为第二个应用", [
       "用同一个仓库创建第二个应用（同一服务、同一分支）：构建方式 Dockerfile，端口 3000，访问模式“仅内部网络”。环境变量：相同的 `DATABASE_URL` 和 `APP_ROLE=worker`。",

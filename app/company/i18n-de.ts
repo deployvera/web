@@ -34,6 +34,8 @@ const CURSOR_JSON = `{
 }`;
 
 const netlify: GuideCopy = {
+  title: "Netlify-Alternative: Wechsel zu DeployVera — DeployVera",
+  description: "Netlify-Alternative: Wann Netlify besser passt, wann DeployVera, und wie Sie Build-Befehl, Publish-Verzeichnis und Variablen aus der netlify.toml übertragen.",
   eyebrow: "DeployVera PaaS · Netlify-Alternative",
   heading: "Netlify-Alternative: Wann DeployVera, wann besser bei Netlify bleiben?",
   intro: "Netlify ist eine ausgereifte Plattform für Frontend-Projekte. DeployVera betreibt Docker- oder statische Anwendungen aus GitHub zu einem festen Monatspreis. Diese Seite erklärt, wann welche Lösung passt und wo die Einstellungen Ihrer netlify.toml bei DeployVera landen.",
@@ -46,12 +48,14 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera passt womöglich besser", tone: "fit", items: [
       "Ihre Anwendung ist eine Dockerfile-basierte API oder Web-App, die dauerhaft laufen muss.",
+      "Sie möchten neben der Anwendung verwaltetes PostgreSQL, MySQL, MongoDB oder Redis nutzen.",
       "Sie möchten Bereitstellungen über einen KI-Agenten wie Claude oder Cursor steuern.",
     ] },
     { heading: "Was DeployVera nicht bietet", tone: "limit", items: [
       "Keine Vorschau-Bereitstellungen pro Pull Request, keine Serverless- oder Edge-Funktionen und kein globales CDN.",
       "Redirect- und Header-Regeln aus der netlify.toml werden nicht gelesen.",
       "Kein Gegenstück zu Plattformdiensten wie Netlify Forms oder Identity.",
+      "Geplante Backups gibt es für PostgreSQL, MySQL und MongoDB, Download und Wiederherstellung aus einer Datei nur für PostgreSQL.",
     ] },
   ],
   mapHeading: "Wo landen die Einstellungen der netlify.toml bei DeployVera?",
@@ -140,15 +144,18 @@ const supabase: GuideCopy = {
   related: [{ to: "/de/vercel-alternative", label: "Vercel-Alternative" }, { to: "/de/netlify-alternative", label: "Netlify-Alternative" }, { to: "/docs/en/backups", label: "Backups und Exporte" }, { to: "/docs/en/plans-and-databases", label: "Tarife und PostgreSQL" }],
   faqHeading: "Häufige Fragen zum Wechsel von Supabase",
   faq: [
+    ["Ersetzt DeployVera Supabase?", "Nein. Supabase ist ein Bündel aus Postgres, Auth, Storage, Realtime und Edge Functions. DeployVera bietet eine Anwendungslaufzeit und verwaltetes PostgreSQL. Für Auth, Storage und Realtime können Sie Supabase weiter nutzen."],
     ["Kann ich die App zu DeployVera umziehen und Supabase unverändert lassen?", "Ja. Ihre App verbindet sich unter der eigenen Adresse mit Supabase; definieren Sie die Supabase-URL und -Schlüssel als Umgebungsvariablen. Sie müssen die Datenbank nicht umziehen."],
     ["Wie ziehe ich die Postgres-Daten um?", "Erstellen Sie mit pg_dump einen Dump aus Supabase und laden Sie ihn mit pg_restore in das PostgreSQL, das Sie bei DeployVera anlegen. Da der private Endpunkt aus dem Internet möglicherweise nicht erreichbar ist, erfolgt der Import häufig gemeinsam mit dem Support."],
     ["Werden meine Supabase-Auth-Benutzer mit umgezogen?", "Nein. Benutzersitzungen und das Auth-Schema werden nicht zu DeployVera übertragen. Wenn Sie Auth nutzen, behalten Sie Supabase dafür bei."],
+    ["Gibt es ein SLA für die Datenbank?", "Nein. Es wird kein SLA angeboten."],
   ],
   ctaBody: "Veröffentlichen Sie die App bei DeployVera, ohne Supabase anzutasten; über die Datenbank entscheiden Sie später.",
   ctaButton: "Kostenloses Konto erstellen",
 };
 
 const claudeCode: GuideCopy = {
+  title: "Mit Claude Code und Cursor deployen: DeployVera MCP — DeployVera",
   eyebrow: "DeployVera · Deployment aus KI-Agenten",
   heading: "Mit Claude Code und Cursor deployen: der gehostete MCP-Server",
   intro: "DeployVera betreibt einen gehosteten MCP-Server. Nachdem Sie Ihren Code gepusht haben, weisen Sie den Agenten in Claude Code oder Cursor an, das Projekt zu deployen: Er startet die Bereitstellung, wartet auf den Build und erklärt bei einem Fehlschlag die Ursache. Riskante Aktionen wie ein Rollback warten immer auf Ihre Freigabe im Browser.",
@@ -220,6 +227,7 @@ const decision = {
   chooseDeployvera: { heading: "Wählen Sie DeployVera, wenn", items: [
     "Ihre App eine Dockerfile-basierte API, Website oder ein Worker ist, die dauerhaft und ohne Ruhezustand laufen soll;",
     "Sie einen festen Monatstarif mit sichtbarer CPU, RAM und Festplatte wünschen;",
+    "Sie neben der App verwaltetes PostgreSQL, MySQL, MongoDB oder Redis nutzen möchten;",
   ] },
   chooseVercel: { heading: "Wählen Sie Vercel, wenn", items: [
     "Sie auf Next.js aufbauen und dessen Plattformfunktionen nutzen;",
@@ -245,6 +253,7 @@ const decision = {
   faq: [
     ["Geht meine App im Leerlauf in den Ruhezustand?", "Nein. Container laufen dauerhaft. Ein automatischer Ruhezustand und Skalierung auf null werden nicht eingesetzt, sodass ein Worker oder eine API auch zwischen Anfragen erreichbar bleibt."],
     ["Kann ich meine docker-compose.yml unverändert ausführen?", "Nein. Compose-Dateien werden nicht unverändert ausgeführt. Sie teilen das Projekt in einzelne Anwendungen und verwaltete Datenbanken auf; die Migrationsanleitung und die kostenlose Compose-Prüfung im Browser zeigen, wie sich die einzelnen Dienste zuordnen lassen."],
+    ["Welche Datenbanken gibt es?", "Verwaltetes PostgreSQL, MySQL, MongoDB und Redis, mit einem Datenbankkontingent getrennt von den Anwendungen. Die Persistenz von Redis auf der Festplatte ist nicht garantiert; nutzen Sie es für Cache, Sitzungen und wiederherstellbare Warteschlangen."],
   ],
 };
 
@@ -375,6 +384,7 @@ const mcpDoc: DocPage = {
       ],
       items: [
         "`list_projects`, `get_project`: Projekte und ihr aktueller Status.",
+        "`list_databases`, `get_database_logs`: verwaltete Datenbanken und ihre Protokolle.",
         "`deploy`: die Bereitstellung eines verbundenen Projekts starten. Erfordert den Scope `deploy`.",
         "`get_build`: Build-Status; mit `wait_seconds` (0 bis 120) wartet der Aufruf, bis der Build abgeschlossen ist.",
         "`get_build_logs`: Build- oder Laufzeitprotokolle.",

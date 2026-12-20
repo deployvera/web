@@ -27,6 +27,7 @@ bearer_token_env_var = "DEPLOYVERA_TOKEN"`;
 
 export const aiIntegrationCopy: { tr: GuideCopy; en: GuideCopy } = {
   tr: {
+    title: "Yapay Zekâ ile Deploy: Claude ve Cursor — DeployVera",
     description: "Claude Code, Cursor veya Codex’e “uygulamayı yayına al” deyin: ajan yayınlar, build’i bekler, hata olursa nedenini açıklar. Riskli işlemler onayınızı bekler.",
     eyebrow: "DeployVera · Doğrudan yapay zekâ entegrasyonu",
     heading: "Yapay zekâ ile deploy: Claude, Cursor ve VS Code’a doğrudan bağlanır",
@@ -83,6 +84,7 @@ export const aiIntegrationCopy: { tr: GuideCopy; en: GuideCopy } = {
     ctaButton: "Ücretsiz başla",
   },
   en: {
+    title: "Deploy with AI: Claude and Cursor — DeployVera",
     description: "Ask Claude Code, Cursor or Codex to put your app online: the agent deploys, waits for the build and explains failures. Risky steps wait for your approval.",
     eyebrow: "DeployVera · Direct AI integration",
     heading: "Deploy with AI: connect Claude, Cursor and VS Code directly",

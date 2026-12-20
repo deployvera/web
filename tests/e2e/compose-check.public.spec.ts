@@ -120,6 +120,7 @@ test.describe("server-rendered explanation and structured data", () => {
     }
     for (const question of ["Will my docker-compose.yml run on DeployVera as written?", "Which databases become managed databases?", "What does a blocker mean?", "How many applications and databases can I run?"]) expect(html, question).toContain(question);
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+    expect(title).toContain("Docker Compose compatibility check for DeployVera");
     const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "";
     expect(description.length).toBeLessThanOrEqual(160);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1].replaceAll("\\u003c", "<")));

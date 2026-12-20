@@ -10,6 +10,7 @@ export function loader() {
 
 In plain words: DeployVera keeps an app, bot or automation online day and night for one fixed monthly price, so it does not stop when your laptop closes. A plain-language summary and example situations are in https://deployvera.com/llms.txt.
 
+How to use: read the article that matches the question, check prices and quotas in the live catalog. Each link below is plain Markdown; drop the \`.md\` suffix for the HTML page. Start with the AI reference for source priority.
 
 ## English articles
 

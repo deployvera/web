@@ -17,6 +17,7 @@ import { alternativeSources } from "../docs/comparisons";
 
 const content = {
   tr: {
+    title: "Vercel Alternatifi (2026): Hangisi Ne Zaman? — DeployVera",
     description: "Vercel alternatifleri: Netlify, Render, Railway, Fly.io, Coolify ve DeployVera hangi projeye uygun? Kaynaklı karşılaştırma, TL paketler, Docker ve AI ile yayın.",
     eyebrow: "DeployVera PaaS · Vercel alternatifi",
     heading: "Vercel alternatifi arayanlar için: hangi platform ne zaman?",
@@ -58,11 +59,13 @@ const content = {
     costHeading: "What predictable pricing means here",
     costLink: "Review live plans",
     limitsHeading: "What DeployVera does not promise",
+    limits: ["No claim that every workload costs less than Vercel.", "Scheduled backups exist for PostgreSQL, MySQL and MongoDB, download and restore from a file are PostgreSQL-only, any scheduled backup can be restored from the panel; Docker Compose files are not run as-is.", "Rollback is limited to successful application versions whose images remain on the server; databases and persistent files are not restored."],
     ctaHeading: "Try DeployVera on a real project.",
     motto: "Git · Build · Live",
     ctaButton: "Create a free account",
   },
  de: {
+    title: "DeployVera: PaaS mit festen Preisen und Vercel-Alternative",
     startFree: "Kostenloses Konto erstellen",
     fitHeading: "Wann ist verwaltetes Docker die richtige Wahl?",
     category: "Kategorie",
@@ -74,6 +77,7 @@ const content = {
     ctaButton: "Kostenloses Konto erstellen",
   },
  fr: {
+    title: "DeployVera : PaaS à prix fixe et alternative à Vercel",
     startFree: "Créer un compte gratuit",
     fitHeading: "Quand choisir un hébergement Docker géré ?",
     category: "Catégorie",
@@ -103,6 +107,7 @@ const content = {
     costHeading: "这里的定价清晰意味着什么？",
     costLink: "查看当前套餐",
     limitsHeading: "DeployVera 目前不承诺什么？",
+    limits: ["不保证所有工作负载都比 Vercel 便宜。", "定时备份适用于 PostgreSQL、MySQL 和 MongoDB，下载和从文件恢复仅限 PostgreSQL，可从任意定时备份在面板中恢复；Docker Compose 文件不会原样运行。", "仅能回退到服务器仍保留镜像的成功应用版本；数据库和持久化文件不会恢复。"],
     motto: "推送。部署。完成。",
     ctaButton: "创建免费账户",
   },

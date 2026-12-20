@@ -17,6 +17,7 @@ const CURSOR_JSON = `{
 
 export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
   tr: {
+    title: "Claude Code ve Cursor ile Deploy: MCP Sunucusu — DeployVera",
     eyebrow: "DeployVera · AI ajanlarından yayın",
     heading: "Claude Code ve Cursor ile deploy: barındırılan MCP sunucusu",
     intro: "DeployVera’nın barındırılan bir MCP sunucusu var. Kodu gönderdikten sonra Claude Code veya Cursor’daki ajana “projeyi yayınla” demeniz yeter: ajan dağıtımı başlatır, build’i bekler, başarısız olursa nedenini açıklar. Geri alma gibi riskli işlemler ise her zaman sizin tarayıcıdaki onayınızı bekler.",
@@ -82,6 +83,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     ctaButton: "Ücretsiz başla",
   },
   en: {
+    title: "Deploy from Claude Code and Cursor: MCP Server — DeployVera",
     eyebrow: "DeployVera · Deploy from AI agents",
     heading: "Deploy from Claude Code and Cursor with the hosted MCP server",
     intro: "DeployVera runs a hosted MCP server. After you push your code, tell the agent in Claude Code or Cursor to deploy the project: it starts the deployment, waits for the build and, if it fails, explains why. Risky actions such as a rollback always wait for your approval in the browser.",

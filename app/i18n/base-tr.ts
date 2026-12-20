@@ -43,11 +43,13 @@ export const tr = {
   "features.titleA": "Depodan yayına",
   "features.titleB": "tek bir anlaşılır akış.",
   "features.lead":
+    "Frontend, backend ve API uygulamalarınızı GitHub’dan yayınlayın; PostgreSQL veya MongoDB veritabanınızı aynı panelden yönetin. Uygulama sayısı, veritabanı kotası ve kaynak sınırları seçtiğiniz hizmete göre belirlenir.",
   "features.nvme.title": "Kaynak sınırları belirli",
   "features.nvme.body":
     "Paketlerin CPU, bellek, disk ve uygulama sınırlarını karşılaştırın; projenizin ihtiyacına göre seçim yapın.",
   "features.ssl.title": "İmajınızı otomatik oluşturur",
   "features.ssl.body":
+    "Dockerfile'ınızı kullanır veya desteklenen projeyi algılayarak Railpack ile çalışabilir bir imaj hazırlar.",
   "features.backup.title": "Build ve uygulama logları",
   "features.backup.body":
     "Derleme geçmişini ve çalışan konteynerin son loglarını aynı dağıtım ekranından inceleyin.",
