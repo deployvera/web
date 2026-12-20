@@ -1,4 +1,5 @@
 import {useSessionHint} from "../api/auth";
+import { mergeAttribution, type Attribution } from "./attribution";
 import {purgeOptionalMeasurementStorage,readMeasurementChoice} from "./consent";
 import {measurementAllowed, MEASUREMENT_CONSENT_EVENT} from "./consent";
 import { useEffect, useRef, useState } from "react";
@@ -31,9 +32,15 @@ declare global {
   }
 }
 
+let memoryAttribution: Attribution = {};
+
 export function readAttribution(): Attribution {
+  if (typeof sessionStorage === "undefined") return memoryAttribution;
   try {
+    const stored = JSON.parse(sessionStorage.getItem(ATTRIBUTION_KEY) || "{}") as Attribution;
+    return stored.source || stored.landingPath ? stored : memoryAttribution;
   } catch {
+    return memoryAttribution;
   }
 }
 
@@ -116,6 +123,10 @@ export default function MarketingMeasurement() {
   const active = useRef<{ step: ProductJourneyStep; enteredAt: number } | null>(null);
 
   useEffect(() => {
+    const next = mergeAttribution(readAttribution(), {
+      referrer: document.referrer, siteHost: window.location.hostname, pathname: location.pathname, search: location.search,
+    });
+    memoryAttribution = next;
 
     if (!location.pathname.startsWith("/tiramisu")) {
       void api.recordPageVisit({
