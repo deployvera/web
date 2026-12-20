@@ -16,6 +16,7 @@ export function saveMeasurementChoice(value:MeasurementChoice){
  window.dispatchEvent(new Event(MEASUREMENT_CONSENT_EVENT));
 }
 export function purgeOptionalMeasurementStorage(){
+ try{sessionStorage.removeItem('deployvera_journey_session_v1');localStorage.removeItem('deployvera_journey_last_visit');sessionStorage.removeItem('deployvera_behavior_session_v1');localStorage.removeItem('deployvera_behavior_seen');}catch{/* Storage may be unavailable. */}
  for(const cookie of document.cookie.split(';')){
   const name=cookie.trim().split('=',1)[0];if(!/^_(ga|gid|gat|gcl)(_|$)/.test(name))continue;
   document.cookie=`${name}=; path=/; max-age=0; samesite=lax`;

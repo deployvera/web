@@ -32,6 +32,8 @@ declare global {
   }
 }
 
+// İlk temas onaydan bağımsız yalnız sessionStorage'da (çerez/localStorage yok, ölçüm başlatmaz) tutulur ve
+// yalnız kayıt isteğiyle gönderilir. Bellek kopyası, depolama kapalıyken SPA içi geçişler içindir.
 let memoryAttribution: Attribution = {};
 
 export function readAttribution(): Attribution {
@@ -127,6 +129,12 @@ export default function MarketingMeasurement() {
       referrer: document.referrer, siteHost: window.location.hostname, pathname: location.pathname, search: location.search,
     });
     memoryAttribution = next;
+    try {
+      sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(next));
+      // Landing'de gelen ?ref= tam sayfa yüklemeyle /register'a taşınsın (signup bu anahtarı okur).
+      const ref = new URLSearchParams(location.search).get("ref")?.trim();
+      if (ref && /^[a-z0-9._-]{1,64}$/i.test(ref) && !sessionStorage.getItem("deployvera_ref_code")) sessionStorage.setItem("deployvera_ref_code", ref);
+    } catch { /* depolama kapalı: bellek kopyası yeter */ }
 
     if (!location.pathname.startsWith("/tiramisu")) {
       void api.recordPageVisit({

@@ -7,6 +7,7 @@ test('optional journey starts only after acceptance and stops after withdrawal',
  await panel.getByRole('button',{name:'Kabul et',exact:true}).click();await expect.poll(()=>events).toBeGreaterThan(0);await expect(panel).toHaveCount(0);
  await page.locator('footer').getByRole('button',{name:'Çerez tercihleri'}).click();await expect(panel).toBeVisible();await panel.getByRole('button',{name:'Reddet',exact:true}).click();const atRejection=events;
  await page.goto('/docker');await expect(panel).toHaveCount(0);expect(events).toBe(atRejection);
+ expect(await page.evaluate(()=>sessionStorage.getItem('deployvera_attribution'))).not.toBeNull();expect(await page.evaluate(()=>sessionStorage.getItem('deployvera_journey_session_v1'))).toBeNull();expect(await page.evaluate(()=>localStorage.getItem('deployvera_journey_last_visit'))).toBeNull();expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('deployvera_measurement_consent')||'null')?.choice)).toBe('rejected');
  await expect(page.locator('script[data-deployvera-measurement]')).toHaveCount(0);
 });
 test('stored acceptance never flashes a consent prompt on initial render',async({page})=>{
