@@ -10,6 +10,7 @@ const on = { ...base, enabled: true, status: 'active', dsn: DSN, ingestRateLimit
 const issue = (id: string, status = 'unresolved') => ({ id, title: `TypeError ${id}`, culprit: 'app/server.js in handler', level: 'error', count: 12, firstSeen: '2026-12-01T10:00:00Z', lastSeen: new Date(Date.now() - 5 * 60_000).toISOString(), status, type: 'TypeError' });
 const event = { eventId: 'e1', timestamp: '2026-12-08T10:00:00Z', message: 'boom', platform: 'node', environment: 'production', release: '1.4.2', tags: [{ key: 'runtime', value: 'node 22' }], request: { url: 'https://app.example.com/api/orders', method: 'POST' }, exception: { type: 'TypeError', value: 'x is undefined', frames: [{ filename: 'node_modules/lib/index.js', function: 'dispatch', lineno: 10, colno: 3, inApp: false }, { filename: 'app/server.js', function: 'handler', lineno: 42, colno: 9, inApp: true }] } };
 
+type Ctl = { get: () => { status: number; body: unknown }; issues?: Record<string, any[]>; calls: string[]; copied?: string; accessClosed?: boolean };
 
 async function setup(page: Page, baseURL: string, ctl: Ctl) {
   await page.context().addCookies([{ name: 'deployvera_user', value: encodeURIComponent(JSON.stringify(user)), url: baseURL }]);
@@ -38,6 +39,7 @@ async function setup(page: Page, baseURL: string, ctl: Ctl) {
     }
     if (path === '/services/service/error-tracking/access' && method === 'POST') {
       ctl.calls.push('ACCESS');
+      if (ctl.accessClosed) return route.fulfill({ status: 409, json: { status: 'ERROR_TRACKING_ACCESS_CLOSED', code: 'ERROR_TRACKING_ACCESS_CLOSED' } });
       return route.fulfill({ json: { email: user.email, alreadyMember: false, url: 'https://errors.example.com/' } });
     }
     if (path === '/services/service/error-tracking') {
@@ -187,4 +189,16 @@ test('customer can be invited to the GlitchTip interface and gets the sign-in li
   await expect(web).toContainText(user.email);
   await expect(web.getByRole('link', { name: "GlitchTip'i aç" })).toHaveAttribute('href', 'https://errors.example.com/');
   expect(ctl.calls).toContain('ACCESS');
+});
+
+test('closed GlitchTip registration shows an info note instead of an error', async ({ page, baseURL }) => {
+  const ctl: Ctl = { calls: [], accessClosed: true, get: () => ({ status: 200, body: { ...on, webUrl: 'https://errors.example.com/' } }) };
+  await setup(page, baseURL!, ctl);
+  await page.goto('/clientarea/services/service#tab=settings');
+  const web = page.getByTestId('et-web-access');
+  await web.getByRole('button', { name: "GlitchTip'e davet et" }).click();
+  await expect(web.getByTestId('et-web-closed')).toContainText('doğrudan giriş şu an kapalı');
+  await expect(web.getByRole('button', { name: "GlitchTip'e davet et" })).toHaveCount(0);
+  await expect(card(page)).not.toContainText('ERROR_TRACKING');
+  await expect(card(page)).not.toContainText('İşlem tamamlanamadı');
 });

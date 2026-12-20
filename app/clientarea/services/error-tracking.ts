@@ -161,6 +161,7 @@ function buildCopy(c: {
   title: string; lead: string; freePlan: string; trialEnded: string; plans: string; upgrade: string;
   enableLead: string; enable: string; enabling: string; disable: string; disableConfirm: string;
   suspended: string; dsn: string; show: string; hide: string; copy: string; copied: string;
+  dsnNote: string; webTitle: string; webLead: string; webInvite: string; webInviting: string; webInvited: (email: string) => string; webAlready: string; webClosed: string; webOpen: string; setup: string; envHint: string; compatible: string; install: string;
   rate: (count: string, window: string) => string; retention: (days: number) => string;
   issues: string; tabUnresolved: string; tabResolved: string; tabIgnored: string;
   emptyUnresolved: string; emptyResolved: string; emptyIgnored: string; loading: string;
@@ -186,6 +187,7 @@ export const trackingCopy: Record<Lang, TrackingCopy> = {
     dsn: "DSN", show: "Göster", hide: "Gizle", copy: "Kopyala", copied: "Kopyalandı",
     dsnNote: "DSN gizli bir anahtar içerir; yalnızca uygulamanızın ortam değişkeninde saklayın. Bu DSN'i DeployVera'da barındırmadığınız projeler dahil istediğiniz her uygulamada kullanabilirsiniz; abonelikleriniz sürdükçe geçerlidir.",
     webTitle: "GlitchTip'in kendi arayüzü", webLead: "İsterseniz hata kayıtlarına GlitchTip'in kendi panelinden de bakabilirsiniz. Hesabınızın e-postası organizasyonunuza davet edilir; yalnızca kendi kayıtlarınızı görürsünüz.", webInvite: "GlitchTip'e davet et", webInviting: "Davet gönderiliyor…",
+    webInvited: (e)=>`Davet ${e} adresine gönderildi. GlitchTip'e bu e-postayla giriş yapın, sonra e-postadaki bağlantıyla daveti kabul edin.`, webAlready: "Bu organizasyona zaten üyesiniz; GlitchTip'e doğrudan giriş yapabilirsiniz.", webClosed: "GlitchTip'e doğrudan giriş şu an kapalı. Hatalarınızı bu panelden izlemeye devam edebilirsiniz.", webOpen: "GlitchTip'i aç",
     setup: "Kurulum", envHint: "DSN'yi kodda değil, SENTRY_DSN ortam değişkeninde tutun.",
     compatible: "Sentry SDK uyumludur: mevcut @sentry/* paketleri yalnızca DSN değiştirilerek çalışır.",
     install: "Kurulum komutu",
@@ -217,6 +219,7 @@ export const trackingCopy: Record<Lang, TrackingCopy> = {
     dsn: "DSN", show: "Show", hide: "Hide", copy: "Copy", copied: "Copied",
     dsnNote: "The DSN contains a secret key; keep it only in your application's environment variables. You can use this DSN in any application, including projects not hosted on DeployVera, for as long as your subscription is active.",
     webTitle: "GlitchTip's own interface", webLead: "You can also browse your errors in GlitchTip's own dashboard. Your account email is invited to your organization; you only see your own data.", webInvite: "Invite me to GlitchTip", webInviting: "Sending invite…",
+    webInvited: (e)=>`Invitation sent to ${e}. Sign in to GlitchTip with this email, then accept the invitation from the email link.`, webAlready: "You are already a member; you can sign in to GlitchTip directly.", webClosed: "Direct sign-in to GlitchTip is currently closed. You can keep tracking your errors in this panel.", webOpen: "Open GlitchTip",
     setup: "Setup", envHint: "Keep the DSN in the SENTRY_DSN environment variable, not in code.",
     compatible: "Sentry SDK compatible: existing @sentry/* packages work by changing only the DSN.",
     install: "Install command",
@@ -248,6 +251,7 @@ export const trackingCopy: Record<Lang, TrackingCopy> = {
     dsn: "DSN", show: "Anzeigen", hide: "Verbergen", copy: "Kopieren", copied: "Kopiert",
     dsnNote: "Der DSN enthält einen geheimen Schlüssel; speichern Sie ihn nur in den Umgebungsvariablen Ihrer Anwendung. Sie können diesen DSN in jeder Anwendung verwenden, auch in Projekten, die nicht bei DeployVera gehostet werden, solange Ihr Abonnement aktiv ist.",
     webTitle: "Eigene GlitchTip-Oberfläche", webLead: "Sie können Ihre Fehler auch direkt im GlitchTip-Dashboard ansehen. Ihre Konto-E-Mail wird in Ihre Organisation eingeladen; Sie sehen nur Ihre eigenen Daten.", webInvite: "Zu GlitchTip einladen", webInviting: "Einladung wird gesendet…",
+    webInvited: (e)=>`Einladung an ${e} gesendet. Melden Sie sich mit dieser E-Mail bei GlitchTip an und nehmen Sie dann die Einladung über den Link in der E-Mail an.`, webAlready: "Sie sind bereits Mitglied; Sie können sich direkt bei GlitchTip anmelden.", webClosed: "Die direkte Anmeldung bei GlitchTip ist derzeit geschlossen. Sie können Ihre Fehler weiterhin in diesem Panel verfolgen.", webOpen: "GlitchTip öffnen",
     setup: "Einrichtung", envHint: "Halten Sie den DSN in der Umgebungsvariable SENTRY_DSN, nicht im Code.",
     compatible: "Sentry-SDK-kompatibel: vorhandene @sentry/*-Pakete funktionieren, wenn nur der DSN geändert wird.",
     install: "Installationsbefehl",
@@ -279,6 +283,7 @@ export const trackingCopy: Record<Lang, TrackingCopy> = {
     dsn: "DSN", show: "Afficher", hide: "Masquer", copy: "Copier", copied: "Copié",
     dsnNote: "Le DSN contient une clé secrète ; conservez-le uniquement dans les variables d'environnement de votre application. Vous pouvez utiliser ce DSN dans n'importe quelle application, y compris des projets non hébergés chez DeployVera, tant que votre abonnement est actif.",
     webTitle: "Interface propre de GlitchTip", webLead: "Vous pouvez aussi consulter vos erreurs dans le tableau de bord de GlitchTip. L'e-mail de votre compte est invité dans votre organisation ; vous ne voyez que vos propres données.", webInvite: "M'inviter sur GlitchTip", webInviting: "Envoi de l'invitation…",
+    webInvited: (e)=>`Invitation envoyée à ${e}. Connectez-vous à GlitchTip avec cet e-mail, puis acceptez l'invitation via le lien de l'e-mail.`, webAlready: "Vous êtes déjà membre ; vous pouvez vous connecter directement à GlitchTip.", webClosed: "La connexion directe à GlitchTip est actuellement fermée. Vous pouvez continuer à suivre vos erreurs dans ce panneau.", webOpen: "Ouvrir GlitchTip",
     setup: "Installation", envHint: "Gardez le DSN dans la variable d'environnement SENTRY_DSN, pas dans le code.",
     compatible: "Compatible avec le SDK Sentry : les paquets @sentry/* existants fonctionnent en changeant uniquement le DSN.",
     install: "Commande d'installation",
@@ -310,6 +315,7 @@ export const trackingCopy: Record<Lang, TrackingCopy> = {
     dsn: "DSN", show: "显示", hide: "隐藏", copy: "复制", copied: "已复制",
     dsnNote: "DSN 含有密钥；请仅保存在应用的环境变量中。 只要订阅有效，您可以在任何应用中使用此 DSN，包括未托管在 DeployVera 的项目。",
     webTitle: "GlitchTip 自带界面", webLead: "您也可以在 GlitchTip 自带的控制台中查看错误。您的账户邮箱将被邀请加入您的组织；您只能看到自己的数据。", webInvite: "邀请我使用 GlitchTip", webInviting: "正在发送邀请…",
+    webInvited: (e)=>`邀请已发送至 ${e}。请使用此邮箱登录 GlitchTip，然后通过邮件链接接受邀请。`, webAlready: "您已是成员，可直接登录 GlitchTip。", webClosed: "GlitchTip 直接登录目前已关闭。您可以继续在此面板中跟踪错误。", webOpen: "打开 GlitchTip",
     setup: "接入", envHint: "请将 DSN 放在 SENTRY_DSN 环境变量中，不要写进代码。",
     compatible: "兼容 Sentry SDK：现有 @sentry/* 包只需更换 DSN 即可使用。",
     install: "安装命令",

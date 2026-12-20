@@ -325,6 +325,7 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
   const [notice, setNotice] = useState<string | null>(null);
   const [access, setAccess] = useState<{ email: string; alreadyMember: boolean; url: string } | null>(null);
   const version = useRef(0);
+  const [accessClosed, setAccessClosed] = useState(false);
 
   const load = useCallback(async () => {
     const mine = ++version.current;
@@ -360,6 +361,11 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
   const grantAccess = async () => {
     setAction("access"); setNotice(null);
     try { setAccess(await api.grantErrorTrackingAccess(serviceId)); }
+    catch (error) {
+      // GlitchTip'te kullanıcı kaydı kapalı: hata değil, bilgi olarak gösterilir.
+      if (error instanceof HostingApiError && error.code === "ERROR_TRACKING_ACCESS_CLOSED") setAccessClosed(true);
+      else setNotice(error instanceof HostingApiError && error.code ? `${copy.saveFailed} (${error.code})` : copy.saveFailed);
+    }
     finally { setAction(null); }
   };
 
@@ -424,6 +430,8 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
                       {access.alreadyMember ? copy.webAlready : copy.webInvited(access.email)}{" "}
                       <a href={access.url} target="_blank" rel="noopener noreferrer" className="underline">{copy.webOpen}</a>
                     </p>
+                  ) : accessClosed ? (
+                    <p role="status" data-testid="et-web-closed" className="mt-3 text-xs leading-relaxed text-panel-muted">{copy.webClosed}</p>
                   ) : (
                     <button type="button" disabled={action !== null} onClick={() => void grantAccess()} className={`${btn} mt-3`}>{action === "access" ? copy.webInviting : copy.webInvite}</button>
                   )}
