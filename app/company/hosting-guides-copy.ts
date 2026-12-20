@@ -3,6 +3,7 @@
  *
  * Truth sources: app/docs/facts.ts, app/data/offer-copy.ts, the docs articles
  * `database-and-worker`, `persistence`, `backups`, and host-api (Git-repo deployments only,
+ * no volume setting in the panel, WebSockets are a paid-plan feature). Prices and limits
  * days are never written here: the pages link to /docker and the live catalog.
  * External sources were read on 2026-11-25 (see `sources`).
  */
@@ -61,6 +62,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
         "No contractual SLA. Resources (vCPU, RAM, disk) are a shared pool per service; a heavy workflow can use all of it.",
         "Any scheduled backup can be restored from the panel; only PostgreSQL has self-service download and restore from a file.",
         "The app filesystem is not treated as persistent storage. Do not rely on n8n's filesystem binary-data mode or on the ~/.n8n folder; everything that matters lives in PostgreSQL and in the encryption key you set.",
+        "WebSockets work on paid plans. On a free-plan service the edge may refuse them (HTTP 426); in that case set N8N_PUSH_BACKEND=sse.",
         "You update n8n yourself by changing the version tag in the Dockerfile and redeploying.",
       ] },
     ],
@@ -104,6 +106,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Is queue mode with workers supported?", "It is not documented or tested here. DeployVera can run several applications and a Redis database in one service, but this page covers a single n8n instance."],
     ],
     ctaHeading: "Put n8n online, set up together",
+    ctaBody: "Start with the entry plan (Studio, paid from day one). We set up the first deployment with you.",
     ctaButton: "Get started",
   },
   tr: {
@@ -128,6 +131,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "Nerede uygun değil?", tone: "limit", items: [
         "Ayrı işçi süreçleriyle kuyruk modu burada belgelenmedi ve denenmedi. Bu sayfa tek bir n8n örneğini anlatır.",
         "Sözleşmeli SLA yoktur. vCPU, RAM ve disk hizmet başına ortak bir havuzdur; ağır bir akış havuzun tamamını kullanabilir.",
+        "WebSocket ücretli paketlerde çalışır. Ücretsiz paket hizmetinde uç katman reddedebilir (HTTP 426); o durumda N8N_PUSH_BACKEND=sse kullanın.",
         "n8n’i Dockerfile’daki sürüm etiketini değiştirip yeniden dağıtarak kendiniz güncellersiniz.",
       ] },
     ],
@@ -171,6 +175,7 @@ export const n8nCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["İşçili kuyruk modu destekleniyor mu?", "Burada belgelenmedi ve denenmedi. DeployVera bir hizmette birkaç uygulama ve bir Redis veritabanı çalıştırabilir, ancak bu sayfa tek bir n8n örneğini anlatır."],
     ],
     ctaHeading: "n8n’i yayına alın, kurulumu birlikte yapalım",
+    ctaBody: "Giriş paketi Studio ile başlayın; ilk günden ücretlidir. İlk kurulumu sizinle birlikte yaparız.",
     ctaButton: "Başlayın",
   },
 };
@@ -267,6 +272,7 @@ export const mcpHostingCopy: { en: GuideCopy } = {
       ["Can an AI assistant deploy to DeployVera?", "Yes. DeployVera runs a hosted MCP server at https://mcp.deployvera.com/mcp. Add it with claude mcp add --transport http deployvera https://mcp.deployvera.com/mcp. Risky actions wait for your approval in the browser."],
     ],
     ctaHeading: "Put your MCP server online",
+    ctaBody: "Start with the entry plan (Studio, paid from day one). We set up the first deployment with you.",
     ctaButton: "Get started",
   },
 };
@@ -324,6 +330,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Is there an SLA?", "No contractual SLA is offered. Do not promise your clients one on the strength of DeployVera."],
     ],
     ctaHeading: "Put your first client bot online",
+    ctaBody: "Start with the entry plan (Studio, paid from day one). We set up the first deployment with you.",
     ctaButton: "Get started",
   },
   tr: {
@@ -373,6 +380,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["SLA var mı?", "Sözleşmeli SLA sunulmaz. Müşterilerinize DeployVera’ya dayanarak SLA vaat etmeyin."],
     ],
     ctaHeading: "İlk müşteri botunu yayına alın",
+    ctaBody: "Giriş paketi Studio ile başlayın; ilk günden ücretlidir. İlk kurulumu sizinle birlikte yaparız.",
     ctaButton: "Başlayın",
   },
 };

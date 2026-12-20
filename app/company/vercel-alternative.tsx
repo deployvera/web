@@ -38,6 +38,7 @@ const content = {
     limitsHeading: "DeployVera’nın henüz sunmadıkları",
     ctaHeading: "DeployVera’yı gerçek bir projede deneyin.",
     motto: "Gönder. Yayınla. Bitti.",
+    ctaBody: "Ücretsiz paketle ilk uygulamanızı kart girmeden yayınlayın. Ücretli paketlerin fiyatları ve sınırları canlı katalogdadır.",
     ctaButton: "Ücretsiz hesap oluştur",
   },
   en: {
@@ -62,6 +63,7 @@ const content = {
     limits: ["No claim that every workload costs less than Vercel.", "Scheduled backups exist for PostgreSQL, MySQL and MongoDB, download and restore from a file are PostgreSQL-only, any scheduled backup can be restored from the panel; Docker Compose files are not run as-is.", "Rollback is limited to successful application versions whose images remain on the server; databases and persistent files are not restored."],
     ctaHeading: "Try DeployVera on a real project.",
     motto: "Git · Build · Live",
+    ctaBody: "Deploy your first application on the free plan without entering a card. Paid plan prices and limits are in the live catalog.",
     ctaButton: "Create a free account",
   },
  de: {
@@ -74,6 +76,7 @@ const content = {
     sources: "Vercel-Quellen:", dockerSource: "Unterstützung von Dockerfiles", pricingSource: "Preisgestaltung", deploymentsSource: "Bereitstellungen",
     limitsHeading: "Was DeployVera nicht verspricht",
     motto: "Git · Build · Live",
+    ctaBody: "Stellen Sie Ihre erste Anwendung im kostenlosen Tarif ohne Karte bereit. Preise und Limits der Bezahltarife stehen im Live-Katalog.",
     ctaButton: "Kostenloses Konto erstellen",
   },
  fr: {
@@ -86,6 +89,7 @@ const content = {
     limitsHeading: "Ce que DeployVera ne promet pas",
     ctaHeading: "Essayez DeployVera sur un vrai projet.",
     motto: "Git · Build · Live",
+    ctaBody: "Déployez votre première application avec l’offre gratuite, sans carte bancaire. Les prix et limites des forfaits payants figurent dans le catalogue en direct.",
     ctaButton: "Créer un compte gratuit",
   },
   zh: {
@@ -108,7 +112,9 @@ const content = {
     costLink: "查看当前套餐",
     limitsHeading: "DeployVera 目前不承诺什么？",
     limits: ["不保证所有工作负载都比 Vercel 便宜。", "定时备份适用于 PostgreSQL、MySQL 和 MongoDB，下载和从文件恢复仅限 PostgreSQL，可从任意定时备份在面板中恢复；Docker Compose 文件不会原样运行。", "仅能回退到服务器仍保留镜像的成功应用版本；数据库和持久化文件不会恢复。"],
+    ctaHeading: "用真实项目体验 DeployVera。",
     motto: "推送。部署。完成。",
+    ctaBody: "无需银行卡，即可用免费套餐部署第一个应用。付费套餐的价格与限制见实时目录。",
     ctaButton: "创建免费账户",
   },
 } as const;

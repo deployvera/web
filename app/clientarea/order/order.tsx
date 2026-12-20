@@ -28,6 +28,7 @@ import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { currencyForCountry, formatPrice } from "../../data/plans";
 import { purchaseProfileComplete } from "./purchase-profile";
+import { autoRenewNotice, availableTrialPlan, isFreePlan, directPurchaseOffer, founderDiscountTitle, offerCopy, planPrice } from "../../data/offer-copy";
 import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
 import { formatPlanCpu, formatPlanMemory, type Language } from "../../i18n/config";
@@ -549,6 +550,7 @@ function PaidOrder() {
 
                   {isFreePlan(plan) && <p className="mt-5 text-sm leading-relaxed text-panel-muted">{freeCopy.accountLimit}{ownedFree && <> {freeCopy.existing}</>}</p>}
                   {!ownedFree && <div className="mt-5 border-t border-panel-border pt-4"><LegalConsent context={isFreePlan(plan)?"SERVICE_FREE":"SERVICE_PAID"} accepted={Boolean(acceptedPlans[plan.id])} onAcceptedChange={checked=>setAcceptedPlans(previous=>({...previous,[plan.id]:checked}))}/></div>}
+                  {!isFreePlan(plan) && <p data-testid="auto-renew-notice" className="mt-4 text-xs leading-relaxed text-panel-muted">{autoRenewNotice(lang, period)}</p>}
                   <button
                     type="button"
                     disabled={busy || (!ownedFree && !acceptedPlans[plan.id]) || (!isFreePlan(plan) && !canPurchase)}

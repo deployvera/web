@@ -13,6 +13,8 @@ async function jsonLd(page: Page) {
 }
 
 for (const [path, heading, faqHeading, firstQuestion, lastQuestion] of [
+  ["/vercel-alternative", "Choose DeployVera or Vercel", "Quick answers before you decide", "Is there a free plan?", "How is DeployVera priced?"],
+  ["/tr/vercel-alternatifi", "DeployVera mı Vercel mi?", "Karar vermeden önce kısa cevaplar", "Ücretsiz paket var mı?", "Fiyatlar nasıl?"],
 ] as const) {
   test(`${path} has the decision section, FAQ and dated JSON-LD`, async ({ page }) => {
     await page.goto(path);

@@ -24,13 +24,19 @@ CMD ["npm", "start"]`;
 
 export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
   tr: {
+    title: "Ücretsiz Docker Hosting: Kartsız Başla — DeployVera",
+    description: "Kartsız ücretsiz Docker hosting: ücretsiz paketle başlayın, ücretli paketlerde konteyner boşta uyumaz. Neyi karşıladığı ve diğer sağlayıcılardan farkı.",
     eyebrow: "DeployVera PaaS · Ücretsiz Docker hosting",
+    heading: "Ücretsiz Docker hosting: kart gerekmez, ücretli paketlerde boşta uyku yok",
     author: AUTHOR, reviewed: "Son gözden geçirme", pricing: "Paketleri incele",
     blocks: [
+      { heading: "Ücretsiz pakette ve Studio’da olanlar", tone: "fit", items: [
+        "Ücretsiz paket kart gerektirmez: tek uygulama, kısıtlı kaynaklar, özel alan adı yok. Studio ilk günden ücretlidir; CPU, RAM, depolama ve uygulama sınırları canlı paket sayfasında görünür.",
         "GitHub veya GitLab’dan Dockerfile ya da desteklenen otomatik build ile yayın; deploy’u panelden veya MCP’den başlatabilir, Git push ile otomatik dağıtımı açabilirsiniz.",
         "Boşta uyku ve sıfıra ölçekleme yok: konteyner kesintisiz çalışır.",
       ] },
       { heading: "Bilmeniz gerekenler", tone: "limit", items: [
+        "Ücretsiz paket kısıtlıdır: tek uygulama ve özel alan adı yok; daha fazlası için ücretli pakete geçilir.",
         "Paylaşımlı altyapıda CPU, RAM ve disk limitleri paket içindeki uygulamalar arasında ortak kullanılır.",
         "Zamanlanmış yedek PostgreSQL, MySQL ve MongoDB için, indirme ve dosyadan geri yükleme yalnız PostgreSQL içindir.",
         "docker-compose.yml olduğu gibi çalıştırılmaz; servisler ayrı uygulamalara bölünür.",
@@ -44,9 +50,11 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Railway", "Free planda ayda 1 $ kredi; Hobby 5 $, Pro 20 $ (çalışma alanı başına). Fiyatlar USD.", src.railwayPricing.url],
       ["Fly.io", "Ücretsiz katman yok; kullandığın kadar öde, çalışan Machines saniyelik faturalanır.", src.flyPricing.url],
     ],
+    stepsHeading: "İlk dağıtımınız",
     stepsIntro: "Dockerfile’ı olan veya desteklenen bir yapıdaki herhangi bir projeyle başlayabilirsiniz.",
     steps: [
       { title: "Uygulamayı konteyner için hazırlayın", body: "Uygulama üretim komutuyla çalışmalı, 0.0.0.0 adresinde ve PORT ortam değişkenindeki portta dinlemelidir. Gizli değerleri Dockerfile’a değil, ortam değişkenlerine koyun.", code: DOCKERFILE },
+      { title: "Hesap oluşturun", body: "Kayıt için doğrulanmış e-posta yeterlidir; ücretsiz paket için kart istenmez." },
       { title: "Depoyu bağlayıp dağıtın", body: "Panelde GitHub veya GitLab deponuzu ve branch’i seçin, portu girin, ortam değişkenlerini tanımlayın ve build loglarını izleyin. Başarılı build’den sonra uygulama geçici DeployVera adresinde açılır." },
     ],
     notesHeading: "Kaynaklar ve notlar",
@@ -59,18 +67,27 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
     faqHeading: "Ücretsiz Docker hosting hakkında sık sorulan sorular",
     faq: [
       ["Uygulamam boşta uyur mu?", "Hayır. Konteynerler kesintisiz çalışır; otomatik uyku ve sıfıra ölçekleme kullanılmaz."],
+      ["Kendi alan adımı bağlayabilir miyim?", "Evet, ücretli paketlerde. Ücretsiz pakette özel alan adı yoktur. Alan adı bağlama panelde bulunur; DNS kayıtları çözülünce HTTPS sertifikası otomatik verilir."],
       ["Docker Compose çalışır mı?", "Hayır. Compose dosyaları olduğu gibi çalıştırılmaz; servisleri ayrı uygulamalara bölmeniz gerekir. Ücretsiz /tools/compose-check aracı dosyanızın uyumunu tarayıcıda denetler."],
     ],
+    ctaHeading: "İlk Docker uygulamanızı ücretsiz paketle yayınlayın.",
     ctaBody: "Kart girmeden hesap açın, deponuzu bağlayın ve uygulamanızı kesintisiz çalışan bir konteynerde yayınlayın.",
+    ctaButton: "Ücretsiz başla",
   },
   en: {
+    title: "Free Docker Hosting: Start Without a Card — DeployVera",
+    description: "Free Docker hosting with no card: start on the free plan; paid plans do not sleep when idle. What it covers and how it differs from other free tiers.",
     eyebrow: "DeployVera PaaS · Free Docker hosting",
+    heading: "Free Docker hosting: no card required, no idle sleep on paid plans",
     author: AUTHOR_EN, reviewed: "Last reviewed", pricing: "See plans",
     blocks: [
+      { heading: "What the free plan and Studio include", tone: "fit", items: [
+        "The free plan needs no card: one app, restricted resources, no custom domain. Studio is paid from day one; its CPU, RAM, storage and application limits are shown on the live plan page.",
         "Deploys from GitHub or GitLab with a Dockerfile or a supported automatic build; you can start each deploy from the panel or the MCP server, or turn on automatic deploys on git push.",
         "No idle sleep and no scale to zero: the container runs continuously.",
       ] },
       { heading: "What to know", tone: "limit", items: [
+        "The free plan is restricted: one app and no custom domain; anything more needs a paid plan.",
         "On shared infrastructure, CPU, RAM and disk limits are shared by the applications within the plan.",
         "Scheduled backups exist for PostgreSQL, MySQL and MongoDB, download and restore from a file for PostgreSQL only.",
         "A docker-compose.yml is not run as-is; services are split into separate applications.",
@@ -84,9 +101,11 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Railway", "Free plan with $1 of credit per month; Hobby $5, Pro $20 (per workspace). Prices in USD.", src.railwayPricing.url],
       ["Fly.io", "No free tier; pay as you go, running Machines are billed per second.", src.flyPricing.url],
     ],
+    stepsHeading: "Your first deployment",
     stepsIntro: "Any project with a Dockerfile, or a supported project type, can start here.",
     steps: [
       { title: "Make the app container-ready", body: "It should run with its production command and listen on 0.0.0.0 on the port from the PORT environment variable. Keep secrets in environment variables, not in the Dockerfile.", code: DOCKERFILE },
+      { title: "Create an account", body: "A verified email is enough to sign up; the free plan asks for no card." },
       { title: "Connect the repository and deploy", body: "In the panel choose your GitHub or GitLab repository and branch, enter the port, define environment variables and watch the build logs. After a successful build the app opens on a temporary DeployVera address." },
     ],
     notesHeading: "Sources and notes",
@@ -99,9 +118,12 @@ export const freeHostingCopy: { tr: GuideCopy; en: GuideCopy } = {
     faqHeading: "Frequently asked questions about free Docker hosting",
     faq: [
       ["Does my app sleep when idle?", "No. Containers run continuously; automatic sleep and scale to zero are not used."],
+      ["Can I connect my own domain?", "Yes, on paid plans; the free plan has no custom domain. Domain connection is available in the panel; the HTTPS certificate is issued automatically once the DNS records resolve."],
       ["Does Docker Compose work?", "No. Compose files are not run as-is; split services into separate applications. The free /tools/compose-check tool checks your file in the browser."],
     ],
+    ctaHeading: "Deploy your first Docker app on the free plan.",
     ctaBody: "Create an account without a card, connect your repository and run your app in a container that does not sleep.",
+    ctaButton: "Start free",
   },
 };
 
@@ -133,6 +155,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera daha uygun olabilir", tone: "fit", items: [
         "Uygulamanız Dockerfile veya desteklenen bir otomatik build ile çalışıyor ve kesintisiz çalışması gerekiyorsa.",
+        "Kart girmeden ücretsiz paketle başlayıp ücretli paketlerde boşta uyku olmamasını istiyorsanız.",
         "Uygulamanın yanında yönetilen PostgreSQL, MySQL, MongoDB veya Redis arıyorsanız.",
       ] },
       { heading: "DeployVera’nın sunmadıkları", tone: "limit", items: [
@@ -158,6 +181,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
     steps: [
       { title: "Procfile’ı Dockerfile’a çevirin", body: "web satırındaki komutu Dockerfile CMD’sine taşıyın. Uygulama 0.0.0.0 adresinde ve PORT ortam değişkenindeki portta dinlemelidir. worker gibi diğer süreçler için ayrı uygulama açın.", code: PROCFILE },
       { title: "Config vars değerlerini taşıyın", body: "Heroku’da heroku config komutu tüm config vars değerlerini listeler. Gizli değerleri güvenli bir yoldan alıp DeployVera panelinde ortam değişkeni olarak tanımlayın; repoya yazmayın." },
+      { title: "Depoyu bağlayıp dağıtın", body: "Panelde GitHub veya GitLab deponuzu ve branch’i seçin, portu girin ve build loglarını izleyin. Önce ücretsiz paketle deneyebilirsiniz." },
       { title: "Heroku Postgres yedeğini alın", body: "Heroku belgesindeki komutlarla yedek alıp indirin.", code: "heroku pg:backups:capture --app APP_NAME\nheroku pg:backups:download --app APP_NAME   # latest.dump" },
       { title: "DeployVera’da PostgreSQL oluşturup içe aktarın", body: "Panelin Veritabanları sayfasında PostgreSQL oluşturun. İç ağ adresi internetten erişilebilir olmayabilir; doğrudan ağ yolunuz yoksa destek talebiyle operatör eşliğinde içe aktarım isteyin. Doğrudan erişiminiz varsa pg_restore kullanabilirsiniz." },
       { title: "DATABASE_URL’i değiştirip doğrulayın", body: "Uygulamanın çalışma ortamındaki DATABASE_URL değerini yeni veritabanına çevirip yeniden dağıtın; satır sayılarını ve kritik sorguları eski veritabanıyla karşılaştırın. Heroku uygulamasını her şey doğrulanana kadar tutun." },
@@ -178,6 +202,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Procfile’ım DeployVera’da çalışır mı?", "Hayır, Procfile okunmaz. Web komutunu Dockerfile CMD’sine veya başlatma komutuna taşırsınız; worker için ayrı uygulama açarsınız."],
       ["Heroku Postgres verimi nasıl taşırım?", "heroku pg:backups ile yedek alıp indirir, DeployVera’da oluşturduğunuz PostgreSQL’e aktarırsınız. İç ağ adresi internetten erişilebilir olmayabileceği için içe aktarım çoğu zaman destek eşliğinde yapılır."],
     ],
+    ctaHeading: "Uygulamanızı önce ücretsiz paketle deneyin.",
     ctaBody: "Heroku’ya dokunmadan uygulamayı DeployVera’da paralel çalıştırın; veri taşıma kararını sonra verin.",
     ctaButton: "Ücretsiz hesap oluştur",
   },
@@ -196,6 +221,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera may fit better", tone: "fit", items: [
         "Your app runs from a Dockerfile or a supported automatic build and should run continuously.",
+        "You want to start on a free plan that needs no card, with no idle sleep on paid plans.",
         "You want managed PostgreSQL, MySQL, MongoDB or Redis next to the app.",
       ] },
       { heading: "What DeployVera does not offer", tone: "limit", items: [
@@ -221,6 +247,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
     steps: [
       { title: "Turn the Procfile into a Dockerfile", body: "Move the command on the web line into the Dockerfile CMD. The app must listen on 0.0.0.0 on the port from the PORT environment variable. Create a separate application for other processes such as a worker.", code: PROCFILE },
       { title: "Move the config vars", body: "On Heroku the heroku config command lists all config vars. Take the secret values through a safe channel and define them as environment variables in the DeployVera panel; keep them out of the repository." },
+      { title: "Connect the repository and deploy", body: "In the panel choose your GitHub or GitLab repository and branch, enter the port and watch the build logs. You can try it on the free plan first." },
       { title: "If you use a database, stop writes", body: "Data must not change while you dump it. Plan a maintenance window; do not delete the Heroku app until the move is verified." },
       { title: "Take a Heroku Postgres backup", body: "Capture and download a backup with the commands from Heroku’s documentation.", code: "heroku pg:backups:capture --app APP_NAME\nheroku pg:backups:download --app APP_NAME   # latest.dump" },
       { title: "Create PostgreSQL on DeployVera and import", body: "On the panel’s Databases page create PostgreSQL. The private endpoint may not be reachable from the internet; without a direct network path, ask support for an operator-assisted import. With direct access you can use pg_restore." },
@@ -242,6 +269,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Does my Procfile work on DeployVera?", "No, the Procfile is not read. You move the web command to the Dockerfile CMD or start command and create a separate application for a worker."],
       ["How do I move my Heroku Postgres data?", "Capture and download a backup with heroku pg:backups and load it into the PostgreSQL you create on DeployVera. Because the private endpoint may not be reachable from the internet, the import often happens with support."],
     ],
+    ctaHeading: "Try the app on the free plan first.",
     ctaBody: "Run the app on DeployVera in parallel without touching Heroku; decide about the data later.",
     ctaButton: "Create a free account",
   },

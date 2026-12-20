@@ -91,6 +91,7 @@ test("copy exists in every locale with identical keys and no brand names of the 
     assert.ok(c.retention(30).includes("30"));
     assert.ok(c.compatible.includes("Sentry"));
   }
+  assert.match(m.trackingCopy.tr.freePlan, /Ücretli planlarda/);
 });
 
 test("the card does not touch client-side error reporting or organisation data", () => {

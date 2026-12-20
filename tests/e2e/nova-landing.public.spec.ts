@@ -3,6 +3,7 @@ import fs from "node:fs";
 
 // Complements motion-release.public.spec.ts (hero heading and primary CTA, live product visual,
 // section ids, 390px overflow) and public.spec.ts (theme toggle). Only gaps are covered here.
+// Live catalogue shape: Studio and Agency, no free plan, no founder offer.
 const catalog = JSON.parse(fs.readFileSync(new URL("../fixtures/public-plans-live.json", import.meta.url), "utf8"));
 // Code-path coverage for the free plan and sub-gigabyte limits keeps its own clearly named fixture.
 const legacyCatalog = JSON.parse(fs.readFileSync(new URL("../fixtures/public-plans-legacy-free-founder.json", import.meta.url), "utf8"));
@@ -50,9 +51,11 @@ test("pricing cards come from the API fixture and every CTA keeps plan, period a
   }
 });
 
+test("live catalogue: Studio shows no trial, Agency follows, and no free plan or founder banner appears", async ({ page }) => {
   await page.goto("/tr");
   const cards = page.locator("#plans .nova-plans article");
   const studio = cards.filter({ has: page.getByRole("heading", { name: "Studio", exact: true }) });
+  await expect(studio.getByTestId("trial-badge")).toHaveCount(0);
   await expect(studio.getByText("2 vCPU", { exact: true })).toBeVisible();
   await expect(studio.getByText("2 GB RAM", { exact: true })).toBeVisible();
   const agency = cards.filter({ has: page.getByRole("heading", { name: "Agency", exact: true }) });
@@ -61,6 +64,7 @@ test("pricing cards come from the API fixture and every CTA keeps plan, period a
   await expect(page.locator(".nova-founder")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(/Konteyner (Ücretsiz|Eko|Standart|Pro)/);
   await page.goto("/en");
+  await expect(page.locator(".nova-hero .nova-button-primary")).toContainText("Get started");
 });
 
 test("legacy catalogue with an open free plan: sub-gigabyte RAM in MB and fractional vCPU in the reader's locale", async ({ page }) => {

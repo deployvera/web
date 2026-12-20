@@ -37,9 +37,12 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   await expect(page.locator(".nova-hero .orbit-scene")).toBeAttached();
   await expect(page.locator(".nova-hero video, .nova-hero canvas")).toHaveCount(0);
   await expect(page.locator("#veyra")).toHaveCount(0);
+  // live catalogue: no free plan, so the hero offers a plain start
+  await expect(page.getByTestId("trial-line")).toHaveCount(0);
   await page.locator("#plans").scrollIntoViewIfNeeded();
   await expect(page.locator(".nova-founder")).toHaveCount(0);
   await expect(page.locator(".nova-plans .is-free")).toHaveCount(0);
+  await expect(page.getByTestId("trial-badge")).toHaveCount(0);
   await page.locator("#faq summary").first().click();
   await expect(page.locator("#faq details[open]")).toHaveCount(1);
   await page.evaluate(() =>

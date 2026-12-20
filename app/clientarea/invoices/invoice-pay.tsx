@@ -9,6 +9,7 @@ import { getPaddleClient, openPaddleOverlayCheckout } from "../../lib/paddle.cli
 import { useApi } from "../../api/use-api";
 import { apiMessage, type ApiMessage } from "../../api/errors";
 import { formatPrice } from "../../data/plans";
+import { autoRenewNotice } from "../../data/offer-copy";
 import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";
 import { Card, AsyncSection } from "../ui";
@@ -19,6 +20,10 @@ import { sanitizeDiscountParam } from "../../lib/upgrade-offer-core";
 export function meta({ matches }: Route.MetaArgs) {
   return metaFor("invoices", langFromMatches(matches));
 }
+
+// A subscription invoice covers one period; more than ~a month between start and end means annual billing.
+const invoicePeriod = (invoice: { period_start: string | null; period_end: string | null }) =>
+  invoice.period_start && invoice.period_end && Date.parse(invoice.period_end) - Date.parse(invoice.period_start) > 40 * 86_400_000 ? "yearly" : "monthly";
 
 export default function InvoicePay() {
   const { t, lang } = usePreferences();
@@ -284,6 +289,7 @@ function PayForm({ invoice, lang, t, returnStatus, discountCode }: PayFormProps)
 
             {!free && paddleConfig?.enabled && (
               <div className="space-y-2">
+                {invoice.service_id && <p data-testid="auto-renew-notice" className="text-xs leading-relaxed text-panel-muted">{autoRenewNotice(lang, invoicePeriod(invoice))}</p>}
                 <button
                   type="button"
                   disabled={paddlePending || pending || reviewing || !agreementsAccepted}

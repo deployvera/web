@@ -7,6 +7,8 @@ import { platformOffer } from "../../app/data/offer-copy.ts";
 const LANGS = ["tr", "en", "de", "fr", "zh"];
 const PUBLIC_ROOTS = ["app/marketing", "app/company", "app/catalog", "app/landing", "app/tools", "app/docs", "app/publication/llms-live.txt", "app/i18n/meta.ts"];
 // The pre-2026-11 offer: 30-day pilot for the first three verified projects.
+// 2026-12: the 14-day Studio trial is gone; the free plan needs no card and Studio is paid from day one.
+const RETIRED_OFFER = /14[- ]?(günlük|-day|-Tage|[- ]jours? d.essai|天试用)|14 (days|gün|Tage|jours|天)[^.]{0,30}(trial|deneme|test|essai|试用)|free trial|ücretsiz deneme|essai gratuit|kostenlose Testphase|免费试用|30[- ]?(gün|day|tage|jours)|30 天|\bpilot|first three|ilk üç|doğrulanmış gerçek|admin approval|\bEko\b|EinsatzVera|DéploiementVéra|\$7\b/i;
 const BACKUP_RETENTION = /30 (days of history|günlük geçmiş|Tage Verlauf|jours d[’']historique|天的?历史)/gi;
 // Retired in 2026-11: the permanent free plan, the founder promise, the old plan names and the "no self-service backup" claims.
 const RETIRED_V2 = new RegExp([
@@ -52,6 +54,8 @@ test("every locale has the shared offer sentences", () => {
     const copy = platformOffer(lang);
     for (const key of ["trial", "trialNote", "paidPlans", "founderShort", "sources", "databases", "backups", "compose", "honestLimits"]) {
     }
+    assert.doesNotMatch(copy.trial, /14/);
+    assert.match(copy.trial, /Studio/);
     assert.match(copy.paidPlans, /Studio/);
     assert.match(copy.paidPlans, /Agency/);
     assert.match(copy.backups, /256/);

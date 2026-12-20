@@ -17,6 +17,7 @@ import { usePreferences } from "../i18n/context";
 import { formatPlanCpu, formatPlanMemory, type Language } from "../i18n/config";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "../data/products";
 import { formatPrice } from "../data/plans";
+import { autoRenewNotice, directPurchaseOffer, offerCopy, planPrice } from "../data/offer-copy";
 import { useSessionHint } from "../api/auth";
 import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 import StructuredData from "../components/structured-data";
@@ -221,6 +222,7 @@ export default function ProductCatalog() {
                   <span className="text-4xl font-medium tracking-[-0.05em] text-fg">{formatPrice(price.monthly, lang, plan.currency)}</span><span className="ml-1 text-sm text-fg-muted">{free ? "" : period === "yearly" ? terms.monthlyEquivalent : pick(copy.perMonth)}</span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-fg-subtle">{free ? freePlanCopy(lang).scope : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}</p>
+                {!free && plan.active && <p data-testid="auto-renew-notice" className="mt-2 text-xs leading-relaxed text-fg-subtle">{autoRenewNotice(lang, period)}</p>}
                 {offerOpen && plan.active && !free && <p className="mt-3 rounded-xl border border-accent/20 bg-accent/5 p-3 text-xs leading-relaxed text-fg-muted">{period === "yearly" ? terms.directOfferAnnual(offerPercent, formatPrice(discounted.total, lang, plan.currency)) : terms.directOffer(offerPercent, formatPrice(discounted.monthly, lang, plan.currency))}</p>}
                 <ul className="mt-7 flex-1 space-y-3">{resources(plan, categoryId, pick, lang).map((item) => <li key={item} className="flex gap-2.5 text-sm text-fg-muted"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{item}</li>)}<li className="flex gap-2.5 text-sm text-fg-muted"><Network size={16} className="mt-0.5 shrink-0 text-accent" />{pick(copy.traffic)}</li><li className="flex gap-2.5 text-sm text-fg-muted"><Gauge size={16} className="mt-0.5 shrink-0 text-accent" />{pick(copy.uptime)}</li><li className="flex gap-2.5 text-sm text-fg-muted"><Check size={16} className="mt-0.5 shrink-0 text-accent" />{pick(copy.support)}</li></ul>
                 {plan.active ? <Link viewTransition={!href.startsWith("/clientarea")} to={href} className={`mt-8 nv-btn ${popular ? "nv-btn-primary" : "nv-btn-ghost"}`}>{pick(copy.choose)}</Link> : <span className="nv-btn nv-btn-ghost mt-8 text-center text-fg-muted">{pick(copy.soon)}</span>}

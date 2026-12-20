@@ -13,6 +13,7 @@ const RETRIEVED_AT = "2026-11-12";
 export const bestFor = [
   "Dockerfile-based APIs, websites and workers that run continuously without idle sleep or scale to zero.",
   "Applications that use managed PostgreSQL, MySQL, MongoDB or Redis next to the app, with a database quota separate from applications.",
+  "Start free with no card required; Studio is a paid plan from the first day.",
 ] as const;
 
 export const notBestFor = [

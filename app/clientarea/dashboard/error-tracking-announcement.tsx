@@ -18,6 +18,11 @@ export const ERROR_TRACKING_COPY = {
     zh: "比用户更早发现应用的运行时错误。按服务一键开启错误追踪：错误自动归并，堆栈跟踪在面板中查看，出现新类型的错误时您会收到电子邮件。",
   },
   facts: {
+    tr: "Sentry SDK uyumlu · ücretli paketlerde kullanılabilir",
+    en: "Sentry SDK compatible · available on paid plans",
+    de: "Sentry-SDK-kompatibel · in bezahlten Tarifen verfügbar",
+    fr: "Compatible avec le SDK Sentry · disponible sur les offres payantes",
+    zh: "兼容 Sentry SDK · 付费套餐可用",
   },
   open: { tr: "Hata izlemeyi aç", en: "Open error tracking", de: "Fehlerverfolgung öffnen", fr: "Ouvrir le suivi des erreurs", zh: "开启错误追踪" },
   learn: { tr: "Nasıl çalışır", en: "How it works", de: "So funktioniert es", fr: "Comment ça marche", zh: "了解详情" },

@@ -2,6 +2,10 @@ import type { ApiPlan, FounderOffer } from "../api/client";
 import type { Language } from "../i18n/config";
 
 export function availableTrialPlan(plans: ApiPlan[]): ApiPlan | undefined {
+  // The 14-day trial is retired: Studio is paid from day one. Kept (always undefined) so the dormant
+  // trial-start UI compiles; services that already run a trial are still rendered from service data.
+  void plans;
+  return undefined;
 }
 export function isFreePlan(plan: ApiPlan) {
   return plan.id === "container-free" && plan.active && Number(plan.monthly_price) === 0 && Number(plan.yearly_price) === 0;
@@ -134,6 +138,7 @@ const platform = {
   },
   en: {
     founderShort: "Applies to eligible direct paid orders only.",
+    trialNote: "Start free. No card required.",
     paidPlans: "Prices and limits of the paid Studio and Agency plans come from the live catalog; a Private tier with a dedicated setup is available by quote.",
     sources: "GitHub and GitLab repositories",
     databases: "Managed PostgreSQL, MySQL, MongoDB and Redis databases",
@@ -143,6 +148,7 @@ const platform = {
   },
   de: {
     founderShort: "Gilt nur für berechtigte direkte kostenpflichtige Bestellungen.",
+    trialNote: "Kostenlos starten. Keine Karte erforderlich.",
     paidPlans: "Preise und Limits der kostenpflichtigen Tarife Studio und Agency stammen aus dem Live-Katalog; für eine dedizierte Einrichtung gibt es auf Anfrage die Private-Stufe.",
     sources: "GitHub- und GitLab-Repositories",
     databases: "Verwaltete PostgreSQL-, MySQL-, MongoDB- und Redis-Datenbanken",
@@ -152,6 +158,7 @@ const platform = {
   },
   fr: {
     founderShort: "S’applique uniquement aux commandes directes payantes éligibles.",
+    trialNote: "Commencez gratuitement. Sans carte bancaire.",
     paidPlans: "Les prix et limites des forfaits payants Studio et Agency proviennent du catalogue en direct ; un niveau Private avec installation dédiée est disponible sur devis.",
     sources: "Dépôts GitHub et GitLab",
     databases: "Bases de données gérées PostgreSQL, MySQL, MongoDB et Redis",
@@ -161,6 +168,7 @@ const platform = {
   },
   zh: {
     founderShort: "仅适用于符合条件的直接付费订单。",
+    trial: "可以免费开始，无需银行卡。Studio 从第一天起即为按月计费的付费套餐。",
     paidPlans: "付费 Studio 和 Agency 套餐的价格与限制以实时目录为准；需要专属部署时可通过报价获得 Private 层级。",
     sources: "GitHub 和 GitLab 仓库",
     databases: "托管的 PostgreSQL、MySQL、MongoDB 和 Redis 数据库",
@@ -171,3 +179,13 @@ const platform = {
 };
 
 export const platformOffer = (lang: Language) => platform[lang];
+
+const renewal = {
+  fr: { monthly: "mois", yearly: "an", text: (unit: string) => `Votre abonnement se renouvelle automatiquement chaque ${unit} au prix affiché, jusqu’à votre résiliation. Vous pouvez résilier à tout moment dans le panneau ; le service reste actif jusqu’à la fin de la période payée.` },
+};
+
+/** Auto-renewal disclosure shown next to paid plans and before the payment page. Cancelling stops the next renewal; the service runs until period_ends_at. */
+export function autoRenewNotice(lang: Language, period: "monthly" | "yearly") {
+  const entry = renewal[lang];
+  return entry.text(entry[period]);
+}

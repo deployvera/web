@@ -15,6 +15,7 @@ export const decisionCopy = {
       "your app is a Dockerfile-based API, website or worker that should run continuously with no idle sleep;",
       "you want a flat monthly plan with visible CPU, RAM and disk;",
       "you want managed PostgreSQL, MySQL, MongoDB or Redis next to the app;",
+      "you want to start on a free plan with no card.",
     ] },
     chooseVercel: { heading: "Choose Vercel when", items: [
       "you build on Next.js and use its platform features;",

@@ -59,6 +59,7 @@ const card = (page: Page) => page.getByTestId('error-tracking-card');
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: { ...base, eligible: false, reason: 'free_plan' } }) };
   await setup(page, baseURL!, ctl);
   await page.goto('/clientarea/services/service#tab=settings');
+  await expect(card(page)).toContainText('Ücretli planlarda');
   await expect(card(page).getByRole('button', { name: 'Hata takibini aç' })).toHaveCount(0);
 });
 

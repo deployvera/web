@@ -48,6 +48,7 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera passt womöglich besser", tone: "fit", items: [
       "Ihre Anwendung ist eine Dockerfile-basierte API oder Web-App, die dauerhaft laufen muss.",
+      "Sie möchten eine statische Website oder SPA im kostenlosen Tarif ohne Karte veröffentlichen.",
       "Sie möchten neben der Anwendung verwaltetes PostgreSQL, MySQL, MongoDB oder Redis nutzen.",
       "Sie möchten Bereitstellungen über einen KI-Agenten wie Claude oder Cursor steuern.",
     ] },
@@ -91,8 +92,10 @@ const netlify: GuideCopy = {
     ["Kann ich meine statische Netlify-Seite zu DeployVera umziehen?", "Ja. Mit Statisches Frontend / SPA wird der Build-Ausgabeordner von Nginx ausgeliefert. Das Repository-Stammverzeichnis wird als Publish-Verzeichnis nicht akzeptiert; wählen Sie einen Unterordner wie dist oder public."],
     ["Funktionieren die Redirects aus der netlify.toml?", "DeployVera liest die netlify.toml nicht. Bei SPAs fallen unbekannte Pfade bereits auf index.html zurück. Für andere Redirect- und Header-Regeln fügen Sie über ein Dockerfile eine Nginx-Konfiguration hinzu oder definieren sie im Anwendungscode."],
     ["Laufen Netlify Functions auf DeployVera?", "Nein. Serverless- und Edge-Funktionen werden nicht unterstützt. Sie können Ihre Funktionen in eine dauerhaft laufende HTTP-Anwendung umbauen und diese mit einem Dockerfile bereitstellen."],
+    ["Reicht der kostenlose Tarif?", "Der kostenlose Tarif von DeployVera braucht keine Karte (eine Anwendung, keine eigene Domain). Für eine kleine statische Seite oder eine Demo kann das genügen; die Limits stehen im Live-Katalog. Studio ist ab dem ersten Tag kostenpflichtig."],
     ["Kann ich in türkischen Lira zahlen?", "DeployVera listet Tarife in TRY. Die Preisseite von Netlify zeigt Beträge in US-Dollar."],
   ],
+  ctaHeading: "Probieren Sie es zuerst im kostenlosen Tarif aus.",
   ctaBody: "Veröffentlichen Sie eine parallele Kopie bei DeployVera, ohne Ihre Netlify-Site abzuschalten, und stellen Sie die Domain um, sobald alles funktioniert.",
   ctaButton: "Kostenloses Konto erstellen",
 };
@@ -150,12 +153,14 @@ const supabase: GuideCopy = {
     ["Werden meine Supabase-Auth-Benutzer mit umgezogen?", "Nein. Benutzersitzungen und das Auth-Schema werden nicht zu DeployVera übertragen. Wenn Sie Auth nutzen, behalten Sie Supabase dafür bei."],
     ["Gibt es ein SLA für die Datenbank?", "Nein. Es wird kein SLA angeboten."],
   ],
+  ctaHeading: "Probieren Sie die App zuerst im kostenlosen Tarif aus.",
   ctaBody: "Veröffentlichen Sie die App bei DeployVera, ohne Supabase anzutasten; über die Datenbank entscheiden Sie später.",
   ctaButton: "Kostenloses Konto erstellen",
 };
 
 const claudeCode: GuideCopy = {
   title: "Mit Claude Code und Cursor deployen: DeployVera MCP — DeployVera",
+  description: "Apps aus Claude Code oder Cursor deployen: MCP-Installation mit einem Befehl, Build-Fehler erklärt, Rollback per Freigabe. Kostenlos starten, keine Karte nötig.",
   eyebrow: "DeployVera · Deployment aus KI-Agenten",
   heading: "Mit Claude Code und Cursor deployen: der gehostete MCP-Server",
   intro: "DeployVera betreibt einen gehosteten MCP-Server. Nachdem Sie Ihren Code gepusht haben, weisen Sie den Agenten in Claude Code oder Cursor an, das Projekt zu deployen: Er startet die Bereitstellung, wartet auf den Build und erklärt bei einem Fehlschlag die Ursache. Riskante Aktionen wie ein Rollback warten immer auf Ihre Freigabe im Browser.",
@@ -177,6 +182,7 @@ const claudeCode: GuideCopy = {
   stepsHeading: "Installation: in zwei Minuten verbunden",
   stepsIntro: "Die Server-URL ist für alle gleich. Die Anmeldung erfolgt per OAuth im Browser; für Clients ohne Browser-Ablauf können Sie im Panel ein persönliches Token erstellen.",
   steps: [
+    { title: "Projekt vorbereiten", body: "Der Agent deployt bestehende Projekte und kann mit Ihrer Freigabe auch ein neues anlegen. Die Bestellung eines Tarifs bleibt im Panel; der kostenlose Tarif benötigt keine Karte." },
     { title: "Zu Claude Code hinzufügen", body: "Führen Sie diesen Befehl einmal im Terminal aus. Beim ersten Tool-Aufruf öffnet sich ein Browserfenster zur Anmeldung.", code: `claude mcp add --transport http deployvera ${MCP_URL}` },
     { title: "Oder zu Cursor hinzufügen", body: `Installationslink mit einem Klick: ${CURSOR_LINK} . Für die manuelle Einrichtung tragen Sie Folgendes in ~/.cursor/mcp.json ein.`, code: CURSOR_JSON },
     { title: "Anmelden und Berechtigungen wählen", body: "Wählen Sie auf dem sich öffnenden DeployVera-Bildschirm, welche Berechtigungen Sie erteilen: read (Lesen), deploy (Bereitstellung) und env (Umgebungsvariablen). Wenn Sie lieber ein Token verwenden, erstellen Sie es im Panel unter Einstellungen > KI-Agent-Zugriff; es beginnt mit dvp_ und wird nur einmal angezeigt." },
@@ -215,6 +221,7 @@ const claudeCode: GuideCopy = {
     ["Funktioniert es auch mit Cursor?", "Ja. Nutzen Sie den Installationslink mit einem Klick oder tragen Sie die Server-URL in ~/.cursor/mcp.json ein. Die Schritte für VS Code und Codex stehen im technischen Artikel."],
     ["Wie funktioniert die Freigabe?", "Statt zu handeln, gibt das Tool einen Freigabelink zurück. Sie öffnen ihn im Browser und bestätigen mit Ihrem Kontopasswort und dem Zwei-Faktor-Code. Die Freigabe läuft nach 10 Minuten ab und gilt nur einmal. Der Agent kann nicht selbst freigeben."],
     ["Sollte ich OAuth oder ein Token verwenden?", "Für Clients, die einen Browser öffnen können, genügt OAuth. Für Clients ohne Browser-Ablauf erstellen Sie im Panel unter Einstellungen > KI-Agent-Zugriff ein persönliches Token, das mit dvp_ beginnt."],
+    ["Kann ich es im kostenlosen Tarif ausprobieren?", "Ja, der kostenlose Tarif braucht keine Karte; Studio ist ab dem ersten Tag kostenpflichtig. Legen Sie im Panel ein Projekt an und verbinden Sie dann den Agenten. Aktuelle Tarife und Preise stehen im Live-Katalog."],
     ["Wo ist der Server gelistet?", "In der MCP-Registry als com.deployvera/mcp, auf npm als deployvera-mcp, im Claude-Connector-Verzeichnis und auf GitHub unter github.com/deployvera/deployvera-mcp."],
   ],
   ctaHeading: "Legen Sie zuerst ein kostenloses Projekt an und verbinden Sie dann den Agenten",
@@ -228,6 +235,7 @@ const decision = {
     "Ihre App eine Dockerfile-basierte API, Website oder ein Worker ist, die dauerhaft und ohne Ruhezustand laufen soll;",
     "Sie einen festen Monatstarif mit sichtbarer CPU, RAM und Festplatte wünschen;",
     "Sie neben der App verwaltetes PostgreSQL, MySQL, MongoDB oder Redis nutzen möchten;",
+    "Sie kostenlos und ohne Karte starten möchten.",
   ] },
   chooseVercel: { heading: "Wählen Sie Vercel, wenn", items: [
     "Sie auf Next.js aufbauen und dessen Plattformfunktionen nutzen;",
@@ -292,6 +300,7 @@ const list = {
   faq: [
     ["Wie wechsle ich von Vercel zu DeployVera?", "Prüfen Sie zuerst, ob die App von Vercel-spezifischen Functions oder Plattform-APIs abhängt. Handelt es sich um eine Dockerfile-basierte HTTP-App, verbinden Sie das GitHub-Repository, wählen Port und Branch, definieren Umgebungsvariablen im Panel und verfolgen die Build-Protokolle des ersten Builds. Richten Sie Ihre Domain auf den im Panel angezeigten DNS-Eintrag. Das Migrationspaket kann diese Schritte für Sie übernehmen."],
     ["Wie deploye ich eine Next.js-App außerhalb von Vercel?", "Sie können Next.js als Node.js-Server betreiben und mit einem Dockerfile paketieren; bei DeployVera läuft es dann als dauerhaft laufender Container. Vercel-spezifische Funktionen (Edge-Funktionen, globales CDN, Vorschau-Bereitstellungen) liegen dann in Ihrer Verantwortung oder stehen nicht zur Verfügung; wenn sie wichtig sind, passt Vercel oder Netlify möglicherweise besser."],
+    ["Gibt es eine kostenlose Vercel-Alternative?", "Netlifys Free-Tarif ist auf 300 Credits begrenzt, Renders kostenloser Webdienst wird im Leerlauf heruntergefahren und Railways Free-Tarif gibt 1 $ Guthaben pro Monat. Der kostenlose Tarif von DeployVera braucht keine Karte (eine Anwendung, keine eigene Domain), und Bezahltarife gehen im Leerlauf nicht in den Ruhezustand."],
   ],
 };
 

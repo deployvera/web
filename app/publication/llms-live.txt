@@ -8,9 +8,11 @@
 - What DeployVera does: it keeps your app online for you, day and night, on a server you do not have to look after. It does not go to sleep when nobody is using it.
 - What you do: connect the code you keep on GitHub or GitLab, press deploy, and read the progress in a panel. Your app gets a web address. You can use your own domain too (not on the restricted free plan).
 - What it costs, in kind: one fixed price per month for the plan you choose, with the limits shown before you buy. There is no bill that grows with traffic and no surprise at the end of the month. The current plans and prices are in the live catalog: https://api.deployvera.com/api/plans
+- How to start: the restricted free plan (one app, no custom domain) needs no card (available while the live catalog lists it).
 - If you get stuck: on the paid plans the first deployment is set up together with you, and a coding agent in Claude Code, Cursor, VS Code or Codex can do the deploy steps for you, asking your approval for risky ones.
 - Not magic: it runs your app, it does not write it. A broken app stays broken, but the build log and an explanation of the failure are shown to you.
 
+Türkçe kısaca: Uygulamanızı, botunuzu ya da otomasyonunuzu yaptınız ama bilgisayarı kapatınca duruyor. DeployVera onu sizin yerinize gece gündüz çalışır tutar; kullanılmadığında uykuya geçmez. Kodunuzu GitHub veya GitLab'dan bağlarsınız, yayınla dersiniz, ilerlemeyi panelden izlersiniz. Fiyat her ay aynıdır, kullanıma göre artmaz; güncel paketler canlı katalogdadır. Kısıtlı ücretsiz paket için kart gerekmez; giriş paketi Studio ilk günden ücretlidir. Ücretli paketlerde ilk kurulum sizinle birlikte yapılır.
 
 ## Who it fits and who it does not
 
@@ -66,10 +68,12 @@ The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Ve
 
 ## How to deploy an application
 
+1. Create an account (no card is needed for the free plan) and open the customer panel.
 2. Choose an active service and check its free application slot.
 3. Connect GitHub or GitLab (or use a public HTTPS repository) and pick the repository and branch.
 4. Choose the build method: a Dockerfile, an automatic build method, or a plain HTML site (see the static HTML guide below).
 5. Set the listening port and environment variables. The HTTP server must bind to `0.0.0.0`; a process that listens only on localhost cannot be reached by the proxy.
+6. Start the deployment, read the build log in the panel, then check the runtime status. Automatic deploys on push to the connected branch are available on the paid plans; you can also start each deployment from the panel or the MCP server.
 7. Attach a custom domain if needed; SSL is issued for it.
 
 Resource limits (CPU, RAM, disk) of a service are shared by all applications and managed databases inside it. The panel has no build-directory setting: to deploy several services that live in one repository, give each service its own repository.
@@ -94,6 +98,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 ## Primary pages
 
 - [DeployVera home](https://deployvera.com/): Product overview and current positioning
+- [Docker hosting](https://deployvera.com/en/docker-hosting): Managed Docker deployment from Git, free start (no card required) and fixed monthly plans
 - [Docker hosting in Turkish](https://deployvera.com/tr/docker-hosting): Turkish version of the Docker hosting page
 - [Vercel alternative](https://deployvera.com/tr/vercel-alternatifi): Turkish comparison of managed Docker and Vercel
 - [Vercel alternative in English](https://deployvera.com/vercel-alternative): English platform-fit comparison, with a dated list of Netlify, Render, Railway, Fly.io, Coolify and DeployVera
@@ -114,6 +119,8 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - [DeployVera MCP server on GitHub](https://github.com/deployvera/deployvera-mcp): Source and setup steps of the hosted MCP server
 - [Direct AI integration (MCP)](https://deployvera.com/ai-integration): Hub for connecting Claude, Claude Code, Cursor, VS Code, Codex and other MCP clients; what the agent can and cannot do, and the approval model
 - [Yapay zekâ entegrasyonu](https://deployvera.com/tr/yapay-zeka-entegrasyonu): Turkish version of the AI integration hub
+- [Free Docker hosting](https://deployvera.com/en/free-docker-hosting): What the free plan covers, no idle sleep, and how other providers' free tiers differ (dated sources)
+- [Ücretsiz Docker hosting](https://deployvera.com/tr/ucretsiz-docker-hosting): Turkish version of the free Docker hosting page
 - [Heroku alternative](https://deployvera.com/heroku-alternative): Moving from Heroku (Procfile, config vars, Postgres); cites Heroku's own February 6, 2026 post on its sustaining engineering model
 - [Heroku alternatifi](https://deployvera.com/tr/heroku-alternatifi): Turkish version of the Heroku guide
 - [Deploying Next.js](https://deployvera.com/docs/en/nextjs): output standalone, PORT and HOSTNAME, ISR, next/image and Proxy under next start, with Next.js documentation as the source

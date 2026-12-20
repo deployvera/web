@@ -2,6 +2,7 @@
  * Copy of the "your platform is closing" migration pages: Zeabur (tr + en) and Deno Deploy (en).
  *
  * The shutdown facts come only from the platforms' own pages (see the `sources` lists, read
+ * 2026-12-07). Prices and limits are never written here: the pages link to /docker
  * and the live catalog. No deadline counters, no user counts, no partner claims.
  */
 import type { GuideCopy } from "./migration-guide";
@@ -80,6 +81,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Is there an SLA?", "No contractual SLA is offered."],
     ],
     ctaHeading: "Move your first app",
+    ctaBody: "Start with the entry plan (Studio, paid from day one). We set up the first deployment with you.",
     ctaButton: "Get started",
   },
   tr: {
@@ -135,6 +137,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["SLA var mı?", "Sözleşmeli SLA sunulmaz."],
     ],
     ctaHeading: "İlk uygulamanızı taşıyın",
+    ctaBody: "Giriş paketi Studio ile başlayın; ilk günden ücretlidir. İlk kurulumu sizinle birlikte yaparız.",
     ctaButton: "Başlayın",
   },
 };
@@ -193,6 +196,7 @@ export const denoDeployCopy: { en: GuideCopy } = {
       ["Can you help me move?", "Yes. We do the first setup together; ask in the contact form or a support ticket. For Studio and Agency customers it is included, and an optional paid migration package exists."],
     ],
     ctaHeading: "Move your first Deno app",
+    ctaBody: "Start with the entry plan (Studio, paid from day one). We set up the first deployment with you.",
     ctaButton: "Get started",
   },
 };

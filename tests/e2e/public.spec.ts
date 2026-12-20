@@ -216,6 +216,7 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
   await page.getByRole("button", { name: "Language" }).first().click();
   await page.getByRole("option", { name: "中文" }).click();
+  await expect(page.getByRole("heading", { name: /DeployVera PaaS/ })).toBeVisible();
   await expect(page.getByText(/30 天|试点/)).toHaveCount(0);
 });
 
@@ -444,15 +445,19 @@ test("ürün menüsü ayrı Docker sayfasını canlı API kataloğuyla açar", a
   await expect(card.getByText("₺249", { exact: true })).toBeVisible();
 });
 
+test("kayıt ekranı canlı Docker kataloğunu ve kurucu indirimini kullanır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
   await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
+  await expect(page.getByText(/gün ücretsiz dene/)).toHaveCount(0);
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
 });
 
+test("Starter kaydı deneme vaadi göstermez", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-basic&period=monthly");
+  await expect(page.getByText(/Deneme sonrası/)).toHaveCount(0);
 });
 
 test("kayıt ekranı kampanya iznini yalnız açık seçimle API'ye gönderir", async ({ page }) => {

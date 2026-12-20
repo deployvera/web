@@ -1,5 +1,6 @@
 import type { Language } from "../../i18n/config";
 
+/** First-screen (Orbit) hero and closing copy (agencies and small teams building bots, voice agents, n8n flows and MCP servers for clients). Every claim is one the product backs: containers that are not put to sleep, a flat monthly price without a usage bill, isolated containers, the first deployment done together. No customer counts or uptime figures. Plan and price lines stay API-driven in nova-home.tsx; the title and accent lines should stay short (about 28 characters at most) so the centred Orbit headline stays on two lines. The headline is problem-first (the bot stops when the laptop closes); the lead names the status quo (laptop with ngrok, a free tier that sleeps) without naming competitors. */
 export type ClassicHeroCopy = {
   title: string;
   accent: string;

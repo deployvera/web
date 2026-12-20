@@ -125,6 +125,7 @@ test("llms.txt links the key pages and hard-codes no price", async ({ request })
     expect(text, url).toContain(url);
   }
   expect(text).not.toMatch(/\$\s?\d/);
+  expect(text).toContain("You can start free, no card required. Studio is a paid plan from the first day");
   expect(text).not.toMatch(/permanent free|0\.5 vCPU|Starter, Standard/i);
 });
 
@@ -214,6 +215,7 @@ test("new SEO pages: free Docker hosting, Heroku alternative and Next.js docs ha
     }
   }
   const free = await (await request.get("/en/free-docker-hosting")).text();
+  expect(free).toContain("no card");
   expect(free).not.toContain("0.5 vCPU, 512 MB RAM");
   expect(free).not.toMatch(/\$\s?\d+\s*\/\s*(mo|month)/i);
   const heroku = await (await request.get("/heroku-alternative")).text();

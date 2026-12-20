@@ -2080,6 +2080,7 @@ export const errorTrackingDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage
     ]],
     who: ["Who can use it", [
       "Error tracking is turned on per service (service page, Error tracking section) and is for container services.",
+      "It is available on paid plans. It is off on the restricted free plan; if a paid plan ends or you move to the free plan, event intake stops.",
     ]],
     setup: ["Setup", [
       "Turning it on creates a DSN for this service. Add a Sentry SDK to your application and keep the DSN in the SENTRY_DSN environment variable, not in code. Ready-made Node.js, Python, PHP and browser JavaScript examples are in the panel.",
@@ -2100,6 +2101,7 @@ export const errorTrackingDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage
     ]],
     who: ["Wer sie nutzen kann", [
       "Die Fehlerverfolgung wird pro Dienst aktiviert (Dienstseite, Abschnitt Fehlerverfolgung) und gilt für Container-Dienste.",
+      "Sie ist in bezahlten Tarifen verfügbar. Im eingeschränkten kostenlosen Tarif ist sie aus; endet ein bezahlter Tarif oder wechseln Sie in den kostenlosen Tarif, stoppt die Ereigniserfassung.",
     ]],
     setup: ["Einrichtung", [
       "Beim Aktivieren wird ein DSN für diesen Dienst erstellt. Fügen Sie Ihrer Anwendung ein Sentry-SDK hinzu und halten Sie den DSN in der Umgebungsvariable SENTRY_DSN, nicht im Code. Fertige Beispiele für Node.js, Python, PHP und Browser-JavaScript finden Sie im Panel.",
@@ -2120,6 +2122,7 @@ export const errorTrackingDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage
     ]],
     who: ["Qui peut l'utiliser", [
       "Le suivi des erreurs s'active par service (page du service, section Suivi des erreurs) et concerne les services de conteneurs.",
+      "Il est disponible sur les offres payantes. Il est désactivé sur l'offre gratuite restreinte ; si une offre payante prend fin ou si vous passez à l'offre gratuite, la réception des événements s'arrête.",
     ]],
     setup: ["Installation", [
       "L'activation crée un DSN pour ce service. Ajoutez un SDK Sentry à votre application et gardez le DSN dans la variable d'environnement SENTRY_DSN, pas dans le code. Des exemples prêts à l'emploi pour Node.js, Python, PHP et JavaScript navigateur sont dans le panel.",
@@ -2140,6 +2143,7 @@ export const errorTrackingDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage
     ]],
     who: ["适用对象", [
       "错误追踪按服务开启（服务页面的“错误追踪”部分），适用于容器服务。",
+      "付费套餐可用。受限的免费套餐不提供；付费套餐结束或改用免费套餐后，事件接收会停止。",
     ]],
     setup: ["接入", [
       "开启后会为该服务创建 DSN。请在应用中加入 Sentry SDK，并把 DSN 放在 SENTRY_DSN 环境变量中，不要写进代码。面板中提供 Node.js、Python、PHP 和浏览器 JavaScript 的现成示例。",

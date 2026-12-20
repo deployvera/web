@@ -17,6 +17,7 @@ import { ENTRY_SIGNUP_PATH, platformOffer } from "../data/offer-copy";
 
 const path = "/en/docker-hosting";
 const title = "Docker Hosting from Git — Managed Containers — DeployVera";
+const description = "Put your app online from GitHub or GitLab and keep it running day and night. Free start (no card required), fixed monthly plans, CPU and RAM limits up front.";
 const offer = platformOffer("en");
 
 export function meta(_: Route.MetaArgs) {

@@ -47,6 +47,7 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera peut mieux convenir", tone: "fit", items: [
       "Votre application est une API ou une application web basée sur un Dockerfile, qui doit tourner en continu.",
+      "Vous voulez publier un site statique ou une SPA avec l’offre gratuite, sans carte bancaire.",
       "Vous voulez PostgreSQL, MySQL, MongoDB ou Redis managés à côté de l’application.",
       "Vous voulez gérer vos déploiements depuis un agent IA comme Claude ou Cursor.",
     ] },
@@ -90,8 +91,10 @@ const netlify: GuideCopy = {
     ["Puis-je migrer mon site statique Netlify vers DeployVera ?", "Oui. Avec Static frontend / SPA, le dossier de sortie du build est servi par Nginx. La racine du dépôt n’est pas acceptée comme répertoire de publication ; choisissez un sous-dossier tel que dist ou public."],
     ["Les redirections du netlify.toml fonctionnent-elles ?", "DeployVera ne lit pas le netlify.toml. Pour les SPA, les chemins inconnus renvoient déjà index.html. Pour les autres règles de redirection et d’en-têtes, ajoutez une configuration Nginx via un Dockerfile ou définissez-les dans le code de l’application."],
     ["Les Netlify Functions fonctionnent-elles sur DeployVera ?", "Non. Il n’y a pas de prise en charge des fonctions serverless ou edge. Vous pouvez transformer vos fonctions en application HTTP toujours active et la publier avec un Dockerfile."],
+    ["L’offre gratuite suffit-elle ?", "L’offre gratuite de DeployVera ne demande pas de carte bancaire (une application, pas de domaine personnalisé). Elle peut suffire pour un petit site statique ou une démo ; les limites figurent dans le catalogue en direct. Studio est payant dès le premier jour."],
     ["Puis-je payer en livres turques ?", "DeployVera affiche ses forfaits en TRY. La page des tarifs de Netlify affiche les montants en dollars américains."],
   ],
+  ctaHeading: "Essayez d’abord avec l’offre gratuite.",
   ctaBody: "Publiez une copie en parallèle sur DeployVera sans arrêter votre site Netlify, puis basculez le domaine quand tout fonctionne.",
   ctaButton: "Créer un compte gratuit",
 };
@@ -149,12 +152,14 @@ const supabase: GuideCopy = {
     ["Mes utilisateurs Supabase Auth sont-ils migrés ?", "Non. Les sessions utilisateur et le schéma Auth ne sont pas transférés vers DeployVera. Si vous utilisez Auth, gardez Supabase pour cela."],
     ["Y a-t-il un SLA pour la base de données ?", "Non. Aucun SLA n’est proposé."],
   ],
+  ctaHeading: "Essayez d’abord l’application avec l’offre gratuite.",
   ctaBody: "Publiez l’application sur DeployVera sans toucher à Supabase ; vous déciderez plus tard pour la base de données.",
   ctaButton: "Créer un compte gratuit",
 };
 
 const claudeCode: GuideCopy = {
   title: "Déployer avec Claude Code et Cursor : serveur MCP — DeployVera",
+  description: "Déployez depuis Claude Code ou Cursor : MCP en une commande, échecs de build expliqués, rollback validé dans le navigateur. Commencez gratuitement, sans carte bancaire.",
   eyebrow: "DeployVera · Déployer depuis des agents IA",
   heading: "Déployer avec Claude Code et Cursor grâce au serveur MCP hébergé",
   intro: "DeployVera exploite un serveur MCP hébergé. Une fois votre code poussé, demandez à l’agent de Claude Code ou de Cursor de déployer le projet : il lance le déploiement, attend la fin du build et, en cas d’échec, en explique la cause. Les actions risquées, comme un rollback, attendent toujours votre validation dans le navigateur.",
@@ -176,6 +181,7 @@ const claudeCode: GuideCopy = {
   stepsHeading: "Installation : connexion en deux minutes",
   stepsIntro: "L’URL du serveur est la même pour tout le monde. La connexion passe par OAuth dans le navigateur ; pour les clients sans flux navigateur, vous pouvez créer un jeton personnel dans le panneau.",
   steps: [
+    { title: "Préparer le projet", body: "L’agent déploie des projets existants et, avec votre validation, peut aussi en créer un nouveau. La commande d’un forfait reste dans le panneau ; l’offre gratuite ne demande pas de carte bancaire." },
     { title: "L’ajouter à Claude Code", body: "Exécutez cette commande une seule fois dans un terminal. Le premier appel d’outil ouvre une fenêtre de navigateur pour la connexion.", code: `claude mcp add --transport http deployvera ${URL}` },
     { title: "Ou l’ajouter à Cursor", body: `Lien d’installation en un clic : ${CURSOR_LINK} . Pour l’ajouter à la main, placez ceci dans ~/.cursor/mcp.json.`, code: CURSOR_JSON },
     { title: "Se connecter et choisir les permissions", body: "Sur l’écran DeployVera qui s’ouvre, choisissez les permissions à accorder : read, deploy et env (variables d’environnement). Si vous préférez un jeton, créez-le dans le panneau sous Settings > AI agent access ; il commence par dvp_ et n’est affiché qu’une seule fois." },
@@ -214,6 +220,7 @@ const claudeCode: GuideCopy = {
     ["Est-ce que cela fonctionne aussi avec Cursor ?", "Oui. Utilisez le lien d’installation en un clic ou ajoutez l’URL du serveur dans ~/.cursor/mcp.json. Les étapes pour VS Code et Codex figurent dans l’article technique."],
     ["Comment fonctionne la validation ?", "Au lieu d’agir, l’outil renvoie un lien de validation. Vous l’ouvrez dans le navigateur et confirmez avec le mot de passe de votre compte et votre code à deux facteurs. La validation expire au bout de 10 minutes et ne sert qu’une fois. L’agent ne peut pas valider seul."],
     ["Faut-il utiliser OAuth ou un jeton ?", "OAuth suffit pour les clients capables d’ouvrir un navigateur. Pour les clients sans flux navigateur, créez dans le panneau un jeton personnel commençant par dvp_, sous Settings > AI agent access."],
+    ["Puis-je essayer avec l’offre gratuite ?", "Oui, l’offre gratuite ne demande pas de carte bancaire ; Studio est payant dès le premier jour. Créez un projet dans le panneau, puis connectez l’agent. Les forfaits et prix actuels figurent dans le catalogue en direct."],
     ["Où le serveur est-il référencé ?", "Dans le registre MCP sous le nom com.deployvera/mcp, sur npm sous le nom deployvera-mcp, dans l’annuaire des connecteurs Claude et sur GitHub à l’adresse github.com/deployvera/deployvera-mcp."],
   ],
   ctaHeading: "Créez d’abord un projet gratuit, puis connectez l’agent",
@@ -227,6 +234,7 @@ const decision = {
     "votre application est une API, un site web ou un worker basé sur un Dockerfile, qui doit tourner en continu, sans mise en veille ;",
     "vous voulez un forfait mensuel fixe avec CPU, RAM et disque visibles ;",
     "vous voulez PostgreSQL, MySQL, MongoDB ou Redis managés à côté de l’application ;",
+    "vous voulez démarrer gratuitement, sans carte bancaire.",
   ] },
   chooseVercel: { heading: "Choisissez Vercel si", items: [
     "vous développez avec Next.js et utilisez les fonctionnalités de sa plateforme ;",
@@ -291,6 +299,7 @@ const list = {
   faq: [
     ["Comment migrer de Vercel vers DeployVera ?", "Vérifiez d’abord si l’application dépend de Functions ou d’API de plateforme propres à Vercel. S’il s’agit d’une application HTTP basée sur un Dockerfile, connectez le dépôt GitHub, choisissez le port et la branche, définissez les variables d’environnement dans le panneau et suivez les journaux du premier build. Faites pointer votre domaine vers l’enregistrement DNS indiqué par le panneau. Le forfait Migration peut réaliser ces étapes à votre place."],
     ["Comment déployer une application Next.js en dehors de Vercel ?", "Vous pouvez exécuter Next.js comme un serveur Node.js et le packager avec un Dockerfile ; sur DeployVera, il tourne alors comme un conteneur toujours actif. Les fonctionnalités propres à Vercel (fonctions edge, CDN mondial, déploiements de prévisualisation) deviennent votre responsabilité ou ne sont pas disponibles ; si elles comptent pour vous, Vercel ou Netlify peut mieux convenir."],
+    ["Existe-t-il une alternative gratuite à Vercel ?", "Le forfait Free de Netlify est plafonné à 300 crédits, le service web gratuit de Render se met en veille quand il est inactif et le forfait Free de Railway offre 1 $ de crédit par mois. L’offre gratuite de DeployVera ne demande pas de carte bancaire (une application, pas de domaine personnalisé), et les forfaits payants ne se mettent pas en veille."],
   ],
 };
 

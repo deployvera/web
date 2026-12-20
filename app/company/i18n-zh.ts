@@ -48,6 +48,7 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera 可能更合适", tone: "fit", items: [
       "你的应用是基于 Dockerfile 的 API 或 Web 应用，需要持续运行。",
+      "希望用免费套餐发布静态站点或 SPA，无需银行卡。",
       "希望在应用旁边使用托管的 PostgreSQL、MySQL、MongoDB 或 Redis。",
       "希望通过 Claude 或 Cursor 等 AI 智能体管理部署。",
     ] },
@@ -89,8 +90,10 @@ const netlify: GuideCopy = {
   faq: [
     ["netlify.toml 里的重定向规则会生效吗？", "DeployVera 不读取 netlify.toml。对 SPA 来说，未知路径本来就会回退到 index.html。其他重定向和响应头规则，请通过 Dockerfile 添加 Nginx 配置，或在应用代码中实现。"],
     ["Netlify Functions 能在 DeployVera 上运行吗？", "不能。DeployVera 不支持 Serverless 或边缘函数。你可以把函数改写成持续运行的 HTTP 应用，再通过 Dockerfile 部署。"],
+    ["免费套餐够用吗？", "DeployVera 的免费套餐无需银行卡（单个应用，无自定义域名）。对于小型静态站点或演示项目可能够用；具体限制请见实时目录。Studio 从第一天起付费。"],
     ["可以用土耳其里拉付款吗？", "DeployVera 以 TRY 列出套餐价格。Netlify 的定价页面以美元显示金额。"],
   ],
+  ctaHeading: "先用免费套餐试一试。",
   ctaBody: "无需关闭 Netlify 站点，就能在 DeployVera 上发布一份并行副本；确认一切正常后再切换域名。",
   ctaButton: "创建免费账户",
 };
@@ -146,12 +149,14 @@ const supabase: GuideCopy = {
     ["Supabase Auth 的用户会一起迁移吗？", "不会。用户会话和 Auth schema 不会迁移到 DeployVera。如果你在使用 Auth，请继续使用 Supabase。"],
     ["数据库有 SLA 吗？", "没有。不提供 SLA。"],
   ],
+  ctaHeading: "先用免费套餐试一试应用。",
   ctaBody: "不动 Supabase，先在 DeployVera 上发布应用；数据库之后再决定。",
   ctaButton: "创建免费账户",
 };
 
 const claudeCode: GuideCopy = {
   title: "用 Claude Code 部署：Cursor 与 DeployVera MCP 服务器 — DeployVera",
+  description: "在 Claude Code 或 Cursor 中部署应用：一条命令安装 MCP，智能体会等待构建完成并解释失败原因，回退操作需在浏览器中批准。免费开始，无需银行卡。",
   eyebrow: "DeployVera · 通过 AI 智能体部署",
   heading: "用托管的 MCP 服务器在 Claude Code 和 Cursor 中部署",
   intro: "DeployVera 提供托管的 MCP 服务器。推送代码之后，只需在 Claude Code 或 Cursor 中让智能体部署项目：它会启动部署、等待构建完成，如果构建失败还会解释原因。回退等有风险的操作，始终需要你在浏览器中批准。",
@@ -173,6 +178,7 @@ const claudeCode: GuideCopy = {
   stepsHeading: "安装：两分钟完成连接",
   stepsIntro: "所有人的服务器地址都相同。登录方式为浏览器 OAuth；对于没有浏览器登录流程的客户端，可以在面板中创建个人令牌。",
   steps: [
+    { title: "准备项目", body: "智能体部署的是已有项目，经你批准后也可以创建新项目。订购套餐仍在面板中完成；免费套餐无需银行卡。" },
     { title: "添加到 Claude Code", body: "在终端中运行一次下面的命令。首次调用工具时会打开浏览器窗口供你登录。", code: `claude mcp add --transport http deployvera ${MCP_URL}` },
     { title: "或者添加到 Cursor", body: `一键安装链接：${CURSOR_LINK} 。如果想手动添加，请将下面的内容放入 ~/.cursor/mcp.json。`, code: CURSOR_JSON },
     { title: "让智能体部署", body: "例如：“部署 api 项目，构建完成后告诉我。”智能体会启动部署并跟踪构建过程。" },
@@ -209,6 +215,7 @@ const claudeCode: GuideCopy = {
     ["可以在 Claude Code 中部署应用吗？", "可以。用一条命令把 DeployVera MCP 服务器添加到 Claude Code，智能体就能列出你的项目、启动部署、等待构建并读取日志。创建新项目需要你在浏览器中批准。"],
     ["也能在 Cursor 中使用吗？", "可以。使用一键安装链接，或把服务器地址添加到 ~/.cursor/mcp.json。VS Code 和 Codex 的配置步骤见技术文章。"],
     ["批准是如何运作的？", "工具不会直接执行，而是返回一个批准链接。你在浏览器中打开它，并用账户密码和双重验证码确认。批准 10 分钟后失效，且只能使用一次。智能体无法自行批准。"],
+    ["可以在免费套餐上使用吗？", "可以，免费套餐无需银行卡；Studio 从第一天起付费。请先在面板中创建项目，再连接智能体。当前套餐和价格见实时目录。"],
     ["这个服务器在哪里可以找到？", "在 MCP 注册表中为 com.deployvera/mcp，在 npm 上为 deployvera-mcp，也在 Claude 连接器目录中，以及 GitHub 的 github.com/deployvera/deployvera-mcp。"],
   ],
   ctaHeading: "先创建一个免费项目，再连接智能体",
@@ -222,6 +229,7 @@ const decision = {
     "你的应用是基于 Dockerfile 的 API、网站或 worker，需要持续运行，不希望出现空闲休眠；",
     "你想要固定的月付套餐，并能看到明确的 CPU、内存和磁盘；",
     "你想在应用旁边使用托管的 PostgreSQL、MySQL、MongoDB 或 Redis；",
+    "你想免费开始，无需银行卡。",
   ] },
   chooseVercel: { heading: "这些情况适合选择 Vercel", items: [
     "你基于 Next.js 开发，并使用它的平台功能；",
@@ -289,6 +297,7 @@ const list = {
   faq: [
     ["如何从 Vercel 迁移到 DeployVera？", "首先检查应用是否依赖 Vercel 专属的 Functions 或平台 API。如果是基于 Dockerfile 的 HTTP 应用，请连接 GitHub 仓库，选择端口和分支，在面板中设置环境变量，并查看首次构建日志。再把域名指向面板显示的 DNS 记录。迁移服务可以代你完成这些步骤。"],
     ["如何在 Vercel 之外部署 Next.js 应用？", "你可以把 Next.js 作为 Node.js 服务器运行，并用 Dockerfile 打包；在 DeployVera 上它会作为持续运行的容器。Vercel 专属的功能（边缘函数、全球 CDN、预览部署）需要你自行负责，或者无法使用；如果这些功能很重要，Vercel 或 Netlify 可能更合适。"],
+    ["有免费的 Vercel 替代方案吗？", "Netlify 的免费套餐上限为 300 积分，Render 的免费 Web 服务空闲时会休眠，Railway 的 Free 套餐每月提供 $1 额度。DeployVera 的免费套餐无需银行卡（单个应用，无自定义域名），付费套餐空闲时不会休眠。"],
   ],
 };
 

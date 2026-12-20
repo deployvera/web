@@ -37,7 +37,12 @@ export default function NovaHome() {
   const founderPercent = directPurchaseOffer(plans.data?.founderOffer);
   const catalog = plans.data?.plans;
   const freeOpen = Boolean(catalog?.some((plan) => plan.id === "container-free"));
+  // No trial any more: the free plan is the card-free entry and Studio is paid from day one.
+  const startLabel = freeOpen ? freeCopy.start : t("hero.cta");
+  const startPlan = freeOpen ? "container-free" : "container-basic";
   const start = session ? "/clientarea" : `/register?plan=${startPlan}&currency=${currency}`;
+  const freeStart: string | null = null;
+  const trialLine = freeOpen ? platformOffer(lang).trialNote : null;
 
   // one-shot reveals; re-runs when the plan cards arrive so late elements are observed too
   useEffect(() => {
@@ -59,6 +64,7 @@ export default function NovaHome() {
 
   return (
     <main ref={root} className="nova">
+      {/* ───────── Hero: Orbit scene, main's copy, one primary action, the free plan as a faint link ───────── */}
       <OrbitHero
         lang={lang}
         title={hero.title}
@@ -135,6 +141,7 @@ export default function NovaHome() {
                     className={`nova-button ${free || featured ? "nova-button-primary" : "nova-button-ghost"}`}
                     to={`${session ? "/clientarea/order" : "/register"}?category=container&plan=${encodeURIComponent(plan.id)}&period=${period}&currency=${currency}`}
                   >
+                    {free ? freeCopy.start : t("plans.select")}
                     <i><ArrowUpRight size={17} /></i>
                   </Link>
                 </article>
@@ -149,6 +156,7 @@ export default function NovaHome() {
         <header className="nova-head" data-reveal>
         </header>
         <div>
+          {c.faq.filter(([q, a]) => q && a).map(([q, a], faqIndex) => (
             <details key={q} className="motion-details" data-reveal style={{ "--i": faqIndex } as CSSProperties}>
               <summary>{q}<span className="nova-faq-icon" aria-hidden="true"><Plus size={20} className="nova-plus" /><Minus size={20} className="nova-minus" /></span></summary>
               <p>{a}</p>

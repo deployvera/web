@@ -38,6 +38,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     stepsHeading: "Kurulum: iki dakikada bağlayın",
     stepsIntro: "Sunucu adresi herkes için aynıdır. Giriş tarayıcıdan OAuth ile yapılır; tarayıcı akışı olmayan istemciler için panelden kişisel token oluşturulabilir.",
     steps: [
+      { title: "Projeyi hazırlayın", body: "Ajan var olan projeleri dağıtır ve onayınızla yeni proje de oluşturabilir. Paket siparişi panelde kalır; ücretsiz paket kart gerektirmez." },
       { title: "Claude Code’a ekleyin", body: "Terminalde bir kez çalıştırın. İlk araç çağrısında giriş için tarayıcı açılır.", code: `claude mcp add --transport http deployvera ${URL}` },
       { title: "Veya Cursor’a ekleyin", body: `Tek tıkla kurulum bağlantısı: ${CURSOR_LINK} . Elle eklemek için ~/.cursor/mcp.json dosyasına şunu yazın.`, code: CURSOR_JSON },
       { title: "Giriş yapın ve izinleri seçin", body: "Tarayıcıda açılan DeployVera ekranında hangi yetkilerin verileceğini seçin: read (okuma), deploy (dağıtım) ve env (ortam değişkenleri). Token isterseniz panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünde oluşturulur; dvp_ ile başlar ve yalnız bir kez gösterilir." },
@@ -76,6 +77,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Cursor ile de çalışır mı?", "Evet. Tek tıkla kurulum bağlantısı veya ~/.cursor/mcp.json dosyasına sunucu adresini eklemek yeterlidir. VS Code ve Codex için de kurulum adımları teknik makalededir."],
       ["Onay nasıl çalışır?", "Araç, işlemi yapmak yerine bir onay bağlantısı döndürür. Bağlantıyı tarayıcıda açıp hesap parolanız ve iki adımlı doğrulama kodunuzla onaylarsınız. Onay 10 dakika sonra geçersiz olur ve tek kullanımlıktır. Ajan kendi başına onaylayamaz."],
       ["OAuth mu, token mı kullanmalıyım?", "Tarayıcı açabilen istemcilerde OAuth yeterlidir. Tarayıcı akışı olmayan istemciler için panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünden dvp_ ile başlayan bir kişisel token oluşturabilirsiniz."],
+      ["Ücretsiz paketle denenebilir mi?", "Evet, ücretsiz paket kart gerektirmez; Studio ise ilk günden ücretli bir pakettir. Panelde bir proje oluşturabilir veya ajanın onayınızla oluşturmasını isteyebilirsiniz. Güncel paketler ve fiyatlar canlı katalogdadır."],
       ["Sunucu nerede listeleniyor?", "MCP kayıt defterinde com.deployvera/mcp, npm’de deployvera-mcp adıyla, Claude bağlayıcı dizininde ve GitHub’da github.com/deployvera/deployvera-mcp adresinde bulunur."],
     ],
     ctaHeading: "Önce ücretsiz bir proje oluşturun, sonra ajana bağlayın",
@@ -84,6 +86,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
   },
   en: {
     title: "Deploy from Claude Code and Cursor: MCP Server — DeployVera",
+    description: "Built your app with Claude Code or Cursor? Ask the agent to put it online: it deploys, waits for the build and explains failures. Start free, no card required.",
     eyebrow: "DeployVera · Deploy from AI agents",
     heading: "Deploy from Claude Code and Cursor with the hosted MCP server",
     intro: "DeployVera runs a hosted MCP server. After you push your code, tell the agent in Claude Code or Cursor to deploy the project: it starts the deployment, waits for the build and, if it fails, explains why. Risky actions such as a rollback always wait for your approval in the browser.",
@@ -105,6 +108,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     stepsHeading: "Install: connect it in two minutes",
     stepsIntro: "The server URL is the same for everyone. Sign-in is browser OAuth; for clients without a browser flow you can create a personal token in the panel.",
     steps: [
+      { title: "Prepare the project", body: "The agent deploys existing projects and, with your approval, can also create a new one. Ordering a plan stays in the panel; the free plan needs no card." },
       { title: "Add it to Claude Code", body: "Run this once in a terminal. The first tool call opens a browser window for sign-in.", code: `claude mcp add --transport http deployvera ${URL}` },
       { title: "Or add it to Cursor", body: `One-click install link: ${CURSOR_LINK} . To add it by hand, put this in ~/.cursor/mcp.json.`, code: CURSOR_JSON },
       { title: "Sign in and choose permissions", body: "On the DeployVera screen that opens, choose which permissions to grant: read, deploy and env (environment variables). If you prefer a token, create it in the panel under Settings > AI agent access; it starts with dvp_ and is shown only once." },
@@ -143,6 +147,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
       ["Does it work with Cursor too?", "Yes. Use the one-click install link or add the server URL to ~/.cursor/mcp.json. Steps for VS Code and Codex are in the technical article."],
       ["How does approval work?", "Instead of acting, the tool returns an approval link. You open it in the browser and confirm with your account password and two-factor code. The approval expires after 10 minutes and works once. The agent cannot approve by itself."],
       ["Should I use OAuth or a token?", "OAuth is enough for clients that can open a browser. For clients without a browser flow, create a personal token starting with dvp_ in the panel under Settings > AI agent access."],
+      ["Can I try it on the free plan?", "Yes, the free plan needs no card; Studio is a paid plan from day one. Create a project in the panel, then connect the agent. Current plans and prices are in the live catalog."],
       ["Where is the server listed?", "In the MCP registry as com.deployvera/mcp, on npm as deployvera-mcp, in the Claude connector directory and on GitHub at github.com/deployvera/deployvera-mcp."],
     ],
     ctaHeading: "Create a free project first, then connect the agent",

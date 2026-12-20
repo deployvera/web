@@ -17,6 +17,7 @@ import { ENTRY_SIGNUP_PATH, platformOffer } from "../data/offer-copy";
 
 const path = "/tr/docker-hosting";
 const title = "Docker Hosting: Git’ten Yönetilen Konteyner — DeployVera";
+const description = "Uygulamanızı GitHub veya GitLab’dan yayına alın, gece gündüz çalışır tutun. Ücretsiz başlangıç (kart gerekmez), sabit aylık paket, CPU ve RAM sınırları.";
 const offer = platformOffer("tr");
 
 export function meta(_: Route.MetaArgs) {
@@ -102,6 +103,7 @@ export default function DockerHostingLanding() {
 
         <RelatedLinks lang="tr" />
 
+        <div className="mt-16 rounded-3xl bg-brand p-8 text-center text-brand-ink sm:p-12"><h2 className="text-3xl font-semibold">İlk Docker projenizi ücretsiz başlayarak yayınlayın.</h2><p className="mt-3 text-brand-ink/80">{offer.trialNote}</p><Link viewTransition to={cta} className="mt-6 inline-flex rounded-xl bg-brand-ink px-6 py-3 text-sm font-semibold text-brand">Ücretsiz hesap oluştur</Link></div>
       </section>
     </PageShell>
   );
