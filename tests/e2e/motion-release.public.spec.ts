@@ -36,6 +36,7 @@ test("new main landing has one clear hero, real proof, plans and working FAQ", a
   // Orbit hero: original inline-SVG scene, no video, no canvas, no WebGL.
   await expect(page.locator(".nova-hero .orbit-scene")).toBeAttached();
   await expect(page.locator(".nova-hero video, .nova-hero canvas")).toHaveCount(0);
+  for (const id of ["ai-agents", "live-proof", "docker", "plans", "faq"]) await expect(page.locator(`#${id}`)).toBeAttached();
   await expect(page.locator("#veyra")).toHaveCount(0);
   // live catalogue: no free plan, so the hero offers a plain start
   await expect(page.getByTestId("trial-line")).toHaveCount(0);
@@ -105,6 +106,8 @@ test('native page scroll moves the hero away; nothing pins the viewport and no W
  await expect(page.locator('#docker .nova-steps li').first()).toBeVisible();
  await page.evaluate(()=>scrollTo(0,0));
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.orbit-scene')).toBeVisible();expect(await page.locator('.orbit-hero .orbit-ln-i').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+ await page.locator('#docker').scrollIntoViewIfNeeded();
+ for(const el of await page.locator('#docker [data-reveal]').all())await expect(el).toHaveCSS('opacity','1');
 });
 
 test('phone hero scene stays inside the viewport and the copy never overflows',async({page})=>{

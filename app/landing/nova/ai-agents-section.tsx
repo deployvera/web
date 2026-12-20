@@ -11,6 +11,9 @@ export const MCP_DIRECTORY = "https://claude.ai/directory/connectors/deployvera"
 
 const copy = {
   lead: L(
+    "Claude Code, Cursor and other MCP clients can deploy for you.",
+    "Claude Code, Cursor und andere MCP-Clients deployen für Sie.",
+    "Claude Code, Cursor et d'autres clients MCP déploient pour vous.",
   ),
   cursor: L("Cursor'a ekle", "Add to Cursor", "添加到 Cursor", "Zu Cursor hinzufügen", "Ajouter à Cursor"),
   /** Factual wording only: the connector is listed in Claude's directory. Never "approved" or "certified". */

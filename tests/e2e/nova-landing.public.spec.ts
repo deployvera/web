@@ -107,9 +107,11 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
   await expect(page.locator(".nova-hero .orbit-pill-chip")).toHaveText("MCP");
   await expect(page.locator(".nova-hero .orbit-pill-label")).toHaveText("Listed in the Claude connector directory");
   await expect(page.locator("main")).not.toContainText(/approved|certified|official connector/i);
+  await expect(page.getByTestId("home-ai-agents")).toContainText("deploy for you");
   await expect(page.locator("#ai-agents").getByRole("link", { name: "Deploy from your coding assistant" })).toHaveAttribute("href", "/ai-integration");
   await expect(page.locator("nav.site-nav").getByRole("link", { name: "AI", exact: true }).first()).toHaveAttribute("href", "/ai-integration");
   // Hero, the coding-assistant (MCP) section right after the product strip, then proof, how it works and what is included.
+  const order = await page.evaluate(() => ["offer-heading", "process-heading", "agents-heading", "plans-heading"].map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY));
   for (let i = 1; i < order.length; i++) expect(order[i - 1]).toBeLessThan(order[i]);
 });
 

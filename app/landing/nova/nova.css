@@ -438,6 +438,7 @@
 .nova-billing button small { margin-left: 8px; padding: 3px 7px; border-radius: 999px; background: var(--nv-accent); color: var(--nv-accent-ink); font: 600 11.5px/1 var(--nv-sans); letter-spacing: 0; }
 .nova-plan-save { font-size: 14px; font-weight: 550; color: var(--nv-ink); }
 .nova-plan-foot { margin-top: var(--nv-s-head); gap: 14px; }
+.nova-plan-foot.nova-note { display: block; margin: var(--nv-s-head) auto 0; max-width: 80ch; text-align: center; }
 
 /* the dark showcase band ends one section step above the next heading, like every other section pair */
 .nova .orbit-showcase { padding-bottom: var(--nv-s-section); }

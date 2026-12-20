@@ -159,6 +159,7 @@ test("kalıcı dil rotaları, hreflang ve yapılandırılmış veri SSR çıktı
 test("Nova bölümleri sırayla gelir; kapsam ve kısıtlar SSS'de açıkça yazılıdır", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
+  const order = ["docker", "ai-agents", "live-proof", "plans", "faq"];
   await expect.poll(async () => {
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY), order);
     return tops.every((top, index) => index === 0 || top > tops[index - 1]);
@@ -599,6 +600,7 @@ test("ürün landing açık, koyu ve sistem temasını izler", async ({ page, co
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/tr");
   // The orbit hero is always dark by design, so the theme-following heading is the first one below it.
+  const heading = page.locator("#process-heading");
   const hero = page.locator("main.nova");
   await expect(hero).toHaveCSS("background-color", "rgb(243, 244, 240)");
   const lightColor = await heading.evaluate((el) => getComputedStyle(el).color);

@@ -17,7 +17,9 @@ test('hint links to the setup package list, and that list has the matching ancho
  const src=await readFile(new URL('../../app/components/setup-packages.tsx',import.meta.url),'utf8');
  assert.match(src,/id="setup-packages"/);
 });
+test('the resource slider shows the setup hint; the simplified homepage leaves it to the pricing page',async()=>{
  const home=await readFile(new URL('../../app/landing/nova/nova-home.tsx',import.meta.url),'utf8');
  const slider=await readFile(new URL('../../app/playful/resource-slider.tsx',import.meta.url),'utf8');
+ assert.doesNotMatch(home,/SetupHint/);
  assert.match(slider,/!isFree && <SetupHint/);
 });

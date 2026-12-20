@@ -6,6 +6,7 @@ type Pair = readonly [title: string, body: string];
 
 export const simpleCopy: Record<Language, {
   howTitle: string;
+  cards: readonly [Pair, Pair, Pair];
   faqTitle: string;
   plansTitle: string;
   twoFree: string;
@@ -14,6 +15,7 @@ export const simpleCopy: Record<Language, {
 }> = {
   tr: {
     howTitle: "Üç adımda yayında.",
+    cards: [
     ],
     faqTitle: "Sık sorulanlar",
     twoFree: "2 ay bedava",
@@ -21,6 +23,7 @@ export const simpleCopy: Record<Language, {
   },
   en: {
     howTitle: "Live in three steps.",
+    cards: [
     ],
     faqTitle: "Common questions",
     plansTitle: "One flat price. No surprise bills.",
@@ -30,6 +33,7 @@ export const simpleCopy: Record<Language, {
   },
   de: {
     howTitle: "In drei Schritten live.",
+    cards: [
     ],
     faqTitle: "Häufige Fragen",
     twoFree: "2 Monate gratis",
@@ -38,6 +42,8 @@ export const simpleCopy: Record<Language, {
   },
   fr: {
     howTitle: "En ligne en trois étapes.",
+    cards: [
+      ["Connectez GitHub ou GitLab", "Choisissez un dépôt."],
     ],
     faqTitle: "Questions fréquentes",
     twoFree: "2 mois offerts",
@@ -46,6 +52,7 @@ export const simpleCopy: Record<Language, {
   },
   zh: {
     howTitle: "三步上线。",
+    cards: [
     ],
     faqTitle: "常见问题",
     plansTitle: "固定价格，没有意外账单。",

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLoaderData } from "react-router";
+import { ArrowRight, ArrowUpRight, Check, GitBranch, Minus, Plus, Rocket, Zap, type LucideIcon } from "lucide-react";
 import CurrencySelect from "../../components/currency-select";
 import { currencyForLanguage, type BillingCurrency } from "../../data/currency";
 import { freePlanCopy } from "../../data/free-plan";
@@ -93,11 +94,13 @@ export default function NovaHome() {
         <HeroLoop />
       </section>
 
+      {/* ───────── How it works: three cards, title + one short line ───────── */}
       <section id="docker" className="nova-section nova-pipeline" aria-labelledby="process-heading">
         <header className="nova-head" data-reveal>
           <h2 id="process-heading">{s.howTitle}</h2>
         </header>
         <ol className="nova-steps">
+          {s.cards.map(([title, body], i) => {
             const Icon = STEP_ICONS[i];
             return (
               <li key={title} id={`publish-step-${i}`} data-reveal style={{ "--i": i } as CSSProperties}>
@@ -181,6 +184,11 @@ export default function NovaHome() {
             })}
           </div>
         )}
+        <p className="nova-note nova-plan-foot" data-testid="plan-fineprint">
+          {paid.length > 0 && <><span data-testid="auto-renew-notice">{autoRenewNotice(lang, period)}</span>{" · "}</>}
+          {terms.taxNote}{" · "}
+          <Link viewTransition data-track="pricing-private-cta" className="nova-textlink" to="/contact">{s.privateLink}</Link>
+        </p>
       </section>
 
       {/* ───────── FAQ ───────── */}
@@ -208,6 +216,7 @@ export default function NovaHome() {
             <span className="nova-motto-line" aria-hidden="true" />
             <span className="nova-motto-w nova-motto-done">Done.<Check className="nova-motto-check" aria-hidden="true" strokeWidth={3} /></span>
           </p>
+          <h2>{hero.closingTitle}</h2>
           <Link viewTransition={!session} data-track="closing-start" to={start} className="nova-button nova-button-primary">
             {session ? t("nav.panel") : startLabel}
             <i><ArrowRight size={18} /></i>
