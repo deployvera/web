@@ -1787,6 +1787,10 @@ export type AdminService = {
   created_at: string;
   deployment_count: string;
   is_sandbox?: boolean;
+  /** Yönetici hediyesi mi (süre bitince ücretli aboneliğe geçer). */
+  is_complimentary_grant?: boolean;
+  /** Hediye geri alındıysa ne zaman (ücretsiz dönem en geç 30 gün sonra biter). */
+  complimentary_revoked_at?: string | null;
 };
 
 export type AdminDeployment = {
@@ -3805,6 +3809,7 @@ export const api = {
 
   adminGrantComplimentaryService: (
     userId: string,
+    input: { planId: string; label?: string; duration: "MONTH" | "YEAR" | "LIFETIME" | "MONTHS" | "YEARS"; amount?: number },
   ) =>
     request<{ service: AdminService }>(`/admin/users/${userId}/complimentary-service`, {
       body: input,
@@ -4002,6 +4007,7 @@ export const api = {
     }),
 
   adminRevokeComplimentary: (id: string) =>
+    request<{ service: AdminService; customerNotified: boolean }>(`/admin/services/${id}/revoke-complimentary`, {
       body: {},
       auth: true,
       unlock: true,
