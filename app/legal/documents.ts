@@ -429,6 +429,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       "The cookie types we use and how to manage your preferences.",
       "本站使用的 Cookie 类型以及如何管理偏好。", "Die von uns verwendeten Cookie-Typen und wie Sie Ihre Präferenzen verwalten.", "Les types de cookies que nous utilisons et comment gérer vos préférences.",
     ),
+    updated: "20 Aralık 2026",
     sections: [
       {
         heading: "1. Çerez Nedir?",
@@ -443,6 +444,8 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   "deployvera_user: giriş görünümünü sağlayan, yetki vermeyen oturum ipucu. Tarayıcı oturumu veya Beni hatırla ile 30 gün.",
   "deployvera_lang ve deployvera_theme: seçtiğiniz dil ve tema, 1 yıl. Birinci taraf tercih çerezleridir.",
   "deployvera_measurement_consent: isteğe bağlı ölçüm kararı, localStorage içinde siz değiştirene veya silene kadar.",
+  "İzin varsa deployvera_journey_session_v1 sessionStorage içinde tutulur ve 30 dakika hareketsizlikte yenilenir. deployvera_journey_last_visit son ziyaret zamanını localStorage içinde tutar. İzin geri alındığında bu isteğe bağlı kayıtlar temizlenir.",
+  "deployvera_attribution ve deployvera_ref_code: ziyaretçinin kayıt sayfasına nasıl ulaştığını (yönlendiren kaynak türü, utm_*, gclid ve fbclid etiketleri, ilk açılan sayfa yolu ve ?ref= kodu) kaydeden kayıt kaynağı kayıtları. Kesinlikle gerekli olduklarından izin istemez; çerez değildir, localStorage'a da yazılmaz, yalnızca sessionStorage içinde durur. Sekme kapanınca silinir, tarayıcıdan yalnızca kayıt formuyla birlikte gönderilir ve siteler arası izleme için hiçbir zaman kullanılmaz.",
   "Ziyaretçi davranışı ölçümüne izin verildiğinde sessionStorage içinde rastgele bir oturum kimliği, localStorage içinde tekrar ziyaret işareti tutulur. İzin geri alındığında bu isteğe bağlı kayıtlar temizlenir."
 ],
       },

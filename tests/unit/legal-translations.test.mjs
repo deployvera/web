@@ -10,6 +10,8 @@ const numbers=text=>(text.match(/\d+(?:[.,]\d+)?/g)??[]).map(n=>n.replace(',','.
 test('translations retain the accepted Turkish original and policy version',()=>{
  const hash=createHash('sha256').update(JSON.stringify(LEGAL_DOCUMENTS.map(d=>({slug:d.slug,sections:d.sections})))).digest('hex');
  // A changed original needs a translation review, not a silent stale fallback.
+ assert.equal(hash,'e46cd35bf48f58c41a963a4add06fa7ff76f3378312dfbea25c28a6c5e59dbc7');
+ assert.equal(LEGAL_POLICY_VERSION,'legal-cc2277368dd4548c');
 });
 for(const lang of ['en','de','fr','zh'])test(`every ${lang} legal document retains all clauses, paragraphs, bullets and numbers`,()=>{
  const source=readFileSync(new URL(`../../app/legal/translations/${lang}.ts`,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export default','').trim().replace(/;$/,'');
