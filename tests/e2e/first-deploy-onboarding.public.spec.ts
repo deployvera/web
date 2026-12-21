@@ -127,10 +127,13 @@ test("a runtime failure offers a support request prefilled with the deployment a
   expect(target.searchParams.get("subject")).toBe("Deployment problem: Database credentials are missing or invalid");
 });
 
+for (const lang of ["en", "tr"] as const) {
+  test(`signup never asks for a national ID (${lang})`, async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "deployvera_lang", value: lang, url: baseURL! }]);
     await page.addInitScript(() => localStorage.setItem("deployvera_measurement_consent", "rejected"));
     await page.route((url) => url.pathname.startsWith("/api/"), (route) => route.fulfill({ json: catalog }));
     await page.goto("/register");
     await expect(page.locator("input[name=fullName]")).toBeVisible();
+    await expect(page.locator("input[name=nationalId]")).toHaveCount(0);
   });
 }

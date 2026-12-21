@@ -29,7 +29,9 @@ test('registration requires separate unchecked agreement and privacy acknowledge
   return r.fulfill({json:catalog});
  });
  await page.goto('/register?plan=container-free');
+ await expect(page.locator('input[type=radio][value=container-free]')).toBeChecked();await expect(page.locator('button[type=submit]')).toBeEnabled();
  await page.locator('input[name=fullName]').fill('Fixture Person');await page.locator('input[name=email]').fill('fixture@example.invalid');await page.locator('input[name=password]').fill('FixturePassword123!');
+ await page.locator('button[type=submit]').click();await page.locator('select[name=source]').selectOption('prefer_not');await page.locator('button[type=submit]').click();
  const terms=page.locator('input[name=acceptedTerms]'),privacy=page.locator('input[name=privacyAcknowledged]'),marketing=page.locator('input[name=marketingConsent]');
  await expect(terms).not.toBeChecked();await expect(privacy).not.toBeChecked();await expect(marketing).not.toBeChecked();
  await page.locator('button[type=submit]').click();expect(requests).toHaveLength(0);await terms.check();await page.locator('button[type=submit]').click();expect(requests).toHaveLength(0);
