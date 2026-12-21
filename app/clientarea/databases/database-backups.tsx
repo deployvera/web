@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { CircleAlert, CircleCheck, DatabaseBackup, HardDriveDownload, RotateCcw } from "lucide-react";
+import { api, databaseReauthIntent, HostingApiError } from "../../api/client";
 import { apiMessage } from "../../api/errors";
 import { DatabaseReauthDialog } from "./database-reauth";
 import { useApi } from "../../api/use-api";
@@ -65,6 +67,11 @@ const copy = {
     zh: "备份计划正在自动设置。",
   } as L,
   setupNow: { tr: "Şimdi kur", en: "Set up now", de: "Jetzt einrichten", fr: "Configurer maintenant", zh: "立即设置" } as L,
+  backupNow: { tr: "Şimdi yedekle", en: "Back up now", de: "Jetzt sichern", fr: "Sauvegarder maintenant", zh: "立即备份" } as L,
+  backupNowDone: { tr: "Yedek başlatıldı. Birkaç dakika içinde listede görünür.", en: "Backup started. It will appear in the list within a few minutes.", de: "Backup gestartet. Es erscheint in wenigen Minuten in der Liste.", fr: "Sauvegarde lancée. Elle apparaîtra dans la liste dans quelques minutes.", zh: "备份已开始，几分钟内会出现在列表中。" } as L,
+  backupNowRunning: { tr: "Şu an bir yedek alınıyor; bitince tekrar deneyin.", en: "A backup is running right now; try again when it finishes.", de: "Gerade läuft ein Backup; versuchen Sie es nach Abschluss erneut.", fr: "Une sauvegarde est en cours ; réessayez une fois terminée.", zh: "当前正在备份，请在完成后重试。" } as L,
+  backupNowLimit: { tr: "Saatte en fazla 3 elle yedek alınabilir.", en: "At most 3 manual backups can be taken per hour.", de: "Pro Stunde sind höchstens 3 manuelle Backups möglich.", fr: "Trois sauvegardes manuelles maximum par heure.", zh: "每小时最多可手动备份 3 次。" } as L,
+  backupNowStopped: { tr: "Önce veritabanını başlatın, sonra yedekleyin.", en: "Start the database first, then back it up.", de: "Starten Sie zuerst die Datenbank und sichern Sie sie dann.", fr: "Démarrez d’abord la base, puis sauvegardez-la.", zh: "请先启动数据库，再备份。" } as L,
   setupDone: { tr: "Yedek zamanlaması kontrol edildi.", en: "Backup schedule checked.", de: "Backup-Zeitplan geprüft.", fr: "Planification vérifiée.", zh: "已检查备份计划。" } as L,
   empty: { tr: "Listelenecek yedek yok.", en: "No backups to list yet.", de: "Noch keine Backups vorhanden.", fr: "Aucune sauvegarde à afficher.", zh: "暂无备份可列出。" } as L,
   colDate: { tr: "Tarih", en: "Date", de: "Datum", fr: "Date", zh: "日期" } as L,
@@ -218,6 +225,20 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
     try { await api.enableManagedDatabaseBackup(id); setOutcome({ kind: "success", text: pick(copy.setupDone) }); void state.reload(); }
     catch { setOutcome({ kind: "error", text: pick(copy.actionFailed) }); }
   };
+  const [backingUp, setBackingUp] = useState(false);
+  const backupNow = async () => {
+    setOutcome(null); setBackingUp(true);
+    try {
+      await api.runManagedDatabaseBackup(id);
+      setOutcome({ kind: "success", text: pick(copy.backupNowDone) });
+      // Yürütme kaydı birkaç sn sonra görünür; bir kez daha geç kontrol edilir.
+      for (const ms of [5000, 20000]) window.setTimeout(() => { if (alive.current) void state.reload(); }, ms);
+    } catch (error) {
+      const code = error instanceof HostingApiError ? error.code : undefined;
+      const limited = error instanceof HostingApiError && error.httpStatus === 429;
+      setOutcome({ kind: "error", text: pick(limited ? copy.backupNowLimit : code === "BACKUP_ALREADY_RUNNING" ? copy.backupNowRunning : code === "DATABASE_NOT_RUNNING" ? copy.backupNowStopped : copy.actionFailed) });
+    } finally { if (alive.current) setBackingUp(false); }
+  };
   const statusText = (status: string) => status === "success" ? pick(copy.success) : status === "failed" ? pick(copy.failed) : status === "running" ? pick(copy.running) : status;
   const storedText = (item: (typeof rows)[number]) => ({ both: copy.storedBoth, server: copy.storedServer, offsite: copy.storedOffsite, none: copy.storedNone, unknown: copy.storedUnknown })[storedWhere(item)];
   const bannerTone = banner === "failing" || banner === "stale" ? "border-danger/30 bg-danger/10 text-danger" : "border-panel-border bg-elev text-panel-muted";
@@ -239,6 +260,9 @@ export function ManagedDatabaseBackups({ id, engine, name, running = true }: { i
           <p className="text-sm font-semibold text-fg" data-testid="last-success">{data.lastSuccessAt ? `${stamp(data.lastSuccessAt)}${data.lastSuccessSizeBytes != null ? ` · ${formatBytes(data.lastSuccessSizeBytes)}` : ""}` : pick(copy.noneYet)}</p>
         </div>
       </div>
+      {banner !== "not_configured" && running && <div>
+        <button type="button" disabled={backingUp} onClick={() => void backupNow()} className={btn} data-testid="backup-now"><HardDriveDownload size={12} aria-hidden="true" />{pick(copy.backupNow)}</button>
+      </div>}
       {banner !== "ok" && <div role="status" className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs ${bannerTone}`}>
         <span>{banner === "pending" ? pick(copy.pending) : banner === "stale" ? pick(copy.stale) : banner === "failing" ? fill(pick(copy.failing), { date: stamp(data.lastFailureAt) }) : pick(copy.notConfigured)}</span>
         {banner === "not_configured" && <button type="button" onClick={() => void setupNow()} className={btn}>{pick(copy.setupNow)}</button>}
