@@ -36,6 +36,8 @@ test('project details show usage with an explicit shared-service limit',async({p
  await page.setViewportSize({width:1440,height:1000});
  const overview=page.getByTestId('deployment-overview');
  const [summary,resource,main]=await page.evaluate(()=>['.dv-summary','[data-testid="deployment-resource-column"]','[data-testid="deployment-overview"]'].map(sel=>document.querySelector(sel)!.getBoundingClientRect().toJSON()));
+ // 80rem altında (14" MacBook) özet kartı sekmelerin üstünde yatay bant olur; ana içerik altında başlar.
+ expect(main!.y-(summary!.y+summary!.height)).toBeGreaterThanOrEqual(16);
  expect(resource!.x-(main!.x+main!.width)).toBeGreaterThanOrEqual(16);
  expect(Math.abs(resource!.y-main!.y)).toBeLessThan(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
