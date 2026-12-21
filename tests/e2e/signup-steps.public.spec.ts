@@ -52,6 +52,7 @@ test("step 1 blocks Continue until name, email and password are valid", async ({
   await expect(page.locator("select[name=source]")).toHaveCount(0);
   await fillAccount(page);
   await next(page).click();
+  await expect(page.getByRole("heading", { name: "Sizi tanıyalım", level: 2 })).toBeFocused();
 });
 
 test("Enter advances the step like Continue", async ({ page }) => {

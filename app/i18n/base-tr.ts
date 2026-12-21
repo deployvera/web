@@ -182,6 +182,7 @@ export const tr = {
   "auth.stepsLabel": "Kayıt adımları",
   "auth.stepOf": "Adım {n}/{total}",
   "auth.step.account": "Hesap",
+  "auth.step.about": "Sizi tanıyalım",
   "auth.step.consent": "Onay",
   "auth.back": "Geri",
   "auth.continue": "Devam et",
