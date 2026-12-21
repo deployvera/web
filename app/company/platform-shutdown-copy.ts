@@ -63,6 +63,8 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     notes: [
       "This page states the shutdown only as Zeabur itself published it. Dates can change; read Zeabur's notice for the current version.",
       "DeployVera is an independent service and is not affiliated with Zeabur.",
+      "We do the first setup together: for Studio and Agency customers the first deployment is done together, and an optional paid migration package exists (listed on the plans page). Describe what you run in the contact form or a support ticket. Self-service setup is always free.",
+      "Current plans, prices and limits are on the plans page.",
     ],
     sourcesLabel: "Source",
     retrieved: "retrieved",
@@ -76,6 +78,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     faqHeading: "Frequently asked questions",
     faq: [
       ["Is Zeabur really shutting down?", "Zeabur's own announcement, titled \"Zeabur is shutting down: what happens next\", says so. It states that dedicated servers end on their expiry date between 1 and 31 December 2026, shared-cluster services are paused from 1 December, and everything stops by 31 December 2026. That page says 31 December is the final date, not that every service runs until then."],
+      ["What does it cost on DeployVera?", "A fixed monthly plan with no fee per request. Live prices and limits are on the plans page and in the catalog; this page does not repeat them."],
       ["Do I need to know Docker?", "You need a repository with a Dockerfile. If you only have a framework project, a short Dockerfile is enough, and we can write it with you."],
       ["Can you help me move?", "Yes. We do the first setup together; ask in the contact form or a support ticket. For Studio and Agency customers it is included, and an optional paid migration package exists."],
       ["Is there an SLA?", "No contractual SLA is offered."],
@@ -103,6 +106,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
         "Zeabur Marketplace şablonlarının ve tek tık hizmetlerinin doğrudan karşılığı yoktur. Hizmeti Dockerfile içeren küçük bir depoya koyun.",
         "Dağıtım için Git deposu gerekir; imaj adı yapıştırılacak bir alan yoktur.",
         "Sunucusuz ya da uç fonksiyonlar, global CDN ve sözleşmeli SLA yoktur. Kaynaklar hizmet başına tek ortak havuzdur.",
+        "Dosyadan indirme ve geri yükleme panelden yalnızca PostgreSQL için vardır; zamanlanmış yedeklerin herhangi birini panelden geri yükleyebilirsiniz.",
       ] },
     ],
     stepsHeading: "Bir uygulamayı bu sırayla taşıyın",
@@ -119,6 +123,8 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     notes: [
       "Bu sayfa kapanışı yalnızca Zeabur’un kendi yayımladığı biçimde aktarır. Tarihler değişebilir; güncel hâli için Zeabur’un duyurusunu okuyun.",
       "DeployVera bağımsız bir hizmettir ve Zeabur ile bağlantısı yoktur.",
+      "İlk kurulumu birlikte yaparız: Studio ve Agency müşterilerinde ilk dağıtım birlikte yapılır, ayrıca isteğe bağlı ücretli bir taşıma paketi vardır (paketler sayfasında listelenir). Ne çalıştırdığınızı iletişim formunda ya da destek talebinde anlatın. Kendi kendine kurulum her zaman ücretsizdir.",
+      "Güncel paketler, fiyatlar ve sınırlar paketler sayfasındadır.",
     ],
     sourcesLabel: "Kaynak",
     retrieved: "erişim",
@@ -132,6 +138,7 @@ export const zeaburCopy: { tr: GuideCopy; en: GuideCopy } = {
     faqHeading: "Sık sorulan sorular",
     faq: [
       ["Zeabur gerçekten kapanıyor mu?", "Zeabur’un “Zeabur is shutting down: what happens next” başlıklı kendi duyurusu böyle diyor. Özel sunucuların 1–31 Aralık 2026 arasında sona erme tarihlerinde kapandığını, paylaşımlı küme hizmetlerinin 1 Aralık’tan itibaren duraklatıldığını ve her şeyin 31 Aralık 2026’ya kadar durduğunu yazıyor. Sayfa, 31 Aralık’ın son tarih olduğunu, her hizmetin o güne kadar çalışacağı anlamına gelmediğini belirtiyor."],
+      ["DeployVera’da ne kadar tutar?", "İstek başına ücret olmayan sabit aylık paket. Güncel fiyat ve sınırlar paketler sayfasında ve katalogdadır; bu sayfa tekrarlamaz."],
       ["Docker bilmem gerekir mi?", "Dockerfile içeren bir depo gerekir. Elinizde yalnızca bir framework projesi varsa kısa bir Dockerfile yeter; birlikte yazabiliriz."],
       ["Taşımada yardım eder misiniz?", "Evet. İlk kurulumu birlikte yaparız; iletişim formundan ya da destek talebiyle isteyin. Studio ve Agency müşterilerinde dahildir, ayrıca isteğe bağlı ücretli bir taşıma paketi vardır."],
       ["SLA var mı?", "Sözleşmeli SLA sunulmaz."],
@@ -179,6 +186,8 @@ export const denoDeployCopy: { en: GuideCopy } = {
     notes: [
       "This page states the sunset only as Deno published it. The dates can change; read Deno's pages for the current version.",
       "DeployVera is an independent service and is not affiliated with Deno or Cloudflare.",
+      "We do the first setup together: for Studio and Agency customers the first deployment is done together, and an optional paid migration package exists (listed on the plans page). Describe the app in the contact form or a support ticket. Self-service setup is always free.",
+      "Current plans, prices and limits are on the plans page.",
     ],
     sourcesLabel: "Sources",
     retrieved: "retrieved",
@@ -192,6 +201,7 @@ export const denoDeployCopy: { en: GuideCopy } = {
     faqHeading: "Frequently asked questions",
     faq: [
       ["Is Deno Deploy really being shut down?", "Deno's documentation carries the notice \"Deno Deploy will be sunset in April 2027\" and says existing applications keep running until then. The announcement of 9 October 2026 says Deno Deploy will continue operating for six months before shutting down and that migration support is provided for paying customers moving to Cloudflare Workers."],
+      ["What does it cost on DeployVera?", "A fixed monthly plan with no fee per request. Live prices and limits are on the plans page and in the catalog; this page does not repeat them."],
       ["Can I keep using Deno KV?", "No. Deno KV is part of Deno Deploy. Store the data in a managed database and change the code that reads it."],
       ["Can you help me move?", "Yes. We do the first setup together; ask in the contact form or a support ticket. For Studio and Agency customers it is included, and an optional paid migration package exists."],
     ],

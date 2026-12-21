@@ -39,16 +39,27 @@ export const decisionCopy = {
     reviewedNote: "Vercel changes its products; check its current documentation before deciding.",
     faqHeading: "Quick answers before you decide",
     faq: [
+      ["Is there a free plan?", "Yes. There is a restricted free plan (one app, no custom domain) and no card is required. Studio, the entry paid plan, is paid from day one and billed monthly or yearly."],
       ["Does my app sleep when it is idle?", "No. Containers run continuously. Automatic idle sleep and scale to zero are not used, so a worker or API stays available between requests."],
       ["Can I run my docker-compose.yml as-is?", "No. Compose files are not run as-is. You split the project into separate applications and managed databases; the migration guide and the free browser-only Compose check show how each service maps."],
       ["Which databases are available?", "Managed PostgreSQL, MySQL, MongoDB and Redis, with a database quota separate from applications. Redis persistence to disk is not guaranteed, so use it for cache, sessions and rebuildable queues."],
+      ["How do backups work?", "PostgreSQL, MySQL and MongoDB are backed up automatically every day (the last 7 are kept on the server; no off-server copy is offered yet); PostgreSQL also has an instant backup download and restore from a file. Any scheduled backup can be restored from the panel."],
     ],
   },
   tr: {
     heading: "DeployVera mı Vercel mi?",
+    chooseDeployvera: { heading: "DeployVera’yı seçin", items: [
+      "Dockerfile ile çalışan API, web sitesi veya worker uygulamanız kesintisiz çalışacaksa ve uyku modu istemiyorsanız;",
+      "CPU, RAM ve disk sınırları görünen sabit aylık paket istiyorsanız;",
+      "uygulamanızın yanında yönetilen PostgreSQL, MySQL, MongoDB veya Redis istiyorsanız;",
+      "kart girmeden ücretsiz bir paketle başlamak istiyorsanız.",
     ] },
+    chooseVercel: { heading: "Vercel’i seçin", items: [
+      "Next.js’in platform özelliklerinden yararlanıyorsanız;",
+      "serverless veya edge fonksiyonlara, küresel CDN’e ya da büyük ekiplerde preview dağıtımlarına ihtiyacınız varsa.",
     ] },
     ourLimits: { heading: "Bizim sınırlarımız", items: [
+      "zamanlanmış yedek PostgreSQL, MySQL ve MongoDB için vardır, indirme ve dosyadan geri yükleme yalnız PostgreSQL için;",
       "Docker Compose dosyaları olduğu gibi çalıştırılmaz;",
       "SLA taahhüdü vermiyoruz.",
     ] },
@@ -65,9 +76,11 @@ export const decisionCopy = {
     reviewedNote: "Vercel ürünlerini değiştirebilir; karar vermeden önce güncel belgelerine bakın.",
     faqHeading: "Karar vermeden önce kısa cevaplar",
     faq: [
+      ["Ücretsiz paket var mı?", "Evet. Kısıtlı bir ücretsiz paket vardır (tek uygulama, özel alan adı yok) ve kart gerekmez. Giriş paketi Studio ilk günden ücretli, aylık ya da yıllık faturalanan bir pakettir."],
       ["Uygulamam boşta uyur mu?", "Hayır. Konteynerler kesintisiz çalışır. Otomatik uyku ve sıfıra ölçekleme kullanılmaz; worker veya API istekler arasında da ayakta kalır."],
       ["docker-compose.yml’yi olduğu gibi çalıştırabilir miyim?", "Hayır. Compose dosyaları olduğu gibi çalıştırılmaz. Proje ayrı uygulamalara ve yönetilen veritabanlarına bölünür; taşıma rehberi ve tarayıcıda çalışan ücretsiz Compose denetimi her servisin nereye karşılık geldiğini gösterir."],
       ["Hangi veritabanları var?", "Yönetilen PostgreSQL, MySQL, MongoDB ve Redis; kotası uygulamalardan ayrı. Redis verisinin diske kalıcılığı garanti edilmez; önbellek, oturum ve yeniden üretilebilir kuyruklar için kullanın."],
+      ["Yedekler nasıl çalışıyor?", "PostgreSQL, MySQL ve MongoDB her gün otomatik yedeklenir (sunucuda son 7 yedek tutulur); PostgreSQL için ayrıca anlık yedek indirme ve dosyadan geri yükleme vardır. Zamanlanmış yedeklerin herhangi birini panelden geri yükleyebilirsiniz."],
     ],
   },
 } as const;

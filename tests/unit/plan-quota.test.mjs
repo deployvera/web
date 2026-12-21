@@ -18,4 +18,5 @@ test("every language dictionary has a singular sentence for one deployment", () 
   const singular = source.match(/"plans\.appQuotaOne": "[^"{]*1[^"{]*"/g) ?? [];
   assert.equal(plural.length, 5);
   assert.equal(singular.length, plural.length);
+  assert.ok(source.includes('"plans.appQuotaOne": "Up to 1 app"'));
 });

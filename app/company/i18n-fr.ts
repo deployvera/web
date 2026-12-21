@@ -104,12 +104,14 @@ const supabase: GuideCopy = {
   description: "Migration Supabase vers DeployVera : déplacer l’application, transférer Postgres avec pg_dump et savoir ce qui reste chez Supabase (Auth, Storage, Realtime).",
   eyebrow: "DeployVera PaaS · Migration depuis Supabase",
   heading: "Migrer de Supabase vers DeployVera",
+  intro: "Supabase est un ensemble de produits : Postgres, Auth, Storage, Realtime et Edge Functions. DeployVera ne remplace pas tout cela ; il propose le runtime Docker pour votre application et un PostgreSQL managé. Ce guide distingue ce que vous pouvez migrer de ce qu’il vaut mieux laisser chez Supabase.",
   author: AUTHOR_FR, reviewed: "Dernière révision", pricing: "Voir les forfaits",
   blocks: [
     { heading: "Ce que vous pouvez migrer vers DeployVera", tone: "fit", items: [
       "L’application elle-même : API, application web ou worker, avec un Dockerfile ou un build automatique.",
       "Une base de données utilisée comme simple Postgres : schéma et données via pg_dump / pg_restore ou psql.",
       "Les variables d’environnement, le domaine et le HTTPS.",
+      "Pour PostgreSQL, le panneau propose le téléchargement d’une sauvegarde et la restauration depuis un fichier.",
     ] },
     { heading: "Ce que DeployVera ne remplace pas", tone: "limit", items: [
       "Supabase Auth (sessions utilisateur, fournisseurs d’identité) : il n’existe pas d’équivalent sur DeployVera.",
@@ -132,6 +134,7 @@ const supabase: GuideCopy = {
     { title: "Connecter le dépôt GitHub et déployer", body: "Dans le panneau, choisissez le dépôt et la branche, saisissez le port, définissez les variables d’environnement (y compris l’URL et les clés Supabase ; gardez-les hors du dépôt) et suivez les journaux de build. Si vous utilisez Auth, Storage ou Realtime, vous pouvez vous arrêter ici : l’application tourne sur DeployVera et Supabase reste en place." },
     { title: "Si vous migrez aussi Postgres, couper d’abord les écritures", body: "Les données ne doivent pas changer pendant l’export. Prévoyez une fenêtre de maintenance et laissez l’ancienne application en lecture seule ou arrêtée. Ne supprimez pas le projet Supabase avant d’avoir vérifié la migration." },
     { title: "Exporter la base depuis Supabase", body: "Utilisez la chaîne de connexion directe de Supabase ; si votre réseau ne prend pas en charge IPv6, vous pouvez utiliser la chaîne du session pooler de Supabase. Pour n’exporter que votre propre schéma, excluez les schémas gérés par Supabase, comme auth et storage.", code: "pg_dump \"$SUPABASE_DB_URL\" \\\n  --format=custom --no-owner --no-privileges \\\n  --schema=public --file=app.dump" },
+    { title: "Créer PostgreSQL sur DeployVera", body: "Sur la page Bases de données du panneau, créez un PostgreSQL sur le service auquel votre application est rattachée. Récupérez dans le panneau le point de terminaison privé et les identifiants de la base. Chaque service peut avoir 3 bases managées ; la limite affichée dans le panneau fait foi." },
     { title: "Importer le dump", body: "Ne présumez pas que le point de terminaison privé est joignable depuis Internet. Si vous disposez d’un chemin réseau direct, utilisez pg_restore ; sinon, ouvrez un ticket de support et demandez un import assisté par un opérateur (le forfait Migration couvre une base de données). Un dump SQL simple, comme la sauvegarde du tableau de bord Supabase, peut aussi être chargé avec psql -f. Les extensions propres à Supabase ne suivent pas automatiquement ; demandez au support lesquelles sont disponibles.", code: "pg_restore --no-owner --no-privileges \\\n  --dbname \"$DATABASE_URL\" app.dump" },
     { title: "Basculer DATABASE_URL et vérifier", body: "Remplacez DATABASE_URL dans l’environnement d’exécution de l’application par la base DeployVera, puis redéployez. Comparez le nombre de lignes, les requêtes critiques et les journaux de l’application avec l’ancienne base. Gardez le projet Supabase jusqu’à ce que tout soit vérifié." },
   ],
@@ -176,6 +179,7 @@ const claudeCode: GuideCopy = {
     { heading: "Ce que l’agent ne peut pas faire", tone: "limit", items: [
       "Acheter ou modifier des forfaits, effectuer des paiements, modifier la facturation ou les paramètres du compte, ni utiliser les fonctions d’administration.",
       "Lire la valeur des variables d’environnement ; il n’en voit que les noms.",
+      "Effectuer un rollback, supprimer ou remplacer une variable d’environnement, créer un projet ou rattacher ou détacher un domaine sans votre validation.",
     ] },
   ],
   stepsHeading: "Installation : connexion en deux minutes",
@@ -204,6 +208,7 @@ const claudeCode: GuideCopy = {
   notesHeading: "Modèle de sécurité",
   notes: [
     "L’agent agit toujours avec les permissions du compte connecté, et chaque action est vérifiée par rapport à la propriété du projet, comme dans le panneau.",
+    "Le rollback, la suppression ou le remplacement d’une variable d’environnement, la création d’un projet et le rattachement ou le détachement d’un domaine exigent toujours une validation dans le navigateur. Elle se donne avec le mot de passe du compte et un code à deux facteurs, expire au bout de 10 minutes et ne couvre qu’une seule action.",
     "Un jeton ou une connexion peut aussi être configuré pour exiger une validation à chaque déploiement.",
     "Les requêtes sont limitées à 120 par minute. Les jetons durent 30, 90 ou 365 jours et peuvent être révoqués à tout moment.",
     "L’agent peut tout de même lancer des déploiements dans le périmètre des scopes accordés : n’accordez que le nécessaire et activez la validation à chaque déploiement pour les projets de production.",
@@ -218,6 +223,7 @@ const claudeCode: GuideCopy = {
   faq: [
     ["Puis-je déployer une application depuis Claude Code ?", "Oui. Ajoutez le serveur MCP DeployVera à Claude Code avec une seule commande ; l’agent liste vos projets, lance les déploiements, attend le build et lit les journaux. La création d’un nouveau projet exige votre validation dans le navigateur."],
     ["Est-ce que cela fonctionne aussi avec Cursor ?", "Oui. Utilisez le lien d’installation en un clic ou ajoutez l’URL du serveur dans ~/.cursor/mcp.json. Les étapes pour VS Code et Codex figurent dans l’article technique."],
+    ["L’agent peut-il tout faire dans mon compte ?", "Non. L’achat ou la modification de forfaits, les paiements, la facturation, les paramètres du compte et les fonctions d’administration lui sont fermés. La valeur des variables d’environnement ne lui est jamais montrée. Le rollback, la suppression ou le remplacement d’une variable d’environnement, la création d’un projet et le rattachement ou le détachement d’un domaine exigent toujours votre validation."],
     ["Comment fonctionne la validation ?", "Au lieu d’agir, l’outil renvoie un lien de validation. Vous l’ouvrez dans le navigateur et confirmez avec le mot de passe de votre compte et votre code à deux facteurs. La validation expire au bout de 10 minutes et ne sert qu’une fois. L’agent ne peut pas valider seul."],
     ["Faut-il utiliser OAuth ou un jeton ?", "OAuth suffit pour les clients capables d’ouvrir un navigateur. Pour les clients sans flux navigateur, créez dans le panneau un jeton personnel commençant par dvp_, sous Settings > AI agent access."],
     ["Puis-je essayer avec l’offre gratuite ?", "Oui, l’offre gratuite ne demande pas de carte bancaire ; Studio est payant dès le premier jour. Créez un projet dans le panneau, puis connectez l’agent. Les forfaits et prix actuels figurent dans le catalogue en direct."],
@@ -258,9 +264,11 @@ const decision = {
   reviewedNote: "Vercel fait évoluer ses produits ; consultez sa documentation actuelle avant de décider.",
   faqHeading: "Réponses rapides avant de décider",
   faq: [
+    ["Existe-t-il une offre gratuite ?", "Oui. Il existe une offre gratuite limitée (une application, pas de domaine personnalisé), sans carte bancaire. Studio, le forfait payant d’entrée, est payant dès le premier jour et facturé au mois ou à l’année."],
     ["Mon application se met-elle en veille quand elle est inactive ?", "Non. Les conteneurs tournent en continu. La mise en veille automatique et la mise à l’échelle à zéro ne sont pas utilisées ; un worker ou une API reste donc disponible entre les requêtes."],
     ["Puis-je exécuter mon docker-compose.yml tel quel ?", "Non. Les fichiers Compose ne sont pas exécutés tels quels. Vous découpez le projet en applications distinctes et en bases de données managées ; le guide de migration et le contrôle Compose gratuit, exécuté uniquement dans le navigateur, montrent à quoi correspond chaque service."],
     ["Quelles bases de données sont disponibles ?", "PostgreSQL, MySQL, MongoDB et Redis managés, avec un quota de bases de données distinct de celui des applications. La persistance de Redis sur disque n’est pas garantie : réservez-le au cache, aux sessions et aux files d’attente reconstructibles."],
+    ["Comment fonctionnent les sauvegardes ?", "Pour PostgreSQL, MySQL et MongoDB, une sauvegarde automatique a lieu chaque jour et ne peut pas être désactivée (les 7 dernières sont conservées sur le serveur, sans copie hors serveur pour l’instant) ; PostgreSQL offre en plus le téléchargement instantané d’une sauvegarde et la restauration depuis un fichier. Toute sauvegarde planifiée peut être restaurée depuis le panneau."],
   ],
 };
 
@@ -292,14 +300,17 @@ const list = {
   agentItems: [
     "URL du serveur : mcp.deployvera.com/mcp (Streamable HTTP). Il est référencé dans l’annuaire de Claude.",
     "Le listage des variables d’environnement ne renvoie que les clés ; les valeurs ne sont jamais communiquées.",
+    "Le rollback, la suppression ou le remplacement d’une variable d’environnement, la création d’un projet et le rattachement ou le détachement d’un domaine exigent toujours votre validation dans le navigateur ; l’agent ne peut pas valider à votre place. Vous pouvez aussi exiger une validation à chaque déploiement.",
     "Les demandes de validation expirent au bout de 10 minutes et chacune ne couvre qu’une seule action.",
   ],
   repoLabel: "Dépôt GitHub et étapes d’installation",
   docsLabel: "Référence technique pour les assistants IA",
   faq: [
     ["Comment migrer de Vercel vers DeployVera ?", "Vérifiez d’abord si l’application dépend de Functions ou d’API de plateforme propres à Vercel. S’il s’agit d’une application HTTP basée sur un Dockerfile, connectez le dépôt GitHub, choisissez le port et la branche, définissez les variables d’environnement dans le panneau et suivez les journaux du premier build. Faites pointer votre domaine vers l’enregistrement DNS indiqué par le panneau. Le forfait Migration peut réaliser ces étapes à votre place."],
+    ["Existe-t-il une alternative à Vercel payable en livres turques ?", "DeployVera affiche ses forfaits en TRY et propose une offre gratuite sans carte bancaire ; les montants actuels figurent dans le catalogue en direct. Les autres pages de tarifs que nous avons consultées (Railway, Netlify) sont en USD ; consultez la page concernée pour une éventuelle option en TRY."],
     ["Comment déployer une application Next.js en dehors de Vercel ?", "Vous pouvez exécuter Next.js comme un serveur Node.js et le packager avec un Dockerfile ; sur DeployVera, il tourne alors comme un conteneur toujours actif. Les fonctionnalités propres à Vercel (fonctions edge, CDN mondial, déploiements de prévisualisation) deviennent votre responsabilité ou ne sont pas disponibles ; si elles comptent pour vous, Vercel ou Netlify peut mieux convenir."],
     ["Existe-t-il une alternative gratuite à Vercel ?", "Le forfait Free de Netlify est plafonné à 300 crédits, le service web gratuit de Render se met en veille quand il est inactif et le forfait Free de Railway offre 1 $ de crédit par mois. L’offre gratuite de DeployVera ne demande pas de carte bancaire (une application, pas de domaine personnalisé), et les forfaits payants ne se mettent pas en veille."],
+    ["Puis-je déployer une application avec Claude ou Cursor ?", "Oui. Ajoutez le serveur MCP DeployVera à Claude, Cursor ou VS Code : l’agent peut lancer des déploiements, lire les journaux et gérer les variables d’environnement. Les actions risquées, comme le rollback et la suppression ou le remplacement d’une variable d’environnement, attendent votre validation dans le navigateur."],
   ],
 };
 
@@ -381,6 +392,7 @@ const mcpDoc: DocPage = {
       id: "approvals",
       title: "Validations dans le navigateur",
       body: [
+        "Cinq actions exigent toujours la validation du propriétaire du compte : `rollback`, `delete_env_var`, `create_project`, `set_domain` et `remove_domain`. L’outil renvoie un lien de validation au lieu d’agir. Le propriétaire l’ouvre (deployvera.com/approve), se connecte et confirme avec le mot de passe du compte et le code à deux facteurs. L’agent rappelle ensuite le même outil avec l’identifiant de validation. Une validation expire au bout de 10 minutes et ne vaut que pour une seule action ; l’agent ne peut pas valider seul, et `check_approval` se contente d’indiquer l’état. `set_env_vars` exige aussi une validation lorsqu’il remplace une variable existante.",
         "Un jeton ou une connexion peut aussi être configuré pour exiger une validation à chaque déploiement. Il s’agit d’une option propre à chaque jeton ou à chaque connexion, dans Settings > AI agent access.",
       ],
     },

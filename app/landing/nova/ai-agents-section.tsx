@@ -10,7 +10,10 @@ export const MCP_CURSOR = "https://cursor.com/install-mcp?name=deployvera&config
 export const MCP_DIRECTORY = "https://claude.ai/directory/connectors/deployvera";
 
 const copy = {
+  title: L("Kod asistanınız", "Your coding assistant", "你的编程助手", "Ihr Coding-Assistent", "Votre assistant de code"),
+  titleEm: L("yayına da alsın.", "can ship it too.", "也能帮你上线。", "kann auch gleich deployen.", "peut aussi mettre en ligne."),
   lead: L(
+    "Claude Code, Cursor ve diğer MCP istemcileri projenizi sizin yerinize yayına alabilir.",
     "Claude Code, Cursor and other MCP clients can deploy for you.",
     "Claude Code、Cursor 等 MCP 客户端可以替你部署。",
     "Claude Code, Cursor und andere MCP-Clients deployen für Sie.",

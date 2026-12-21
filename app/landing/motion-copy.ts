@@ -4,14 +4,17 @@
 // they come from the API at runtime.
 export const motionCopy = {
   tr: {
+    title: "Botunuz gece de çalışsın.",
     accent: "İlk kurulum birlikte, fiyat sabit.",
     audience: "Bot kuran ajanslar ve kurucular için",
     quote: "DeployVera ile commit atıp push'luyorum, gerisini o hallediyor.",
     role: "IoT Yazılım Geliştirme Takım Lideri",
+    disclosure: "kurucunun iş arkadaşı",
     loop: {"panel": "yayın kaydı", "push": "git push origin main", "log": ["Depo klonlanıyor", "Node.js algılandı (Railpack)", "Bağımlılıklar kuruluyor", "İmaj derleniyor", "Konteyner başlatılıyor"], "building": "Derleniyor", "live": "Yayında", "url": "bot.example.com", "offline": "bilgisayar kapalı", "running": "bot çalışıyor", "ask": "orada mısın?", "reply": "Evet, buradayım.", "demo": "Örnek akış. Gerçek proje verisi değildir.", "label": "Örnek akış: derleme kaydı Yayında durumuna ulaşır; saat 03:14, bilgisayar kapalıyken bot gelen mesajı yanıtlar."},
     faq: [
       [
         "DeployVera kimler için?",
+        "Müşterilerine ses botu, WhatsApp botu, n8n akışı ya da MCP sunucusu kuran ajanslar ve işi böyle bir bota dayanan kurucular için. Bot sizin bilgisayarınızda ya da boşta uyuyan ücretsiz bir planda değil, aylık fiyatı sabit bir sunucuda çalışır. Diğer web uygulamalarınız da hemen yanında çalışabilir.",
       ],
       [
         "Fiyat gerçekten sabit mi?",
@@ -19,12 +22,15 @@ export const motionCopy = {
       ],
       [
         "PostgreSQL, MySQL, MongoDB ya da Redis'i nasıl eklerim?",
+        "Yönetilen PostgreSQL, MySQL, MongoDB ve Redis veritabanlarını hizmet ekranından eklersiniz; uygulama kontenjanından düşmezler. Veritabanı kotası ayrıdır ve hizmetin kaynak sınırları geçerlidir, yani sınırsız veritabanı yok. PostgreSQL, MySQL ve MongoDB her gün otomatik yedeklenir; bu kapatılamaz. Sunucuda son 7 yedek tutulur, sunucu dışı kopya henüz yok. PostgreSQL için ayrıca anlık yedek indirebilir (en çok 256 MB) ve yedek dosyasından geri yükleyebilirsiniz; bunlar yeniden kimlik doğrulama ve veritabanı adı onayı ister. Zamanlanmış yedeklerin her birini panelden geri yükleyebilirsiniz. Redis yedeklenmez ve verisinin diske yazılacağı garanti edilmez. Yüksek erişilebilirlik yok. PostgreSQL ve MySQL için Adminer panelden açılır.",
       ],
       [
         "Botum yok, sadece bir web uygulamam var. Olur mu?",
+        "Olur. Dockerfile ya da Railpack ile derlenen web siteleri, API'ler ve arka plan işleri de aynı şekilde çalışır: GitHub ya da GitLab deposunu ve dalı seçersiniz, derleme yöntemini, portu ve ortam değişkenlerini girersiniz; DeployVera imajı derleyip uygulamayı başlatır. Durumu, derleme çıktısını ve logları panelden izlersiniz.",
       ],
       [
         "Kaynaklarımı sonradan artırabilir miyim?",
+        "Paketi panelden kendiniz yükseltme özelliği henüz yok. Kaynak yetmezse destek talebi açın; onayınız olmadan hiçbir değişiklik yapılmaz, ücret de alınmaz.",
       ],
     ],
   },
@@ -34,6 +40,7 @@ export const motionCopy = {
     audience: "For agencies and bot builders",
     quote: "I just commit and push. DeployVera handles the rest.",
     role: "IoT Software Development Team Lead",
+    disclosure: "colleague of the founder",
     loop: {"panel": "deploy log", "push": "git push origin main", "log": ["Cloning repository", "Detected Node.js (Railpack)", "Installing dependencies", "Building image", "Starting container"], "building": "Building", "live": "Live", "url": "bot.example.com", "offline": "laptop closed", "running": "bot running", "ask": "are you there?", "reply": "Yes, still here.", "demo": "Example flow. Not real project data.", "label": "Example flow: the build log reaches Live; at 03:14 with the laptop closed the bot still answers a message."},
     faq: [
       [
@@ -63,17 +70,21 @@ export const motionCopy = {
     accent: "Ihr Bot läuft weiter.",
     audience: "Für Agenturen und Bot-Entwickler",
     quote:
+      "Ich committe und pushe, den Rest macht DeployVera.",
     role: "Teamleiterin IoT-Softwareentwicklung",
     disclosure: "Kollegin des Gründers",
     loop: {"panel": "Deploy-Log", "push": "git push origin main", "log": ["Repository wird geklont", "Node.js erkannt (Railpack)", "Abhängigkeiten werden installiert", "Image wird gebaut", "Container startet"], "building": "Build läuft", "live": "Live", "url": "bot.example.com", "offline": "Laptop zugeklappt", "running": "Bot läuft", "ask": "bist du da?", "reply": "Ja, bin hier.", "demo": "Beispielablauf. Keine echten Projektdaten.", "label": "Beispielablauf: das Build-Log erreicht Live; um 03:14 antwortet der Bot bei zugeklapptem Laptop auf eine Nachricht."},
     faq: [
       [
         "Für wen ist DeployVera?",
+        "Für Agenturen, die Sprachbots, WhatsApp-Bots, n8n-Flows oder MCP-Server für Kunden bauen, und für Gründer, deren Geschäft auf einem solchen Bot läuft. Der Bot läuft auf einem Server mit festem Monatspreis statt auf Ihrem Laptop oder in einem Gratis-Tarif, der bei Leerlauf schlafen geht. Ihre anderen Web-Apps können gleich daneben laufen.",
       ],
       [
         "Ist der Preis wirklich fest?",
+        "Ja. Jeder Tarif hat einen festen Monatspreis, nach Verbrauch wird nichts zusätzlich berechnet. CPU-, RAM-, Speicher- und App-Limits stehen auf jeder Tarifkarte.",
       ],
       [
+        "Wie füge ich PostgreSQL, MySQL, MongoDB oder Redis hinzu?",
         "Verwaltete PostgreSQL-, MySQL-, MongoDB- und Redis-Datenbanken werden im Servicebereich hinzugefügt und belegen keine Anwendungsplätze. Es gelten eigene Datenbankkontingente und Ressourcenlimits; Datenbanken sind nicht unbegrenzt. PostgreSQL, MySQL und MongoDB werden täglich automatisch gesichert, das lässt sich nicht abschalten. Die letzten 7 Backups bleiben auf dem Server, eine Kopie außerhalb des Servers gibt es noch nicht. Für PostgreSQL gibt es zusätzlich einen sofortigen Backup-Download (bis 256 MB) und die Wiederherstellung aus einer Backup-Datei, die erneute Anmeldung und den Datenbanknamen verlangen. Jedes geplante Backup lässt sich im Panel wiederherstellen. Für Redis gibt es kein Backup, und die Persistenz der Daten auf der Festplatte ist nicht garantiert. Hochverfügbarkeit wird nicht angeboten. Adminer lässt sich im Panel für PostgreSQL und MySQL öffnen.",
       ],
       [
@@ -82,6 +93,7 @@ export const motionCopy = {
       ],
       [
         "Kann ich die Ressourcen später erhöhen?",
+        "Selbst upgraden können Sie im Panel noch nicht. Brauchen Sie mehr, schreiben Sie ein Support-Ticket. Ohne Ihr Okay wird nichts geändert und nichts berechnet.",
       ],
     ],
   },
@@ -90,17 +102,22 @@ export const motionCopy = {
     accent: "Votre bot continue de tourner.",
     audience: "Pour agences et créateurs de bots",
     quote:
+      "Je commit, je push, et DeployVera s’occupe du reste.",
     role: "Responsable de l’équipe de développement logiciel IoT",
+    disclosure: "collègue du fondateur",
     loop: {"panel": "journal de déploiement", "push": "git push origin main", "log": ["Clonage du dépôt", "Node.js détecté (Railpack)", "Installation des dépendances", "Construction de l’image", "Démarrage du conteneur"], "building": "Build en cours", "live": "En ligne", "url": "bot.example.com", "offline": "ordinateur fermé", "running": "bot actif", "ask": "tu es là ?", "reply": "Oui, je suis là.", "demo": "Exemple de flux. Pas de données de projet réelles.", "label": "Exemple de flux : le journal de build passe en ligne ; à 03:14, ordinateur fermé, le bot répond encore à un message."},
     faq: [
       [
         "À qui s’adresse DeployVera ?",
+        "Aux agences qui créent des bots vocaux, bots WhatsApp, flux n8n ou serveurs MCP pour leurs clients, et aux fondateurs dont l’activité repose sur un tel bot. Le bot tourne sur un serveur à prix mensuel fixe, plutôt que sur votre ordinateur ou une offre gratuite mise en veille en cas d’inactivité. Vos autres applications web peuvent tourner juste à côté.",
       ],
       [
         "Le prix est-il vraiment fixe ?",
         "Oui. Les offres ont un prix mensuel fixe ; aucune facture à l’usage. Les limites de CPU, RAM, disque et applications figurent sur chaque carte d’offre.",
       ],
       [
+        "Comment ajouter PostgreSQL, MySQL, MongoDB ou Redis ?",
+        "Les bases gérées PostgreSQL, MySQL, MongoDB et Redis s’ajoutent depuis la page du service et ne comptent pas dans le nombre d’applications. Des quotas de bases de données et des limites de ressources spécifiques s’appliquent : les bases ne sont pas illimitées. PostgreSQL, MySQL et MongoDB sont sauvegardés automatiquement chaque jour, ce qui ne peut pas être désactivé. Les 7 dernières sauvegardes sont conservées sur le serveur ; il n’existe pas encore de copie hors serveur. PostgreSQL offre en plus le téléchargement instantané d’une sauvegarde (jusqu’à 256 Mo) et la restauration depuis un fichier, qui demandent une nouvelle authentification et le nom de la base. Toute sauvegarde planifiée peut être restaurée depuis le panneau. Redis n’est pas sauvegardé et la persistance de ses données sur disque n’est pas garantie. Aucune haute disponibilité n’est proposée. Adminer s’ouvre depuis le panneau pour PostgreSQL et MySQL.",
       ],
       [
         "Je n’ai pas de bot, juste une application web. Ça marche ?",
@@ -131,6 +148,7 @@ export const motionCopy = {
       ],
       [
         "如何添加 PostgreSQL、MySQL、MongoDB 或 Redis？",
+        "在服务页面即可添加托管的 PostgreSQL、MySQL、MongoDB 和 Redis，不占用应用名额。数据库有单独配额，并受服务资源上限约束，并非无限量。PostgreSQL、MySQL 和 MongoDB 每天自动备份，且无法关闭；服务器上保留最近 7 份备份，暂不提供异地副本。PostgreSQL 还支持即时下载备份（最大 256 MB）和从备份文件恢复，两者都需要重新验证身份并确认数据库名称。任意一份定时备份都可以在面板中恢复。Redis 不做备份，数据也不保证写入磁盘。不提供高可用。PostgreSQL 和 MySQL 可在面板中打开 Adminer。",
       ],
       [
         "没有机器人，只有一个 Web 应用，也能用吗？",

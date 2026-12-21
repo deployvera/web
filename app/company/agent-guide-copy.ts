@@ -18,6 +18,7 @@ const CURSOR_JSON = `{
 export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
   tr: {
     title: "Claude Code ve Cursor ile Deploy: MCP Sunucusu — DeployVera",
+    description: "Uygulamanızı Claude Code veya Cursor ile mi yaptınız? Ajana “yayına al” deyin: yayınlar, build’i bekler, hata olursa açıklar. Ücretsiz başlayın, kart gerekmez.",
     eyebrow: "DeployVera · AI ajanlarından yayın",
     heading: "Claude Code ve Cursor ile deploy: barındırılan MCP sunucusu",
     intro: "DeployVera’nın barındırılan bir MCP sunucusu var. Kodu gönderdikten sonra Claude Code veya Cursor’daki ajana “projeyi yayınla” demeniz yeter: ajan dağıtımı başlatır, build’i bekler, başarısız olursa nedenini açıklar. Geri alma gibi riskli işlemler ise her zaman sizin tarayıcıdaki onayınızı bekler.",
@@ -25,6 +26,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     blocks: [
       { heading: "Ajan neler yapabilir?", tone: "fit", items: [
         "Projelerinizi ve veritabanlarınızı listeleyebilir, durumlarını okuyabilir.",
+        "Bağlı bir projenin dağıtımını başlatabilir, build’in bitmesini 120 saniyeye kadar bekleyebilir, gerekirse dağıtımı iptal edebilir.",
         "Build ve çalışma loglarını okuyabilir; başarısız bir build’in nedenini açıklayabilir.",
         "Ortam değişkenlerinin adlarını listeleyebilir, yeni değer yazabilir.",
         "Onayınızla, sahip olduğunuz ve boş uygulama yuvası bulunan bir pakette bağlı bir Git deposundan proje oluşturabilir.",
@@ -33,6 +35,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "Ajan neler yapamaz?", tone: "limit", items: [
         "Paket satın alamaz veya değiştiremez, ödeme yapamaz; faturalamayı ve hesap ayarlarını değiştiremez; yönetici işlevlerine erişemez.",
         "Ortam değişkeni değerlerini hiçbir zaman okuyamaz; yalnızca adlarını görür.",
+        "Geri alma, ortam değişkeni silme veya var olanın üzerine yazma, proje oluşturma ve alan adı bağlama veya kaldırma işlemlerini sizin onayınız olmadan yapamaz.",
       ] },
     ],
     stepsHeading: "Kurulum: iki dakikada bağlayın",
@@ -61,6 +64,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     notesHeading: "Güvenlik modeli",
     notes: [
       "Ajan her zaman giriş yapan hesabın yetkisiyle çalışır ve her işlem panelde olduğu gibi proje sahipliğine göre denetlenir.",
+      "Geri alma, ortam değişkeni silme veya var olanın üzerine yazma, proje oluşturma ve alan adı bağlama veya kaldırma her zaman tarayıcıda onay ister. Onay hesap parolası ve iki adımlı doğrulama koduyla verilir, 10 dakika sonra geçersiz olur ve tek bir işlem için kullanılır.",
       "Bir token veya giriş, her dağıtım için de onay isteyecek şekilde ayarlanabilir.",
       "İstekler dakikada 120 ile sınırlıdır. Token’lar 30, 90 veya 365 gün geçerlidir ve her an iptal edilebilir.",
       "Yine de ajan verilen yetkiler içinde dağıtım başlatabilir: yalnız gereken yetkileri verin ve canlı projelerde her dağıtımda onayı açın.",
@@ -75,6 +79,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     faq: [
       ["Claude Code ile uygulama yayınlayabilir miyim?", "Evet. DeployVera MCP sunucusunu Claude Code’a tek komutla ekleyin; ajan projelerinizi listeler, dağıtım başlatır, build’i bekler ve logları okur. Yeni proje oluşturma ise tarayıcıda onayınızı ister."],
       ["Cursor ile de çalışır mı?", "Evet. Tek tıkla kurulum bağlantısı veya ~/.cursor/mcp.json dosyasına sunucu adresini eklemek yeterlidir. VS Code ve Codex için de kurulum adımları teknik makalededir."],
+      ["Ajan hesabımda her şeyi yapabilir mi?", "Hayır. Paket satın alma veya değiştirme, ödeme, faturalama, hesap ayarları ve yönetici işlevleri ajana kapalıdır. Ortam değişkeni değerleri ajana hiç gösterilmez. Geri alma, ortam değişkeni silme veya var olanın üzerine yazma, proje oluşturma ve alan adı bağlama veya kaldırma her zaman sizin onayınızı ister."],
       ["Onay nasıl çalışır?", "Araç, işlemi yapmak yerine bir onay bağlantısı döndürür. Bağlantıyı tarayıcıda açıp hesap parolanız ve iki adımlı doğrulama kodunuzla onaylarsınız. Onay 10 dakika sonra geçersiz olur ve tek kullanımlıktır. Ajan kendi başına onaylayamaz."],
       ["OAuth mu, token mı kullanmalıyım?", "Tarayıcı açabilen istemcilerde OAuth yeterlidir. Tarayıcı akışı olmayan istemciler için panelde Ayarlar > Yapay zekâ ajanı erişimi bölümünden dvp_ ile başlayan bir kişisel token oluşturabilirsiniz."],
       ["Ücretsiz paketle denenebilir mi?", "Evet, ücretsiz paket kart gerektirmez; Studio ise ilk günden ücretli bir pakettir. Panelde bir proje oluşturabilir veya ajanın onayınızla oluşturmasını isteyebilirsiniz. Güncel paketler ve fiyatlar canlı katalogdadır."],
@@ -103,6 +108,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
       { heading: "What the agent cannot do", tone: "limit", items: [
         "Buy or change plans, make payments, change billing or account settings, or use administrator functions.",
         "Read environment variable values; it only sees their names.",
+        "Roll back, delete or overwrite an environment variable, create a project, or attach or remove a domain without your approval.",
       ] },
     ],
     stepsHeading: "Install: connect it in two minutes",
@@ -131,6 +137,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     notesHeading: "Safety model",
     notes: [
       "The agent always acts with the permissions of the account that signed in, and every action is checked against project ownership, as in the panel.",
+      "Rollback, deleting or overwriting an environment variable, creating a project and attaching or removing a domain always need approval in the browser. Approval is given with the account password and a two-factor code, expires after 10 minutes and covers a single action.",
       "A token or login can also be set to require approval for every deploy.",
       "Requests are limited to 120 per minute. Tokens last 30, 90 or 365 days and can be revoked at any time.",
       "Still, the agent can start deployments within the granted scopes: grant only what is needed and turn on approval for every deploy on production projects.",
@@ -145,6 +152,7 @@ export const claudeCodeCopy: { tr: GuideCopy; en: GuideCopy } = {
     faq: [
       ["Can I deploy an app from Claude Code?", "Yes. Add the DeployVera MCP server to Claude Code with one command; the agent lists your projects, starts deployments, waits for the build and reads logs. Creating a new project needs your approval in the browser."],
       ["Does it work with Cursor too?", "Yes. Use the one-click install link or add the server URL to ~/.cursor/mcp.json. Steps for VS Code and Codex are in the technical article."],
+      ["Can the agent do everything in my account?", "No. Buying or changing plans, payments, billing, account settings and administrator functions are closed to the agent. Environment variable values are never shown to it. Rollback, deleting or overwriting an environment variable, creating a project and attaching or removing a domain always need your approval."],
       ["How does approval work?", "Instead of acting, the tool returns an approval link. You open it in the browser and confirm with your account password and two-factor code. The approval expires after 10 minutes and works once. The agent cannot approve by itself."],
       ["Should I use OAuth or a token?", "OAuth is enough for clients that can open a browser. For clients without a browser flow, create a personal token starting with dvp_ in the panel under Settings > AI agent access."],
       ["Can I try it on the free plan?", "Yes, the free plan needs no card; Studio is a paid plan from day one. Create a project in the panel, then connect the agent. Current plans and prices are in the live catalog."],

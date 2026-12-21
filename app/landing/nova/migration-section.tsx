@@ -12,14 +12,19 @@ const L = (tr: string, en: string, zh: string, de: string, fr: string): Localize
 
 const copy = {
   eyebrow: L("Taşıma hizmeti", "Migration service", "迁移服务", "Migrationsservice", "Service de migration"),
+  title: L("Vercel, Netlify ya da Heroku'dan mı geliyorsunuz?", "Coming from Vercel, Netlify or Heroku?", "正在使用 Vercel、Netlify 或 Heroku？", "Kommen Sie von Vercel, Netlify oder Heroku?", "Vous venez de Vercel, Netlify ou Heroku ?"),
   titleEm: L("Taşımayı biz yapalım.", "We'll do the move.", "迁移交给我们。", "Den Umzug übernehmen wir.", "On s'occupe du déménagement."),
   lead: L(
+    "Taşıma paketiyle en fazla 3 uygulamanızı ve 1 veritabanını (Supabase veya Heroku Postgres dahil) biz DeployVera'ya taşırız. Tek seferlik, isteğe bağlı bir hizmettir; isterseniz her zaman ücretsiz olarak kendiniz taşıyabilirsiniz.",
     "With the Migration package we move up to 3 apps and 1 database (including Supabase or Heroku Postgres) to DeployVera. It is a one-time, optional service, and you can always migrate yourself for free.",
+    "迁移套餐由我们把最多 3 个应用和 1 个数据库（包括 Supabase 或 Heroku Postgres）迁到 DeployVera。这是一次性、可选的服务，你也可以随时免费自行迁移。",
     "Mit dem Migrationspaket ziehen wir bis zu 3 Apps und 1 Datenbank (auch Supabase oder Heroku Postgres) zu DeployVera um. Ein einmaliger, optionaler Service; Sie können jederzeit kostenlos selbst migrieren.",
     "Avec le forfait Migration, nous migrons jusqu'à 3 applications et 1 base de données (Supabase ou Heroku Postgres inclus) vers DeployVera. Service ponctuel et facultatif ; vous pouvez toujours migrer vous-même gratuitement.",
   ),
   primary: L("Canlıya alma iste", "Request go-live", "申请上线服务", "Go-live anfragen", "Demander la mise en ligne"),
+  guide: L("Kendiniz taşıyın: rehber", "Move it yourself: guide", "自行迁移：指南", "Selbst umziehen: Anleitung", "Migrer soi-même : guide"),
   short: {
+    golive: L("Botunuzu sizin yerinize yayına alalım", "We put your bot live for you", "我们替你让机器人上线", "Wir schalten Ihren Bot für Sie live", "Nous mettons votre bot en ligne"),
     quick: L("1 uygulama, alan adı + SSL", "1 app, domain + SSL", "1 个应用，域名 + SSL", "1 App, Domain + SSL", "1 application, domaine + SSL"),
     migration: L("En fazla 3 uygulama + 1 veritabanı", "Up to 3 apps + 1 database", "最多 3 个应用 + 1 个数据库", "Bis zu 3 Apps + 1 Datenbank", "Jusqu'à 3 applications + 1 base de données"),
     agency: L("10 müşteri projesi + çalıştay", "10 client projects + workshop", "10 个客户项目 + 工作坊", "10 Kundenprojekte + Workshop", "10 projets clients + atelier"),

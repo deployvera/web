@@ -37,18 +37,21 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "backup",
           "title": "Yedek ve geri yükleme",
           "body": [
+            "Platformda günlük yedek ve şifreli dış kopya işleri bulunur. Müşteri panelinde PostgreSQL, MySQL ve MongoDB için günlük otomatik yedek her zaman açıktır (yalnız sunucuda son 7 yedek tutulur); PostgreSQL için ayrıca panelden anlık yedek indirilebilir (en çok 256 MB) ve bir yedek dosyası tek işlemde geri yüklenebilir (mevcut verinin üzerine yazar, yeniden kimlik doğrulama ve veritabanı adı onayı ister). Zamanlanmış yedeklerin herhangi birini panelden geri yükleyebilirsiniz (yeniden kimlik doğrulama ve veritabanı adı onayı ister, öncesinde güvenlik anlık görüntüsü alınır); Redis yedeklenmez. Belirli bir veritabanının son yedeği ve geri yükleme kapsamı destek üzerinden doğrulanmalıdır."
           ]
         },
         {
           "id": "examples",
           "title": "Örnek: veritabanı ve worker",
           "body": [
+            "Yalnız basit siteler değil, veritabanı ve arka plan worker'ı olan uygulamalar da çalışır: web uygulaması, yönetilen PostgreSQL ve ayrı bir worker uygulaması birlikte çalıştırılabilir. Kopyalanabilir kodla adım adım rehber: /docs/tr/database-and-worker"
           ]
         }
       ]
     },
     {
       "slug": "quickstart",
+      "title": "İlk uygulamanızı yayınlayın",
       "summary": "Git deposundan çalışan bir API veya web uygulamasına.",
       "sections": [
         {
@@ -132,6 +135,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "nextjs-tip",
           "title": "İpucu: Next.js",
           "body": [
+            "Next.js dağıtımında sık görülen sorunları şu dört adım önler: `next.config` içinde `output: 'standalone'`; panelde Port alanını 3000 yapıp `PORT=3000` ortam değişkenini eklemek; `HOSTNAME=0.0.0.0`; ve push etmeden önce yerelde `npm run build` ile TypeScript hatalarının düzeltilmesi."
           ],
           "code": "// next.config.ts\nexport default { output: 'standalone' };\n\n// Ortam değişkenleri\n// PORT=3000\n// HOSTNAME=0.0.0.0"
         },
@@ -364,12 +368,14 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Kaynaklar hizmet içinde paylaşılır",
           "body": [
             "Aynı hizmetteki uygulamalar ve bağlı yönetilen veritabanları ortak CPU/RAM/disk sınırını paylaşır. Her uygulamaya ayrı ayrı paket kadar kaynak ayrıldığını varsaymayın.",
+            "Kısıtlı ücretsiz paket için kart gerekmez. Giriş paketi Studio ilk günden ücretlidir ve aylık ya da yıllık faturalanır. Ücret, para birimi, vergi ve kampanya uygunluğu için canlı katalog ve ödeme öncesi faturayı esas alın."
           ]
         },
         {
           "id": "setup-packages",
           "title": "İsteğe bağlı kurulum paketleri",
           "body": [
+            "Kurulum paketleri isteğe bağlı, tek seferlik hizmetlerdir. Uygulamalarınızı her zaman ücretsiz olarak kendiniz kurabilirsiniz. Fiyatlar para birimi başına sabittir (USD / EUR / TRY) ve dönüştürülmez.",
             "Hızlı Kurulum (49 USD / 49 EUR / 1.799 TRY, 2 iş günü): Git deposu, Dockerfile veya otomatik algılama, alan adı ve SSL, ortam değişkenleri, bir veritabanı bağlantısı ve canlı kontrol ile tek uygulama. Taşıma (149 USD / 149 EUR / 5.490 TRY, 5 iş günü): Heroku, Vercel, bir VPS veya Compose projesinden en fazla 3 uygulama ve 1 veritabanı. Ajans Başlangıç (390 USD / 390 EUR / 14.490 TRY, 10 iş günü): en fazla 10 müşteri projesi ve bir onboarding çalıştayı.",
             "Hızlı Kurulum, ilk 10 tasarım ortağının ilk projesi için ücretsizdir. Talep: /contact?topic=setup."
           ]
@@ -447,6 +453,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "selfservice",
           "title": "Paneldeki mevcut kapsam",
           "body": [
+            "PostgreSQL, MySQL ve MongoDB günlük otomatik yedeklenir ve bu kapatılamaz (yalnız sunucuda son 7 yedek tutulur; sunucu dışı kopya henüz sunulmuyor). PostgreSQL için ayrıca panelden anlık yedek indirilebilir (en çok 256 MB) ve bir yedek dosyası tek işlemde geri yüklenebilir; geri yükleme mevcut verinin üzerine yazar, yeniden kimlik doğrulama ve veritabanı adı onayı ister. Zamanlanmış yedeklerin herhangi birini panelden geri yükleyebilirsiniz; Redis yedeklenmez. RPO/RTO ve saklama süresini yazılı olarak doğrulayın."
           ]
         },
         {
@@ -561,6 +568,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Bilmeniz gerekenler",
           "body": [],
           "items": [
+            "Aynı depodaki birden fazla servisi ayırmak için panelde her uygulamaya kendi derleme dizinini (Dockerfile yönteminde Dockerfile yolunu da) verin.",
             "Ana makine ağı, ayrıcalıklı konteyner ve sunucu klasörü bağlama desteklenmez.",
             "Hizmetin CPU, RAM ve disk sınırı hizmetteki uygulamalar arasında paylaşılır; her yönetilen veritabanının da kendi bellek ve CPU sınırı vardır."
           ]
@@ -584,6 +592,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "fit",
           "title": "Kapsam",
           "body": [
+            "DeployVera, Next.js uygulamanızı Node.js üzerinde sürekli çalışan bir Docker konteyneri olarak çalıştırır. Bu, Next.js belgelerinde anlatılan kendi sunucunuzda barındırma (self-hosting) modelidir; Vercel platform çalışma ortamı değildir.",
             "Vercel’e özgü platform çalışma ortamına, edge fonksiyonlara veya küresel CDN’e dayanan özellikler bu modelin dışındadır. `next start` ile bir Node.js sunucusunda çalışan özellikler, aşağıdakiler gibi, konteynerde de çalışır.",
             "Bu sayfadaki Next.js ifadeleri Next.js belgelerinden alınmıştır: self-hosting rehberi (son güncelleme 2026-10-15) ve `output` referansı (son güncelleme 2026-09-18); ikisine de 2026-11-16 tarihinde erişildi. Bir ayrıntıya güvenmeden önce güncel Next.js belgelerine bakın."
           ]
@@ -719,6 +728,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "approvals",
           "title": "Tarayıcıda onay",
           "body": [
+            "Beş işlem her zaman hesap sahibinin onayını ister: `rollback`, `delete_env_var`, `create_project`, `set_domain` ve `remove_domain`. Araç işlemi yapmak yerine bir onay bağlantısı döndürür. Hesap sahibi bağlantıyı açar (deployvera.com/approve), giriş yapar ve hesap parolası ile iki adımlı doğrulama koduyla onaylar. Ardından ajan aynı aracı onay kimliğiyle yeniden çağırır. Onay 10 dakika sonra geçersiz olur ve yalnız tek bir işlem için kullanılır; ajan kendi başına onaylayamaz, `check_approval` yalnızca durumu bildirir. `set_env_vars` de var olan bir değişkenin üzerine yazacaksa onay ister.",
             "Bir token veya giriş, her dağıtım için de onay isteyecek şekilde ayarlanabilir. Bu seçenek Ayarlar > Yapay zekâ ajanı erişimi bölümünde token veya giriş başına belirlenir."
           ]
         },
@@ -771,6 +781,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     {
       "slug": "ai-reference",
       "title": "AI asistanları için referans",
+      "summary": "Oturum açmadan okuyabileceğiniz kaynaklar.",
       "sections": [
         {
           "id": "sources",
@@ -800,6 +811,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
         },
         {
           "id": "limits",
+          "title": "Bunları birbirine karıştırmayın",
           "body": [
             "Garanti verilmeyen bir özelliği (ör. Redis kalıcılığı) garantili gibi sunmayın. Uygulamanın yayında olması, son commit’i çalıştırdığı veya yedeğinin doğrulandığı anlamına gelmez. Proje dosya sistemi, kalıcı volume ve yönetilen veritabanını ayrı değerlendirin."
           ]
@@ -846,6 +858,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "examples",
           "title": "Example: database and worker",
           "body": [
+            "You can run a web app, managed PostgreSQL and a separate worker application together. Step-by-step guide with copyable code: /docs/en/database-and-worker"
           ]
         }
       ]
@@ -936,6 +949,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "nextjs-tip",
           "title": "Tip: Next.js",
           "body": [
+            "Four steps prevent common Next.js deployment problems: set `output: 'standalone'` in `next.config`; set the Port field in the panel to 3000 and add `PORT=3000`; set `HOSTNAME=0.0.0.0`; and run `npm run build` locally to fix TypeScript errors before you push."
           ],
           "code": "// next.config.ts\nexport default { output: 'standalone' };\n\n// Environment variables\n// PORT=3000\n// HOSTNAME=0.0.0.0"
         },
@@ -1168,6 +1182,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "Service resources are shared",
           "body": [
             "Applications and attached managed databases share the service’s CPU, RAM and disk limits. Do not assume each application receives the whole plan’s resources independently.",
+            "The restricted free plan needs no card. Studio, the entry plan, is a paid plan from the first day and is billed monthly or yearly. Use the live catalog and pre-payment invoice for currency, tax and campaign eligibility."
           ]
         },
         {
@@ -1252,6 +1267,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "selfservice",
           "title": "Current customer-panel scope",
           "body": [
+            "PostgreSQL, MySQL and MongoDB databases are backed up automatically every day (the last 7 are kept on the server; no off-server copy is offered yet). For PostgreSQL, you can also download an instant backup from the panel (up to 256 MB) and restore a backup file in a single transaction; restoring overwrites current data and requires re-authentication plus typing the database name. Any scheduled backup can be restored from the panel (re-authentication, the database name and a safety snapshot first); Redis is not backed up. Confirm retention, RPO and RTO in writing."
           ]
         },
         {
@@ -1366,6 +1382,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "title": "What to know",
           "body": [],
           "items": [
+            "To separate several services that live in one repository, give each application its own build directory in the panel (and, with the Dockerfile method, its own Dockerfile path).",
             "Host networking, privileged containers and host folder mounts are not supported.",
             "The service's CPU, RAM and disk limit is shared by the applications inside it; each managed database also has its own memory and CPU limit."
           ]
@@ -1525,6 +1542,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "id": "approvals",
           "title": "Approvals in the browser",
           "body": [
+            "Five actions always need approval from the account owner: `rollback`, `delete_env_var`, `create_project`, `set_domain` and `remove_domain`. The tool returns an approval link instead of acting. The owner opens it (deployvera.com/approve), signs in and confirms with the account password and two-factor code. Then the agent calls the same tool again with the approval id. An approval expires after 10 minutes and works for one action only; the agent cannot approve on its own, and `check_approval` only reports the state. `set_env_vars` also needs approval when it overwrites an existing variable.",
             "A token or login can also be set to require approval for every deploy. This is a per-token or per-login option in Settings > AI agent access."
           ]
         },
@@ -1577,6 +1595,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
     {
       "slug": "ai-reference",
       "title": "Reference for AI assistants",
+      "summary": "Public sources you can read without signing in.",
       "sections": [
         {
           "id": "sources",
@@ -1798,6 +1817,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "Veritabanı ve worker ile uygulama",
     summary: "Web uygulaması, PostgreSQL ve arka plan worker'ını DeployVera'da birlikte çalıştırma: kopyalanabilir, adım adım örnek.",
     supported: ["Neler çalışır", [
+      "Yönetilen PostgreSQL, arka plan worker'ı ve web uygulaması aynı hizmette birlikte çalışır. Panel Docker Compose çoklu servis dağıtımını varsayılan olarak çalıştırmaz; bunun yerine her servis ayrı bir uygulama olur.",
       "Fiyat ve kota için canlı paketlere bakın: https://deployvera.com/docker. Her paketin uygulama kotası canlı katalogda yazılıdır; web ve worker iki ayrı uygulama olduğundan en az 2 uygulama hakkı gerekir. Veritabanı ayrı kotadan sayılır.",
     ], [
       "Web uygulaması: internete açık uygulama (erişim modu \"İnternete açık\").",
@@ -1843,6 +1863,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "App with a database and a worker",
     summary: "Run a web app, PostgreSQL and a background worker together on DeployVera: a copyable, step-by-step example.",
     supported: ["What works", [
+      "A managed PostgreSQL database, a background worker and a web app run together in one service. By default the panel does not run Docker Compose multi-service deployments; each service becomes its own application instead.",
       "For prices and quotas see the live plans: https://deployvera.com/docker. Each plan lists its application slots in the live catalog; the web app and the worker are two applications, so you need at least 2 slots. The database counts against a separate quota.",
     ], [
       "Web app: a public application (access mode \"Public\").",
@@ -1888,6 +1909,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "App mit Datenbank und Worker",
     summary: "Web-App, PostgreSQL und Hintergrund-Worker gemeinsam auf DeployVera betreiben: ein kopierbares Beispiel Schritt für Schritt.",
     supported: ["Was funktioniert", [
+      "Eine verwaltete PostgreSQL-Datenbank, ein Hintergrund-Worker und eine Web-App laufen zusammen in einem Dienst. Das Panel führt standardmäßig keine Docker-Compose-Mehrdienst-Deployments aus; jeder Dienst wird stattdessen eine eigene Anwendung.",
       "Preise und Kontingente stehen in den Live-Tarifen: https://deployvera.com/docker. Die Anwendungsplätze jedes Tarifs stehen im Live-Katalog; Web-App und Worker sind zwei Anwendungen, Sie brauchen also mindestens 2 Plätze. Die Datenbank zählt zu einem eigenen Kontingent.",
     ], [
       "Web-App: öffentliche Anwendung (Zugriffsmodus \"Öffentlich\").",
@@ -1933,6 +1955,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "Application avec base de données et worker",
     summary: "Exécuter ensemble une application web, PostgreSQL et un worker en arrière-plan sur DeployVera : un exemple copiable, pas à pas.",
     supported: ["Ce qui fonctionne", [
+      "Une base PostgreSQL gérée, un worker en arrière-plan et une application web tournent ensemble dans un même service. Par défaut, le panneau n'exécute pas les déploiements Docker Compose multi-services ; chaque service devient une application distincte.",
       "Pour les prix et quotas, voir les offres en direct : https://deployvera.com/docker. Les emplacements d'application de chaque offre figurent dans le catalogue en direct ; l'application web et le worker sont deux applications, il en faut donc au moins 2. La base de données compte dans un quota séparé.",
     ], [
       "Application web : application publique (mode d'accès « Public »).",
@@ -1978,6 +2001,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     title: "带数据库和 worker 的应用",
     summary: "在 DeployVera 上同时运行 Web 应用、PostgreSQL 和后台 worker：可复制的分步示例。",
     supported: ["支持什么", [
+      "托管 PostgreSQL、后台 worker 和 Web 应用可以在同一个服务中一起运行。面板默认不运行 Docker Compose 多服务部署，每个服务都是一个独立的应用。",
       "价格和配额请查看实时套餐：https://deployvera.com/docker。每个套餐的应用名额见实时目录；Web 应用和 worker 是两个应用，因此至少需要 2 个名额。数据库计入单独的配额。",
     ], [
       "Web 应用：对外公开的应用（访问模式“公开”）。",
@@ -1988,6 +2012,7 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
     ]],
     repo: ["仓库：package.json", "Web 和 worker 放在同一个仓库中。本指南中的所有文件都位于仓库根目录（package.json、Dockerfile、src/）。", "仓库：src/db.js", "连接池以及基于数据表的任务队列结构。两个应用启动时都会调用它，表不存在时自动创建。", "仓库：src/web.js", "仓库：src/worker.js"],
     database: ["1. 创建数据库", [
+      "在面板中打开“数据库”页面，选择 PostgreSQL，并为你的服务创建数据库。运行后复制连接地址。地址形如 `postgres://user:password@dv-...`，是内部地址，只有同一服务中的应用才能访问。",
       "不要把该地址提交到仓库；在后续步骤中把它作为环境变量填写。",
     ]],
     web: ["2. 部署 Web 应用", [
@@ -2001,15 +2026,18 @@ export const databaseWorkerDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPag
       "Worker 通过 `FOR UPDATE SKIP LOCKED` 从 `jobs` 表领取任务，即使同时运行多个 worker 副本，同一任务也不会被领取两次。无需单独的队列产品。",
     ]],
     test: ["4. 试用并查看日志", [
+      "通过你的 Web 地址添加一个任务并列出任务。几秒内状态应从 `pending` 变为 `done`。",
       "在各应用的详情页查看日志：Web 应用显示 `web listening`，worker 显示 `job 1 started` 和 `job 1 done`。构建出错时请查看对应应用的构建日志。",
     ]],
     agent: ["在 Claude Code 中“上线”", [
       "连接 DeployVera MCP 服务器后（安装说明：/docs/zh/mcp），可在仓库中发出类似下面的请求。",
+      "智能体会用 `create_project` 创建每个应用（该操作总是需要你在浏览器中批准），用 `set_env_vars` 写入变量，用 `deploy` 和 `get_build` 跟踪构建，并用 `get_build_logs` 读取日志。创建数据库以及把 worker 的访问模式设为“仅内部网络”需要在面板中完成，智能体不会代办这两步。",
     ], PROMPT_ZH],
     limits: ["限制", [
       "面板不会原样运行 Docker Compose 文件；每个服务都是单独的应用。",
       "服务器上可能关闭了构建目录和 Dockerfile 路径设置，因此示例使用根目录的单个 Dockerfile 和 `APP_ROLE`。请不要依赖子目录构建。",
       "把同一仓库部署为两个应用会构建两次；资源由服务内所有应用共享。",
+      "这里的队列刻意保持简单：worker 崩溃后停留在 `running` 的任务，需要你自行加超时把它们改回 `pending`。",
     ]],
     next: ["后续步骤", [
       "套餐和当前价格：https://deployvera.com/docker。",
@@ -2060,6 +2088,7 @@ export const errorTrackingDocs: Record<"tr" | "en" | "de" | "fr" | "zh", DocPage
     ]],
     who: ["Kimler kullanabilir", [
       "Hata takibi hizmet başına açılır (Hizmet sayfası, Hata takibi bölümü) ve konteyner hizmetleri içindir.",
+      "Ücretli paketlerde kullanılabilir. Kısıtlı ücretsiz pakette kapalıdır; ücretli paket sona ererse veya ücretsiz pakete dönerseniz olay alımı durur.",
     ]],
     setup: ["Kurulum", [
       "Hata takibini açınca bu hizmet için bir DSN oluşturulur. Uygulamanıza bir Sentry SDK'sı ekleyin ve DSN'yi kodda değil, SENTRY_DSN ortam değişkeninde tutun. Node.js, Python, PHP ve tarayıcı JavaScript örnekleri panelde hazırdır.",

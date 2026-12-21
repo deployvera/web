@@ -191,6 +191,7 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await mockCatalog(page);
   await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
   await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
+  await expect(page.getByText("Kısıtlar")).toBeVisible();
   await expect(page.getByText(/30 günlük pilot|ilk üç/i)).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
@@ -327,6 +328,7 @@ test("yayın adımları masaüstü ve mobilde görünür; gerçek örneğe yönl
   const steps = flow.locator(".nova-steps li");
   await expect(steps).toHaveCount(3);
   await flow.scrollIntoViewIfNeeded();
+  for (const [index, title] of ["GitHub veya GitLab’ı bağlayın", "Kodunuzu gönderin, yayına çıksın", "Gece gündüz yayında"].entries()) {
     const step = page.locator(`#publish-step-${index}`);
     await step.scrollIntoViewIfNeeded();
     await expect(step).toBeVisible();
@@ -374,6 +376,7 @@ test("landing yalnız sunulan Docker ürününü gösterir ve sık sorulan sorul
   await expect(page.getByRole("link", { name: "Veyra ile tanış" })).toHaveCount(0);
 
   await page.locator("#faq summary", { hasText: "Kaynaklarımı sonradan artırabilir miyim?" }).click();
+  await expect(page.locator("#faq")).toContainText("Paketi panelden kendiniz yükseltme özelliği henüz yok");
 });
 
 test("giriş ekranı ve temel bağlantılar açılır", async ({ page }) => {
@@ -672,6 +675,8 @@ test("beş dilde SEO başlığı ve tek H1 SSR çıktısında bulunur; slogan H1
   const expected = {
     tr: ["DeployVera — Bot ve uygulamalar için 7/24 çalışan hosting", "Bilgisayarı kapatınca"],
     en: ["DeployVera — Always-on hosting for your bots and apps", "Your client's bot shouldn't"],
+    de: ["DeployVera — Hosting rund um die Uhr für Bots und Apps", "und der Kunden-Bot schweigt?"],
+    fr: ["DeployVera — Hébergement 24 h/24 pour bots et applications", "le bot de votre client"],
     zh: ["DeployVera — 机器人与应用 7×24 托管", "客户的机器人"],
   } as const;
   for (const [lang, [title, heading]] of Object.entries(expected)) {
@@ -997,6 +1002,7 @@ test("kapanıştaki ana hat 'Push. Deploy. Done.' tek metin olarak görünür, t
   await expect(motto).toHaveText("Push.Deploy.Done.");
   await page.locator(".nova-closing").scrollIntoViewIfNeeded();
   await expect(motto.locator(".nova-motto-w").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".nova-closing h2")).toContainText("Kod sizden, sunucu bizden.");
   await expect(page.locator(".nova-closing-word")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -19,6 +19,7 @@ const copy = {
     kicker: "TARİHÇEMİZ",
     title: "DeployVera, dağıtımı daha anlaşılır kılma fikriyle başladı.",
     lead:
+      "Neden yola çıktığımız, hangi problemi gördüğümüz ve nereye doğru ilerlediğimiz.",
     timeline: [
       {
         year: "2026 · Başlangıç",
@@ -33,6 +34,7 @@ const copy = {
       {
         year: "Şimdi",
         title: "Geri bildirimle daha iyi bir platform inşa ediyoruz.",
+        body: "İlk kullanıcıların gerçek projelerinden öğreniyor; ne geliştireceğimize insanların ürünü nasıl kullandığına bakarak karar veriyoruz.",
       },
     ],
     noteTitle: "Açık bir yolculuk.",
@@ -45,9 +47,11 @@ const copy = {
     kicker: "OUR HISTORY",
     title: "DeployVera began with the idea of making deployment easier to understand.",
     lead:
+      "Why we started, the problem we saw and where we are heading.",
     timeline: [
       { year: "2026 · The beginning", title: "We noticed the repeated infrastructure work.", body: "Even before projects grew, server setup, Docker, domains, TLS, and logs were taking too much time." },
       { year: "2026 · The first product", title: "We brought Docker deployment into one flow.", body: "We focused on making repository connection, resource selection, and going live as clear and observable as possible." },
+      { year: "Now", title: "We are building a better platform with feedback.", body: "We learn from early users' real projects and decide what to build from how people use it." },
     ],
     noteTitle: "An open journey.",
     noteBody:
@@ -57,23 +61,43 @@ const copy = {
   },
  de: {
     kicker: "UNSERE GESCHICHTE",
+    title: "Am Anfang von DeployVera stand die Idee, Deployments verständlicher zu machen.",
     lead:
+      "Warum wir angefangen haben, welches Problem wir gesehen haben und wohin wir wollen.",
     timeline: [
+      { year: "2026 · Der Anfang", title: "Immer wieder dieselbe Infrastrukturarbeit", body: "Schon bevor ein Projekt gewachsen war, kosteten Server, Docker, Domain, TLS und Logs zu viel Zeit." },
+      { year: "2026 · Das erste Produkt", title: "Docker-Deployment in einem Durchgang", body: "Repository verbinden, Ressourcen wählen, live gehen: Jeder Schritt sollte klar und nachvollziehbar sein." },
+      { year: "Heute", title: "Mit Feedback wird die Plattform besser.", body: "Wir lernen aus den Projekten der ersten Nutzer. Was wir als Nächstes bauen, richtet sich danach, wie sie das Produkt wirklich verwenden." },
     ],
+    noteTitle: "Wir sind unterwegs.",
     noteBody:
+      "Yusuf Celal Çelik entwickelt DeployVera in der Türkei. Die Gewerbe- und Steueranmeldung läuft; sobald sie abgeschlossen ist, ergänzen wir die amtlichen Angaben auf den jeweiligen Seiten.",
+    landingLink: "So arbeitet die Plattform: zur Startseite",
     dockerLink: "Docker erkunden",
   },
  fr: {
     kicker: "NOTRE HISTOIRE",
+    title: "DeployVera est né d’une idée : rendre le déploiement plus compréhensible.",
     lead:
+      "Pourquoi nous avons commencé, le problème que nous avons vu et où nous allons.",
     timeline: [
+      { year: "2026 · Le début", title: "Toujours les mêmes tâches d’infrastructure", body: "Avant même qu’un projet ne grandisse, le serveur, Docker, le domaine, TLS et les journaux prenaient trop de temps." },
+      { year: "2026 · Le premier produit", title: "Le déploiement Docker en un seul parcours", body: "Connecter le dépôt, choisir les ressources, mettre en ligne : nous avons voulu que chaque étape soit claire et suivie." },
+      { year: "Aujourd’hui", title: "La plateforme progresse avec vos retours.", body: "Nous apprenons des projets des premiers utilisateurs et choisissons la suite d’après leur usage." },
     ],
+    noteTitle: "Le chemin continue.",
     noteBody:
+      "DeployVera est développé en Turquie par Yusuf Celal Çelik. L’immatriculation de l’entreprise et l’enregistrement fiscal sont en cours ; les mentions officielles seront ajoutées aux pages concernées une fois les démarches terminées.",
+    landingLink: "Voir notre approche sur la page d’accueil",
+    dockerLink: "Découvrir Docker",
   },
   zh: {
     kicker: "我们的历程",
     title: "DeployVera 始于让部署流程更易理解的想法。",
+    lead: "我们为何起步、发现了什么问题，以及接下来要去哪里。",
     timeline: [
+      { year: "2026 · 起点", title: "同样的基础设施活儿，一遍又一遍。", body: "项目还很小，服务器、Docker、域名、TLS 和日志就已经占掉太多时间。" },
+      { year: "2026 · 首个产品", title: "我们将 Docker 部署整合为一个流程。", body: "从连接仓库、选择资源到上线，我们尽量让每一步都清楚、看得见。" },
       { year: "现在", title: "我们根据反馈打造更好的平台。", body: "我们从早期用户的真实项目中学习，让使用需求而非假设驱动产品决策。" },
     ],
     noteTitle: "一段公开的旅程。",

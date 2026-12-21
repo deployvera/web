@@ -11,6 +11,11 @@ import { LOCALES } from "../i18n/config";
 import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 
 const copy = {
+  tr: { title: "Docker, PaaS ve Dağıtım Rehberleri — DeployVera Blog", description: "Docker uygulama yayınlama, Vercel alternatifleri, Node.js hosting ve öngörülebilir PaaS fiyatlandırması hakkında uygulamalı rehberler.", heading: "Dağıtımı daha anlaşılır hâle getiren notlar.", lead: "Docker, PaaS fiyatlandırması ve GitHub tabanlı dağıtım yazıları.", read: "Yazıyı oku", minutes: "dk" },
+  en: { title: "Docker, PaaS and Deployment Guides — DeployVera Blog", description: "Practical guides to Docker deployment, Vercel alternatives, Node.js hosting and predictable PaaS pricing.", heading: "Notes that make deployment easier to understand.", lead: "Practical articles on Docker, PaaS pricing and GitHub deployments.", read: "Read article", minutes: "min" },
+ de: { title: "Docker, PaaS und Deployment Guides — DeployVera Blog", description: "Praxisanleitungen zu Docker-Deployments, Vercel-Alternativen, Node.js-Hosting und vorhersehbare PaaS-Preise.", heading: "Deployment verständlich erklärt.", lead: "Artikel aus der Praxis über Docker, PaaS-Preise und Deployments aus GitHub.", read: "Artikel lesen", minutes: "Min." },
+ fr: { title: "Docker, PaaS et guides de déploiement — DeployVera Blog", description: "Guides pratiques pour le déploiement Docker, les alternatives Vercel, l'hébergement Node.js et les tarifs PaaS prévisibles.", heading: "Le déploiement, expliqué simplement.", lead: "Des articles concrets sur Docker, les tarifs PaaS et le déploiement depuis GitHub.", read: "Lire l'article", minutes: "min." },
+  zh: { title: "Docker、PaaS 与部署指南 — DeployVera 博客", description: "关于 Docker 部署、Vercel 替代方案、Node.js 托管和可预测的 PaaS 定价的实用指南。", heading: "让部署更容易理解的文章。", lead: "介绍 Docker、PaaS 定价和基于 GitHub 的部署。", read: "阅读文章", minutes: "分钟" },
 } as const;
 
 export function loader({ request }: Route.LoaderArgs) {
