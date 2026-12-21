@@ -246,6 +246,7 @@
 
 /* DataList / DataRow */
 .dv-datalist { display: flex; flex-direction: column; }
+.dv-datarow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--dv-hairline); }
 .dv-datarow:first-child { border-top: 0; padding-top: 0; }
 .dv-datarow dt { font-size: var(--dv-text-small); color: var(--color-fg-muted); }
 .dv-datarow__hint { display: block; margin-top: 2px; font-size: var(--dv-text-micro); color: var(--color-fg-subtle); }
@@ -335,6 +336,7 @@
 /* ───────── DetailLayout ───────── */
 .dv-detail { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 .dv-detail__main { min-width: 0; }
+.dv-summary { position: relative; padding: 24px; /* overflow görünür: ⋯ menüsü kartın dışına taşabilsin */
   background: radial-gradient(130% 70% at 100% 0%, var(--dv-glow), transparent 60%), var(--dv-surface); }
 .client-glass-shell main .dv-summary__title { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); overflow-wrap: anywhere; }
 .dv-summary__status { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -346,7 +348,21 @@
 .dv-summary__stats > div { padding: 12px 14px; background: var(--dv-surface-solid); }
 .dv-summary__stats dt { font-size: var(--dv-text-micro); color: var(--color-fg-subtle); }
 .dv-summary__stats dd { margin-top: 2px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--color-fg); overflow-wrap: anywhere; }
+/* Dar/orta genişlikte (14" MacBook: kenar çubuğu sonrası ~1100px) özet kartı sekmelerin üstünde yatay şerit olur:
+   sol sütunda kimlik + eylemler, sağda sayılar. Yan yana yerleşim yalnızca geniş alanda (16" ve üstü). */
+.dv-summary .dv-menu__list { left: 0; right: auto; }
+@container (min-width: 44rem) {
+  .dv-detail__summary .dv-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: 32px; align-content: start; grid-auto-rows: min-content; }
+  .dv-detail__summary .dv-summary > * { grid-column: 1; }
+  .dv-detail__summary .dv-summary > .dv-summary__stats { grid-column: 2; grid-row: 1 / span 5; align-self: start; margin-top: 0; }
+  .dv-detail__summary .dv-summary__actions > :first-child:is(a, button) { flex: 0 1 auto; }
+}
+@container (min-width: 80rem) {
+  .dv-detail { grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr); gap: 32px; align-items: start; }
   .dv-detail__summary { position: sticky; top: calc(var(--dv-top, 64px) + 24px); }
+  .dv-detail__summary .dv-summary { display: block; }
+  .dv-detail__summary .dv-summary__actions > :first-child:is(a, button) { flex: 1 1 auto; }
+  .dv-detail__summary .dv-summary > .dv-summary__stats { margin-top: 22px; }
 }
 
 /* Tabs */

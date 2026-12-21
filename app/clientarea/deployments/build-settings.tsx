@@ -76,6 +76,7 @@ export function BuildSettings({ deployment, disabled, onUpdated, admin }: {
         </select></label>
         <p className="text-xs leading-relaxed text-panel-muted">{t("bs.methodHint")}</p>
       </div>}
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))]">
         <label className="grid gap-1.5 text-xs text-panel-muted">{t("bs.node")}<select aria-label={t("bs.node")} className={inputClass} disabled={blocked || !["nixpacks", "railpack"].includes(settings.buildPack)} value={settings.nodeVersion} onChange={e => setSettings({...settings,nodeVersion:e.target.value})}>
           <option value="auto">{t("bs.auto")}</option><option value="20">Node.js 20</option><option value="22">Node.js 22</option>{settings.nodeVersion === "keep" && <option value="keep">{t("bs.keep")}</option>}
         </select></label>
