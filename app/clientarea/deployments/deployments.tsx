@@ -1,4 +1,5 @@
 import { CommitFreshnessBadge, refreshCommitFreshness } from "./commit-freshness-badge";
+import { ServiceGroupTitle } from "./service-group-title";
 import { SharedWithMe } from "./shared-with-me";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -182,6 +183,9 @@ export default function Deployments() {
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-panel-muted">{t("pa.relatedService")}</p>
+                        {group.service
+                          ? <ServiceGroupTitle id={headingId} service={group.service} name={serviceName} onSaved={refresh} />
+                          : <h2 id={headingId} className="mt-1 truncate text-lg font-semibold tracking-[-0.02em] text-fg">{serviceName}</h2>}
                         <p className="mt-1 text-sm text-panel-muted">
                           {group.service
                             ? t("panel.linkedDeploymentCount", {

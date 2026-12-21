@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { serviceTitle } from "../../lib/service-display";
 import { ArrowRightLeft, ExternalLink, Save } from "lucide-react";
 import { api, type ApiDeployment, type ApiService } from "../../api/client";
 import { apiMessage } from "../../api/errors";
@@ -166,6 +167,7 @@ export function ProjectSettingsForm({
                   const poolLabel = pool === "ATTACHING" ? t("dp.moveServicePoolAttaching") : pool === "ERROR" ? t("dp.moveServicePoolError") : "";
                   return (
                     <option key={service.id} value={service.id} disabled={full || (Boolean(pool) && service.id !== item.service_id)}>
+                      {serviceTitle(service, service.plan_name ? pick(service.plan_name) : "")} · {count}/{service.app_quota} {t("dp.moveServiceApps")}{poolLabel ? ` · ${poolLabel}` : ""}
                     </option>
                   );
                 })}
