@@ -1,5 +1,6 @@
 import { DatabaseConnectionHelp } from "./connection-help";
 import { confirmAction } from "../../components/confirmation-dialog";
+import { serviceNameWithCode, serviceOptionLabel } from "../../lib/service-display";
 import { InternalEndpoint } from "../internal-endpoint";
 import { ManagedDatabaseLogs } from "./database-logs";
 import { ManagedDatabaseBackups } from "./database-backups";
@@ -157,6 +158,7 @@ export default function Databases() {
           <form onSubmit={(event) => void create(event)} className="grid gap-4 lg:grid-cols-[1.1fr_1fr_200px_auto] lg:items-end">
             <label className="text-xs font-medium text-panel-muted">{t("db.service")}
               <select required value={selectedServiceId} onChange={(event) => setServiceId(event.target.value)} className="mt-2 w-full rounded-xl border border-panel-border bg-panel-bg px-4 py-2.5 text-sm text-fg">
+                {services.map((service) => <option key={service.id} value={service.id} disabled={service.status !== "ACTIVE"}>{serviceOptionLabel(service, pick(service.plan_name))}</option>)}
               </select>
             </label>
             <label className="text-xs font-medium text-panel-muted">{t("svc.databaseName")}
