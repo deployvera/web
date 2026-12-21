@@ -1177,6 +1177,7 @@ export const manageTr = {
   "pa.encryptionNotice":
     "Telefon, açık adres ve kimlik/vergi numarası AES-256-GCM ile şifrelenerek saklanır. * işaretli alanlar ücretsiz pilot veya ücretli hizmet başvurusu için zorunludur. Kimlik numarası normal panel yanıtında gösterilmez; işleme amaçları ve haklarınız için KVKK Aydınlatma Metni'ni inceleyin.",
   "pa.nationalIdPurchaseHint":
+    "İsteğe bağlı. Faturanızda görünmesini istiyorsanız girin (ör. vergi indirimi için). Normal panel yanıtlarında gösterilmez.",
   "pa.identityDocumentHint": "Türkiye dışı fatura adresleri için pasaport veya vergi kimliği girin.",
   "err.planCurrencyUnavailable": "Bu paket için USD fiyatı henüz belirlenmedi.",
   "err.paymentProviderError":
@@ -2502,6 +2503,7 @@ export const manageEn: ManageDict = {
   "pa.encryptionNotice":
     "Your phone, street address and identity or tax number are stored with AES-256-GCM encryption. Fields marked * are required for a free pilot or paid service application. Your identity number is not included in normal panel responses; review the KVKK privacy notice for processing purposes and your rights.",
   "pa.nationalIdPurchaseHint":
+    "Optional. Add it only if you want it on your invoices (for example, for tax deductions). It is never shown in normal panel responses.",
   "pa.identityDocumentHint": "Enter a passport or tax ID for billing addresses outside Türkiye.",
   "err.planCurrencyUnavailable": "USD pricing has not been configured for this plan yet.",
   "err.paymentProviderError":
@@ -3821,6 +3823,7 @@ export const manageDe: ManageDict = {
   "pa.encryptionNotice":
     "Telefon, Straßenadresse und Identitäts- oder Steuernummer werden mit AES-256-GCM verschlüsselt gespeichert. Mit * markierte Felder sind für eine kostenlose Pilot- oder kostenpflichtige Serviceanfrage erforderlich. Die Identitätsnummer wird nicht in normalen Panel-Antworten ausgegeben.",
   "pa.nationalIdPurchaseHint":
+    "Optional. Nur angeben, wenn sie auf Ihren Rechnungen erscheinen soll (z. B. für die Steuer). Sie wird in normalen Panel-Antworten nie angezeigt.",
   "pa.identityDocumentHint": "Geben Sie einen Reisepass oder Steuer-ID für Rechnungsadressen außerhalb Türkiye.",
   "err.planCurrencyUnavailable": "Die USD-Preise wurden für diesen Plan noch nicht konfiguriert.",
   "err.paymentProviderError":
@@ -5140,6 +5143,7 @@ export const manageFr: ManageDict = {
   "pa.encryptionNotice":
     "Le téléphone, l'adresse et le numéro d'identité ou fiscal sont chiffrés avec AES-256-GCM. Les champs marqués * sont requis pour une demande de pilote gratuit ou de service payant. Le numéro d'identité n'apparaît pas dans les réponses ordinaires du panneau.",
   "pa.nationalIdPurchaseHint":
+    "Facultatif. Renseignez-le seulement si vous souhaitez qu'il figure sur vos factures (par exemple pour une déduction fiscale). Il n'apparaît jamais dans les réponses ordinaires du panneau.",
   "pa.identityDocumentHint": "Entrez un passeport ou une pièce d'identité fiscale pour les adresses de facturation à l'extérieur de Türkiye.",
   "err.planCurrencyUnavailable": "Les prix USD n'ont pas encore été configurés pour ce plan.",
   "err.paymentProviderError":
@@ -6385,6 +6389,7 @@ export const manageZh: ManageDict = {
   "err.openOrderExists": "您已有一个待支付的订单。请先在“发票”中支付，或在“服务”中取消，然后再下新订单。",
   "pa.encryptionNotice":
     "电话、详细地址及身份或税号使用 AES-256-GCM 加密保存。标有 * 的字段为免费试点或付费服务申请所必填。身份号码不会出现在普通面板响应中。",
+  "pa.nationalIdPurchaseHint": "可选。仅当您希望它出现在发票上（例如用于税务抵扣）时填写。它不会出现在普通面板响应中。",
   "pa.identityDocumentHint": "土耳其境外账单地址请输入护照号或税号。",
   "err.planCurrencyUnavailable": "该套餐尚未设置美元价格。",
   "err.paymentProviderError": "暂时无法连接支付服务商，请稍后重试。",
