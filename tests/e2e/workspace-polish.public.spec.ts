@@ -25,6 +25,7 @@ test('audit groups customers and opens details only on request',async({page,base
 });
 test('founder offer shows both prices, and all favicons use the versioned brand identity',async({page})=>{
  const catalog=JSON.parse(fs.readFileSync(new URL('../fixtures/public-plans-legacy-free-founder.json',import.meta.url),'utf8'));catalog.founderOffer={total:10,claimed:1,remaining:9,discount_percent:'50'};
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));await page.goto('/tr');await page.locator('#plans').scrollIntoViewIfNeeded();await page.locator('#plans').getByRole('button',{name:'Aylık',exact:true}).click();
  await expect(page.locator('.nova-founder')).toContainText('50');await expect(page.locator('.nova-regular-price')).toHaveCount(3);await expect(page.locator('.nova-plans article').nth(1).locator('.nova-price')).toContainText('124,5');
  const links=await page.locator('link[rel~="icon"],link[rel="apple-touch-icon"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));expect(links.length).toBeGreaterThan(2);expect(links.every(h=>h?.includes('/brand/identity/folio-'))).toBe(true);
 });

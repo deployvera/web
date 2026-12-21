@@ -212,6 +212,7 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
   await expect(proof.locator(".nova-quote")).toContainText("Meltem Tekeli Akdağ");
+  await expect(proof).toContainText("28 ülkeden");
   await page.goto("/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
@@ -542,11 +543,21 @@ test("aylık fiyat, yıllık toplam ve kurucu indirimi birbirinden ayrılır", a
   const plans = page.locator("#plans");
   const starter = plans.getByRole("article").filter({ has: page.getByRole("heading", { name: "Konteyner Başlangıç", exact: true }) });
 
+  // Varsayılan dönem yıllık.
   await expect(plans.getByRole("button", { name: /Yıllık/ })).toHaveAttribute("aria-pressed", "true");
   await expect(starter.locator(".nova-regular-price")).toHaveText("₺99");
   await expect(starter.locator(".nova-price")).toContainText("₺49,5");
   await expect(starter).toContainText("Yılda bir kez ₺594 ödenir (KDV dahil)");
   await expect(starter.getByRole("link")).toHaveAttribute("href", /plan=container-basic&period=yearly&currency=TRY$/);
+  await expect(plans.locator(".nova-founder")).toContainText("%50");
+  await expect(plans).toContainText("Fiyatlara KDV ve geçerli vergiler dahil");
+
+  await plans.getByRole("button", { name: "Aylık", exact: true }).click();
+  await expect(plans.getByRole("button", { name: "Aylık", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(starter.locator(".nova-regular-price")).toHaveText("₺129");
+  await expect(starter.locator(".nova-price")).toContainText("₺64,5");
+  await expect(starter).toContainText("Her ay faturalanır.");
+  await expect(starter.getByRole("link")).toHaveAttribute("href", /plan=container-basic&period=monthly&currency=TRY$/);
 });
 
 test("tükenen kurucu indirimi gösterilmez; liste fiyatı API'den gelen tutarla kalır", async ({ page }) => {
@@ -558,6 +569,7 @@ test("tükenen kurucu indirimi gösterilmez; liste fiyatı API'den gelen tutarla
   await page.goto("/tr#plans");
   const plans = page.locator("#plans");
   await expect(plans.getByRole("heading", { name: "Konteyner Standart" })).toBeVisible();
+  await plans.getByRole("button", { name: "Aylık", exact: true }).click();
   await expect(plans.locator(".nova-founder")).toHaveCount(0);
   await expect(plans.locator(".nova-regular-price")).toHaveCount(0);
   await expect(plans.getByText("14 gün ücretsiz dene")).toHaveCount(0);

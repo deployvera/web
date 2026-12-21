@@ -432,6 +432,8 @@
 
 /* proof: the real quote and one quiet line */
 .nova-proof { display: grid; justify-items: center; gap: 20px; padding-block: calc(var(--nv-s-section) / 2); text-align: center; }
+.nova-proof-stat { display: grid; justify-items: center; gap: 10px; max-width: 40ch; margin-top: clamp(12px, 3vw, 32px); text-wrap: balance; }
+@media (forced-colors: active) { .nova-proof-stat strong { color: CanvasText; background: none; } }
 
 /* pricing */
 .nova-plans { grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); justify-content: center; gap: var(--nv-s-gap); }
