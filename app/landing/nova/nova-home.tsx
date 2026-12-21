@@ -22,6 +22,9 @@ import { classicHeroCopy } from "./hero-classic-copy";
 
 const STEP_ICONS: LucideIcon[] = [GitBranch, Rocket, Zap];
 
+/** Yıllık toplamın aylık karşılığı (ör. 7900/12) kuruşa yuvarlanır; ₺658,333 gibi üç haneli gösterim olmasın. */
+const toCents = (value: number) => Math.round(value * 100) / 100;
+
 export default function NovaHome() {
   const { lang, t, pick } = usePreferences();
   const c = motionCopy[lang];
@@ -30,6 +33,7 @@ export default function NovaHome() {
   const freeCopy = freePlanCopy(lang);
   const session = useSessionHint();
   const root = useRef<HTMLElement>(null);
+  const [period, setPeriod] = useState<"monthly" | "yearly">("yearly");
   const [currency, setCurrency] = useState<BillingCurrency>(currencyForLanguage(lang));
   // Sunucuda yüklenen katalog kartları ilk HTML'de çizer; istemci yine tazeler.
   const ssrPlans = useLoaderData() as SsrPlanData | null | undefined;
@@ -124,6 +128,7 @@ export default function NovaHome() {
             <strong>Meltem Tekeli Akdağ</strong>
           </figcaption>
         </figure>
+        <p className="nova-proof-stat" data-reveal><strong>{s.proof.stat}</strong> <span>{s.proof.label}</span></p>
       </section>
 
       {/* ───────── Pricing (amounts always come from the API) ───────── */}
@@ -162,6 +167,8 @@ export default function NovaHome() {
                 <article key={plan.id} className={free ? "is-free" : featured ? "is-featured" : ""} data-reveal style={{ "--i": planIndex } as CSSProperties}>
                   <div className="nova-plan-head">
                   <h3>{typeof plan.name === "string" ? plan.name : plan.name[lang] || plan.name.en}</h3>
+                  {!free && founderPercent > 0 && <del className="nova-regular-price">{formatPrice(toCents(regular.monthly), lang, plan.currency)}</del>}
+                  <p className="nova-price">{formatPrice(toCents(price.monthly), lang, plan.currency)}<span>{t("plans.perMonth")}</span></p>
                   <p className="nova-plan-cycle">
                     {free ? freeCopy.permanent : period === "yearly" ? terms.annualBilling(formatPrice(price.total, lang, plan.currency)) : terms.monthlyBilling}
                   </p>

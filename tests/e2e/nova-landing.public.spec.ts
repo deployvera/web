@@ -42,12 +42,16 @@ test("pricing cards come from the API fixture and every CTA keeps plan, period a
     const href = new URL((await card.getByRole("link").getAttribute("href"))!, "http://x");
     expect(href.pathname).toBe("/register");
     expect(href.searchParams.get("plan")).toBe(plan.id);
+    expect(href.searchParams.get("period")).toBe("yearly");
     expect(href.searchParams.get("currency")).toBe("TRY");
   }
+  // Yıllık varsayılan: aylık karşılık kuruşa yuvarlanır (₺658,333 gibi üç hane yok).
+  await page.locator("#plans").getByRole("button", { name: "Aylık", exact: true }).click();
   await page.getByRole("combobox", { name: "Para birimi" }).selectOption("EUR");
   for (const plan of catalog.plans) {
     const href = new URL((await cards.filter({ has: page.getByRole("heading", { name: plan.name.tr, exact: true }) }).getByRole("link").getAttribute("href"))!, "http://x");
     expect(href.searchParams.get("plan")).toBe(plan.id);
+    expect(href.searchParams.get("period")).toBe("monthly");
     expect(href.searchParams.get("currency")).toBe("EUR");
   }
 });
