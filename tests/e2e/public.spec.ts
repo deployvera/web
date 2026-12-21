@@ -470,15 +470,20 @@ test("kayıt ekranı canlı Docker kataloğunu ve kurucu indirimini kullanır", 
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-standard&period=yearly");
 
+  await expect(page.getByTestId("signup-plan")).toContainText("Konteyner Standart");
+  await expect(page.getByTestId("signup-plan").getByText("₺189", { exact: true })).toBeVisible();
   await expect(page.getByText("Yılda bir kez ₺2.268 ödenir (KDV dahil).")).toBeVisible();
   await expect(page.getByText(/uygunsan %50 indirimle yıllık ₺1.134/)).toBeVisible();
   await expect(page.getByText(/gün ücretsiz dene/)).toHaveCount(0);
   await expect(page.getByText("Başlangıç", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel(/TC Kimlik/)).toHaveCount(0);
 });
 
 test("Starter kaydı deneme vaadi göstermez", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/register?category=container&plan=container-basic&period=monthly");
+  await expect(page.getByTestId("signup-plan")).toContainText("Konteyner Başlangıç");
+  await expect(page.getByTestId("signup-plan").getByText("₺129", { exact: true })).toBeVisible();
   await expect(page.getByText(/Deneme sonrası/)).toHaveCount(0);
 });
 
@@ -504,6 +509,11 @@ test("kayıt ekranı kampanya iznini yalnız açık seçimle API'ye gönderir", 
   await page.getByLabel("Ad Soyad").fill("Ayşe Yılmaz");
   await page.getByLabel("E-posta adresi").fill("ayse@example.com");
   await page.getByLabel("Şifre", { exact: true }).fill("guclu-bir-parola");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.getByLabel(/ilk nereden duydunuz/).selectOption("prefer_not");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  const marketingConsent = page.getByRole("checkbox", { name: /Kampanyalar/ });
+  await expect(marketingConsent).not.toBeChecked();
   await page.getByRole("checkbox", { name: /Kullanıcı Sözleşmesi/ }).check();
   await page.getByRole("checkbox", { name: /Gizlilik Politikası/ }).check();
   await marketingConsent.check();
