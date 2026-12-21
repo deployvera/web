@@ -38,5 +38,6 @@ export function purchaseProfileComplete(profile: PurchaseProfileInput, currency?
       profile.has_address &&
       present(profile.city) &&
       present(profile.country) &&
+      present(profile.zip),
   );
 }

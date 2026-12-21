@@ -26,3 +26,8 @@ test("unknown country falls back to the strict rule", () => {
   assert.equal(isForeignPaddleOrder(null), false);
   assert.equal(purchaseProfileComplete(minimal, "USD"), false);
 });
+
+test("TRY orders do not require a national ID; it is optional for invoices only", () => {
+  assert.equal(purchaseProfileComplete({ ...full, has_identity_record: false }, "TRY"), true);
+  assert.equal(purchaseProfileComplete({ ...full, has_identity_record: false, has_address: false }, "TRY"), false);
+});
