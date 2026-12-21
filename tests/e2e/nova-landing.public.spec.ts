@@ -46,6 +46,7 @@ test("pricing cards come from the API fixture and every CTA keeps plan, period a
     expect(href.searchParams.get("currency")).toBe("TRY");
   }
   // Yıllık varsayılan: aylık karşılık kuruşa yuvarlanır (₺658,333 gibi üç hane yok).
+  for (const text of await page.locator("#plans .nova-price").allTextContents()) expect(text).not.toMatch(/,\d{3}/);
   await page.locator("#plans").getByRole("button", { name: "Aylık", exact: true }).click();
   await page.getByRole("combobox", { name: "Para birimi" }).selectOption("EUR");
   for (const plan of catalog.plans) {
