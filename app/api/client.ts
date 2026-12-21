@@ -3009,6 +3009,12 @@ export const api = {
       `/managed-databases/${encodeURIComponent(databaseId)}/backups`,
       { auth: true, unlock: true, body: {} },
     ),
+  /** Elle "şimdi yedekle": 202, tamamlanması beklenmez. Saatte en fazla 3. */
+  runManagedDatabaseBackup: (databaseId: string) =>
+    request<{ backup: { started: boolean; scheduleId: string | null } }>(
+      `/managed-databases/${encodeURIComponent(databaseId)}/backups/run`,
+      { auth: true, unlock: true, body: {} },
+    ),
   /** Zamanlanmış herhangi bir yedekten geri yükler (yeniden kimlik doğrulama + veritabanı adı onayı). 202 + restoreId. */
   restoreManagedDatabaseFromBackup: (databaseId: string, backupId: string, accountReauthToken: string, confirmName: string, skipSnapshot: boolean) =>
     request<{ restore: { restoreId: string; source: "server" | "s3"; snapshotId: string | null } }>(
