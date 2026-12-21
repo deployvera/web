@@ -41,6 +41,8 @@ import { HOST_SERVICES_NAV_ITEM } from "./host-services/host-services";
 import { SectionSkeleton, useAfterDelay } from "./ui";
 import { hueForPath } from "./hues";
 import { VeyraBubble } from "./veyra/veyra-bubble";
+import { AnsweredTicketsBanner, useAnsweredTickets } from "./support/answered-banner";
+import { answeredTickets } from "./support/answered-tickets";
 import { HarmanProvider, useHarmanSwitch } from "./harman/harman-mode";
 import { HarmanShell } from "./harman/harman-shell";
 
@@ -96,6 +98,7 @@ const shellCopy = {
   connectDomain: { tr: "Alan adı bağla", en: "Connect a domain", de: "Domain verbinden", fr: "Connecter un domaine", zh: "连接域名" },
   newView: { tr: "Yeni görünüme dön", en: "Back to the new view", de: "Zur neuen Ansicht", fr: "Revenir à la nouvelle vue", zh: "返回新视图" },
   newTicket: { tr: "Destek talebi aç", en: "Open a support ticket", de: "Support-Ticket öffnen", fr: "Ouvrir un ticket", zh: "提交工单" },
+  answered: { tr: "Yanıtlanan destek talepleri", en: "Answered support tickets", de: "Beantwortete Support-Tickets", fr: "Tickets avec réponse", zh: "已回复的工单" },
   locked: { tr: "Kilitli", en: "Locked", de: "Gesperrt", fr: "Verrouillé", zh: "已锁定" },
   unlockLeft: { tr: "Kilit süresi", en: "Unlock remaining", de: "Verbleibende Zeit", fr: "Temps restant", zh: "剩余解锁时间" },
   projects: { tr: "Projeler", en: "Projects", de: "Projekte", fr: "Projets", zh: "项目" },
@@ -116,6 +119,7 @@ function useNavLabel() {
           : t(item.label);
 }
 
+function SidebarContent({ onNavigate, onFeedback, inDrawer = false, answeredCount = 0 }: { onNavigate?: () => void; onFeedback: () => void; inDrawer?: boolean; answeredCount?: number }) {
   const { t, pick } = usePreferences();
   const { user, logout } = useAuth();
   const adminUnlock = useAdminUnlock();
@@ -156,6 +160,9 @@ function useNavLabel() {
                     >
                       <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                       <span>{navLabel(item)}</span>
+                      {item.to === "/clientarea/support" && answeredCount > 0 && (
+                        <span className="dv-navlink__aside rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-brand-ink" aria-label={pick(shellCopy.answered)}>{answeredCount}</span>
+                      )}
                     </NavLink>
                   </li>
                 );
@@ -260,6 +267,8 @@ function ClientAreaChrome() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const location = useLocation();
+  const tickets = useAnsweredTickets();
+  const answeredCount = answeredTickets(tickets).length;
   const deploymentDetail = /^\/clientarea\/deployments\/[^/]+\/?$/.test(location.pathname) && !location.pathname.endsWith("/new");
   const showQueueRail = !deploymentDetail && !/^\/clientarea\/?$/.test(location.pathname);
   const sections = internalMode ? INTERNAL_NAV_SECTIONS : NAV_SECTIONS;
@@ -347,6 +356,7 @@ function ClientAreaChrome() {
 
       {/* Masaüstü kenar çubuğu */}
       <aside className="dv-sidebar">
+        <SidebarContent answeredCount={answeredCount} onFeedback={() => setFeedbackOpen(true)} />
       </aside>
 
       {/* Üst çubuk: mobilde marka + menü, masaüstünde sayfa yolu + arama + tercih */}
@@ -396,6 +406,7 @@ function ClientAreaChrome() {
         <>
           <div className="dv-scrim lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <aside id="clientarea-mobile-menu" className="workspace-drawer dv-drawer lg:hidden">
+            <SidebarContent inDrawer answeredCount={answeredCount} onNavigate={() => setMenuOpen(false)} onFeedback={() => setFeedbackOpen(true)} />
           </aside>
         </>
       )}
@@ -409,6 +420,7 @@ function ClientAreaChrome() {
               </div>
             )}
             <div key={location.pathname} className="dv-page min-w-0">
+              <AnsweredTicketsBanner tickets={tickets} />
               {showSkeleton ? <SectionSkeleton rows={5} /> : <Outlet />}
             </div>
           </div>

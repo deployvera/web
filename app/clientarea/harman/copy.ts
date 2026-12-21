@@ -17,6 +17,7 @@ export const hc = {
   settings: l("Ayarlar", "Settings", "Einstellungen", "Paramètres", "设置"),
   domains: l("Alan adları", "Domains", "Domains", "Domaines", "域名"),
   help: l("Yardım", "Help", "Hilfe", "Aide", "帮助"),
+  answeredTickets: l("Yanıtlanan destek talepleri", "Answered support tickets", "Beantwortete Support-Tickets", "Tickets avec réponse", "已回复的工单"),
   yourPlan: l("Planın", "Your plan", "Dein Tarif", "Votre offre", "你的套餐"),
   noPlan: l("Henüz plan yok", "No plan yet", "Noch kein Tarif", "Pas encore d’offre", "还没有套餐"),
   choosePlan: l("Ücretsiz paketle başla", "Start with the free plan", "Mit dem Gratis-Tarif starten", "Commencer avec l’offre gratuite", "从免费套餐开始"),
