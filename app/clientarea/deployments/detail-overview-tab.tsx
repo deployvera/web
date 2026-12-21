@@ -32,6 +32,7 @@ export function OverviewTab({ ctx }: { ctx: DetailCtx }) {
               value={
                 domainUrl ? (
                   <a href={domainUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 hover:text-accent">
+                    <span className="[overflow-wrap:anywhere]">{domainUrl.replace(/^https?:\/\//, "").replace(/\/$/, "").split(".").flatMap((part, index) => index ? [<wbr key={index} />, `.${part}`] : [part])}</span>
                     <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 ) : "—"

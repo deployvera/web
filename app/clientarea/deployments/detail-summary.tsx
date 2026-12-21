@@ -79,6 +79,9 @@ export function DetailSummary({
       }
       subtitle={
         projectUrl ? (
+          <span className="flex min-w-0 items-start gap-1">
+            <a href={projectUrl} target="_blank" rel="noreferrer" className="min-w-0 break-all font-medium text-accent hover:underline">
+              {projectUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
             </a>
             <button
               type="button"
