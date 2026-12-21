@@ -1306,6 +1306,8 @@ export type ApiTicket = {
   feedback_tool?: string | null;
   feedback_error_code?: string | null;
   feedback_client?: string | null;
+  /** Yalnız yönetici uçları döner (db/258); müşteri uçları asla. */
+  customer_last_seen_at?: string | null;
 };
 
 /** Sipariş yanıtı: hizmet + kesilen fatura + ücretsiz mi (yönetici). */
