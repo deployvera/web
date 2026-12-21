@@ -16,6 +16,8 @@ import { VeyraBubble } from "../veyra/veyra-bubble";
 import { useAdminUnlock, useAdminUnlockRemaining } from "../admin-unlock-context";
 import { SectionSkeleton, useAfterDelay } from "../ui";
 import { DeploymentQueue } from "../deployments/deployment-queue";
+import { AnsweredTicketsBanner, useAnsweredTickets } from "../support/answered-banner";
+import { answeredTickets } from "../support/answered-tickets";
 import { ClassicSwitchDialog } from "./classic-switch";
 import { fill, hc } from "./copy";
 import "./harman.css";
@@ -98,6 +100,8 @@ export function HarmanShell() {
   const { pick, t } = usePreferences();
   const { user, logout } = useAuth();
   const location = useLocation();
+  const tickets = useAnsweredTickets();
+  const answeredCount = answeredTickets(tickets).length;
   const deploymentDetail = /^\/clientarea\/deployments\/[^/]+\/?$/.test(location.pathname) && !location.pathname.endsWith("/new");
   const home = /^\/clientarea\/?$/.test(location.pathname);
   const showQueueRail = !deploymentDetail && !home;
@@ -139,6 +143,7 @@ export function HarmanShell() {
       <item.icon aria-hidden="true" />
       <span>{pick(hc[item.label] as typeof hc.panel)}</span>
       {item.count && counts[item.count] !== undefined && <span className="hm-cnt">{counts[item.count]}</span>}
+      {item === HELP && answeredCount > 0 && <span className="hm-cnt" aria-label={pick(hc.answeredTickets)}>{answeredCount}</span>}
     </Link>
   );
 
@@ -178,6 +183,7 @@ export function HarmanShell() {
             {/* Not on home (rows show build state) or a deployment's own page, which shows its builds itself. */}
             {showQueueRail && <DeploymentQueue />}
             <div key={location.pathname} className="hm-page">
+              <AnsweredTicketsBanner tickets={tickets} />
               {showSkeleton ? <SectionSkeleton rows={5} /> : <Outlet />}
             </div>
             <p className="hm-motto hm-mono">{pick(hc.motto)}</p>
