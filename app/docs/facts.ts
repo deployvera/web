@@ -8,6 +8,8 @@ export const platformFacts = {
   catalog: 'https://api.deployvera.com/api/plans',
   // Plain-language summary for readers who have never deployed anything. No amounts: prices come from the catalog.
   inPlainWords: {
+    en: 'You built an app, bot or automation, with an AI coding tool or by hand, and it stops when you close your laptop. DeployVera keeps it online day and night for one fixed monthly price. You connect your code on GitHub or GitLab, press deploy and follow the progress in a panel. It never sleeps when idle, the bill does not grow with traffic, and on paid plans the first setup is done together with you. The restricted free plan needs no card; Studio, the entry paid plan, is billed monthly or yearly, from the first day. It does not offer an SLA, serverless or edge functions, or a global CDN.',
+    tr: 'Bir uygulama, bot ya da otomasyon yaptınız (yapay zekâ aracıyla ya da elle) ama bilgisayarı kapatınca duruyor. DeployVera onu gece gündüz çalışır tutar; fiyat her ay aynıdır. Kodunuzu GitHub veya GitLab’dan bağlar, yayınla der, ilerlemeyi panelden izlersiniz. Boşta uykuya geçmez, fatura trafikle artmaz, ücretli paketlerde ilk kurulum sizinle birlikte yapılır. Kısıtlı ücretsiz paket için kart gerekmez; giriş paketi Studio ilk günden ücretlidir ve aylık ya da yıllık faturalanır. SLA, serverless ya da edge fonksiyon ve global CDN sunulmaz.',
   },
   exampleSituations: [
     { situation: 'A WhatsApp bot built with Claude Code stops when the laptop is closed.', outcome: 'The code is deployed from GitHub and the bot keeps answering at any hour; secrets are kept as environment variables.' },
@@ -25,6 +27,7 @@ export const platformFacts = {
     apiHosting:'Uses one application slot and the service resource pool; no separate API-hosting product.',
     resourcesSharedWithinService:true,
     freePlan:'Restricted free plan (one application, no custom domain, one per verified account) only while container-free is listed in the live catalog; otherwise none.',
+    entry:'Studio (container-basic) is a paid plan from the first day, billed monthly or yearly; there is no trial. The restricted free plan needs no card.',
     authoritativePrices:'Live catalog and pre-payment invoice; no price in this document is a checkout quote.',
   },
   postgresql: {

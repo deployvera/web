@@ -70,6 +70,7 @@ const NEWSLETTER_COPY = {
     captcha: "无法确认你是真人，请重试。",
     invalid: "请输入有效的电子邮箱。",
     failed: "暂时无法订阅，请重试。",
+    privacy: "订阅即表示你同意隐私政策。",
   },
 };
 
@@ -271,12 +272,20 @@ export default function SiteFooter({
             </Link>
             <h2>
               {pick({
+                tr: "Siz ürününüze bakın, yayın bizde.",
                 en: "Ship your app. Focus on your product.",
+                de: "Sie bauen das Produkt, wir halten es online.",
+                fr: "Occupez-vous du produit, on s’occupe de la mise en ligne.",
+                zh: "上线交给我们，你专心做产品。",
               })}
             </h2>
             <p>
               {pick({
+                tr: "Kodunuzu, uygulamanızı ve verinizi tek bir yerde yönetin.",
                 en: "Manage your code, applications and data in one place.",
+                de: "Verwalten Sie Code, Anwendungen und Daten an einem Ort.",
+                fr: "Votre code, vos applications et vos données au même endroit.",
+                zh: "代码、应用和数据，在一个地方管好。",
               })}
             </p>
             <Link viewTransition={pathname !== "/"} to="/#plans" data-track="footer-plans" className="site-footer-cta">

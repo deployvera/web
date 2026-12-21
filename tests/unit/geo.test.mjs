@@ -64,5 +64,6 @@ test("decision section: tr and en with six FAQ entries, no hard-coded prices; de
     assert.equal(copy.faq.length, 6);
     const joined = JSON.stringify(copy);
     assert.doesNotMatch(joined, /[$€₺]\s?\d|\d\s?(USD|EUR|TL|TRY)\b/);
+    assert.match(copy.faq[5][1], /plans page|paketler sayfası/);
   }
 });

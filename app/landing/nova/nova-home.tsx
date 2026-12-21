@@ -126,6 +126,7 @@ export default function NovaHome() {
           <blockquote>{c.quote}</blockquote>
           <figcaption>
             <strong>Meltem Tekeli Akdağ</strong>
+            <span>{c.role}, {c.disclosure}</span>
           </figcaption>
         </figure>
         <p className="nova-proof-stat" data-reveal><strong>{s.proof.stat}</strong> <span>{s.proof.label}</span></p>

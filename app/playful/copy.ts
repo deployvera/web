@@ -15,6 +15,7 @@ export const SLIDER_COPY: Record<Language, SliderCopy> = {
     boxLabel: "Seçilen kaynakların konteyner kutusundaki doluluğu",
   },
   en: {
+    heading: "How many resources do you need?", lead: "Move the sliders and we will show the smallest plan that covers it.",
     cpu: "CPU (vCPU)", ram: "RAM", more: "{n}+ (more)",
     fits: "Smallest matching plan: {plan}", free: "Free forever", perMonth: "/ mo", choose: "Choose this plan",
     overflow: "The box overflowed: no plan covers this much right now.", waitlist: "Business waitlist / write to us",

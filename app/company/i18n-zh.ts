@@ -73,6 +73,7 @@ const netlify: GuideCopy = {
   stepsIntro: "示例是用 Vite 构建的 SPA。如果是带 Dockerfile 的服务端应用，请在第 2 步选择 Dockerfile 方式。",
   steps: [
     { title: "阅读你的 netlify.toml", body: "记下构建命令、发布目录、重定向规则和环境变量。", code: TOML },
+    { title: "连接仓库并选择构建方式", body: "连接 GitHub，选择仓库和分支。静态站点或 SPA 请保持自动构建方式，启用“静态前端 / SPA”，并将发布目录设为 /dist；端口会自动设为 80。服务端应用请选择 Dockerfile 方式，并确保应用监听 0.0.0.0 和你设置的端口。" },
     { title: "填写构建命令和启动命令", body: "把 netlify.toml 中的 command 值填入面板技术设置里的构建命令。如果需要指定版本（例如 NODE_VERSION），请在同一设置组中选择运行时版本。" },
     { title: "在面板中添加环境变量", body: "把保存在 Netlify 界面或 [build.environment] 中的值，作为环境变量添加到 DeployVera 面板。对于需要在构建时注入浏览器端的变量（例如以 VITE_ 开头的变量），请在构建之前设置好值。" },
     { title: "调整重定向规则", body: "SPA 无需额外配置：未知路径会回退到 index.html。如果需要真实的 404 或 301，请使用 Dockerfile 方式，把自己的 Nginx 配置复制到镜像中。如果使用了 Functions，请把它们改为一个持续运行的 Node.js 服务。" },
@@ -88,6 +89,7 @@ const netlify: GuideCopy = {
   related: [{ to: "/zh/vercel-alternative", label: "Vercel 替代方案" }, { to: "/zh/supabase-migration", label: "从 Supabase 迁移" }, { to: "/docs/en/static-html", label: "部署纯 HTML 站点" }, { to: "/zh/deploy-from-claude-code", label: "用 Claude Code 部署" }],
   faqHeading: "关于从 Netlify 迁移的常见问题",
   faq: [
+    ["可以把 Netlify 上的静态站点迁移到 DeployVera 吗？", "可以。启用“静态前端 / SPA”后，构建输出目录由 Nginx 提供服务。不接受仓库根目录作为发布目录，请选择 dist 或 public 这样的子目录。"],
     ["netlify.toml 里的重定向规则会生效吗？", "DeployVera 不读取 netlify.toml。对 SPA 来说，未知路径本来就会回退到 index.html。其他重定向和响应头规则，请通过 Dockerfile 添加 Nginx 配置，或在应用代码中实现。"],
     ["Netlify Functions 能在 DeployVera 上运行吗？", "不能。DeployVera 不支持 Serverless 或边缘函数。你可以把函数改写成持续运行的 HTTP 应用，再通过 Dockerfile 部署。"],
     ["免费套餐够用吗？", "DeployVera 的免费套餐无需银行卡（单个应用，无自定义域名）。对于小型静态站点或演示项目可能够用；具体限制请见实时目录。Studio 从第一天起付费。"],
@@ -103,12 +105,14 @@ const supabase: GuideCopy = {
   description: "从 Supabase 迁移到 DeployVera 的指南：如何迁移应用、如何用 pg_dump 迁移 Postgres 数据，以及哪些服务应继续留在 Supabase（Auth、Storage、Realtime）。",
   eyebrow: "DeployVera PaaS · 从 Supabase 迁移",
   heading: "从 Supabase 迁移到 DeployVera",
+  intro: "Supabase 是一组服务：Postgres、Auth、Storage、Realtime 和 Edge Functions。DeployVera 并不能全部替代它们，它提供的是应用的 Docker 运行环境和托管 PostgreSQL。本指南会区分哪些可以迁移，哪些更适合留在 Supabase。",
   author: AUTHOR, reviewed: "最后审阅", pricing: "查看套餐",
   blocks: [
     { heading: "可以迁移到 DeployVera 的部分", tone: "fit", items: [
       "应用本身：API、Web 应用或 worker，使用 Dockerfile 或自动构建。",
       "只当作普通 Postgres 使用的数据库：通过 pg_dump / pg_restore 或 psql 迁移结构和数据。",
       "环境变量、域名和 HTTPS。",
+      "PostgreSQL 在面板中可下载备份并从文件恢复。",
     ] },
     { heading: "DeployVera 无法替代的部分", tone: "limit", items: [
       "Supabase Auth（用户会话、登录提供方）：DeployVera 上没有对应功能。",
@@ -131,11 +135,14 @@ const supabase: GuideCopy = {
     { title: "连接 GitHub 仓库并部署", body: "在面板中选择仓库和分支，填写端口，设置环境变量（包括 Supabase 的 URL 和密钥，不要放进代码仓库），并查看构建日志。如果你在使用 Auth、Storage 或 Realtime，到这里就可以停下：应用运行在 DeployVera，Supabase 保持原样。" },
     { title: "如果同时迁移 Postgres，请先停止写入", body: "导出数据期间数据不能发生变化。请安排一个维护窗口，并让旧应用保持只读或关闭。在确认迁移成功之前，不要删除 Supabase 项目。" },
     { title: "从 Supabase 导出数据库", body: "使用 Supabase 的直连连接字符串；如果你的网络不支持 IPv6，可以使用 Supabase 的会话池（session pooler）连接字符串。若只想导出自己的 schema，请排除 auth、storage 等由 Supabase 管理的 schema。", code: "pg_dump \"$SUPABASE_DB_URL\" \\\n  --format=custom --no-owner --no-privileges \\\n  --schema=public --file=app.dump" },
+    { title: "在 DeployVera 上创建 PostgreSQL", body: "在面板的“数据库”页面，为应用所属的服务创建 PostgreSQL。在面板中获取数据库的私有端点和凭据。每个服务最多可建 3 个托管数据库；请以面板显示的限制为准。" },
     { title: "导入导出文件", body: "不要假定私有端点可以从互联网访问。如果有直连的网络路径，请使用 pg_restore；否则请提交支持工单，请求运维人员协助导入（迁移服务包含一个数据库）。像 Supabase 控制台备份这样的纯 SQL 导出文件，也可以用 psql -f 加载。Supabase 专有的扩展不会自动带过来；请向支持团队确认哪些扩展可用。", code: "pg_restore --no-owner --no-privileges \\\n  --dbname \"$DATABASE_URL\" app.dump" },
     { title: "切换 DATABASE_URL 并验证", body: "在应用的运行时环境中，将 DATABASE_URL 替换为 DeployVera 数据库的地址并重新部署。将行数、关键查询和应用日志与旧数据库进行对比。在一切验证完成之前，请保留 Supabase 项目。" },
   ],
   notesHeading: "需要了解的事项",
   notes: [
+    "Supabase 控制台的备份包含所有 schema 的 CREATE 命令，因此加载到新项目时出现“already exists”错误是正常的。Edge Functions、Auth 设置、Realtime 设置、扩展和只读副本不会包含在该备份中；对于 Storage，备份里只有文件元数据，对象本身需要另行迁移。",
+    "DeployVera 面板中，PostgreSQL 支持每日定时备份、即时下载备份和从文件恢复；任意一份定时备份都可以在面板中恢复。对于关键数据，仍请另外制定独立的备份策略。",
     "pg_dump 和 pg_restore 是标准的 PostgreSQL 工具；请根据你的 schema 调整选项。",
   ],
   sourcesLabel: "来源", retrieved: "访问日期",
@@ -173,6 +180,7 @@ const claudeCode: GuideCopy = {
     { heading: "智能体不能做什么", tone: "limit", items: [
       "购买或更改套餐、付款、更改账单或账户设置，或使用管理员功能。",
       "读取环境变量的值；它只能看到变量名称。",
+      "未经你批准就回退版本、删除或覆盖环境变量、创建项目，或绑定、移除域名。",
     ] },
   ],
   stepsHeading: "安装：两分钟完成连接",
@@ -181,6 +189,7 @@ const claudeCode: GuideCopy = {
     { title: "准备项目", body: "智能体部署的是已有项目，经你批准后也可以创建新项目。订购套餐仍在面板中完成；免费套餐无需银行卡。" },
     { title: "添加到 Claude Code", body: "在终端中运行一次下面的命令。首次调用工具时会打开浏览器窗口供你登录。", code: `claude mcp add --transport http deployvera ${MCP_URL}` },
     { title: "或者添加到 Cursor", body: `一键安装链接：${CURSOR_LINK} 。如果想手动添加，请将下面的内容放入 ~/.cursor/mcp.json。`, code: CURSOR_JSON },
+    { title: "登录并选择权限", body: "在打开的 DeployVera 页面上，选择要授予的权限：read、deploy 和 env（环境变量）。如果你更想使用令牌，请在面板的“设置 > AI 智能体访问”中创建；令牌以 dvp_ 开头，只显示一次。" },
     { title: "让智能体部署", body: "例如：“部署 api 项目，构建完成后告诉我。”智能体会启动部署并跟踪构建过程。" },
   ],
   transcriptHeading: "对话示例",
@@ -200,6 +209,7 @@ const claudeCode: GuideCopy = {
   notesHeading: "安全模型",
   notes: [
     "智能体始终以登录账户的权限执行操作，并且与面板一样，每个操作都会根据项目归属进行校验。",
+    "回退、删除或覆盖环境变量、创建项目以及绑定或移除域名，始终需要在浏览器中批准。批准需要使用账户密码和双重验证码，10 分钟后失效，且只对单次操作有效。",
     "也可以为某个令牌或登录设置：每次部署都需要批准。",
     "请求限制为每分钟 120 次。令牌的有效期为 30、90 或 365 天，并且可以随时撤销。",
     "尽管如此，智能体仍可在已授予的权限范围内启动部署：只授予必要的权限，并为生产项目开启每次部署都需批准的选项。",
@@ -214,7 +224,9 @@ const claudeCode: GuideCopy = {
   faq: [
     ["可以在 Claude Code 中部署应用吗？", "可以。用一条命令把 DeployVera MCP 服务器添加到 Claude Code，智能体就能列出你的项目、启动部署、等待构建并读取日志。创建新项目需要你在浏览器中批准。"],
     ["也能在 Cursor 中使用吗？", "可以。使用一键安装链接，或把服务器地址添加到 ~/.cursor/mcp.json。VS Code 和 Codex 的配置步骤见技术文章。"],
+    ["智能体能操作我账户里的所有内容吗？", "不能。购买或更改套餐、付款、账单、账户设置和管理员功能都不对智能体开放。环境变量的值也绝不会显示给它。回退、删除或覆盖环境变量、创建项目以及绑定或移除域名，始终需要你的批准。"],
     ["批准是如何运作的？", "工具不会直接执行，而是返回一个批准链接。你在浏览器中打开它，并用账户密码和双重验证码确认。批准 10 分钟后失效，且只能使用一次。智能体无法自行批准。"],
+    ["应该用 OAuth 还是令牌？", "能打开浏览器的客户端使用 OAuth 即可。没有浏览器登录流程的客户端，请在面板的“设置 > AI 智能体访问”中创建以 dvp_ 开头的个人令牌。"],
     ["可以在免费套餐上使用吗？", "可以，免费套餐无需银行卡；Studio 从第一天起付费。请先在面板中创建项目，再连接智能体。当前套餐和价格见实时目录。"],
     ["这个服务器在哪里可以找到？", "在 MCP 注册表中为 com.deployvera/mcp，在 npm 上为 deployvera-mcp，也在 Claude 连接器目录中，以及 GitHub 的 github.com/deployvera/deployvera-mcp。"],
   ],
@@ -254,9 +266,11 @@ const decision = {
   reviewedNote: "Vercel 会调整其产品；决定前请查看其最新官方文档。",
   faqHeading: "决定前的简短解答",
   faq: [
+    ["有免费套餐吗？", "有。有一个受限的免费套餐（单个应用，无自定义域名），无需银行卡。入门付费套餐 Studio 从第一天起付费，按月或按年计费。"],
     ["应用空闲时会休眠吗？", "不会。容器持续运行，不使用自动空闲休眠和缩容到零，因此 worker 或 API 在请求间隙也保持在线。"],
     ["可以直接运行我的 docker-compose.yml 吗？", "不可以。Compose 文件不会原样运行。需要把项目拆分为多个独立的应用和托管数据库；迁移指南以及无需上传、在浏览器中运行的免费 Compose 检查工具会说明每个服务如何对应。"],
     ["提供哪些数据库？", "托管的 PostgreSQL、MySQL、MongoDB 和 Redis，且数据库配额与应用配额分开计算。Redis 不保证数据持久化到磁盘，请用于缓存、会话和可重建的队列。"],
+    ["备份是如何运作的？", "PostgreSQL、MySQL 和 MongoDB 每天自动备份，无法关闭（服务器上保留最近 7 份，暂不提供异地副本）；PostgreSQL 另支持即时下载备份和从文件恢复。任意一份定时备份都可以在面板中恢复。"],
   ],
 } as const;
 
@@ -290,14 +304,17 @@ const list = {
   agentItems: [
     "服务器地址：mcp.deployvera.com/mcp（Streamable HTTP）。已在 Claude 目录中上架。",
     "列出环境变量时只返回变量名，绝不会共享变量的值。",
+    "回退、删除或覆盖环境变量、创建项目以及绑定或移除域名，始终需要你在浏览器中批准；智能体无法替你批准。你也可以要求每次部署都需批准。",
     "批准请求 10 分钟后失效，每次批准只对单个操作有效。",
   ],
   repoLabel: "GitHub 仓库与安装步骤",
   docsLabel: "面向 AI 助手的技术参考",
   faq: [
     ["如何从 Vercel 迁移到 DeployVera？", "首先检查应用是否依赖 Vercel 专属的 Functions 或平台 API。如果是基于 Dockerfile 的 HTTP 应用，请连接 GitHub 仓库，选择端口和分支，在面板中设置环境变量，并查看首次构建日志。再把域名指向面板显示的 DNS 记录。迁移服务可以代你完成这些步骤。"],
+    ["有可以用土耳其里拉付款的 Vercel 替代方案吗？", "DeployVera 以 TRY 列出套餐价格，并提供无需银行卡的免费套餐；当前金额见实时目录。我们查看的其他定价页面（Railway、Netlify）以美元列价，如需 TRY 选项，请查看相应页面。"],
     ["如何在 Vercel 之外部署 Next.js 应用？", "你可以把 Next.js 作为 Node.js 服务器运行，并用 Dockerfile 打包；在 DeployVera 上它会作为持续运行的容器。Vercel 专属的功能（边缘函数、全球 CDN、预览部署）需要你自行负责，或者无法使用；如果这些功能很重要，Vercel 或 Netlify 可能更合适。"],
     ["有免费的 Vercel 替代方案吗？", "Netlify 的免费套餐上限为 300 积分，Render 的免费 Web 服务空闲时会休眠，Railway 的 Free 套餐每月提供 $1 额度。DeployVera 的免费套餐无需银行卡（单个应用，无自定义域名），付费套餐空闲时不会休眠。"],
+    ["可以用 Claude 或 Cursor 部署应用吗？", "可以。把 DeployVera MCP 服务器添加到 Claude、Cursor 或 VS Code，智能体就可以启动部署、读取日志并管理环境变量。回退和删除或覆盖环境变量等有风险的操作，会等待你在浏览器中批准。"],
   ],
 };
 
@@ -356,6 +373,8 @@ const mcpDoc: DocPage = {
       id: "auth",
       title: "登录：浏览器 OAuth 或个人令牌",
       body: [
+        "默认使用浏览器 OAuth：客户端会打开 DeployVera 的登录和授权页面，由账户所有者选择授予哪些权限。已连接的应用可以在面板的“设置 > AI 智能体访问”中断开。",
+        "对于没有浏览器登录流程的客户端，可以改用个人令牌。它在面板的“设置 > AI 智能体访问”中创建，以 `dvp_` 开头，只显示一次，有名称、所选的权限集合和有效期（30、90 或 365 天），并且可以随时撤销；撤销后访问权限立即失效。每个账户最多可以有 10 个有效令牌。请以 `Authorization: Bearer dvp_...` 的形式发送。请像对待密码一样保管它，切勿提交到代码仓库。",
       ],
     },
     {
@@ -372,6 +391,8 @@ const mcpDoc: DocPage = {
       id: "approvals",
       title: "在浏览器中批准",
       body: [
+        "有五个操作始终需要账户所有者批准：`rollback`、`delete_env_var`、`create_project`、`set_domain` 和 `remove_domain`。工具不会直接执行，而是返回一个批准链接。所有者打开该链接（deployvera.com/approve），登录并用账户密码和双重验证码确认。之后智能体带着批准 ID 再次调用同一个工具。批准 10 分钟后失效，且只对单个操作有效；智能体无法自行批准，`check_approval` 只会报告状态。`set_env_vars` 覆盖已有变量时同样需要批准。",
+        "也可以为某个令牌或登录设置：每次部署都需要批准。这是“设置 > AI 智能体访问”中针对单个令牌或登录的选项。",
       ],
     },
     {

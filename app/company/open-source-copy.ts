@@ -130,6 +130,7 @@ export const ossCopy: Record<Language, OssCopy> = {
     caseLink: "Migration story",
     faqTitle: "Questions",
     faq: [
+      ["Do I need to change anything in my repo?", "No. We build from your public repo. The badge and link are all we ask for in return."],
       ["How is this different from the free plan?", "The programme gives you the resources of the entry-level paid plan and lets you connect your own domain, for free. The free plan is for a single app and has no custom domain."],
       ["What if I change my mind?", "Write to us; we take the site down and remove it from the list. You can point your domain anywhere."],
       ["Can it be a commercial product's site?", "No. The programme is for open-source projects' own sites, docs and demos. For commercial products, see our plans."],
@@ -260,6 +261,7 @@ export const ossCopy: Record<Language, OssCopy> = {
     offer: [
       ["给你：一年免费托管", "通过审核的项目可免费使用我们入门级付费套餐（目前为 Studio）的资源：多个应用、HTTPS 子域名以及你自己的域名。当前套餐限制见价格页面。我们每年重新核对资格，仍符合条件则续期。"],
       ["我们的请求", "上线后一个月内，在 README 中添加“Deployed on DeployVera”徽章，并在网站页脚放一个小的“Hosted on DeployVera”链接。"],
+      ["控制权在你手中", "代码留在你的仓库，域名仍属于你。随时告诉我们，我们就会下线，不问原因。"],
     ],
     fitTitle: "适合哪些项目",
     fit: [

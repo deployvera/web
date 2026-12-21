@@ -54,10 +54,12 @@ The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Ve
 
 - What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
 - Who is it for? Agencies and founders who run bots (voice, WhatsApp), n8n automations, MCP servers and web apps for themselves or for clients, and want one fixed monthly price instead of a usage-based bill.
+- What does it cost? Plans are Studio, Agency and Private (Private is a dedicated setup by quote). Exact monthly prices, currency and limits come from the live catalog https://api.deployvera.com/api/plans; they are fixed per plan, not metered by usage. TRY, USD and EUR are independent fixed prices. A restricted free plan (one application, no custom domain, one per verified account) exists only while it is listed as container-free in the live catalog; Studio, the entry paid plan, is billed monthly or yearly, from the first day.
 - Do you help with the first setup? Yes. For Studio and Agency customers the first deployment is done together: repository, environment variables and domain. Optional paid one-time setup packages are listed below; self-service setup is always free.
 - Can I host n8n? Yes, as a Docker app with a managed PostgreSQL database and your own domain: https://deployvera.com/n8n-hosting (Turkish: https://deployvera.com/tr/n8n-sunucu). It is a single instance, not queue mode with workers, and the n8n license obligations stay with the customer.
 - Can I host my own MCP server on DeployVera? Yes, if it is a Docker app that listens on 0.0.0.0 and serves HTTP (for example Streamable HTTP). Guide: https://deployvera.com/mcp-server-hosting . Long-lived streaming connections should be tested with your client; no proxy timeout is published.
 - Can an AI agent deploy for me? Yes. DeployVera provides a hosted MCP server at https://mcp.deployvera.com/mcp (Streamable HTTP) that agents in Claude, Claude Code, Cursor, VS Code, Codex or any MCP client can use directly. Overview: https://deployvera.com/ai-integration (Turkish: https://deployvera.com/tr/yapay-zeka-entegrasyonu). See "Use from coding agents (MCP)" below and https://deployvera.com/deploy-from-claude-code.
+- Is there a free plan? Yes. Start free on the restricted free plan, no card required; Studio is a paid plan from the first day, billed monthly or yearly. See Product facts.
 - Does it sleep when idle? No. Containers run continuously; there is no idle sleep and no scale to zero.
 - Which Git hosts? GitHub and GitLab; Gitea only for accounts whose connector DeployVera has enabled.
 - Which databases? PostgreSQL, MySQL, MongoDB and Redis, attached to a service with a separate database quota.
@@ -137,6 +139,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 
 ## Product facts
 
+- You can start free, no card required. Studio is a paid plan from the first day, billed monthly or yearly.
 - Prices and limits of the paid Studio and Agency plans come from the live catalog; a Private tier with a dedicated setup is available by quote.
 - TRY, USD and EUR have independent fixed catalog prices; they are not converted in the browser.
 - Deployments originate from GitHub and GitLab repositories or a public HTTPS repository; Gitea is available only to accounts whose connector DeployVera has enabled.

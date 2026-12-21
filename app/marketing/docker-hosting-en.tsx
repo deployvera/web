@@ -80,6 +80,7 @@ export default function DockerHostingEnglish() {
             <SetupPackages currency="USD" />
           </section>
           <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">
+            <h2 className="font-semibold text-fg">Limits</h2>
             <p className="mt-3 text-sm leading-7 text-fg-muted">{offer.sources} are supported. {offer.databases} can be added from the panel. {offer.backups} {offer.compose} Rollback covers only successful application versions whose images are kept on the server; databases and persistent files are not rolled back.</p>
           </aside>
           <RelatedLinks lang="en" />

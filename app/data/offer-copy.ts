@@ -41,6 +41,7 @@ const copy = {
   tr: {
     regularPrice: "Liste fiyatı",
     taxIncluded: "KDV dahil",
+    taxNote: "Fiyatlara KDV ve geçerli vergiler dahil. İndirim ve vergi dökümü ödeme ekranında ve faturanızda görünür.",
     monthlyBilling: "Her ay faturalanır.",
     annualBilling: (amount: string) => `Yılda bir kez ${amount} ödenir (KDV dahil).`,
     monthlyEquivalent: "aylık karşılığı",
@@ -144,6 +145,7 @@ export const ENTRY_SIGNUP_PATH = "/register?category=container&plan=container-ba
 const platform = {
   tr: {
     founderShort: "Yalnızca uygun doğrudan ücretli siparişlerde uygulanır.",
+    trialNote: "Ücretsiz başlayın, kart gerekmez.",
     paidPlans: "Ücretli Studio ve Agency paketlerinin fiyatları ve sınırları canlı katalogdan gelir; şirkete özel kurulum için teklifle Private katman vardır.",
     sources: "GitHub ve GitLab depoları",
     databases: "Yönetilen PostgreSQL, MySQL, MongoDB ve Redis veritabanları",
@@ -153,6 +155,7 @@ const platform = {
   },
   en: {
     founderShort: "Applies to eligible direct paid orders only.",
+    trial: "You can start free, no card required. Studio is a paid plan from the first day, billed monthly or yearly.",
     trialNote: "Start free. No card required.",
     paidPlans: "Prices and limits of the paid Studio and Agency plans come from the live catalog; a Private tier with a dedicated setup is available by quote.",
     sources: "GitHub and GitLab repositories",
@@ -173,6 +176,7 @@ const platform = {
   },
   fr: {
     founderShort: "S’applique uniquement aux commandes directes payantes éligibles.",
+    trial: "Vous pouvez commencer gratuitement, sans carte bancaire. Studio est un forfait payant dès le premier jour, facturé au mois ou à l’année.",
     trialNote: "Commencez gratuitement. Sans carte bancaire.",
     paidPlans: "Les prix et limites des forfaits payants Studio et Agency proviennent du catalogue en direct ; un niveau Private avec installation dédiée est disponible sur devis.",
     sources: "Dépôts GitHub et GitLab",
@@ -197,7 +201,9 @@ const platform = {
 export const platformOffer = (lang: Language) => platform[lang];
 
 const renewal = {
+  tr: { monthly: "ay", yearly: "yıl", text: (unit: string) => `Aboneliğiniz, iptal edene kadar her ${unit} gösterilen fiyattan kendiliğinden yenilenir. İstediğiniz an panelden iptal edebilirsiniz; hizmetiniz ödediğiniz dönemin sonuna kadar açık kalır.` },
   en: { monthly: "month", yearly: "year", text: (unit: string) => `Your subscription renews automatically each ${unit} at the price shown until you cancel. Cancel anytime from the panel; your service stays on until the end of the period you paid for.` },
+  de: { monthly: "Monat", yearly: "Jahr", text: (unit: string) => `Ihr Abonnement verlängert sich automatisch jeden ${unit} zum angezeigten Preis, bis Sie kündigen. Sie können jederzeit im Panel kündigen; der Dienst bleibt bis zum Ende des bezahlten Zeitraums aktiv.` },
   fr: { monthly: "mois", yearly: "an", text: (unit: string) => `Votre abonnement se renouvelle automatiquement chaque ${unit} au prix affiché, jusqu’à votre résiliation. Vous pouvez résilier à tout moment dans le panneau ; le service reste actif jusqu’à la fin de la période payée.` },
   zh: { monthly: "月", yearly: "年", text: (unit: string) => `在你取消之前，订阅会按所示价格每${unit}自动续订。你可以随时在面板中取消，服务会持续到已付费周期结束。` },
 };

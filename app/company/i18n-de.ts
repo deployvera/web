@@ -105,12 +105,14 @@ const supabase: GuideCopy = {
   description: "Anleitung zur Supabase-Migration zu DeployVera: App umziehen, Postgres-Daten mit pg_dump übertragen und was bei Supabase bleibt (Auth, Storage, Realtime).",
   eyebrow: "DeployVera PaaS · Supabase-Migration",
   heading: "Von Supabase zu DeployVera wechseln",
+  intro: "Supabase ist ein Produktbündel: Postgres, Auth, Storage, Realtime und Edge Functions. DeployVera ersetzt nicht alles davon, sondern bietet die Docker-Laufzeit für Ihre App und ein verwaltetes PostgreSQL. Diese Anleitung trennt, was sich umziehen lässt und was besser bei Supabase bleibt.",
   author: AUTHOR, reviewed: "Zuletzt geprüft", pricing: "Tarife ansehen",
   blocks: [
     { heading: "Was Sie zu DeployVera umziehen können", tone: "fit", items: [
       "Die Anwendung selbst: API, Web-App oder Worker, mit Dockerfile oder automatischem Build.",
       "Eine Datenbank, die Sie als reines Postgres nutzen: Schema und Daten per pg_dump / pg_restore oder psql.",
       "Umgebungsvariablen, Domain und HTTPS.",
+      "Für PostgreSQL gibt es im Panel Backup-Download und Wiederherstellung aus einer Datei.",
     ] },
     { heading: "Was DeployVera nicht ersetzt", tone: "limit", items: [
       "Supabase Auth (Benutzersitzungen, Anbieter): Bei DeployVera gibt es kein Gegenstück.",
@@ -133,6 +135,7 @@ const supabase: GuideCopy = {
     { title: "GitHub-Repository verbinden und bereitstellen", body: "Wählen Sie im Panel Repository und Branch, tragen Sie den Port ein, definieren Sie Umgebungsvariablen (einschließlich Ihrer Supabase-URL und -Schlüssel; halten Sie diese aus dem Repository heraus) und verfolgen Sie die Build-Protokolle. Wenn Sie Auth, Storage oder Realtime nutzen, können Sie hier aufhören: Die App läuft bei DeployVera, Supabase bleibt unverändert." },
     { title: "Wenn Sie auch Postgres umziehen: zuerst Schreibzugriffe stoppen", body: "Die Daten dürfen sich während des Dumps nicht ändern. Planen Sie ein Wartungsfenster und halten Sie die alte App schreibgeschützt oder abgeschaltet. Löschen Sie das Supabase-Projekt erst, wenn der Umzug verifiziert ist." },
     { title: "Datenbank-Dump aus Supabase erstellen", body: "Verwenden Sie die direkte Verbindungszeichenfolge von Supabase; wenn Ihr Netzwerk kein IPv6 unterstützt, können Sie die Session-Pooler-Zeichenfolge von Supabase nutzen. Um nur Ihr eigenes Schema zu übernehmen, lassen Sie Supabase-eigene Schemas wie auth und storage aus.", code: "pg_dump \"$SUPABASE_DB_URL\" \\\n  --format=custom --no-owner --no-privileges \\\n  --schema=public --file=app.dump" },
+    { title: "PostgreSQL bei DeployVera anlegen", body: "Legen Sie auf der Seite Datenbanken des Panels PostgreSQL für den Dienst an, mit dem Ihre App verbunden ist. Den privaten Endpunkt und die Zugangsdaten der Datenbank entnehmen Sie dem Panel. Pro Dienst sind 3 verwaltete Datenbanken möglich; maßgeblich ist das im Panel angezeigte Limit." },
     { title: "Dump importieren", body: "Gehen Sie nicht davon aus, dass der private Endpunkt aus dem Internet erreichbar ist. Wenn Sie einen direkten Netzwerkweg haben, nutzen Sie pg_restore; andernfalls eröffnen Sie ein Support-Ticket und bitten um einen vom Betreiber begleiteten Import (das Migrationspaket deckt eine Datenbank ab). Ein reiner SQL-Dump, etwa das Dashboard-Backup von Supabase, lässt sich auch mit psql -f laden. Supabase-spezifische Erweiterungen werden nicht automatisch mitgebracht; klären Sie mit dem Support, welche verfügbar sind.", code: "pg_restore --no-owner --no-privileges \\\n  --dbname \"$DATABASE_URL\" app.dump" },
     { title: "DATABASE_URL umstellen und verifizieren", body: "Ersetzen Sie DATABASE_URL in der Laufzeitumgebung der Anwendung durch die DeployVera-Datenbank und stellen Sie erneut bereit. Vergleichen Sie Zeilenanzahlen, kritische Abfragen und Anwendungsprotokolle mit der alten Datenbank. Behalten Sie das Supabase-Projekt, bis alles verifiziert ist." },
   ],
@@ -177,6 +180,7 @@ const claudeCode: GuideCopy = {
     { heading: "Was der Agent nicht kann", tone: "limit", items: [
       "Tarife kaufen oder ändern, Zahlungen auslösen, Abrechnung oder Kontoeinstellungen ändern oder Administratorfunktionen nutzen.",
       "Werte von Umgebungsvariablen lesen; er sieht nur deren Namen.",
+      "Ohne Ihre Freigabe ein Rollback durchführen, eine Umgebungsvariable löschen oder überschreiben, ein Projekt anlegen oder eine Domain zuordnen oder entfernen.",
     ] },
   ],
   stepsHeading: "Installation: in zwei Minuten verbunden",
@@ -205,6 +209,7 @@ const claudeCode: GuideCopy = {
   notesHeading: "Sicherheitsmodell",
   notes: [
     "Der Agent handelt immer mit den Berechtigungen des angemeldeten Kontos, und jede Aktion wird wie im Panel gegen die Projektinhaberschaft geprüft.",
+    "Rollback, das Löschen oder Überschreiben einer Umgebungsvariable, das Anlegen eines Projekts sowie das Zuordnen oder Entfernen einer Domain erfordern immer eine Freigabe im Browser. Die Freigabe erfolgt mit dem Kontopasswort und einem Zwei-Faktor-Code, läuft nach 10 Minuten ab und gilt für genau eine Aktion.",
     "Ein Token oder eine Anmeldung kann auch so eingestellt werden, dass für jedes Deployment eine Freigabe nötig ist.",
     "Anfragen sind auf 120 pro Minute begrenzt. Tokens sind 30, 90 oder 365 Tage gültig und können jederzeit widerrufen werden.",
     "Dennoch kann der Agent im Rahmen der erteilten Berechtigungen Bereitstellungen starten: Erteilen Sie nur das Nötige und aktivieren Sie bei Produktionsprojekten die Freigabe für jedes Deployment.",
@@ -219,6 +224,7 @@ const claudeCode: GuideCopy = {
   faq: [
     ["Kann ich aus Claude Code eine App deployen?", "Ja. Fügen Sie den DeployVera-MCP-Server mit einem Befehl zu Claude Code hinzu; der Agent listet Ihre Projekte auf, startet Bereitstellungen, wartet auf den Build und liest Protokolle. Das Anlegen eines neuen Projekts erfordert Ihre Freigabe im Browser."],
     ["Funktioniert es auch mit Cursor?", "Ja. Nutzen Sie den Installationslink mit einem Klick oder tragen Sie die Server-URL in ~/.cursor/mcp.json ein. Die Schritte für VS Code und Codex stehen im technischen Artikel."],
+    ["Kann der Agent alles in meinem Konto tun?", "Nein. Der Kauf oder die Änderung von Tarifen, Zahlungen, Abrechnung, Kontoeinstellungen und Administratorfunktionen sind für den Agenten gesperrt. Werte von Umgebungsvariablen werden ihm nie angezeigt. Rollback, das Löschen oder Überschreiben einer Umgebungsvariable, das Anlegen eines Projekts sowie das Zuordnen oder Entfernen einer Domain erfordern immer Ihre Freigabe."],
     ["Wie funktioniert die Freigabe?", "Statt zu handeln, gibt das Tool einen Freigabelink zurück. Sie öffnen ihn im Browser und bestätigen mit Ihrem Kontopasswort und dem Zwei-Faktor-Code. Die Freigabe läuft nach 10 Minuten ab und gilt nur einmal. Der Agent kann nicht selbst freigeben."],
     ["Sollte ich OAuth oder ein Token verwenden?", "Für Clients, die einen Browser öffnen können, genügt OAuth. Für Clients ohne Browser-Ablauf erstellen Sie im Panel unter Einstellungen > KI-Agent-Zugriff ein persönliches Token, das mit dvp_ beginnt."],
     ["Kann ich es im kostenlosen Tarif ausprobieren?", "Ja, der kostenlose Tarif braucht keine Karte; Studio ist ab dem ersten Tag kostenpflichtig. Legen Sie im Panel ein Projekt an und verbinden Sie dann den Agenten. Aktuelle Tarife und Preise stehen im Live-Katalog."],
@@ -259,9 +265,11 @@ const decision = {
   reviewedNote: "Vercel ändert seine Produkte; prüfen Sie vor Ihrer Entscheidung die aktuelle Dokumentation.",
   faqHeading: "Kurze Antworten vor Ihrer Entscheidung",
   faq: [
+    ["Gibt es einen kostenlosen Tarif?", "Ja. Es gibt einen eingeschränkten kostenlosen Tarif (eine Anwendung, keine eigene Domain), ohne Karte. Studio, der kostenpflichtige Einstiegstarif, ist ab dem ersten Tag kostenpflichtig und wird monatlich oder jährlich abgerechnet."],
     ["Geht meine App im Leerlauf in den Ruhezustand?", "Nein. Container laufen dauerhaft. Ein automatischer Ruhezustand und Skalierung auf null werden nicht eingesetzt, sodass ein Worker oder eine API auch zwischen Anfragen erreichbar bleibt."],
     ["Kann ich meine docker-compose.yml unverändert ausführen?", "Nein. Compose-Dateien werden nicht unverändert ausgeführt. Sie teilen das Projekt in einzelne Anwendungen und verwaltete Datenbanken auf; die Migrationsanleitung und die kostenlose Compose-Prüfung im Browser zeigen, wie sich die einzelnen Dienste zuordnen lassen."],
     ["Welche Datenbanken gibt es?", "Verwaltetes PostgreSQL, MySQL, MongoDB und Redis, mit einem Datenbankkontingent getrennt von den Anwendungen. Die Persistenz von Redis auf der Festplatte ist nicht garantiert; nutzen Sie es für Cache, Sitzungen und wiederherstellbare Warteschlangen."],
+    ["Wie funktionieren Backups?", "PostgreSQL, MySQL und MongoDB werden täglich automatisch gesichert; das lässt sich nicht abschalten (die letzten 7 Backups bleiben auf dem Server, eine externe Kopie gibt es noch nicht); für PostgreSQL gibt es zusätzlich einen sofortigen Backup-Download und die Wiederherstellung aus einer Datei. Jedes geplante Backup lässt sich im Panel wiederherstellen."],
   ],
 };
 
@@ -293,14 +301,17 @@ const list = {
   agentItems: [
     "Server-URL: mcp.deployvera.com/mcp (Streamable HTTP). Er ist im Claude-Verzeichnis gelistet.",
     "Beim Auflisten von Umgebungsvariablen werden nur Schlüssel zurückgegeben; Werte werden nie geteilt.",
+    "Rollback, das Löschen oder Überschreiben einer Umgebungsvariable, das Anlegen eines Projekts sowie das Zuordnen oder Entfernen einer Domain erfordern immer Ihre Freigabe im Browser; der Agent kann nicht für Sie freigeben. Sie können auch für jedes Deployment eine Freigabe verlangen.",
     "Freigabeanfragen laufen nach 10 Minuten ab und jede gilt für genau eine Aktion.",
   ],
   repoLabel: "GitHub-Repository und Einrichtungsschritte",
   docsLabel: "Technische Referenz für KI-Assistenten",
   faq: [
     ["Wie wechsle ich von Vercel zu DeployVera?", "Prüfen Sie zuerst, ob die App von Vercel-spezifischen Functions oder Plattform-APIs abhängt. Handelt es sich um eine Dockerfile-basierte HTTP-App, verbinden Sie das GitHub-Repository, wählen Port und Branch, definieren Umgebungsvariablen im Panel und verfolgen die Build-Protokolle des ersten Builds. Richten Sie Ihre Domain auf den im Panel angezeigten DNS-Eintrag. Das Migrationspaket kann diese Schritte für Sie übernehmen."],
+    ["Gibt es eine Vercel-Alternative, die ich in türkischen Lira bezahlen kann?", "DeployVera listet Tarife in TRY und bietet einen kostenlosen Tarif ohne Karte; aktuelle Beträge stehen im Live-Katalog. Die anderen von uns geprüften Preisseiten (Railway, Netlify) führen USD auf; prüfen Sie die jeweilige Seite auf eine TRY-Option."],
     ["Wie deploye ich eine Next.js-App außerhalb von Vercel?", "Sie können Next.js als Node.js-Server betreiben und mit einem Dockerfile paketieren; bei DeployVera läuft es dann als dauerhaft laufender Container. Vercel-spezifische Funktionen (Edge-Funktionen, globales CDN, Vorschau-Bereitstellungen) liegen dann in Ihrer Verantwortung oder stehen nicht zur Verfügung; wenn sie wichtig sind, passt Vercel oder Netlify möglicherweise besser."],
     ["Gibt es eine kostenlose Vercel-Alternative?", "Netlifys Free-Tarif ist auf 300 Credits begrenzt, Renders kostenloser Webdienst wird im Leerlauf heruntergefahren und Railways Free-Tarif gibt 1 $ Guthaben pro Monat. Der kostenlose Tarif von DeployVera braucht keine Karte (eine Anwendung, keine eigene Domain), und Bezahltarife gehen im Leerlauf nicht in den Ruhezustand."],
+    ["Kann ich eine App mit Claude oder Cursor deployen?", "Ja. Fügen Sie den DeployVera-MCP-Server zu Claude, Cursor oder VS Code hinzu, und der Agent kann Bereitstellungen starten, Protokolle lesen und Umgebungsvariablen verwalten. Riskante Aktionen wie Rollback und das Löschen oder Überschreiben einer Umgebungsvariable warten im Browser auf Ihre Freigabe."],
   ],
 };
 
@@ -382,6 +393,7 @@ const mcpDoc: DocPage = {
       id: "approvals",
       title: "Freigaben im Browser",
       body: [
+        "Fünf Aktionen erfordern immer die Freigabe des Kontoinhabers: `rollback`, `delete_env_var`, `create_project`, `set_domain` und `remove_domain`. Statt zu handeln, gibt das Tool einen Freigabelink zurück. Der Inhaber öffnet ihn (deployvera.com/approve), meldet sich an und bestätigt mit dem Kontopasswort und dem Zwei-Faktor-Code. Danach ruft der Agent dasselbe Tool erneut mit der Freigabe-ID auf. Eine Freigabe läuft nach 10 Minuten ab und gilt nur für eine Aktion; der Agent kann nicht selbst freigeben, und `check_approval` meldet lediglich den Status. Auch `set_env_vars` braucht eine Freigabe, wenn es eine vorhandene Variable überschreibt.",
         "Ein Token oder eine Anmeldung kann auch so eingestellt werden, dass für jedes Deployment eine Freigabe nötig ist. Das ist eine Option pro Token oder pro Anmeldung unter Einstellungen > KI-Agent-Zugriff.",
       ],
     },

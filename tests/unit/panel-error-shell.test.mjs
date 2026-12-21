@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { PanelErrorShell, panelErrorTarget } from "../../app/components/panel-error-shell.ts";
 import { isChunkLoadError, reloadOnceForChunkError, RELOAD_COOLDOWN_MS } from "../../app/stale-asset-reload.ts";
 
+const FORBIDDEN = ["Hakkımızda", "Vercel alternatifi", "Mesafeli Satış", "Docker hosting", "n8n sunucu", "Blog", "Dokümanlar", "Yapay zekâ", "Kullanıcı Sözleşmesi", "Yönetilen Docker", "İletişim", "Siz ürününüze bakın"];
 const render = (props) => renderToStaticMarkup(createElement(PanelErrorShell, { brand: "Internal Workspace", lang: "tr", ...props }));
 
 test("Internal error and not-found shell has no public marketing or legal chrome", () => {

@@ -41,12 +41,14 @@ export const listCopy = {
     agentItems: [
       "Sunucu adresi: mcp.deployvera.com/mcp (Streamable HTTP). Claude dizininde listelenir.",
       "Ortam değişkenlerini listelerken yalnızca anahtarlar döner, değerler asla paylaşılmaz.",
+      "Geri alma (rollback), ortam değişkeni silme veya var olanın üzerine yazma, proje oluşturma ve alan adı bağlama veya kaldırma her zaman tarayıcıdan onay ister; ajan kendi başına onaylayamaz. İsterseniz her dağıtım için de onay zorunlu kılabilirsiniz.",
       "Onay istekleri 10 dakika sonra geçersiz olur ve her onay tek bir işlemi kapsar.",
     ],
     repoLabel: "GitHub deposu ve kurulum adımları",
     docsLabel: "Yapay zekâ için teknik başvuru sayfası",
     faq: [
       ["Vercel’den DeployVera’ya nasıl geçilir?", "Önce uygulamanın Vercel’e özel Functions veya platform API’lerine bağlı olup olmadığına bakın. Dockerfile ile çalışan bir HTTP uygulaması ise GitHub deposunu bağlayın, portu ve branch’i seçin, ortam değişkenlerini panelde tanımlayın ve ilk build loglarını izleyin. Alan adını panelde gösterilen DNS kaydıyla yönlendirin. İsterseniz Taşıma paketiyle bu adımlar sizin yerinize yapılır."],
+      ["Türkiye’de TL ile ödenebilen Vercel alternatifi var mı?", "DeployVera paketleri TL fiyatla listeler ve kart gerektirmeyen bir ücretsiz paket sunar. Güncel tutarlar canlı katalogdadır. Kontrol edilen diğer fiyat sayfaları (Railway, Netlify) USD cinsinden listeleniyor; TL seçeneği için ilgili sayfaya bakın."],
       ["Next.js uygulamasını Vercel dışında nasıl yayınlarım?", "Next.js’i Node.js sunucusu olarak çalıştırıp bir Dockerfile ile paketleyebilirsiniz; bu durumda uygulama DeployVera’da sürekli çalışan bir konteyner olarak yayınlanır. Vercel’in platforma özel özellikleri (edge fonksiyonlar, küresel CDN, preview dağıtımları) bu modelde sizin sorumluluğunuza geçer veya kullanılamaz; bu özellikler önemliyse Vercel veya Netlify daha uygun kalabilir."],
       ["Ücretsiz Vercel alternatifi var mı?", "Netlify’ın Free planı 300 kredi ile sınırlıdır, Render’ın ücretsiz web servisi boşta uykuya geçer, Railway’in Free planı ayda 1 dolar kredi verir. DeployVera’nın ücretsiz paketi kart istemez (tek uygulama, özel alan adı yok); ücretli paketlerde konteyner boşta uyumaz."],
       ["Claude veya Cursor ile uygulama yayınlayabilir miyim?", "Evet. DeployVera MCP sunucusunu Claude, Cursor veya VS Code’a ekleyerek ajanınızın dağıtım başlatmasını, logları okumasını ve ortam değişkenlerini yönetmesini sağlayabilirsiniz. Geri alma ve ortam değişkeni silme gibi riskli işlemler tarayıcıda sizin onayınızı bekler."],
@@ -80,12 +82,14 @@ export const listCopy = {
     agentItems: [
       "Server URL: mcp.deployvera.com/mcp (Streamable HTTP). It is listed in the Claude directory.",
       "Listing environment variables returns keys only; values are never shared.",
+      "Rollback, deleting or overwriting an environment variable, creating a project and attaching or removing a domain always need your approval in the browser; the agent cannot approve for you. You can also require approval for every deploy.",
       "Approval requests expire after 10 minutes and each one covers a single action.",
     ],
     repoLabel: "GitHub repository and setup steps",
     docsLabel: "Technical reference for AI assistants",
     faq: [
       ["How do I move from Vercel to DeployVera?", "First check whether the app depends on Vercel-specific Functions or platform APIs. If it is a Dockerfile-based HTTP app, connect the GitHub repository, choose the port and branch, define environment variables in the panel and watch the first build logs. Point your domain at the DNS record the panel shows. The Migration package can do these steps for you."],
+      ["Is there a Vercel alternative you can pay for in Turkish lira?", "DeployVera lists plans in TRY and has a free plan with no card; current amounts are in the live catalog. The other pricing pages we checked (Railway, Netlify) list USD, so check the relevant page for a TRY option."],
       ["How do I deploy a Next.js app outside Vercel?", "You can run Next.js as a Node.js server and package it with a Dockerfile; on DeployVera it then runs as an always-on container. Vercel-specific features (edge functions, global CDN, preview deployments) become your responsibility or are unavailable; if they matter, Vercel or Netlify may fit better."],
       ["Is there a free Vercel alternative?", "Netlify's Free plan is capped at 300 credits, Render's free web service spins down when idle and Railway's Free plan gives $1 of credit a month. DeployVera’s free plan needs no card (one app, no custom domain), and containers on paid plans do not sleep when idle."],
       ["Can I deploy an app with Claude or Cursor?", "Yes. Add the DeployVera MCP server to Claude, Cursor or VS Code and the agent can start deployments, read logs and manage environment variables. Risky actions such as rollback and deleting an environment variable wait for your approval in the browser."],

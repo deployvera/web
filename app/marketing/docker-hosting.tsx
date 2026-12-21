@@ -98,6 +98,7 @@ export default function DockerHostingLanding() {
         </div>
 
         <aside className="mt-16 rounded-2xl border border-warning/30 bg-warning/5 p-6">
+          <h2 className="flex items-center gap-2 font-semibold text-fg"><TriangleAlert size={18} className="text-warning" />Kısıtlar</h2>
           <p className="mt-3 text-sm leading-7 text-fg-muted">{offer.sources} desteklenir. {offer.databases} panelden eklenebilir. {offer.backups} {offer.compose} Geri dönüş yalnız imajı sunucuda tutulan başarılı uygulama sürümleri için geçerlidir; veritabanı ve kalıcı dosyalar geri alınmaz.</p>
         </aside>
 

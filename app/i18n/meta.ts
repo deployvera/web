@@ -21,22 +21,27 @@ export const META: Record<string, MetaText> = {
     tr: {
       title: "DeployVera — Botlar, otomasyonlar ve uygulamalar için hosting",
       description:
+        "Yaptığınız uygulama ya da bot, bilgisayarı kapatınca duruyor mu? DeployVera onu gece gündüz çevrimiçi tutar; aylık fiyat sabittir. İlk kurulumu birlikte yaparız.",
     },
     en: {
       title: "DeployVera — Hosting for bots, automations and apps",
       description:
+        "Built an app or bot that stops when you close your laptop? DeployVera keeps it online day and night for one fixed monthly price. We do the first setup with you.",
     },
  de: {
       title: "DeployVera — Hosting für Bots, Automationen und Apps",
       description:
+        "Ihre App oder Ihr Bot stoppt, sobald der Laptop zu ist? DeployVera hält beides rund um die Uhr online, zum festen Monatspreis. Die erste Einrichtung machen wir zusammen.",
     },
  fr: {
       title: "DeployVera — Hébergement de bots, automatisations et applications",
       description:
+        "Votre application ou bot s’arrête quand vous fermez l’ordinateur ? DeployVera la garde en ligne jour et nuit, à prix mensuel fixe. La première mise en ligne se fait avec vous.",
     },
     zh: {
       title: "DeployVera — 机器人、自动化与应用托管",
       description:
+        "你做的应用或机器人，合上电脑就停了？DeployVera 让它日夜在线，固定月费，首次部署与你一起完成。",
     },
   },
   // Düz `/` x-default'tur (ziyaretçi diline göre açılır); /en ile aynı başlık/açıklamayı paylaşmasın diye ayrı kart metni.
@@ -50,6 +55,7 @@ export const META: Record<string, MetaText> = {
       description: "Keep your bot, automation or app online 24/7 for one fixed monthly price. Connect GitHub or GitLab and deploy from a Dockerfile or Railpack.",
     },
     de: {
+      title: "DeployVera — Hosting rund um die Uhr für Bots und Apps",
       description: "Halten Sie Bot, Automation oder App rund um die Uhr online, zu einem festen Monatspreis. GitHub oder GitLab verbinden, mit Dockerfile oder Railpack deployen.",
     },
     fr: {
