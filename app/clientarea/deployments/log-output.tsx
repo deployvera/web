@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Check, Copy, Download, Maximize2, Minimize2, WrapText } from "lucide-react";
 import { usePreferences } from "../../i18n/context";
 import { sanitizeLogForDisplay, stripLogControls } from "./log-text";
@@ -25,8 +26,10 @@ export function LogOutput({
   const elementRef = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [wrap, setWrap] = useState(() => className.includes("whitespace-pre-wrap"));
   const [query, setQuery] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const searchable = typeof children === "string";
   const hasText = typeof children === "string" ? children.trim().length > 0 : Boolean(children);
 
@@ -49,8 +52,10 @@ export function LogOutput({
     if (!fullscreen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    toggleRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
+      requestAnimationFrame(() => toggleRef.current?.focus());
     };
   }, [fullscreen]);
 
@@ -85,6 +90,7 @@ export function LogOutput({
     lines: pick({ tr: "satır", en: "lines", de: "Zeilen", fr: "lignes", zh: "行" }),
   };
 
+  const view = (
     <div
       className={fullscreen ? "fixed inset-0 z-50 flex flex-col gap-2 bg-panel-bg p-3" : "relative"}
       {...(fullscreen ? { role: "dialog", "aria-modal": true, "aria-label": label.expand } : {})}
@@ -111,6 +117,7 @@ export function LogOutput({
           </button>
           <button
             type="button"
+            ref={toggleRef}
             onClick={() => setFullscreen((value) => !value)}
             aria-label={fullscreen ? label.close : label.expand}
             title={fullscreen ? label.close : label.expand}
@@ -132,6 +139,7 @@ export function LogOutput({
           const element = event.currentTarget;
           const distanceFromBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
         }}
+        className={`panel-terminal ${className}${wrap ? " whitespace-pre-wrap! break-words!" : " whitespace-pre! break-normal!"}${fullscreen ? " max-h-none! min-h-0 flex-1" : ""}`}
       >
         {shown}
       </pre>
@@ -141,4 +149,6 @@ export function LogOutput({
       {copyFailed && <p role="alert" className="mt-1 text-xs text-danger">{t("network.copyError")}</p>}
     </div>
   );
+  // Portal: kartlardaki transform/backdrop-filter, fixed katmanı kartın içine hapsetmesin.
+  return fullscreen ? createPortal(view, document.body) : view;
 }
