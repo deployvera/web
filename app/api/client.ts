@@ -1490,6 +1490,7 @@ export type DeploymentBuildSettings = {
   baseDirectory?: string; dockerfileLocation?: string;
   nodeVersion: string; phpVersion: string; pythonVersion: string;
   installCommand: string; buildCommand: string; startCommand: string;
+  dependencyPatch?: boolean;
 };
 
 
@@ -3304,6 +3305,7 @@ export const api = {
   adminResourceUsage: (range: string) => request<{report:ResourceUsageReport}>(`/admin/resource-usage?range=${encodeURIComponent(range)}`, { auth:true, unlock:true }),
 
   deploymentBuildSettings: (id: string) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { auth: true, unlock: true }),
+  setDependencyPatch: (id: string, enabled: boolean) => request<{ dependencyPatch: boolean }>(`/deployments/${id}/dependency-patch`, { method: "PUT", body: { enabled }, auth: true, unlock: true }),
   updateDeploymentBuildSettings: (id: string, settings: DeploymentBuildSettings) => request<{ settings: DeploymentBuildSettings }>(`/deployments/${id}/build-settings`, { method: "PATCH", body: settings, auth: true, unlock: true }),
 
   buildResourceUsage:(id:string,buildId:string)=>request<{buildUsage:{scope:'BUILD_HELPER_ONLY';buildId:string;status:string;sampledAt:string|null;current:{at:string;cpuVcpu:number|null;memoryMb:number}|null;peakMemoryMb:number|null;peakCpuVcpu:number|null}}>(`/deployments/${id}/builds/${buildId}/resource-usage`,{auth:true,unlock:true}),
