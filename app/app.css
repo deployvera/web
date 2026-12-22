@@ -43,7 +43,9 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
+  /* DeployVera: ana eylemden açık vurguya uzanan tek yeşil renk ailesi. */
   /* Nova: brand = eylem dolgusu (lime), brand-ink = dolgu üstündeki yazı,
+     accent = sayfa zemininde yazı/ikon/ince çizgi (açık temada koyu yeşil). */
   --color-brand: #c6f35c;
   --color-brand-dark: #b2e044;
   --color-brand-ink: #0c1305;
@@ -121,7 +123,12 @@
     --color-panel-active: #e4e7e0;
     --color-brand: #b9f03a;
     --color-brand-dark: #a6dc2c;
+    --color-accent: #4a6a00;
     --color-blue: #1a5fc0;
+    --color-brand-light: #4a6a00;
+    --color-brand-accent: #eef9cc;
+    --color-brand-warm: #4a6a00;
+    --color-brand-warm-ink: #4a6a00;
     --color-danger: #c0392b;
     --color-warning: #b45309;
     --color-success: #157f4f;
@@ -153,7 +160,12 @@
       --color-panel-active: #e4e7e0;
       --color-brand: #b9f03a;
       --color-brand-dark: #a6dc2c;
+      --color-accent: #4a6a00;
       --color-blue: #1a5fc0;
+      --color-brand-light: #4a6a00;
+      --color-brand-accent: #eef9cc;
+      --color-brand-warm: #4a6a00;
+      --color-brand-warm-ink: #4a6a00;
       --color-danger: #c0392b;
       --color-warning: #b45309;
       --color-success: #157f4f;
@@ -235,6 +247,7 @@
   --dv-shadow-2: 0 1px 2px var(--dv-shadow-tint), 0 16px 36px -20px var(--dv-shadow-depth);
   --dv-shadow-pop: 0 28px 70px -24px var(--dv-shadow-depth), 0 2px 6px var(--dv-shadow-tint);
   /* Single accent: lime glow in dark, blue in light (never lime text on light) */
+  --dv-glow: light-dark(rgba(74, 106, 0, 0.07), rgba(198, 243, 92, 0.075));
   --dv-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --dv-blur: 18px;
   /* Motion */
@@ -269,6 +282,7 @@ select:-webkit-autofill {
   transition: background-color 9999s linear;
 }
 
+/* Print: always white paper, dark text and the light-theme (dark green) accent, whatever theme is on screen. */
 @media print {
   :root, :root[data-theme="dark"], :root[data-theme="light"] {
     --color-bg: #ffffff; --color-bg-2: #ffffff; --color-surface: #ffffff;
@@ -278,6 +292,7 @@ select:-webkit-autofill {
     --color-panel-bg: #ffffff; --color-panel-sidebar: #ffffff; --color-panel-card: #ffffff;
     --color-panel-hover: #ffffff; --color-panel-active: #ffffff; --color-panel-border: #d6dad3;
     --color-panel-muted: #47515c; --color-panel-text: #0a0f15;
+    --color-accent: #4a6a00; --color-blue: #1a5fc0; --color-brand-light: #4a6a00;
     --color-danger: #c0392b; --color-warning: #b45309; --color-success: #157f4f;
     color-scheme: light;
   }
