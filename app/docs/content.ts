@@ -12,6 +12,18 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       "summary": "Bir uygulamayı yayına almadan önce kapsamı, sınırları ve veri davranışını doğrulayın.",
       "sections": [
         {
+          "id": "start",
+          "title": "Nereden başlamalı",
+          "body": [],
+          "items": [
+            "İlk kez yayınlıyorsanız: /docs/tr/quickstart",
+            "Derleme ya da başlatma hatası aldıysanız: /docs/tr/build-errors",
+            "Veritabanı ve worker gerekiyorsa: /docs/tr/database-and-worker",
+            "Compose projesi taşıyorsanız: /docs/tr/compose-migration",
+            "Yayını yapay zekâ aracınız yapsın istiyorsanız: /docs/tr/mcp"
+          ]
+        },
+        {
           "id": "scope",
           "title": "Ücretin kapsamı",
           "body": [
@@ -55,6 +67,17 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       "summary": "Git deposundan çalışan bir API veya web uygulamasına.",
       "sections": [
         {
+          "id": "requirements",
+          "title": "Başlamadan önce",
+          "body": [],
+          "items": [
+            "Bir DeployVera hesabı. Ücretsiz paket için kart gerekmez.",
+            "Kodunuz GitHub ya da GitLab’da veya herkese açık bir HTTPS deposunda.",
+            "Uygulamanız HTTP isteklerini bir porttan dinliyor.",
+            "Gizli anahtarlarınız depoda değil; panelde ortam değişkeni olarak gireceksiniz."
+          ]
+        },
+        {
           "id": "prepare",
           "title": "Depoyu hazırla",
           "body": [
@@ -68,6 +91,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "body": [],
           "items": [
             "Etkin hizmeti seçin; uygulama kotasını kontrol edin.",
+            "Depo ve dalı seçin. Ücretli paketlerde otomatik dağıtım açılabilir; yalnız bağlı dalın push olaylarını izler.",
             "Derleme yöntemini, portu ve gerekli ortam değişkenlerini girin.",
             "Dağıtımı başlatın; derleme loglarını, ardından çalışma durumunu izleyin."
           ]
@@ -378,6 +402,20 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Kurulum paketleri isteğe bağlı, tek seferlik hizmetlerdir. Uygulamalarınızı her zaman ücretsiz olarak kendiniz kurabilirsiniz. Fiyatlar para birimi başına sabittir (USD / EUR / TRY) ve dönüştürülmez.",
             "Hızlı Kurulum (49 USD / 49 EUR / 1.799 TRY, 2 iş günü): Git deposu, Dockerfile veya otomatik algılama, alan adı ve SSL, ortam değişkenleri, bir veritabanı bağlantısı ve canlı kontrol ile tek uygulama. Taşıma (149 USD / 149 EUR / 5.490 TRY, 5 iş günü): Heroku, Vercel, bir VPS veya Compose projesinden en fazla 3 uygulama ve 1 veritabanı. Ajans Başlangıç (390 USD / 390 EUR / 14.490 TRY, 10 iş günü): en fazla 10 müşteri projesi ve bir onboarding çalıştayı.",
             "Hızlı Kurulum, ilk 10 tasarım ortağının ilk projesi için ücretsizdir. Talep: /contact?topic=setup."
+          ]
+        },
+        {
+          "id": "free-limits",
+          "title": "Ücretsiz pakette olmayanlar",
+          "body": [
+            "Ücretsiz paket denemek ve küçük işler içindir. Aşağıdakiler yalnız ücretli paketlerde vardır:"
+          ],
+          "items": [
+            "Özel alan adı (ücretsiz pakette HTTPS’li bir alt alan adı verilir)",
+            "Git’e push edince otomatik yayın (ücretsiz pakette yayını panelden ya da MCP ile başlatırsınız)",
+            "WebSocket bağlantıları (ücretsiz pakette istek 426 yanıtı alır)",
+            "Önizleme şifre koruması",
+            "Hata takibi"
           ]
         },
         {
@@ -795,6 +833,14 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           ]
         },
         {
+          "id": "skill",
+          "title": "Ajanınız için skill",
+          "body": [
+            "DeployVera’nın ne olduğunu, ne olmadığını ve yayın adımlarını anlatan hazır bir ajan skill’i https://github.com/deployvera/skills adresindedir. Claude Code için kurulum:"
+          ],
+          "code": "git clone https://github.com/deployvera/skills.git deployvera-skills\nmkdir -p ~/.claude/skills && cp -r deployvera-skills/skills/deployvera ~/.claude/skills/"
+        },
+        {
           "id": "machine",
           "title": "Makine tarafından okunabilen sürüm",
           "body": [
@@ -825,6 +871,18 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       "title": "DeployVera technical documentation",
       "summary": "Verify scope, limits and data behaviour before moving an application.",
       "sections": [
+        {
+          "id": "start",
+          "title": "Where to start",
+          "body": [],
+          "items": [
+            "Deploying for the first time: /docs/en/quickstart",
+            "A build or start failed: /docs/en/build-errors",
+            "You need a database and a worker: /docs/en/database-and-worker",
+            "Moving a Compose project: /docs/en/compose-migration",
+            "Letting your AI coding tool deploy: /docs/en/mcp"
+          ]
+        },
         {
           "id": "scope",
           "title": "What the service price covers",
@@ -869,6 +927,17 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
       "summary": "From a Git repository to a running API or website.",
       "sections": [
         {
+          "id": "requirements",
+          "title": "Before you start",
+          "body": [],
+          "items": [
+            "A DeployVera account. The free plan needs no card.",
+            "Your code on GitHub or GitLab, or in a public HTTPS repository.",
+            "Your app listens for HTTP requests on a port.",
+            "Your secrets are not in the repository; you will enter them in the panel as environment variables."
+          ]
+        },
+        {
           "id": "prepare",
           "title": "Prepare the repository",
           "body": [
@@ -882,6 +951,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
           "body": [],
           "items": [
             "Select an active service and check its available application slots.",
+            "Choose the repository and branch. On paid plans you can turn on automatic deployment; it follows pushes to the connected branch only.",
             "Configure the build method, port and required environment variables.",
             "Start deployment, inspect build logs, then verify runtime status."
           ]
@@ -1192,6 +1262,20 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Setup packages are optional, one-time services. You can always set up your applications yourself at no charge. Prices are fixed per currency (USD / EUR / TRY) and are not converted.",
             "Quick setup (49 USD / 49 EUR / 1,799 TRY, 2 business days): one app with a Git repository, Dockerfile or automatic detection, domain and SSL, environment variables, one database connection and a live check. Migration (149 USD / 149 EUR / 5,490 TRY, 5 business days): up to 3 apps and 1 database moved from Heroku, Vercel, a VPS or a Compose project. Agency starter (390 USD / 390 EUR / 14,490 TRY, 10 business days): up to 10 client projects plus an onboarding workshop.",
             "Quick setup is free for the first project of the first 10 design partners. Request one at /contact?topic=setup."
+          ]
+        },
+        {
+          "id": "free-limits",
+          "title": "Not on the free plan",
+          "body": [
+            "The free plan is for trying things and small jobs. These are on paid plans only:"
+          ],
+          "items": [
+            "Custom domains (the free plan gets a subdomain with HTTPS)",
+            "Automatic deploy on Git push (on the free plan you start deployments from the panel or through MCP)",
+            "WebSocket connections (on the free plan the request gets HTTP 426)",
+            "Preview password protection",
+            "Error tracking"
           ]
         },
         {
@@ -1607,6 +1691,14 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "A specific project’s state: the owner’s authorized panel or authenticated API response.",
             "Current reachability: the status page and the application’s health endpoint."
           ]
+        },
+        {
+          "id": "skill",
+          "title": "A skill for your agent",
+          "body": [
+            "A ready-made agent skill that explains what DeployVera is, what it is not and how to deploy is at https://github.com/deployvera/skills. To install it for Claude Code:"
+          ],
+          "code": "git clone https://github.com/deployvera/skills.git deployvera-skills\nmkdir -p ~/.claude/skills && cp -r deployvera-skills/skills/deployvera ~/.claude/skills/"
         },
         {
           "id": "machine",
