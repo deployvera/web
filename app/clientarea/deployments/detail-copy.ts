@@ -19,6 +19,8 @@ export const detailCopy = {
   dangerLead: { tr: "Proje, yayın adresi ve container kaynakları kalıcı olarak silinir. Önce parolan doğrulanır; işlem geri alınamaz.", en: "The project, its live URL and container resources are deleted permanently. Your password is verified first; this cannot be undone.", de: "Projekt, Live-URL und Container-Ressourcen werden dauerhaft gelöscht. Zuerst wird Ihr Passwort geprüft; das lässt sich nicht rückgängig machen.", fr: "Le projet, son URL publique et ses ressources conteneur sont supprimés définitivement. Votre mot de passe est vérifié d’abord ; c’est irréversible.", zh: "项目、发布地址和容器资源将被永久删除。会先验证密码，且无法撤销。" } satisfies L,
   deleteTitle: { tr: "Dağıtımı sil", en: "Delete deployment", de: "Bereitstellung löschen", fr: "Supprimer le déploiement", zh: "删除部署" } satisfies L,
   deleteContinue: { tr: "Silme işlemine devam et", en: "Continue deletion", de: "Löschen fortsetzen", fr: "Continuer la suppression", zh: "继续删除" } satisfies L,
+  liveLogs: { tr: "Canlı", en: "Live", de: "Live", fr: "En direct", zh: "实时" } satisfies L,
+  olderLogs: { tr: "Eski loglar", en: "Older logs", de: "Ältere Logs", fr: "Anciens journaux", zh: "历史日志" } satisfies L,
   unlockLogs: { tr: "Logları güvenle aç", en: "Unlock logs", de: "Protokolle entsperren", fr: "Déverrouiller les journaux", zh: "解锁日志" } satisfies L,
   logsLocked: {
     tr: "Uygulama logları yanlışlıkla gizli değer içerebilir. Görüntülemek için parolanızla kısa süreli erişim açın.",

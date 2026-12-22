@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Eye, RefreshCw } from "lucide-react";
 import { api } from "../../api/client";
 import { useApi, usePolling } from "../../api/use-api";
@@ -6,6 +7,7 @@ import { confirmAction } from "../../components/confirmation-dialog";
 import { Card, Grid } from "../ui";
 import { BuildsSection } from "./builds";
 import { ContainerWorkspace } from "./container-workspace";
+import { LogArchiveView } from "./log-archive-view";
 import { LogOutput } from "./log-output";
 import { SecurityCard } from "./security-card";
 import { detailCopy } from "./detail-copy";
@@ -28,6 +30,7 @@ function LogSection({
   onRequestSensitiveAccess: () => void;
 }) {
   const { t, pick } = usePreferences();
+  const [archive, setArchive] = useState(false);
   const state = useApi(
     () =>
       sensitiveAccessToken
@@ -38,12 +41,14 @@ function LogSection({
         : Promise.resolve(""),
     [deploymentId, refreshVersion, sensitiveAccessToken],
   );
+  usePolling(() => void state.refresh(), 10000, Boolean(sensitiveAccessToken) && !archive);
 
   return (
     <Card className={`min-w-0 p-5 sm:p-6 ${className}`} data-testid="container-logs">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-fg">{t("dp.logs")}</h2>
         {sensitiveAccessToken ? (
+          !archive && <button type="button" onClick={() => void state.reload()} className={actionClass}>
             <RefreshCw size={13} />
             {t("dp.refresh")}
           </button>
@@ -56,6 +61,18 @@ function LogSection({
       </div>
 
       {/* Kayıt makine çıktısı: çevrilmez, tek aralıklı yazıyla ve kendi kaydırma alanında gösterilir. */}
+      {sensitiveAccessToken && (
+        <div role="group" aria-label={t("dp.logs")} className="mt-3 flex flex-wrap gap-2">
+          {[false, true].map((older) => (
+            <button key={String(older)} type="button" aria-pressed={archive === older} onClick={() => setArchive(older)} className={`${actionClass} aria-pressed:border-accent aria-pressed:bg-panel-hover`}>
+              {pick(older ? detailCopy.olderLogs : detailCopy.liveLogs)}
+            </button>
+          ))}
+        </div>
+      )}
+      {sensitiveAccessToken && archive ? (
+        <LogArchiveView key={deploymentId} deploymentId={deploymentId} token={sensitiveAccessToken} onRequestAccess={onRequestSensitiveAccess} />
+      ) : sensitiveAccessToken ? (
         <LogOutput className="mt-4 max-h-96 overflow-auto rounded-xl bg-panel-bg p-4 font-mono text-[11px] leading-relaxed text-panel-muted">
           {state.data?.trim() || t("dp.logsEmpty")}
         </LogOutput>

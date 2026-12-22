@@ -22,13 +22,17 @@ export function LogOutput({
   children,
   className,
   downloadName,
+  follow = true,
 }: {
   children: React.ReactNode;
   className: string;
   downloadName?: string;
+  /** false: eskiden yeniye okunan kayıt; en alta kaydırılmaz. */
+  follow?: boolean;
 }) {
   const { pick, t } = usePreferences();
   const elementRef = useRef<HTMLPreElement>(null);
+  const followLatestRef = useRef(follow);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [wrap, setWrap] = useState(() => className.includes("whitespace-pre-wrap"));
@@ -196,6 +200,7 @@ export function LogOutput({
         onScroll={(event) => {
           const element = event.currentTarget;
           const distanceFromBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
+          followLatestRef.current = follow && distanceFromBottom <= BOTTOM_THRESHOLD_PX;
         }}
         className={`panel-terminal ${className}${wrap ? " whitespace-pre-wrap! break-words!" : " whitespace-pre! break-normal!"}${fullscreen ? " max-h-none! min-h-0 flex-1" : ""}`}
       >
