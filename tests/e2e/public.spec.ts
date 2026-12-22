@@ -1191,7 +1191,14 @@ test("deployment controls keep the primary action reachable and stop queued buil
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+// Tablo yalnız katalogda ücretsiz plan varken çizilir; LIVE_CATALOG onu içermez.
+async function mockCatalogWithFree(page: Page) {
+  const free = { ...LIVE_CATALOG.plans[0], id: "container-free", name: { tr: "Ücretsiz", en: "Free", zh: "免费" }, monthly_price: "0.00", yearly_price: "0.00" };
+  await page.route("**/api/plans**", (route) => route.fulfill({ json: { ...LIVE_CATALOG, plans: [free, ...LIVE_CATALOG.plans] } }));
+}
+
 test("paket karşılaştırması ücretsizde olmayan özelliği dahil göstermez", async ({ page }) => {
+  await mockCatalogWithFree(page);
   await page.goto("/docker");
   const table = page.getByTestId("plan-compare");
   const row = table.getByRole("row", { name: /Kendi alan adınız/ });
@@ -1201,6 +1208,7 @@ test("paket karşılaştırması ücretsizde olmayan özelliği dahil göstermez
 
 test("paket karşılaştırması telefonda sayfayı yana kaydırmaz", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
+  await mockCatalogWithFree(page);
   await page.goto("/docker");
   await expect(page.getByTestId("plan-compare")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -206,6 +206,42 @@
 }
 
 /*
+ * Log colouring (clientarea/deployments/log-format.ts). The build rewrites light-dark() into
+ * variables resolved on the declaring element, so the tokens are redeclared on .panel-terminal:
+ * always-dark log surfaces then only need color-scheme: dark. All pairs are >= 4.5:1
+ * (tests/unit/log-format.test.mjs reads them from this file).
+ */
+:root, .panel-terminal {
+  --log-ansi-0: light-dark(#1f2630, #8a939f);
+  --log-ansi-1: light-dark(#b3261e, #ff7b72);
+  --log-ansi-2: light-dark(#146b33, #6fd36f);
+  --log-ansi-3: light-dark(#7a5200, #e5c15a);
+  --log-ansi-4: light-dark(#1a55b0, #79b8ff);
+  --log-ansi-5: light-dark(#8b2a9e, #d8a6ff);
+  --log-ansi-6: light-dark(#0b6470, #56d4dd);
+  --log-ansi-7: light-dark(#4a535e, #d7dde3);
+  --log-ansi-8: light-dark(#59626d, #9aa4b0);
+  --log-ansi-9: light-dark(#b81428, #ffa198);
+  --log-ansi-10: light-dark(#0f6b35, #8ee88e);
+  --log-ansi-11: light-dark(#805300, #ffdc7a);
+  --log-ansi-12: light-dark(#2450c4, #a5d0ff);
+  --log-ansi-13: light-dark(#8e1fa3, #ebc8ff);
+  --log-ansi-14: light-dark(#00636f, #8be9ef);
+  --log-ansi-15: light-dark(#2f3742, #ffffff);
+}
+.panel-terminal.log-dark, .client-glass-shell .panel-terminal { color-scheme: dark; }
+.log-key { color: var(--log-ansi-4); }
+.log-str, .log-ok { color: var(--log-ansi-2); }
+.log-num, .log-attr { color: var(--log-ansi-3); }
+.log-bool { color: var(--log-ansi-5); }
+.log-tag { color: var(--log-ansi-6); }
+.log-error { color: var(--log-ansi-1); }
+.log-warn { color: var(--log-ansi-3); }
+.log-info { color: var(--log-ansi-4); }
+.log-debug { color: var(--log-ansi-8); }
+.log-inverse { color: light-dark(#ffffff, #06080b); background-color: light-dark(#1f2630, #d7dde3); }
+
+/*
  * Panel design system tokens (--dv-*): customer panel and admin share them; admin overrides
  * only the density group inside .admin-workspace. Values are consumed in clientarea/shell.css.
  * light-dark(): first value light theme, second dark theme.

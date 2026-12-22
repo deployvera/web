@@ -13,6 +13,7 @@ import { AsyncSection, Card, EmptyState, PageHeader, RefreshButton } from "../ui
 import {
   HOST_SERVICES_TITLE, KIND_LABELS, STATUS_UNKNOWN_LABEL, availableActions, hasNoItems, hostServiceKey, logsLabel, needsConfirm, statusTone,
 } from "./host-services";
+import { LogOutput } from "../deployments/log-output";
 
 export function meta() {
   return [{ title: `${HOST_SERVICES_TITLE.tr} — ${brandName()}` }, { name: "robots", content: "noindex, nofollow" }];
@@ -70,6 +71,7 @@ function LogDrawer({ host, item, onClose }: { host: string; item: HostServiceIte
       <div className="min-h-0 flex-1 overflow-auto p-4">
         {state.error ? <p className="text-sm text-danger">{t(state.error.key)}</p>
           : state.loading && !state.data ? <p className="text-sm text-panel-muted">…</p>
+          : <LogOutput className="whitespace-pre-wrap break-words p-3 font-mono text-xs leading-relaxed text-fg">{lines.length ? lines.join("\n") : pick(copy.noLines)}</LogOutput>}
       </div>
     </aside>
   );
