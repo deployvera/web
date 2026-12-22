@@ -153,6 +153,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - Plans expose CPU, RAM, SSD storage and application-count limits before purchase.
 - Build output and application logs are available in the customer panel.
 - Containers run continuously; there is no automatic idle sleep.
+- Paid plans only: custom domains, automatic deploy on Git push, WebSocket connections (the restricted free plan answers HTTP 426), preview password protection, custom TCP/UDP ports and error tracking. Managed databases and an HTTPS subdomain are included on the free plan.
 - DeployVera and Vercel use different runtime models; suitability depends on the application.
 
 ## Use from coding agents (MCP)
