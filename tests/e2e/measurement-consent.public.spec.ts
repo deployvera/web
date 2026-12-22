@@ -3,6 +3,7 @@ test.use({bypassCSP:true});
 test('optional journey starts only after acceptance and stops after withdrawal',async({page})=>{
  let events=0;await page.route(u=>u.pathname.startsWith('/api/'),async r=>{if(new URL(r.request().url()).pathname.endsWith('/measurement/journey'))events++;await r.fulfill({json:{plans:[]}});});
  await page.goto('/tr');const panel=page.getByRole('complementary',{name:'Ölçüm tercihi'});await expect(panel).toBeVisible();expect(events).toBe(0);
+ await expect(panel.getByRole('heading',{name:'Çerezlere izin veriyor musunuz?'})).toBeVisible();await expect(panel.locator('h2 + p + p')).toContainText('ürünü geliştirmek için');await expect(panel.locator('h2 + p + p')).not.toContainText('20');
  await panel.getByText('Ayrıntılar: tam olarak neyi ölçüyoruz?').click();await expect(panel.locator('ol li')).toHaveCount(25);await expect(panel).toContainText('25 aşamada yalnızca işlem türü, sonucu ve süresi ölçülür');
  await panel.getByRole('button',{name:'Kabul et',exact:true}).click();await expect.poll(()=>events).toBeGreaterThan(0);await expect(panel).toHaveCount(0);
  await page.locator('footer').getByRole('button',{name:'Çerez tercihleri'}).click();await expect(panel).toBeVisible();await panel.getByRole('button',{name:'Reddet',exact:true}).click();const atRejection=events;

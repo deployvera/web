@@ -106,6 +106,7 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
   }
 });
 
+test("hero has one primary action next to the plans link, an MCP pill; the Claude directory badge sits in #ai-agents; #ai-agents follows the product strip", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator(".nova-hero .nova-button-primary")).toHaveCount(1);
   await expect(page.locator(".nova-hero .nova-actions a")).toHaveCount(2);
@@ -113,6 +114,12 @@ test("testimonial shows the localized role on /tr and /en", async ({ page }) => 
   await expect(page.locator(".nova-hero .orbit-pill")).toHaveAttribute("href", "#ai-agents");
   await expect(page.locator(".nova-hero .orbit-pill-chip")).toHaveText("MCP");
   await expect(page.locator(".nova-hero .orbit-pill-label")).toHaveText("Listed in the Claude connector directory");
+  await expect(page.locator(".nova-hero").getByTestId("mcp-directory-badge")).toHaveCount(0);
+  const badge = page.locator("#ai-agents").getByTestId("mcp-directory-badge");
+  await expect(badge).toHaveText("Listed in the Claude connector directory");
+  await expect(badge).toHaveAttribute("href", "https://claude.ai/directory/connectors/deployvera");
+  await expect(badge).toHaveAttribute("target", "_blank");
+  await expect(badge).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.locator("main")).not.toContainText(/approved|certified|official connector/i);
   await expect(page.locator("#ai-agents").getByRole("link", { name: "View in Claude directory" })).toHaveAttribute("href", "https://claude.ai/directory/connectors/deployvera");
   await expect(page.getByTestId("home-ai-agents")).toContainText("deploy for you");
