@@ -22,6 +22,7 @@ ${list('tr')}
 
 ## Machine-readable sources
 
+- [Agent skill (SKILL.md)](https://raw.githubusercontent.com/deployvera/skills/main/skills/deployvera/SKILL.md): What DeployVera is and is not and how to deploy, for AI coding agents. Repository: https://github.com/deployvera/skills
 - [Platform capabilities (JSON)](https://deployvera.com/docs/platform.json): Runtime, billing, databases, persistence, backups, Git and Compose facts, with dated fit and comparison data.
 - [Full English technical text](https://deployvera.com/llms-full.txt): Every English article in one file.
 - [Site summary for AI](https://deployvera.com/llms.txt): Product overview, quick answers, deployment steps and unsupported features.

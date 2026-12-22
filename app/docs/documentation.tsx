@@ -38,6 +38,7 @@ export function meta({loaderData:data}:Route.MetaArgs) {
 }
 const COMPOSE_CHECK_PATH='/tools/compose-check';
 function Inline({text}:{text:string}) {
+ return <>{text.split(/(`[^`]+`|\/tools\/compose-check|https:\/\/github\.com\/deployvera\/skills|\/docs\/(?:tr|en|de|fr|zh)\/[a-z-]+)/g).map((part,i)=>part.startsWith('`')?<code key={i}>{part.slice(1,-1)}</code>:part===COMPOSE_CHECK_PATH?<Link key={i} to={COMPOSE_CHECK_PATH}>{part}</Link>:part.startsWith('https://')?<a key={i} href={part}>{part}</a>:part.startsWith('/docs/')?<Link key={i} to={part}>{part}</Link>:part)}</>;
 }
 const CODE_LABEL={tr:['Kodu kopyala','Kopyalandı'],en:['Copy code','Copied'],de:['Code kopieren','Kopiert'],fr:['Copier le code','Copié'],zh:['复制代码','已复制']} as const;
 const PAGER_LABEL={tr:['Önceki','Sonraki'],en:['Previous','Next'],de:['Zurück','Weiter'],fr:['Précédent','Suivant'],zh:['上一篇','下一篇']} as const;
