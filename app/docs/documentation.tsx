@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {groupPages} from './groups';
 import {Link} from 'react-router';
 import {ArrowRight,Check,Copy,FileText,Search} from 'lucide-react';
 import {LogoMark,LogoWordmark} from '../components/logo';
@@ -38,11 +39,18 @@ export function meta({loaderData:data}:Route.MetaArgs) {
 const COMPOSE_CHECK_PATH='/tools/compose-check';
 function Inline({text}:{text:string}) {
 }
+const CODE_LABEL={tr:['Kodu kopyala','Kopyalandı'],en:['Copy code','Copied'],de:['Code kopieren','Kopiert'],fr:['Copier le code','Copié'],zh:['复制代码','已复制']} as const;
+const PAGER_LABEL={tr:['Önceki','Sonraki'],en:['Previous','Next'],de:['Zurück','Weiter'],fr:['Précédent','Suivant'],zh:['上一篇','下一篇']} as const;
+function CodeBlock({code,lang}:{code:string;lang:DocLanguage}) {
+ const [done,setDone]=useState(false);const [label,copiedLabel]=CODE_LABEL[lang];
+ return <div className="docs-code"><button type="button" aria-label={done?copiedLabel:label} title={label} onClick={()=>{void navigator.clipboard.writeText(code).then(()=>{setDone(true);window.setTimeout(()=>setDone(false),1800)},()=>{/* clipboard denied: the code stays selectable */})}}>{done?<Check size={14}/>:<Copy size={14}/>}</button><pre><code>{code}</code></pre></div>;
+}
 export default function Documentation({loaderData:{lang,slug}}:Route.ComponentProps) {
  const [query,setQuery]=useState('');const [copied,setCopied]=useState(false);const [copyError,setCopyError]=useState(false);
  const tr=lang==='tr';const pages=documentation[lang];const page=pages.find(item=>item.slug===slug)!;
  const needle=query.trim().toLocaleLowerCase(lang);const filtered=pages.filter(item=>(item.title+' '+item.summary+' '+item.sections.map(section=>section.title+' '+section.body.join(' ')).join(' ')).toLocaleLowerCase(lang).includes(needle));
  const url=DOCS_ORIGIN+docsPath(lang,slug);
+ const ordered=groupPages(lang,pages).flatMap(group=>group.pages);const at=ordered.findIndex(item=>item.slug===slug);const prev=ordered[at-1];const next=ordered[at+1];
  return <div className="docs-shell">
   <StructuredData value={{'@context':'https://schema.org','@graph':[
    {'@type':'TechArticle',headline:page.title,description:page.summary,url,inLanguage:lang,dateModified:VERIFIED_AT,author:{'@type':'Person',name:'Yusuf Celal Çelik',url:'https://yusufcelalcelik.com'},publisher:{'@type':'Organization',name:'DeployVera',url:DOCS_ORIGIN},mainEntityOfPage:url},
@@ -57,6 +65,7 @@ export default function Documentation({loaderData:{lang,slug}}:Route.ComponentPr
   </nav></header>
   <div className="docs-layout"><aside className="docs-sidebar" aria-label={tr?'Dokümantasyon bölümleri':'Documentation sections'}>
    <label className="docs-search"><Search size={16}/><input type="search" value={query} onChange={event=>setQuery(event.currentTarget.value)} aria-label={tr?'Dokümanlarda ara':'Search documentation'} placeholder={tr?'Dokümanlarda ara…':'Search documentation…'}/></label>
+   <nav>{groupPages(lang,filtered).map(group=><div key={group.title} className="docs-group"><p>{group.title}</p>{group.pages.map(item=><Link viewTransition key={item.slug} to={`/docs/${lang}/${item.slug}`} aria-current={item.slug===slug?'page':undefined}>{item.title}</Link>)}</div>)}</nav>
    {!filtered.length&&<p role="status" className="docs-muted">{tr?'Eşleşen doküman yok.':'No matching documents.'}</p>}
    <div className="docs-source-links"><a href="/docs/platform.json">platform.json</a><a href="/docs/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a></div>
   </aside>
@@ -67,6 +76,8 @@ export default function Documentation({loaderData:{lang,slug}}:Route.ComponentPr
    </div>
    <p role="status" className="docs-copy-status">{copyError?(tr?'Kopyalanamadı; Markdown bağlantısını açabilirsiniz.':'Could not copy; open the Markdown link instead.'):copied?(tr?'Teknik metin kopyalandı.':'Technical text copied.'):''}</p>
    <nav className="docs-on-page" aria-label={tr?'Bu sayfada':'On this page'}>{page.sections.map(section=><a key={section.id} href={`#${section.id}`}>{section.title}</a>)}</nav>
+   {page.sections.map(section=><section key={section.id} id={section.id}><h2><a href={`#${section.id}`}>{section.title}</a></h2>{section.body.map((text,i)=><p key={i}><Inline text={text}/></p>)}{section.items&&<ul>{section.items.map(item=><li key={item}><Inline text={item}/></li>)}</ul>}{section.code&&<CodeBlock code={section.code} lang={lang}/>}</section>)}
+   <nav className="docs-pager" aria-label={`${PAGER_LABEL[lang][0]} / ${PAGER_LABEL[lang][1]}`}>{prev&&<Link to={`/docs/${lang}/${prev.slug}`} rel="prev"><span>{PAGER_LABEL[lang][0]}</span>{prev.title}</Link>}{next&&<Link to={`/docs/${lang}/${next.slug}`} rel="next" className="docs-pager-next"><span>{PAGER_LABEL[lang][1]}</span>{next.title}</Link>}</nav>
    <footer className="docs-article-footer"><p>{tr?'Güncel fiyat ve satın alma kapsamı:':'Current prices and purchase scope:'} <a href="https://deployvera.com/docker">{tr?'Canlı paketler':'Live plans'}</a> · <a href="https://deployvera.com/help">{tr?'Yardım':'Help'}</a> · <a href="https://deployvera.com/clientarea/support">{tr?'Destek talebi':'Support ticket'}</a></p><p>{tr?'Belirli bir projenin durumu, herkese açık bu metinden değil yetkili panelinden doğrulanır.':'Verify a specific project through its authorized panel, not through this public reference.'}</p></footer>
   </main></div>
  </div>;
