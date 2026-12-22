@@ -12,6 +12,7 @@ export const REAUTH_WINDOW_TOKEN = "reauth-window";
 const STORAGE_KEY = "dv:reauth-window";
 
 const WINDOW_INTENTS: ReadonlyArray<readonly [string, RegExp]> = [
+  ["GET", /^\/deployments\/[^/?#]+\/(?:logs|sensitive-logs|builds\/[^/?#]+|log-archive(?:\/\d{4}-\d\d-\d\d)?)$/],
   ["GET", /^\/managed-databases\/[^/?#]+\/logs$/],
   ["GET", /^\/deployments\/[^/?#]+\/envs$/],
   ["POST", /^\/deployments\/[^/?#]+\/envs(?:\/bulk)?$/],

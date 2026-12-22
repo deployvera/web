@@ -31,6 +31,7 @@ import { adminSecurity, type ReauthIntent } from "./admin-security";
 import { openReauthWindow, clearReauthWindow } from "./reauth-window";
 import { applyAccountReauthGrant, type AccountReauthGrant } from "./account-reauth-grant";
 import { publishDeploymentUpdates } from "./deployment-updates";
+import type { ArchiveDay, ArchiveLine } from "../clientarea/deployments/log-archive";
 import {
   adoptSession,
   forgetSession,
@@ -3541,6 +3542,18 @@ export const api = {
       auth: true,
       unlock: true,
     }),
+
+  deploymentLogArchive: (id: string, accountReauthToken: string, before?: string) =>
+    request<{ before: string | null; days: ArchiveDay[] }>(
+      `/deployments/${id}/log-archive${before ? `?before=${encodeURIComponent(before)}` : ""}`,
+      { auth: true, unlock: true, accountReauthToken },
+    ),
+
+  deploymentLogArchiveDay: (id: string, day: string, accountReauthToken: string, cursor?: string) =>
+    request<{ day: string; cursor: string | null; lines: ArchiveLine[] }>(
+      `/deployments/${id}/log-archive/${day}${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
+      { auth: true, unlock: true, accountReauthToken },
+    ),
 
   deploymentLogs: (id: string, lines = 200, accountReauthToken?: string) =>
     request<{ logs: { logs?: string } | string }>(
