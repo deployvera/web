@@ -114,6 +114,8 @@ test("sitemap.xml is generated from real data: blog dates, docs pairs, tools, le
   expect(xml).toContain("<loc>https://deployvera.com/tools/compose-check</loc>");
   expect(xml).toContain("<loc>https://deployvera.com/en/docker-hosting</loc>");
   expect(xml).toContain("<loc>https://deployvera.com/legal/privacy-policy</loc>");
+  expect(xml).toMatch(/<loc>https:\/\/deployvera.com\/tr\/blog\/vercel-alternatifi-serverless-docker<\/loc><lastmod>2026-12-22<\/lastmod>/);
+  expect(xml).toMatch(/<loc>https:\/\/deployvera.com\/blog\/vercel-alternative-serverless-vs-docker<\/loc><lastmod>2026-12-22<\/lastmod>/);
   expect(xml).not.toContain("<loc>https://deployvera.com/blog/vercel-alternatifi-serverless-docker<");
   expect(xml).toMatch(/<loc>https:\/\/deployvera.com\/docs\/en\/overview<\/loc><lastmod>2026-11-12<\/lastmod><xhtml:link rel="alternate" hreflang="tr"/);
   expect(xml).not.toMatch(/\/(de|fr)\/vercel-alternative/);

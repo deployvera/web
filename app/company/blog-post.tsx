@@ -11,6 +11,7 @@ import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 import { languageForRequest } from "../i18n/request-language.server";
 import { blogIndexPath, blogPostAlternates, blogPostPath } from "./blog-paths";
 import { alternateTags } from "./vercel-alternates";
+import BlogBlocks from "./blog-blocks";
 
 const copy = {
 } as const;
