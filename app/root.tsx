@@ -252,6 +252,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
         {/* JavaScript kapalıyken giriş animasyonları içeriği gizlemesin */}
         <noscript>
+          <style>{`.reveal,.nova [data-reveal],.nova-console li{opacity:1!important;transform:none!important;translate:none!important;animation:none!important}.orbit-ln-i,.orbit-pill,.orbit-lead,.orbit-btn,.orbit-free,.orbit-scene{transform:none!important;translate:none!important;animation:none!important}`}</style>
         </noscript>
       </head>
       <body>

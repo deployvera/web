@@ -617,6 +617,7 @@ test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır
   expect(await contrast()).toBeGreaterThanOrEqual(4.5);
 });
 
+test("ilk ekran hero: tek semantik başlık, Orbit sahnesi, MCP hapı, CTA satırı, ücretsiz bağlantı", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   await expect(page.locator("h1")).toHaveCount(1);
@@ -629,6 +630,7 @@ test("ücretsiz paket kartı açık ve koyu temada okunabilir kontrast kullanır
   await expect(hero.locator(".nova-hud, .nova-stage, .nova-hero-quote, canvas")).toHaveCount(0);
   await expect(hero.locator(".orbit-pill")).toContainText("MCP");
   await expect(hero.locator(".orbit-pill")).toContainText("Claude bağlayıcı dizininde yer alıyor");
+  await expect(hero.getByTestId("mcp-directory-badge")).toHaveCount(0); // the pill already says it
   await expect(page.getByText("Veyra ile tanış")).toHaveCount(0);
   await expect(page.locator('a[href="#veyra"]')).toHaveCount(0); // the Veyra section is not rendered, so the cue is a label
 });
