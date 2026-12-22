@@ -15,6 +15,7 @@ const inspection = (detectionValue: unknown) => ({
   manifestFound: true, packageName: null, startScript: null, suggestedStartCommand: null, warning: null, detection: detectionValue,
 });
 
+type Mode = { inspect?: "ok" | "empty" | "error"; inspection?: unknown; service?: Record<string, unknown>; gitea?: Record<string, unknown> };
 
 /** Mocks the API for the wizard; records create bodies and inspect calls. */
 async function setup(page: Page, baseURL: string, mode: Mode = {}) {
@@ -27,6 +28,8 @@ async function setup(page: Page, baseURL: string, mode: Mode = {}) {
     const method = route.request().method();
     if (path.endsWith("/refresh-token")) return route.fulfill({ json: { user, token: "fixture", expiresInSeconds: 3600 } });
     if (path.endsWith("/me")) return route.fulfill({ json: { user } });
+    if (path.endsWith("/gitea/status")) return route.fulfill({ json: { gitea: mode.gitea ?? { connectorAllowed: false } } });
+    if (path.endsWith("/gitea/repositories")) return route.fulfill({ json: { repositories: [{ htmlUrl: "https://git.example.test/fixture/app", fullName: "fixture/app", defaultBranch: "main", private: false }] } });
     if (path.endsWith("/deployments/repository-branches")) return route.fulfill({ json: { branches: ["main", "develop"] } });
     if (path.endsWith("/deployments/inspect-repository")) {
       state.inspectCalls += 1;
@@ -38,6 +41,7 @@ async function setup(page: Page, baseURL: string, mode: Mode = {}) {
       bodies.push(route.request().postDataJSON());
       return route.fulfill({ status: 201, json: { deployment: { id: "created-app" } } });
     }
+    return route.fulfill({ json: { services: [{ ...service, ...mode.service }], deployments: [], github: { configured: false, connected: false }, gitlab: { configured: false, connected: false }, items: [], sessions: [], builds: [], envs: [], events: [] } });
   });
   return { bodies, state };
 }
@@ -431,4 +435,39 @@ test("port source, env hint and env action fit a 375px viewport without horizont
   await next(page).click();
   await expect(page.getByTestId("review-empty-env")).toBeVisible();
   expect(await noOverflow()).toBe(true);
+});
+
+const giteaConnected = { connectorAllowed: true, configured: true, connected: true, autoDeployAvailable: true, username: "fixture", origin: "https://git.example.test" };
+
+test("free service: preview password and Gitea auto-deploy are locked and never sent as true", async ({ page, baseURL }) => {
+  const { bodies } = await setup(page, baseURL!, { service: { plan_id: "container-free" }, gitea: giteaConnected });
+  await page.goto("/clientarea/deployments/new?gitea=connected&template=n8n");
+  await page.getByRole("button", { name: "Gitea deposu", exact: true }).click();
+  await page.getByRole("textbox", { name: "Depo adresi" }).fill("https://git.example.test/fixture/app");
+  await expect(page.getByRole("textbox", { name: "Depo adresi" })).toHaveValue("https://git.example.test/fixture/app");
+  await next(page).click();
+  await expect(heading(page)).toHaveText("Ayarlar");
+  const advanced = page.getByTestId("advanced-settings");
+  if ((await advanced.getAttribute("open")) === null) await page.getByText("Gelişmiş ayarlar", { exact: true }).click();
+  const autoDeploy = page.getByRole("checkbox", { name: /Push ile otomatik dağıtım/ });
+  const preview = page.getByRole("checkbox", { name: "İlk yayından itibaren şifreyle koru", exact: true });
+  for (const box of [autoDeploy, preview]) {
+    await expect(box).toBeDisabled();
+    await expect(box).not.toBeChecked();
+  }
+  await expect(advanced.getByText("Otomatik Git push dağıtımı için Studio veya üzeri bir pakete geçin.")).toBeVisible();
+  await expect(advanced.getByText("Projeyi şifreyle korumak için Studio veya üzeri bir pakete geçin.")).toBeVisible();
+  await expect(advanced.getByRole("link", { name: "Studio'ya geç" })).toHaveCount(2);
+  await next(page).click();
+  await deploy(page).click();
+  await expect.poll(() => bodies.length).toBe(1);
+  expect(bodies[0].autoDeploy).toBe(false);
+  expect(bodies[0].previewAuth).toBeUndefined();
+});
+
+test("a service without a free app slot says so next to the service selection", async ({ page, baseURL }) => {
+  await setup(page, baseURL!, { service: { plan_id: "container-free", app_quota: 1, deployment_count: 1 } });
+  await page.goto("/clientarea/deployments/new");
+  await expect(page.getByText("Bu hizmetin dağıtım kotası dolu.")).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Studio'ya geç" })).toHaveAttribute("href", /\/clientarea\/order\?.*plan=container-basic/);
 });

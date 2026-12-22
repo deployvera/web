@@ -7,6 +7,7 @@ import { useApi } from "../../../api/use-api";
 import { apiMessage, githubCallbackMessage, type ApiMessage } from "../../../api/errors";
 import { parseDotenv } from "../../../api/dotenv";
 import { APP_TEMPLATES } from "../../../data/app-templates";
+import { internalMode } from "../../../lib/internal-mode";
 import { trackJourney } from "../../../marketing/analytics";
 import type { TranslationKey } from "../../../i18n/translations";
 import { previewCredentialIssue } from "../preview-credentials";
@@ -60,10 +61,17 @@ export function useDeploymentForm() {
   const [searchParams] = useSearchParams();
   const services = useApi(() => api.services().then((r) => r.services), []);
 
+  const [draft, setValues] = useState<FormValues>(() =>
     initialValues({ serviceId: searchParams.get("service") ?? "", source: sourceFromQuery(searchParams), ...templateOverrides(searchParams) }),
   );
+  const valuesRef = useRef(draft);
+  valuesRef.current = draft;
   const update = useCallback((patch: Partial<FormValues>) => setValues((previous) => ({ ...previous, ...patch })), []);
 
+  const targetService = (services.data ?? []).find((service) => service.id === draft.serviceId) ?? (services.data ?? []).find(isDeployable);
+  // The free plan refuses these two: every reader (review, validation, payload) sees them off; the draft keeps the choice for a paid service.
+  const freeTarget = !internalMode && targetService?.plan_id === "container-free";
+  const values = freeTarget ? { ...draft, autoDeploy: false, previewEnabled: false } : draft;
   const accountSubdomain = useAccountSubdomain(values.name, values.exposure === "PRIVATE" || targetService?.is_trial === true);
 
   const [step, setStep] = useState<WizardStep>(FIRST_STEP);
@@ -261,6 +269,7 @@ export function useDeploymentForm() {
   return {
     services, values, update, step, goToStep, method, setMethod, setName, chooseSource, selectRepository, clearRepository,
     composeEnabled, zip, zipCaps, composeIssues, formError, setFormError, repoError, setRepoError, previewInvalid, advancedOpen, setAdvancedOpen,
+    accountSubdomain, freeTarget, pending, inspecting, inspection, defaults, envCount, emptyEnv, connections, branchLookup,
     continueFromRepository, continueFromSettings, deploy,
   };
 }

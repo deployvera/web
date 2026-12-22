@@ -5,6 +5,8 @@ import {api,HostingApiError} from '../../api/client';
 import {useApi,usePolling} from '../../api/use-api';
 import {usePreferences} from '../../i18n/context';
 import {Card} from '../ui';
+import {internalMode} from '../../lib/internal-mode';
+import {UpgradeLink} from '../upgrade-link';
 import {DatabaseReauthDialog} from '../databases/database-reauth';
 const copy={
  tr:{title:'Projeye giriş şifresi',lead:'Müşterinle paylaşacağın önizlemeyi kullanıcı adı ve şifreyle koru.',user:'Ziyaretçi kullanıcı adı',password:'Yeni ziyaretçi şifresi',hint:'En az 12 karakter. Değişiklik uygulamayı yeniden başlatır ve bu projenin bağlı alan adlarına uygulanır.',save:'Şifreyi kaydet ve uygula',remove:'Şifre korumasını kaldır',protected:'Şifre isteği doğrulandı',pending:'Şifre uygulanıyor; henüz doğrulanmadı',removing:'Şifre kaldırılıyor',off:'Şifre koruması kapalı',unsupported:'Bu seçenek HTTPS kullanan tek uygulamalı projelerde kullanılabilir. Çok servisli Compose projeleri henüz desteklenmiyor.',failed:'İşlem uygulanamadı. Bilgileri kontrol edip yeniden deneyin.',generate:'Şifre oluştur'},
@@ -13,6 +15,7 @@ const copy={
  fr:{title:'Mot de passe du projet',lead:'Protégez un aperçu client par un identifiant et un mot de passe.',user:'Identifiant visiteur',password:'Nouveau mot de passe visiteur',hint:'Au moins 12 caractères. L’application redémarre et la protection couvre ses domaines liés.',save:'Enregistrer et appliquer',remove:'Retirer la protection',protected:'Demande de mot de passe vérifiée',pending:'Application en cours ; protection non vérifiée',removing:'Suppression de la protection',off:'Protection désactivée',unsupported:'Disponible pour les applications HTTPS uniques. Les projets Compose à plusieurs services ne sont pas encore pris en charge.',failed:'Échec de la modification. Vérifiez les informations et réessayez.',generate:'Générer un mot de passe'},
  zh:{title:'项目访问密码',lead:'使用访问用户名和密码保护客户预览。',user:'访问用户名',password:'新的访问密码',hint:'至少12个字符。应用更改会重启应用，并保护其绑定的域名。',save:'保存并应用密码',remove:'移除密码保护',protected:'密码验证已确认',pending:'正在应用，保护尚未确认',removing:'正在移除保护',off:'密码保护已关闭',unsupported:'目前适用于使用 HTTPS 的单个应用，暂不支持多服务 Compose 项目。',failed:'无法应用更改，请检查信息后重试。',generate:'生成密码'}
 };
+export default function PreviewProtection({deploymentId,locked}:{deploymentId:string;locked?:boolean}){
  const {lang,t,pick}=usePreferences(),c=copy[lang];
  const policy=usePreviewCopy();
  const state=useApi(()=>api.deploymentPreviewAuth(deploymentId).then(r=>r.previewAuth),[deploymentId]);
@@ -36,6 +39,13 @@ const copy={
       <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
       {s.configured ? (s.liveProtected === true ? c.protected : c.pending) : (s.liveProtected === true ? c.removing : c.off)}
      </p>
+     {!internalMode && locked ? <div className="mt-2">
+      <p className="text-sm text-panel-muted">{t('err.previewAuthFree')}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+       <UpgradeLink className="nv-btn nv-btn-ghost panel-btn-sm inline-flex">{t('dp.domainCard.upgrade')}</UpgradeLink>
+       {s.configured && <button type="button" disabled={busy} onClick={() => setAuth('remove')} className="rounded-lg border border-panel-border px-4 py-2.5 text-sm text-fg">{c.remove}</button>}
+      </div>
+     </div> : <details className="mt-2 border-t border-panel-border pt-1">
       <summary className="cursor-pointer rounded-lg py-2.5 text-sm font-medium text-fg focus-visible:outline focus-visible:outline-accent">
        {pick({tr:'Şifre ayarları',en:'Password settings',de:'Passworteinstellungen',fr:'Paramètres du mot de passe',zh:'密码设置'})}
       </summary>
@@ -55,7 +65,9 @@ const copy={
         {s.configured && <button type="button" disabled={busy} onClick={() => setAuth('remove')} className="rounded-lg border border-panel-border px-4 py-2.5 text-sm text-fg">{c.remove}</button>}
        </div>
       </form>
+     </details>}
     </>}
+   {failed && <p role="alert" className="mt-3 text-sm text-warning">{failed === 'BUILD_BUSY' ? policy.busy : failed === 'PREVIEW_AUTH_INVALID' ? policy.invalid : !internalMode && failed === 'PREVIEW_AUTH_FREE_FORBIDDEN' ? t('err.previewAuthFree') : c.failed}</p>}
    {auth && <DatabaseReauthDialog purpose="security" intent={{method:'PATCH',path:`/deployments/${deploymentId}/preview-auth`}} onAuthorized={save} onClose={() => setAuth(null)} />}
   </Card>
  );

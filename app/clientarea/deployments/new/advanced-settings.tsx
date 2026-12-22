@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { usePreferences } from "../../../i18n/context";
 import { PreviewCredentials, usePreviewCopy } from "../preview-credentials";
+import { UpgradeLink } from "../../upgrade-link";
+import { internalMode } from "../../../lib/internal-mode";
 import { publishDirectoryProblem } from "../publish-directory";
 import { SourceLocationFields } from "../source-location-fields";
 import type { NodeVersion, PhpVersion, PythonVersion } from "./detection-defaults";
@@ -114,24 +116,36 @@ function EnvNamesAction({ form }: { form: DeploymentForm }) {
 function AccessFields({ form }: { form: DeploymentForm }) {
   const { t, pick } = usePreferences();
   const previewCopy = usePreviewCopy();
+  const { values, update, previewInvalid, freeTarget } = form;
   const gitea = form.connections.giteaState.data;
   return (
     <Group title={t("dw.advAccess")}>
       {values.source === "gitea" && gitea?.connected && (
+        <div className="rounded-xl border border-panel-border bg-panel-subtle p-4">
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-fg">
+          <input type="checkbox" checked={values.autoDeploy} disabled={freeTarget || !gitea.autoDeployAvailable} onChange={(event) => update({ autoDeploy: event.target.checked })} className="mt-0.5 h-4 w-4 rounded border-panel-border" />
           <span>
             <span className="font-medium">{pick({ tr: "Push ile otomatik dağıtım", en: "Deploy automatically on push", de: "Bei Push automatisch bereitstellen", fr: "Déployer automatiquement à chaque push", zh: "推送时自动部署" })}</span>
             <span className="mt-1 block text-xs leading-relaxed text-panel-muted">
+              {!internalMode && freeTarget
+                ? t("err.autoDeployFree")
+                : gitea.autoDeployAvailable
                 ? pick({ tr: "Varsayılan açık. Bu depoya imzalı, yalnız push olayını dinleyen DeployVera webhook’u eklenir. Gitea hesabınızda depo yöneticisi yetkisi gerekir; Gitea sunucu ayarları değiştirilmez.", en: "On by default. DeployVera adds a signed, push-only webhook to this repository. Your Gitea account needs repository admin access; server settings are not changed.", de: "Standardmäßig aktiviert. DeployVera fügt diesem Repository einen signierten Push-Webhook hinzu. Ihr Gitea-Konto benötigt Adminrechte für das Repository; Servereinstellungen bleiben unverändert.", fr: "Activé par défaut. DeployVera ajoute à ce dépôt un webhook signé limité aux pushs. Votre compte Gitea doit disposer des droits administrateur sur le dépôt ; les réglages du serveur restent inchangés.", zh: "默认开启。DeployVera 会为此仓库添加仅用于 push 的签名 webhook。您的 Gitea 帐户需要仓库管理员权限；不会更改服务器设置。" })
                 : pick({ tr: "Sunucu webhook adresi veya imza anahtarı henüz yapılandırılmamış; otomatik dağıtım kullanılamıyor.", en: "The server webhook URL or signing secret is not configured yet, so automatic deploy is unavailable.", de: "Webhook-URL oder Signaturschlüssel ist auf dem Server noch nicht eingerichtet.", fr: "L’URL webhook ou la clé de signature n’est pas encore configurée sur le serveur.", zh: "服务器尚未配置 webhook 地址或签名密钥，暂时无法自动部署。" })}
             </span>
           </span>
         </label>
+        {freeTarget && <UpgradeLink className="mt-2 inline-flex pl-7 text-xs font-medium text-brand hover:underline">{t("dp.domainCard.upgrade")} →</UpgradeLink>}
+        </div>
       )}
       {values.exposure === "PUBLIC" && values.buildPack !== "dockercompose" && (
         <section aria-label={previewCopy.initial} className="space-y-4 rounded-xl border border-panel-border p-4 sm:p-5">
           <label className="flex cursor-pointer items-start gap-3 text-sm text-fg">
+            <input type="checkbox" checked={values.previewEnabled} disabled={freeTarget} onChange={(event) => update({ previewEnabled: event.target.checked })} className="mt-1" />
             {previewCopy.initial}
           </label>
+          <p className="text-xs leading-relaxed text-panel-muted">{freeTarget ? t("err.previewAuthFree") : previewCopy.initialHint}</p>
+          {freeTarget && <UpgradeLink className="inline-flex text-xs font-medium text-brand hover:underline">{t("dp.domainCard.upgrade")} →</UpgradeLink>}
           {values.previewEnabled && <PreviewCredentials username={values.previewUsername} password={values.previewPassword} onUsername={(previewUsername) => update({ previewUsername })} onPassword={(previewPassword) => update({ previewPassword })} />}
           {previewInvalid && <p role="alert" className="text-sm text-warning">{previewCopy.invalid}</p>}
         </section>

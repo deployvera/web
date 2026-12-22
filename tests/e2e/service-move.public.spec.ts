@@ -33,3 +33,24 @@ for(const outcome of ['success','failure','timeout','rollback','reload'] as cons
  else{deployment={...deployment,status:'LIVE',resource_move_source_service_id:null};await page.clock.fastForward(6100);await expect(dialog.getByRole('status')).toContainText('Taşıma tamamlandı');}
  expect(requests).toBe(1);
 });
+
+test('moving a paid project to a free service says which features the free plan lacks and explains the refusal',async({page,baseURL})=>{
+ const user={id:'fixture-user',email:'move@example.invalid',name:'Fixture',role:'user',status:'ACTIVE',email_verified:true};
+ const deployment={id:'fixture-project',name:'Move example',service_id:'source',plan_id:'container-basic',repo_url:'https://github.com/example/project',branch:'main',port:3000,status:'LIVE',exposure:'PUBLIC',service_status:'ACTIVE',created_at:'2026-10-28'};
+ await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected')});
+ await page.route(u=>u.pathname.startsWith('/api/'),r=>{
+  const path=new URL(r.request().url()).pathname;
+  if(path.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
+  if(path.endsWith('/me'))return r.fulfill({json:{user}});
+  if(path.endsWith('/services'))return r.fulfill({json:{services:[['source','container-basic'],['target','container-free']].map(([id,plan_id])=>({id,plan_id,label:id,plan_name:{tr:id},plan_kind:'CONTAINER',status:'ACTIVE',app_quota:3,deployment_count:0}))}});
+  if(path.endsWith('/fixture-project/service'))return r.fulfill({status:409,json:{code:'MOVE_TO_FREE_PAID_FEATURES',status:'Paid features'}});
+  if(path.endsWith('/fixture-project')||path.endsWith('/fixture-project/sync'))return r.fulfill({json:{deployment}});
+  return r.fulfill({json:{deployments:[],services:[],commits:[],builds:[],domains:[],items:[],databases:[],quota:{used:0,limit:3},connections:[],invoices:[],tickets:[],settings:{}}});
+ });
+ await page.goto('/clientarea/deployments/fixture-project#tab=settings');
+ const note=page.getByText('Ücretsiz pakette özel alan adı, otomatik dağıtım, proje şifresi, özel port ve WebSocket yok.');
+ const select=page.locator('select').filter({has:page.locator('option[value="target"]')});await expect(select).toBeVisible();await expect(note).toHaveCount(0);
+ await select.selectOption('target');await expect(note).toBeVisible();
+ await page.getByRole('button',{name:'Hizmete taşı',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Onayla',exact:true}).click();
+ await expect(page.getByRole('dialog').getByRole('alert')).toContainText('özel alan adını, proje şifresini ve özel portu kapatın');
+});

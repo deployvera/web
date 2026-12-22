@@ -4,6 +4,8 @@ import {api,HostingApiError,type PublicPortProtocol} from '../../api/client';
 import {useApi} from '../../api/use-api';
 import {usePreferences} from '../../i18n/context';
 import {Card} from '../ui';
+import {internalMode} from '../../lib/internal-mode';
+import {UpgradeLink} from '../upgrade-link';
 
 // Genel IP'de ayrılmış TCP/UDP port yuvası. Trafik host'ta DNAT ile konteynere
 // iletilir; uygulama istemcinin gerçek IP'sini bağlantının kaynak adresinde görür.
@@ -15,6 +17,8 @@ const copy={
  zh:{title:'直连端口（真实 IP）',lead:'为 Minecraft、游戏服务器或非 HTTP 服务获取公网端口。应用可直接看到连接客户端的真实 IP，无需解析请求头。',none:'暂无端口',address:'连接地址',target:'应用监听的端口',protocol:'协议',assign:'获取端口',update:'更新设置',release:'释放端口',releaseHint:'释放的端口在 24 小时内不会分配给他人。',copied:'已复制',copy:'复制地址',ddos:'此端口不经过网站 DDoS 防护，流量直接到达服务器。',apply:'规则将在 15 秒内生效。应用未运行时端口显示为关闭。',both:'TCP 和 UDP',errors:{PUBLIC_PORT_QUOTA:'每个账户最多 10 个端口。',PUBLIC_PORT_POOL_EXHAUSTED:'当前没有可用端口，请联系支持。',PUBLIC_PORT_TARGET_INVALID:'端口必须在 1 到 65535 之间。',PUBLIC_PORT_PRIVATE:'私有应用无法获取端口。',PUBLIC_PORT_UNSUPPORTED:'此资源类型无法获取端口。',SERVICE_SUSPENDED:'服务未激活。',FAILED:'无法应用更改，请重试。'}}
 };
 
+export default function PublicPort({deploymentId,defaultPort,disabled,locked}:{deploymentId:string;defaultPort?:number|null;disabled?:boolean;locked?:boolean}){
+ const {lang,t}=usePreferences(),c=copy[lang];
  // API varsayılan olarak kapalı (PUBLIC_PORTS_ENABLED). Kapalıyken yalnız mevcut
  // bir yuvayı bırakmak için kart görünür; yeni yuva alınamaz.
  const state=useApi(()=>api.deploymentPublicPort(deploymentId),[deploymentId]);
@@ -24,6 +28,7 @@ const copy={
  const [busy,setBusy]=useState(false),[failed,setFailed]=useState<string|null>(null),[copied,setCopied]=useState(false);
  useEffect(()=>{if(slot){setTarget(String(slot.targetPort));setProtocol(slot.protocol)}},[slot?.targetPort,slot?.protocol]);
  const targetNumber=Number(target),targetValid=/^\d{1,5}$/.test(target)&&targetNumber>=1&&targetNumber<=65535;
+ const run=async(action:()=>Promise<unknown>)=>{setBusy(true);setFailed(null);try{await action();await state.refresh()}catch(error){const code=error instanceof HostingApiError?error.code??'FAILED':'FAILED';setFailed(code in c.errors||code==='PUBLIC_PORT_FREE_FORBIDDEN'?code:'FAILED')}finally{setBusy(false)}};
  const shown=slot?.address??(slot?`:${slot.publicPort}`:'');
  if(state.loading&&!state.data)return null;
  if(state.error||(!available&&!slot))return null;
@@ -45,6 +50,9 @@ const copy={
         {slot.address && <button type="button" onClick={async()=>{await navigator.clipboard.writeText(slot.address!);setCopied(true);setTimeout(()=>setCopied(false),1500)}} className="nv-btn nv-btn-ghost panel-btn-sm inline-flex items-center gap-1.5" aria-label={c.copy}><Copy size={12} aria-hidden="true" />{copied?c.copied:c.copy}</button>}
        </div>
       </div>
+     ) : !locked && <p role="status" className="mt-2 text-sm text-panel-muted">{c.none}</p>}
+     {!internalMode && locked && !slot && <div className="mt-3"><p className="text-sm text-panel-muted">{t('err.publicPortFree')}</p><UpgradeLink className="nv-btn nv-btn-ghost panel-btn-sm mt-3 inline-flex">{t('dp.domainCard.upgrade')}</UpgradeLink></div>}
+     {available && !locked && <form noValidate className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={event=>{event.preventDefault();if(!targetValid){setFailed('PUBLIC_PORT_TARGET_INVALID');return}void run(()=>api.assignDeploymentPublicPort(deploymentId,{targetPort:targetNumber,protocol}))}}>
       <label className="panel-eyebrow">{c.target}
        <input inputMode="numeric" value={target} onChange={event=>setTarget(event.target.value.trim())} className="mt-1.5 w-full px-3 py-2 font-mono text-sm normal-case tracking-normal tabular-nums text-fg focus:border-accent" aria-invalid={!targetValid} />
       </label>
@@ -58,7 +66,10 @@ const copy={
        {slot && releaseButton}
       </div>
      </form>}
+     {(!available || locked) && slot && <div className="mt-3">{releaseButton}</div>}
+     {(!locked || slot) && <p className="mt-3 text-xs leading-relaxed text-panel-muted">{c.apply} {c.ddos}{slot?` ${c.releaseHint}`:''}</p>}
     </>
+   {failed && <p role="alert" className="mt-3 text-sm text-danger">{!internalMode&&failed==='PUBLIC_PORT_FREE_FORBIDDEN'?t('err.publicPortFree'):c.errors[failed as keyof typeof c.errors]??c.errors.FAILED}</p>}
   </Card>
  );
 }

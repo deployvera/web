@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 test.use({bypassCSP:true,reducedMotion:'reduce'});
 test('customer chooses an initial preview password; invalid input cannot create a deployment',async({page,baseURL})=>{
  const user={id:'fixture-user',email:'fixture@example.invalid',name:'Fixture',role:'user',status:'ACTIVE',email_verified:true};
+ const service={id:'fixture-service',plan_id:'container-basic',plan_kind:'CONTAINER',status:'ACTIVE',plan_name:'Studio',max_deployments:1,app_quota:1,deployment_count:0};
  const requests:any[]=[];
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);
  await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected')});

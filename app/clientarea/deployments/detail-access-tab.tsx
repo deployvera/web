@@ -98,6 +98,7 @@ export function AccessTab({ ctx }: { ctx: DetailCtx }) {
   const { pick } = usePreferences();
   const { user } = useAuth();
   const { item, access, busy, paymentBlocked } = ctx;
+  const freeLocked = !internalMode && item.plan_id === "container-free";
   const showPort = !internalMode && item.coolify_resource_kind !== "SERVICE" && item.build_pack !== "dockercompose" && item.exposure !== "PRIVATE";
   return (
     <section id="access-security" aria-label={pick(detailCopy.security)} className="scroll-mt-24">
@@ -110,6 +111,8 @@ export function AccessTab({ ctx }: { ctx: DetailCtx }) {
               <DomainCard ctx={ctx} />
             )}
             <ExposureCard ctx={ctx} />
+            {item.exposure !== "PRIVATE" && <PreviewProtection deploymentId={item.id} locked={freeLocked} />}
+            {showPort && <PublicPort deploymentId={item.id} locked={freeLocked} defaultPort={item.port} disabled={busy || paymentBlocked} />}
           </>
         )}
         <div className="dv-span-full min-w-0" data-testid="deployment-settings-column">
