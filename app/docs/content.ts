@@ -415,6 +415,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Git’e push edince otomatik yayın (ücretsiz pakette yayını panelden ya da MCP ile başlatırsınız)",
             "WebSocket bağlantıları (ücretsiz pakette istek 426 yanıtı alır)",
             "Önizleme şifre koruması",
+            "Özel TCP/UDP portu",
             "Hata takibi"
           ]
         },
@@ -1275,6 +1276,7 @@ export const documentation: Record<DocLanguage, DocPage[]> = {
             "Automatic deploy on Git push (on the free plan you start deployments from the panel or through MCP)",
             "WebSocket connections (on the free plan the request gets HTTP 426)",
             "Preview password protection",
+            "Custom TCP/UDP ports",
             "Error tracking"
           ]
         },
