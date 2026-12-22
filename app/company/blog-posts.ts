@@ -1,3 +1,8 @@
+import type { BlogBlock } from "./blog/types";
+import { dockerPost } from "./blog/docker";
+import { nodejsPost } from "./blog/nodejs";
+import { vercelPost } from "./blog/vercel";
+
 export type BlogPost = {
   slug: string; title: string; description: string; published: string; updated: string;
   minutes: number; keyword: string; intro: string;
