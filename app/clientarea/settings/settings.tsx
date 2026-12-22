@@ -15,6 +15,7 @@ import { api, type ApiProfile } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { apiMessage } from "../../api/errors";
 import { veyraTokenCopy } from "./veyra-tokens/copy";
+import { VEYRA_IN_PANEL } from "../veyra/visible";
 import { useHarman } from "../harman/harman-mode";
 import { HarmanAppearanceCard, HarmanProfileCard } from "../harman/account-cards";
 import { hc } from "../harman/copy";
@@ -146,6 +147,7 @@ export default function Settings() {
             <ArrowRight size={14} />
           </Link>
         </Card>
+        {VEYRA_IN_PANEL && !internalMode && <VeyraTokensCard />}
         <MfaCard />
         <PasswordCard />
         <SessionsCard />

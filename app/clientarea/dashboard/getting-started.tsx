@@ -18,6 +18,7 @@ import { ticketPrefillPath } from "../support/ticket-prefill";
 import { ORDER_PATH, gettingStartedState } from "./getting-started-state";
 export const gettingStartedCopy = {
   tr: {
+    title: "İlk adımlar",
     lead: "Bir sonraki adımı buradan takip edebilirsin.",
     steps: ["Paketini etkinleştir", "Uygulamanı ekle", "İlk dağıtımını izle"],
     next: "Sıradaki adım",
@@ -26,6 +27,7 @@ export const gettingStartedCopy = {
     helpSubject: "İlk dağıtımı birlikte yapalım",
   },
   en: {
+    title: "First steps",
     lead: "Follow your next step here.",
     steps: [
       "Activate a plan",
@@ -38,6 +40,7 @@ export const gettingStartedCopy = {
     helpSubject: "First deployment together",
   },
   de: {
+    title: "Erste Schritte",
     lead: "Hier findest du den nächsten Schritt.",
     steps: [
       "Tarif aktivieren",
@@ -50,6 +53,7 @@ export const gettingStartedCopy = {
     helpSubject: "Erstes Deployment gemeinsam",
   },
   fr: {
+    title: "Premiers pas",
     lead: "Retrouvez ici votre prochaine étape.",
     steps: [
       "Activer un forfait",
@@ -62,6 +66,7 @@ export const gettingStartedCopy = {
     helpSubject: "Premier déploiement ensemble",
   },
   zh: {
+    title: "开始使用",
     lead: "在这里找到下一步。",
     steps: ["启用套餐", "添加应用", "跟踪首次部署"],
     next: "下一步",

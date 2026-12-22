@@ -48,6 +48,7 @@ test("create shows the token once, revoke re-authenticates, secret never persist
     return route.fulfill({ json: {} });
   });
 
+  await page.goto("/clientarea/settings/veyra-tokens");
   await expect(page.getByRole("heading", { name: "Veyra erişim jetonları", level: 1 })).toBeVisible();
   await expect(page.getByText("Eski jeton")).toBeVisible();
   await expect(page.getByText("Günlükler kapalı")).toBeVisible();

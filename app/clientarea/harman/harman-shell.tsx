@@ -13,6 +13,7 @@ import { LogoMark, LogoWordmark } from "../../components/logo";
 import { CommandMenu, type CommandEntry } from "../command-menu";
 import { FeedbackDialog } from "../feedback/feedback-dialog";
 import { VeyraBubble } from "../veyra/veyra-bubble";
+import { VEYRA_IN_PANEL } from "../veyra/visible";
 import { useAdminUnlock, useAdminUnlockRemaining } from "../admin-unlock-context";
 import { SectionSkeleton, useAfterDelay } from "../ui";
 import { DeploymentQueue } from "../deployments/deployment-queue";
@@ -204,6 +205,7 @@ export function HarmanShell() {
       <CommandMenu open={paletteOpen} onClose={() => setPaletteOpen(false)} entries={commands} />
       {classicOpen && <ClassicSwitchDialog onClose={() => setClassicOpen(false)} onSwitch={() => navigate({ pathname: location.pathname, search: "?eski=1" })} />}
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
+      {VEYRA_IN_PANEL && <VeyraBubble />}
     </div>
   );
 }
