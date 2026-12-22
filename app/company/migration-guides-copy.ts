@@ -43,6 +43,7 @@ export const netlifyCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera daha uygun olabilir", tone: "fit", items: [
         "Uygulamanız Dockerfile ile çalışan bir API veya web uygulamasıysa ve kesintisiz çalışması gerekiyorsa.",
+        "Aylık ücreti TL, USD ya da EUR olarak, CPU, RAM, SSD ve uygulama limitleriyle birlikte baştan görmek istiyorsanız.",
         "Statik bir site veya SPA’yı kart girmeden, ücretsiz paketle yayınlamak istiyorsanız.",
         "Uygulamanın yanında yönetilen PostgreSQL, MySQL, MongoDB veya Redis arıyorsanız.",
         "Dağıtımı Claude veya Cursor gibi bir AI ajanından yönetmek istiyorsanız.",
@@ -109,6 +110,7 @@ export const netlifyCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera may fit better", tone: "fit", items: [
         "Your app is a Dockerfile-based API or web app that must run continuously.",
+        "You want the monthly price in TRY, USD or EUR, shown with CPU, RAM, SSD and application limits up front.",
         "You want to publish a static site or SPA on the free plan with no card.",
         "You want managed PostgreSQL, MySQL, MongoDB or Redis next to the app.",
         "You want to manage deployments from an AI agent such as Claude or Cursor.",

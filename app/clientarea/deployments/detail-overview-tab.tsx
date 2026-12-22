@@ -57,6 +57,7 @@ export function OverviewTab({ ctx }: { ctx: DetailCtx }) {
                   </>
                 ) : freeLocked ? (
                   <>
+                    <span>{pick({ tr: "Otomatik Git push dağıtımı Studio ve üzeri paketlerde açılır.", en: "Automatic Git push deploys unlock on Studio and higher plans.", de: "Automatisches Git-Push-Deploy ist ab Studio verfügbar.", fr: "Le déploiement auto Git push est disponible dès Studio.", zh: "自动 Git 推送部署需升级至 Studio 或更高套餐。" })}</span>
                     <UpgradeLink className="font-medium text-brand hover:underline">{t("dp.domainCard.upgrade")} →</UpgradeLink>
                   </>
                 ) : (

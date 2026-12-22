@@ -56,10 +56,12 @@ async function setup(page: Page, baseURL: string, ctl: Ctl) {
 
 const card = (page: Page) => page.getByTestId('error-tracking-card');
 
+test('restricted free plan sees an explanation and an upgrade link', async ({ page, baseURL }) => {
   const ctl: Ctl = { calls: [], get: () => ({ status: 200, body: { ...base, eligible: false, reason: 'free_plan' } }) };
   await setup(page, baseURL!, ctl);
   await page.goto('/clientarea/services/service#tab=settings');
   await expect(card(page)).toContainText('Ücretli planlarda');
+  await expect(card(page).getByRole('link', { name: 'Studio’ya geç' })).toHaveAttribute('href', /plan=container-basic/);
   await expect(card(page).getByRole('button', { name: 'Hata takibini aç' })).toHaveCount(0);
 });
 

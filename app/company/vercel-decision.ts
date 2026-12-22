@@ -44,6 +44,7 @@ export const decisionCopy = {
       ["Can I run my docker-compose.yml as-is?", "No. Compose files are not run as-is. You split the project into separate applications and managed databases; the migration guide and the free browser-only Compose check show how each service maps."],
       ["Which databases are available?", "Managed PostgreSQL, MySQL, MongoDB and Redis, with a database quota separate from applications. Redis persistence to disk is not guaranteed, so use it for cache, sessions and rebuildable queues."],
       ["How do backups work?", "PostgreSQL, MySQL and MongoDB are backed up automatically every day (the last 7 are kept on the server; no off-server copy is offered yet); PostgreSQL also has an instant backup download and restore from a file. Any scheduled backup can be restored from the panel."],
+      ["How is DeployVera priced?", "Plans are flat monthly packages that list CPU, RAM, SSD storage and application limits. Current prices are in the live catalog on the plans page."],
     ],
   },
   tr: {
@@ -81,6 +82,7 @@ export const decisionCopy = {
       ["docker-compose.yml’yi olduğu gibi çalıştırabilir miyim?", "Hayır. Compose dosyaları olduğu gibi çalıştırılmaz. Proje ayrı uygulamalara ve yönetilen veritabanlarına bölünür; taşıma rehberi ve tarayıcıda çalışan ücretsiz Compose denetimi her servisin nereye karşılık geldiğini gösterir."],
       ["Hangi veritabanları var?", "Yönetilen PostgreSQL, MySQL, MongoDB ve Redis; kotası uygulamalardan ayrı. Redis verisinin diske kalıcılığı garanti edilmez; önbellek, oturum ve yeniden üretilebilir kuyruklar için kullanın."],
       ["Yedekler nasıl çalışıyor?", "PostgreSQL, MySQL ve MongoDB her gün otomatik yedeklenir (sunucuda son 7 yedek tutulur); PostgreSQL için ayrıca anlık yedek indirme ve dosyadan geri yükleme vardır. Zamanlanmış yedeklerin herhangi birini panelden geri yükleyebilirsiniz."],
+      ["Fiyatlar nasıl?", "Paketler CPU, RAM, SSD depolama ve uygulama sınırlarını gösteren sabit aylık paketlerdir. Güncel fiyatlar paketler sayfasındaki canlı katalogdadır."],
     ],
   },
 } as const;

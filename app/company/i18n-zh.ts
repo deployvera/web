@@ -48,6 +48,7 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera 可能更合适", tone: "fit", items: [
       "你的应用是基于 Dockerfile 的 API 或 Web 应用，需要持续运行。",
+      "希望以 TRY 计价的月费，并在购买前就看到 CPU、内存、SSD 和应用数量限制。",
       "希望用免费套餐发布静态站点或 SPA，无需银行卡。",
       "希望在应用旁边使用托管的 PostgreSQL、MySQL、MongoDB 或 Redis。",
       "希望通过 Claude 或 Cursor 等 AI 智能体管理部署。",
@@ -271,6 +272,7 @@ const decision = {
     ["可以直接运行我的 docker-compose.yml 吗？", "不可以。Compose 文件不会原样运行。需要把项目拆分为多个独立的应用和托管数据库；迁移指南以及无需上传、在浏览器中运行的免费 Compose 检查工具会说明每个服务如何对应。"],
     ["提供哪些数据库？", "托管的 PostgreSQL、MySQL、MongoDB 和 Redis，且数据库配额与应用配额分开计算。Redis 不保证数据持久化到磁盘，请用于缓存、会话和可重建的队列。"],
     ["备份是如何运作的？", "PostgreSQL、MySQL 和 MongoDB 每天自动备份，无法关闭（服务器上保留最近 7 份，暂不提供异地副本）；PostgreSQL 另支持即时下载备份和从文件恢复。任意一份定时备份都可以在面板中恢复。"],
+    ["DeployVera 如何定价？", "套餐是固定的月付套餐，会列明 CPU、内存、SSD 存储和应用数量限制。当前价格见套餐页面上的实时目录。"],
   ],
 } as const;
 
@@ -280,6 +282,7 @@ const listRows: ListRow[] = [
   { name: "Railway", model: "Free 每月 $1 额度，Hobby $5，Pro $20（按工作区计）；按秒的用量计费。价格以美元计。", bestWhen: "按用量计费的服务加数据库", source: src.railwayPricing.url },
   { name: "Fly.io", model: "没有月度平台费用，按量付费；运行中的 Machines 按秒计费，没有免费层。", bestWhen: "在 Machines 上进行精细控制", source: src.flyPricing.url },
   { name: "Coolify", model: "Apache-2.0 许可的开源面板，安装在你自己的服务器上；只需要一台可通过 SSH 访问的服务器。服务器的运维由你自己负责。", bestWhen: "能够自行运维服务器的团队", source: src.coolify.url },
+  { name: "DeployVera", model: "以 TRY 计价的月付套餐；购买前即可看到 CPU、内存、SSD 和应用数量限制。免费套餐无需银行卡；付费套餐从第一天起计费。", bestWhen: "持续运行的 Docker 应用、TRY 计价", source: "https://deployvera.com/docker" },
 ];
 
 const list = {
@@ -291,6 +294,7 @@ const list = {
     ["Railway", "你喜欢按实际用量付费，以及快速搭建服务加数据库。"],
     ["Fly.io", "你想在 Machines 上对容器进行精细控制，并按用量计费。"],
     ["Coolify（自托管）", "你愿意自己管理服务器，并且想要一个可自行托管的开源面板。"],
+    ["DeployVera", "你在 GitHub 上的 Docker 应用需要持续运行，并且希望有以 TRY 计价的月付套餐、清晰可见的 CPU/内存/SSD 限制，以及由智能体驱动的部署。如果你需要 Vercel 专属的 Next.js 功能，则不适合。"],
   ],
   tableCaption: "Vercel 替代方案的运行与计费模式",
   columns: ["平台", "计费与运行模式（附来源）", "适合的场景"],

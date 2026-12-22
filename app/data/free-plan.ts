@@ -11,6 +11,7 @@ const copy = {
     activate: "Ücretsiz etkinleştir",
     permanent: "Süre sınırı yok. Kart ve fatura da yok.",
     scope:
+      "1 uygulama · 0,5 vCPU · 512 MB RAM · 2 GB SSD. Deneme süresi ve otomatik ücretliye geçiş yok.",
     resources: "Paylaşımlı altyapıda CPU, RAM ve disk limitleri pakete bağlı uygulamalar arasında ortak kullanılır.",
     paidProfile:
       "Ücretli paketler için ad, soyad ve ülkenizi tamamlayın. Türkiye için e-fatura gereği telefon, adres ve kimlik bilgileri de gerekir; Türkiye dışında faturalama bilgilerini ödemede Paddle toplar.",
@@ -26,6 +27,7 @@ const copy = {
     activate: "Activate free plan",
     permanent: "No time limit. No card, no invoice.",
     scope:
+      "1 app · 0.5 vCPU · 512 MB RAM · 2 GB SSD. No trial expiry or automatic paid conversion.",
     resources: "On shared infrastructure, CPU, RAM and disk limits are shared by applications within the plan.",
     paidProfile:
       "For paid plans, complete your first name, last name and country. Turkey also needs phone, address and ID details for e-invoicing; elsewhere Paddle collects billing details at checkout.",
@@ -41,6 +43,7 @@ const copy = {
     activate: "Kostenlosen Tarif aktivieren",
     permanent: "Dauerhaft kostenlos. Keine Karte oder Rechnung.",
     scope:
+      "1 App · 0,5 vCPU · 512 MB RAM · 2 GB SSD. Kein Testablauf oder automatischer Wechsel in einen Bezahltarif.",
     resources: "Auf gemeinsamer Infrastruktur teilen sich die Anwendungen eines Tarifs CPU, RAM und Speicher.",
     paidProfile:
       "Für kostenpflichtige Tarife genügen Vorname, Nachname und Land. Für die Türkei sind wegen der E-Rechnung zusätzlich Telefon, Adresse und Ausweisdaten nötig; sonst erfasst Paddle die Rechnungsdaten beim Bezahlen.",
@@ -56,6 +59,7 @@ const copy = {
     activate: "Activer le forfait gratuit",
     permanent: "Gratuit sans limite de temps. Sans carte ni facture.",
     scope:
+      "1 application · 0,5 vCPU · 512 Mo RAM · 2 Go SSD. Sans expiration ni passage automatique à une offre payante.",
     resources: "Sur une infrastructure partagée, les applications du forfait partagent les limites CPU, RAM et disque.",
     paidProfile:
       "Pour les offres payantes, renseignez prénom, nom et pays. La Turquie exige aussi téléphone, adresse et pièce d’identité (e-facture) ; ailleurs, Paddle collecte les informations de facturation au paiement.",
@@ -71,6 +75,7 @@ const copy = {
     activate: "启用免费套餐",
     permanent: "不限时长。无需绑卡，不产生账单。",
     scope:
+      "1 个应用 · 0.5 vCPU · 512 MB RAM · 2 GB SSD。不设试用期限，也不会自动转为付费。",
     resources: "在共享基础设施中，套餐内应用共享 CPU、内存和磁盘配额。",
     paidProfile:
       "付费套餐只需填写名、姓和国家/地区。土耳其因电子发票还需电话、地址和身份资料；其他地区的账单信息由 Paddle 在付款时收集。",

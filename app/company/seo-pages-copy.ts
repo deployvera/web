@@ -169,6 +169,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera daha uygun olabilir", tone: "fit", items: [
         "Uygulamanız Dockerfile veya desteklenen bir otomatik build ile çalışıyor ve kesintisiz çalışması gerekiyorsa.",
+        "Aylık ücreti TL cinsinden, CPU, RAM, SSD ve uygulama limitleriyle birlikte baştan görmek istiyorsanız.",
         "Kart girmeden ücretsiz paketle başlayıp ücretli paketlerde boşta uyku olmamasını istiyorsanız.",
         "Uygulamanın yanında yönetilen PostgreSQL, MySQL, MongoDB veya Redis arıyorsanız.",
       ] },
@@ -237,6 +238,7 @@ export const herokuCopy: { tr: GuideCopy; en: GuideCopy } = {
       ] },
       { heading: "DeployVera may fit better", tone: "fit", items: [
         "Your app runs from a Dockerfile or a supported automatic build and should run continuously.",
+        "You want the monthly price shown up front, in TRY, USD or EUR, with CPU, RAM, SSD and application limits.",
         "You want to start on a free plan that needs no card, with no idle sleep on paid plans.",
         "You want managed PostgreSQL, MySQL, MongoDB or Redis next to the app.",
       ] },

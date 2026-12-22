@@ -145,6 +145,7 @@ export const ENTRY_SIGNUP_PATH = "/register?category=container&plan=container-ba
 const platform = {
   tr: {
     founderShort: "Yalnızca uygun doğrudan ücretli siparişlerde uygulanır.",
+    trial: "Ücretsiz başlayabilirsiniz, kart gerekmez. Studio ilk günden ücretli bir pakettir; aylık ya da yıllık faturalandırılır.",
     trialNote: "Ücretsiz başlayın, kart gerekmez.",
     paidPlans: "Ücretli Studio ve Agency paketlerinin fiyatları ve sınırları canlı katalogdan gelir; şirkete özel kurulum için teklifle Private katman vardır.",
     sources: "GitHub ve GitLab depoları",
@@ -166,6 +167,7 @@ const platform = {
   },
   de: {
     founderShort: "Gilt nur für berechtigte direkte kostenpflichtige Bestellungen.",
+    trial: "Sie können kostenlos starten, ohne Karte. Studio ist vom ersten Tag an ein kostenpflichtiger Tarif mit monatlicher oder jährlicher Abrechnung.",
     trialNote: "Kostenlos starten. Keine Karte erforderlich.",
     paidPlans: "Preise und Limits der kostenpflichtigen Tarife Studio und Agency stammen aus dem Live-Katalog; für eine dedizierte Einrichtung gibt es auf Anfrage die Private-Stufe.",
     sources: "GitHub- und GitLab-Repositories",

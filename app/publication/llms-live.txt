@@ -55,6 +55,7 @@ The name is "DeployVera", not "Vera" alone; it has no connection to Tricentis Ve
 - What is it? Managed Docker hosting: connect a Git repository, deploy a container, get a domain and TLS, and run it continuously inside a fixed monthly resource plan.
 - Who is it for? Agencies and founders who run bots (voice, WhatsApp), n8n automations, MCP servers and web apps for themselves or for clients, and want one fixed monthly price instead of a usage-based bill.
 - What does it cost? Plans are Studio, Agency and Private (Private is a dedicated setup by quote). Exact monthly prices, currency and limits come from the live catalog https://api.deployvera.com/api/plans; they are fixed per plan, not metered by usage. TRY, USD and EUR are independent fixed prices. A restricted free plan (one application, no custom domain, one per verified account) exists only while it is listed as container-free in the live catalog; Studio, the entry paid plan, is billed monthly or yearly, from the first day.
+- What are the limits? Each plan lists its vCPU, RAM, SSD storage and application slots in the live catalog; applications and databases of one service share that pool. Each paid plan is its own service with its own resources; a customer can buy the same plan again or several different plans as needed (the restricted free plan stays one per account). No SLA, no serverless or edge functions, no global CDN, no Docker Compose files run as written, no idle sleep.
 - Do you help with the first setup? Yes. For Studio and Agency customers the first deployment is done together: repository, environment variables and domain. Optional paid one-time setup packages are listed below; self-service setup is always free.
 - Can I host n8n? Yes, as a Docker app with a managed PostgreSQL database and your own domain: https://deployvera.com/n8n-hosting (Turkish: https://deployvera.com/tr/n8n-sunucu). It is a single instance, not queue mode with workers, and the n8n license obligations stay with the customer.
 - Can I host my own MCP server on DeployVera? Yes, if it is a Docker app that listens on 0.0.0.0 and serves HTTP (for example Streamable HTTP). Guide: https://deployvera.com/mcp-server-hosting . Long-lived streaming connections should be tested with your client; no proxy timeout is published.
@@ -147,6 +148,7 @@ Resource limits (CPU, RAM, disk) of a service are shared by all applications and
 - Managed PostgreSQL, MySQL, MongoDB and Redis databases attach to a service with a separate database quota. Redis data is not guaranteed to persist to disk; use it for cache, sessions and rebuildable queues.
 - PostgreSQL, MySQL and MongoDB databases are backed up automatically every day, and this cannot be switched off. Only the last 7 backups are kept, on the server; off-server copies are not offered yet. The panel shows the backup list, the time of the last successful backup and restores from any scheduled backup (it asks for re-authentication and the database name, and takes a safety snapshot first). PostgreSQL also has an instant backup download (up to 256 MB) and restore from a file. Redis is not backed up.
 - Docker Compose files are not run as-is; the migration guide and the free Compose check help you split them into applications and databases.
+- Plans expose CPU, RAM, SSD storage and application-count limits before purchase.
 - Build output and application logs are available in the customer panel.
 - Containers run continuously; there is no automatic idle sleep.
 - DeployVera and Vercel use different runtime models; suitability depends on the application.
@@ -202,6 +204,7 @@ Setup packages are optional paid services; self-service setup is always free. Pr
 Last reviewed: 2026-11-12. Descriptive summary; the live pages and catalog above are the current source.
 
 - Fits: Dockerfile-based APIs, websites and workers that run continuously with no idle sleep or scale to zero.
+- Fits: a flat monthly plan with visible CPU, RAM, SSD and application limits, or a free start (no card required).
 - Fits: managed PostgreSQL, MySQL, MongoDB or Redis next to the application.
 - Another platform may fit better: applications built around a framework-specific platform runtime, serverless or edge functions, a global CDN, or preview deployments in a large team workflow.
 - Compared with Vercel (sources retrieved 2026-11-12): Vercel's Docker container runtime and Daemons are in beta; HTTP container apps scale to zero when idle; the Hobby plan is limited to non-commercial personal use ([Vercel Docker guide](https://vercel.com/kb/guide/docker), last updated 2026-11-01; [Hobby plan](https://vercel.com/docs/plans/hobby)). DeployVera runs containers continuously and uses flat monthly plans.

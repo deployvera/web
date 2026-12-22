@@ -1,6 +1,7 @@
 import type { UpgradeOffer } from "../api/client";
 
 /**
+ * Ücretsiz -> Studio yükseltme indirimi. Tutar burada HESAPLANMAZ; ödenecek tutarı Paddle
  * ödeme ekranı gösterir. Public `/payments/paddle/config` -> `upgradeOffer` yalnızca
  * {active, percent, scope, endsAt} bildirir; İNDİRİM KODU public yanıtta yoktur (host-api#310).
  * Kod müşteriye kişisel e-posta bağlantısıyla (`?discount=KOD`) gider ve sipariş/ödeme

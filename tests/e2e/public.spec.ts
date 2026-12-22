@@ -192,6 +192,7 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await page.goto("/tr/docker-hosting?utm_source=google&utm_medium=cpc&utm_campaign=launch");
   await expect(page.getByRole("heading", { name: "GitHub’dan canlıya, sunucu yönetmeden." })).toBeVisible();
   await expect(page.getByText("Kısıtlar")).toBeVisible();
+  await expect(page.getByText(/Ücretsiz başlayabilirsiniz, kart gerekmez\. Studio ilk günden ücretli/)).toBeVisible();
   await expect(page.getByText(/30 günlük pilot|ilk üç/i)).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/docker-hosting");
 
@@ -1181,4 +1182,12 @@ test("deployment controls keep the primary action reachable and stop queued buil
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(project).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("paket karşılaştırması ücretsizde olmayan özelliği dahil göstermez", async ({ page }) => {
+  await page.goto("/docker");
+  const table = page.getByTestId("plan-compare");
+  const row = table.getByRole("row", { name: /Kendi alan adınız/ });
+  await expect(row.getByRole("cell").first()).toHaveText("Dahil değil");
+  await expect(row.getByRole("cell").last()).toHaveText("Dahil");
 });

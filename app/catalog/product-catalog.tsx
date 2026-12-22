@@ -22,6 +22,7 @@ import { useSessionHint } from "../api/auth";
 import { canonicalTag, langFromMatches, ogTags } from "../i18n/meta";
 import StructuredData from "../components/structured-data";
 import SetupPackages from "../components/setup-packages";
+import PlanCompare from "./plan-compare";
 
 type ProductSlug = "hosting" | "docker" | "vps" | "vds";
 type BillingPeriod = "monthly" | "yearly";
@@ -146,7 +147,9 @@ function resources(plan: ApiPlan, category: string, pick: ReturnType<typeof useP
   const items = [];
   if (plan.cpu_limit) items.push(`${formatPlanCpu(plan.cpu_limit, lang)} vCPU`);
   if (plan.memory_mb) items.push(`${formatPlanMemory(plan.memory_mb, lang)} RAM`);
+  if (plan.disk_gb) items.push(`${plan.disk_gb} GB SSD`);
   items.push(replace(pick(copy.apps), { count: plan.app_quota }));
+  if (category === "container" && plan.id !== FREE_PLAN_ID) items.push(pick(copy.autoDeploy));
   return items;
 }
 
@@ -233,6 +236,7 @@ export default function ProductCatalog() {
             })}
           </div>
         )}
+        {state.data && categoryId === "container" && <PlanCompare plans={state.data.plans.filter((plan) => plan.active)} />}
         {state.data && <div className="mx-auto mt-6 max-w-6xl space-y-2 text-sm leading-relaxed text-fg-muted"><p>{terms.taxNote}</p>{offerOpen && <p>{terms.offerTerms}</p>}</div>}
         {state.data && state.data.plans.every((plan) => !plan.active) && <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-fg-muted">{pick(copy.unavailable)}</p>}
         {categoryId === "container" && <SetupPackages currency={currency} />}

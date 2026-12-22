@@ -237,6 +237,7 @@ function LegacyDashboard() {
       <SecurityNotices />
 
       {!internalMode && servicesState.data?.length === 0 && <Card className="free-plan-callout flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="permanent-free-notice">
+        <div><p className="text-lg font-semibold text-fg">{pick(FREE_START)}</p><p className="mt-2 text-sm text-panel-muted">0.5 vCPU · 512 MB RAM · 2 GB SSD · {pick(FREE_SPEC)}</p></div>
         <Link to="/clientarea/order?plan=container-free" className="nv-btn nv-btn-primary shrink-0">{pick(FREE_CTA)}<ArrowRight size={16}/></Link>
       </Card>}
 
@@ -641,10 +642,20 @@ function LegacyDashboard() {
                     <div className="min-w-0">
                       <h2 className="text-base font-semibold text-fg">
                         {pick({
+                          tr: "Ücretsiz Plandasın — Studio ile tüm profesyonel özellikleri aç",
+                          en: "You're on the Free plan — unlock full production features with Studio",
+                          de: "Du nutzt den Free-Tarif — schalte mit Studio alle Profi-Funktionen frei",
+                          fr: "Vous êtes sur le forfait gratuit — passez à Studio pour tout débloquer",
+                          zh: "您当前使用的是免费套餐 — 升级 Studio 解锁全部生产级功能",
                         })}
                       </h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-panel-muted">
                         {pick({
+                          tr: "Kendi alan adınız, Git push ile otomatik yayın, WebSocket, önizleme parola koruması, özel TCP/UDP portu, hata takibi ve 3 uygulama (2 GB RAM) Studio’da açılır.",
+                          en: "Studio adds your own domain, automatic deploys on Git push, WebSocket, password-protected previews, a dedicated TCP/UDP port, error tracking and 3 apps (2 GB RAM).",
+                          de: "Mit Studio: eigene Domain, Auto-Deploy per Git-Push, WebSocket, Passwortschutz für Vorschauen, eigener TCP/UDP-Port, Fehlerverfolgung und 3 Apps (2 GB RAM).",
+                          fr: "Avec Studio : votre domaine, le déploiement auto au Git push, WebSocket, les aperçus protégés, un port TCP/UDP dédié, le suivi des erreurs et 3 applications (2 Go de RAM).",
+                          zh: "Studio 提供自定义域名、Git 推送自动部署、WebSocket、预览密码保护、独立 TCP/UDP 端口、错误追踪以及 3 个应用（2 GB 内存）。",
                         })}
                       </p>
                     </div>
