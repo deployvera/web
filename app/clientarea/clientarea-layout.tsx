@@ -41,6 +41,7 @@ import { HOST_SERVICES_NAV_ITEM } from "./host-services/host-services";
 import { SectionSkeleton, useAfterDelay } from "./ui";
 import { hueForPath } from "./hues";
 import { VeyraBubble } from "./veyra/veyra-bubble";
+import { VEYRA_IN_PANEL } from "./veyra/visible";
 import { AnsweredTicketsBanner, useAnsweredTickets } from "./support/answered-banner";
 import { answeredTickets } from "./support/answered-tickets";
 import { HarmanProvider, useHarmanSwitch } from "./harman/harman-mode";
@@ -428,6 +429,7 @@ function ClientAreaChrome() {
       </main>
       <CommandMenu open={paletteOpen} onClose={() => setPaletteOpen(false)} entries={commands} />
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
+      {VEYRA_IN_PANEL && !internalMode && <VeyraBubble />}
       <PanelTour />
     </div>
   );

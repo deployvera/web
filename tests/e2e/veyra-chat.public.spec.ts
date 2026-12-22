@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
+import { VEYRA_IN_PANEL } from "../../app/clientarea/veyra/visible";
 
 test.use({ bypassCSP: true, reducedMotion: "reduce", viewport: { width: 1100, height: 900 } });
 
@@ -47,6 +48,23 @@ async function setup(page: Page, baseURL: string, overrides: Partial<Mock> = {})
 const bubble = (page: Page) => page.getByRole("button", { name: /^(Veyra ile sohbet et|Sohbeti kapat)$/ });
 const panel = (page: Page) => page.getByRole("dialog", { name: "Veyra" });
 const input = (page: Page) => page.getByLabel("Veyra’ya mesaj");
+
+if (!VEYRA_IN_PANEL) {
+  test("customers see no Veyra in the panel even when the server enables it", async ({ page, baseURL }) => {
+    const on = await setup(page, baseURL!);
+    for (const path of ["/clientarea", "/clientarea/settings"]) {
+      await page.goto(path);
+      await expect(page.getByTestId("clientarea-content")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      expect((await page.locator("body").innerText()).replace(/deployvera/gi, "")).not.toMatch(/veyra/i);
+      await expect(bubble(page)).toHaveCount(0);
+    }
+    expect(on.statusCalls).toHaveLength(0);
+  });
+}
+
+test.describe("chat bubble", () => {
+test.skip(!VEYRA_IN_PANEL, "Veyra müşteri panelinde kapalı");
 
 test("the bubble never enters the DOM when Veyra is off, the status call fails, or the account is admin", async ({ page, baseURL }) => {
   const off = await setup(page, baseURL!, { enabled: false });
@@ -263,4 +281,5 @@ test("mobile layout: bubble and panel stay inside the viewport without horizonta
   expect(box!.y + box!.height).toBeLessThanOrEqual(667);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: "test-results/veyra-chat-mobile.png" });
+});
 });
