@@ -21,13 +21,16 @@ function EnvRow({ env, onRemove, onEdit, disabled }: { env: ApiEnvVar; onRemove:
     <div className="flex items-center gap-3 border-t border-panel-border py-2.5 first:border-t-0">
       <code className="min-w-0 flex-1 truncate font-mono text-xs text-fg">{env.key}<span className="mt-1 block font-sans text-[11px] text-panel-muted">{env.is_buildtime ? envCopy[lang].build : envCopy[lang].runtime}</span></code>
       <code className="min-w-0 flex-1 truncate font-mono text-xs text-panel-muted">
+        {env.value_hidden ? <span className="font-sans">{envCopy[lang].hiddenValue}</span> : revealed ? env.value : "•".repeat(Math.min(12, env.value?.length || 6))}
       </code>
+      {!env.value_hidden && <button
         type="button"
         onClick={() => setRevealed((value) => !value)}
         aria-label={revealed ? t("dp.envHide") : t("dp.envReveal")}
         className="shrink-0 rounded-lg p-1.5 text-panel-muted transition-colors hover:bg-panel-hover hover:text-fg"
       >
         {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+      </button>}
       <button type="button" disabled={disabled} onClick={()=>onEdit(env)} aria-label={`${envCopy[lang].edit} ${env.key}`} className="shrink-0 rounded-lg p-1.5 text-panel-muted hover:text-fg disabled:opacity-50"><Pencil size={14}/></button>
       <button
         type="button"
@@ -160,6 +163,8 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
   const [envs, setEnvs] = useState<ApiEnvVar[] | null>(null);
   const [key, setKey] = useState("");
   const [editingKey,setEditingKey]=useState<string|null>(null);
+  // Değeri gösterilmeyen değişken boş kutuyla açılır; boş kaydetmek kayıtlı değeri silerdi.
+  const editingHidden=editingKey!==null&&envs?.find(env=>env.key===editingKey)?.value_hidden===true;
   const valueInput=useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -277,12 +282,14 @@ export function EnvSection({ deploymentId, refreshVersion = 0, onApplied }: { de
           value={value}
           aria-label={t("dp.envValue")}
           onChange={(event) => setValue(event.target.value)}
+          placeholder={editingHidden ? c.newValue : t("dp.envValue")}
           className={`${inputClass} font-mono min-w-0`}
           autoComplete="off"
         />
         <div className="flex gap-2">
         <button
           type="submit"
+          disabled={saving || !key.trim() || (editingHidden && !value)}
           className="nv-btn nv-btn-ghost panel-btn-sm shrink-0 disabled:opacity-50"
         >
           {editingKey?c.save:t("dp.envAdd")}

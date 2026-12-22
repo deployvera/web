@@ -1460,6 +1460,9 @@ export type ApiEnvVar = {
   is_buildtime?: boolean;
   uuid: string;
   key: string;
+  value: string | null;
+  /** Kayıtlı ama sunucu değeri hiç döndürmez (kendi motorumuzdaki projeler). */
+  value_hidden?: boolean;
 };
 
 export type SecurityNoticeState = "INVESTIGATING" | "CONTAINED" | "RESOLVED";
