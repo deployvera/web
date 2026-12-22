@@ -1191,3 +1191,10 @@ test("paket karşılaştırması ücretsizde olmayan özelliği dahil göstermez
   await expect(row.getByRole("cell").first()).toHaveText("Dahil değil");
   await expect(row.getByRole("cell").last()).toHaveText("Dahil");
 });
+
+test("paket karşılaştırması telefonda sayfayı yana kaydırmaz", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/docker");
+  await expect(page.getByTestId("plan-compare")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

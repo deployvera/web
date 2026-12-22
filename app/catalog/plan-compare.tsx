@@ -42,6 +42,8 @@ export default function PlanCompare({ plans }: { plans: ApiPlan[] }) {
   return (
     <div className="mx-auto mt-10 w-full max-w-4xl" data-testid="plan-compare">
       <h3 className="mb-3 text-center text-lg font-semibold">{copy.title[lang]}</h3>
+      {/* relative: keeps the sr-only cell labels inside the scroller, else the page scrolls sideways on phones. */}
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[34rem] border-collapse text-sm">
           <thead>
             <tr>
