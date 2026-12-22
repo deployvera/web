@@ -207,15 +207,18 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://deployvera.com/content/blog/docker-projesi-nasil-yayinlanir-cover.webp");
   await expect.poll(() => page.locator('script[type="application/ld+json"]').first().textContent()).toContain('"@type":"Article"');
 });
 
+test("canlı kanıt bloğu ve yayın rehberi makalesi doğru tarihi gösterir", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
   await expect(proof.locator(".nova-quote")).toContainText("Meltem Tekeli Akdağ");
   await expect(proof).toContainText("28 ülkeden");
   await page.goto("/tr/blog/react-vite-portfolyo-yayinlama");
+  await expect(page.locator("article time")).toHaveText("22 Aralık 2026");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
 });
@@ -225,11 +228,15 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await expect(page.locator("main article")).toHaveCount(5);
   await page.getByRole("button", { name: "Dil" }).first().click();
   await page.getByRole("option", { name: "English" }).click();
+  await expect(page.getByRole("heading", { name: "Deploy a React and Vite Site: 404s and Environment Variables" })).toBeVisible();
   await expect(page).toHaveTitle(/Docker, PaaS and Deployment Guides/);
   await page.getByRole("link", { name: "Read article", exact: true }).first().click();
   await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
+  await expect(page.getByRole("heading", { name: /Deploy a React and Vite Site/ })).toBeVisible();
   await page.getByRole("button", { name: "Language" }).first().click();
   await page.getByRole("option", { name: "中文" }).click();
+  await expect(page.getByRole("heading", { name: /发布 React 和 Vite 网站/ })).toBeVisible();
+  await expect(page).toHaveTitle(/发布 React 和 Vite 网站/);
   await expect(page.getByRole("heading", { name: /DeployVera PaaS/ })).toBeVisible();
   await expect(page.getByText(/30 天|试点/)).toHaveCount(0);
 });

@@ -95,3 +95,11 @@ test.describe("API reachable", () => {
     expect(problems).toEqual([]);
   });
 
+  test("the pricing post fills its plan table from the catalogue", async ({ request }) => {
+    const html = await (await request.get("/tr/blog/paas-fiyatlandirmasi-kaynak-planlama")).text();
+    expect(html).toContain("Ssrpro");
+    expect(html).toContain("₺249");
+    // 1024 MB is below the worked example's 1,170 MB.
+    expect(html).toContain("Hayır, bellek yetmiyor");
+  });
+});

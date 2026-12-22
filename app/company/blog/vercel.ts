@@ -49,6 +49,7 @@ export const vercelPost: Record<Language, Post> = {
           { need: "Sözleşmeli SLA şart", pick: "DeployVera uymaz" },
         ] }, caption: "Kısa karar listesi." },
       ], links: [{ label: "Ayrıntılı karşılaştırma sayfası", href: "/tr/vercel-alternatifi" }, { label: "Güncel paketler ve fiyatlar", href: "/docker" }] },
+      { heading: "Kaynaklar", body: [{ p: "Vercel hakkındaki bilgiler 22 Aralık 2026’da aşağıdaki sayfalardan okundu. Vercel ürünlerini değiştirebilir; karar vermeden önce güncel hâline bakın." }], links: sources },
     ],
   },
   en: {
@@ -86,6 +87,7 @@ export const vercelPost: Record<Language, Post> = {
           { need: "You need a contractual SLA", pick: "Not DeployVera" },
         ] }, caption: "A short decision list." },
       ], links: [{ label: "Full comparison page", href: "/vercel-alternative" }, { label: "Current plans and prices", href: "/docker" }] },
+      { heading: "Sources", body: [{ p: "Statements about Vercel were read from these pages on 22 December 2026. Vercel changes its products; check the current pages before deciding." }], links: sources },
     ],
   },
   de: {
@@ -123,6 +125,7 @@ export const vercelPost: Record<Language, Post> = {
           { need: "Sie brauchen ein vertragliches SLA", pick: "Nicht DeployVera" },
         ] }, caption: "Kurze Entscheidungshilfe." },
       ], links: [{ label: "Ausführlicher Vergleich", href: "/de/vercel-alternative" }, { label: "Aktuelle Tarife und Preise", href: "/docker" }] },
+      { heading: "Quellen", body: [{ p: "Die Angaben zu Vercel stammen von den folgenden Seiten, gelesen am 22. Dezember 2026. Vercel ändert seine Produkte; prüfen Sie vor Ihrer Entscheidung den aktuellen Stand." }], links: sources },
     ],
   },
   fr: {
@@ -160,6 +163,7 @@ export const vercelPost: Record<Language, Post> = {
           { need: "Un SLA contractuel est indispensable", pick: "Pas DeployVera" },
         ] }, caption: "Une liste de décision courte." },
       ], links: [{ label: "Comparaison détaillée", href: "/fr/vercel-alternative" }, { label: "Forfaits et prix actuels", href: "/docker" }] },
+      { heading: "Sources", body: [{ p: "Les informations sur Vercel viennent des pages ci-dessous, lues le 22 décembre 2026. Vercel fait évoluer ses produits : vérifiez leur état actuel avant de choisir." }], links: sources },
     ],
   },
   zh: {
@@ -197,6 +201,7 @@ export const vercelPost: Record<Language, Post> = {
           { need: "必须有合同约定的 SLA", pick: "不适合 DeployVera" },
         ] }, caption: "简短的选择清单。" },
       ], links: [{ label: "完整对比页面", href: "/zh/vercel-alternative" }, { label: "当前套餐与价格", href: "/docker" }] },
+      { heading: "来源", body: [{ p: "关于 Vercel 的内容于 2026 年 12 月 22 日读自以下页面。Vercel 的产品会变化，做决定前请查看最新版本。" }], links: sources },
     ],
   },
 };

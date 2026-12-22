@@ -19,6 +19,11 @@ const detection = {
   recommended: "dockerfile", composeIgnored: false, publishDirectoryHint: null, versionHints: { node: null, python: null, php: null }, portHint: 3000, portSource: "dockerfile",
 };
 const inspection = { manifestFound: true, packageName: "my-shop", startScript: "node server.js", suggestedStartCommand: null, warning: null, detection };
+// A Vite frontend detected as a static site.
+const staticInspection = {
+  manifestFound: true, packageName: "my-site", startScript: null, suggestedStartCommand: null, warning: null,
+  detection: { ...detection, dockerfile: false, staticSite: true, recommended: "static", publishDirectoryHint: "/dist", versionHints: { node: "22", python: null, php: null }, portHint: null, portSource: null },
+};
 const deployment = { id: "fixture-build", name: "my-shop", service_id: "fixture-service", repo_url: REPO, branch: "main", port: 3000, status: "BUILDING", exposure: "PUBLIC", domain: "https://my-shop.apps.example.test", service_status: "ACTIVE", created_at: "2026-12-01" };
 
 const LOG = [
@@ -33,6 +38,7 @@ const builds = {
   port: { status: "failed", log: [...LOG, "listening on http://127.0.0.1:3000", "New container is not healthy, rolling back to the old container."].join("\n"), finishedAt: "2026-12-01T10:01:00Z", durationSeconds: 60, failureDiagnosis: { code: "port", confidence: "detected" } },
 };
 
+async function open(browser, lang, build, inspected = inspection) {
   const context = await browser.newContext({ viewport: { width: 430, height: 1400 }, deviceScaleFactor: 2, colorScheme: "dark", reducedMotion: "reduce", bypassCSP: true, baseURL: BASE });
   await context.addCookies([
     { name: "deployvera_user", value: encodeURIComponent(JSON.stringify(user)), url: BASE },
@@ -45,6 +51,7 @@ const builds = {
     if (p.endsWith("/refresh-token")) return route.fulfill({ json: { user, token: "fixture", expiresInSeconds: 3600 } });
     if (p.endsWith("/me")) return route.fulfill({ json: { user } });
     if (p.endsWith("/deployments/repository-branches")) return route.fulfill({ json: { branches: ["main"] } });
+    if (p.endsWith("/deployments/inspect-repository")) return route.fulfill({ json: { inspection: inspected } });
     if (p.endsWith("/account/reauth")) return route.fulfill({ json: { token: "fixture-reauth", expiresInSeconds: 300, mfaRequired: false } });
     if (build) {
       const full = { id: "fixture-job", commit: "123abcd", startedAt: "2026-12-01T10:00:00Z", trigger: "MANUAL", ...build };
@@ -104,6 +111,20 @@ for (const lang of ["tr", "en", "de", "fr", "zh"]) {
   await page.getByTestId("detection-card").waitFor();
   await page.locator("form button[type=submit]").click();
   await shot(page.getByTestId("review-summary"), `wizard-review-${lang}`);
+  await page.context().close();
+
+  // Static site: the settings step, and the publish folder with a build-time variable.
+  page = await open(browser, lang, undefined, staticInspection);
+  await page.goto("/clientarea/deployments/new");
+  await page.locator("input[type=url]").fill("https://github.com/example/my-site");
+  await page.locator('option[value="main"]').waitFor({ state: "attached" });
+  await page.locator("input[type=url]").press("Enter");
+  await page.getByTestId("detection-card").waitFor();
+  await shot(page.getByTestId("detection-card"), `static-settings-${lang}`);
+  await page.getByTestId("advanced-settings").locator("summary").click();
+  await page.getByTestId("advanced-settings").locator("textarea").fill("VITE_API_URL=https://api.example.test");
+  await shot(page.locator('section:has(> div input[placeholder="/dist"]), section:has(> label input[placeholder="/dist"])').first(), `static-publish-${lang}`);
+  await shot(page.getByTestId("advanced-settings").locator("textarea").locator("xpath=../.."), `static-env-${lang}`);
   await page.context().close();
 
   // Build log: a running build and a build that failed the port check.
