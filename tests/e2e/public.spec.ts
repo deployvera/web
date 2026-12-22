@@ -207,15 +207,18 @@ test("Türkçe landing ve blog yazıları indekslenebilir URL'lerde açılır", 
   await page.goto("/tr/blog/docker-projesi-nasil-yayinlanir");
   await expect(page.getByRole("heading", { name: /Docker Projesi Nasıl Yayınlanır/ })).toBeVisible();
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://deployvera.com/content/blog/docker-projesi-nasil-yayinlanir-cover.webp");
   await expect.poll(() => page.locator('script[type="application/ld+json"]').first().textContent()).toContain('"@type":"Article"');
 });
 
+test("canlı kanıt bloğu ve yayın rehberi makalesi doğru tarihi gösterir", async ({ page }) => {
   await mockCatalog(page);
   await page.goto("/tr");
   const proof = page.locator("#live-proof");
   await expect(proof.locator(".nova-quote")).toContainText("Meltem Tekeli Akdağ");
   await expect(proof).toContainText("28 ülkeden");
   await page.goto("/tr/blog/react-vite-portfolyo-yayinlama");
+  await expect(page.locator("article time")).toHaveText("22 Aralık 2026");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://deployvera.com/tr/blog/react-vite-portfolyo-yayinlama");
   await expect(page.getByRole("img", { name: /Docker paketleri/ })).toHaveCount(0);
 });
@@ -225,11 +228,15 @@ test("blog yazıları URL öneki olmadan üç dilde açılır ve dil seçimi iç
   await expect(page.locator("main article")).toHaveCount(5);
   await page.getByRole("button", { name: "Dil" }).first().click();
   await page.getByRole("option", { name: "English" }).click();
+  await expect(page.getByRole("heading", { name: "Deploy a React and Vite Site: 404s and Environment Variables" })).toBeVisible();
   await expect(page).toHaveTitle(/Docker, PaaS and Deployment Guides/);
   await page.getByRole("link", { name: "Read article", exact: true }).first().click();
   await expect(page).toHaveURL(/\/blog\/deploy-react-vite-portfolio$/);
+  await expect(page.getByRole("heading", { name: /Deploy a React and Vite Site/ })).toBeVisible();
   await page.getByRole("button", { name: "Language" }).first().click();
   await page.getByRole("option", { name: "中文" }).click();
+  await expect(page.getByRole("heading", { name: /发布 React 和 Vite 网站/ })).toBeVisible();
+  await expect(page).toHaveTitle(/发布 React 和 Vite 网站/);
   await expect(page.getByRole("heading", { name: /DeployVera PaaS/ })).toBeVisible();
   await expect(page.getByText(/30 天|试点/)).toHaveCount(0);
 });
@@ -1184,7 +1191,14 @@ test("deployment controls keep the primary action reachable and stop queued buil
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+// Tablo yalnız katalogda ücretsiz plan varken çizilir; LIVE_CATALOG onu içermez.
+async function mockCatalogWithFree(page: Page) {
+  const free = { ...LIVE_CATALOG.plans[0], id: "container-free", name: { tr: "Ücretsiz", en: "Free", zh: "免费" }, monthly_price: "0.00", yearly_price: "0.00" };
+  await page.route("**/api/plans**", (route) => route.fulfill({ json: { ...LIVE_CATALOG, plans: [free, ...LIVE_CATALOG.plans] } }));
+}
+
 test("paket karşılaştırması ücretsizde olmayan özelliği dahil göstermez", async ({ page }) => {
+  await mockCatalogWithFree(page);
   await page.goto("/docker");
   const table = page.getByTestId("plan-compare");
   const row = table.getByRole("row", { name: /Kendi alan adınız/ });
@@ -1194,6 +1208,7 @@ test("paket karşılaştırması ücretsizde olmayan özelliği dahil göstermez
 
 test("paket karşılaştırması telefonda sayfayı yana kaydırmaz", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
+  await mockCatalogWithFree(page);
   await page.goto("/docker");
   await expect(page.getByTestId("plan-compare")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
