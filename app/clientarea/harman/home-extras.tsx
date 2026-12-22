@@ -13,6 +13,7 @@ export function PlanNotices({ services }: { services?: ApiService[] }) {
   if (services.length === 0) {
     return (
       <p className="hm-note" data-tone="ok" data-testid="permanent-free-notice">
+        <b>{pick(FREE_START)}</b> 0.5 vCPU · 512 MB RAM · 2 GB SSD · {pick(FREE_SPEC)} <Link to={FREE_PLAN_PATH}>{pick(FREE_CTA)} →</Link>
       </p>
     );
   }

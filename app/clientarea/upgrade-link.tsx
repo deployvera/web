@@ -17,6 +17,7 @@ function trackShown(source: UpgradeSource) {
   trackJourney(source, "entered");
 }
 
+/** Studio yükseltme bağlantısı; indirim kodu public config'ten gelmez; e-posta bağlantısındaki ?discount= sipariş sayfasında okunur. */
 export function UpgradeLink({ children, source = "upgrade_prompt", onClick, ...props }: Omit<React.ComponentProps<typeof Link>, "to"> & { children: ReactNode; source?: UpgradeSource }) {
   const offer = useUpgradeOffer();
   return <Link {...props} to={upgradeOrderPath(offer)} onClick={(event) => { onClick?.(event); trackJourney(source, "attempted"); }}>{children}</Link>;
@@ -24,6 +25,7 @@ export function UpgradeLink({ children, source = "upgrade_prompt", onClick, ...p
 
 const LOCALES = { tr: "tr-TR", en: "en-US", de: "de-DE", fr: "fr-FR", zh: "zh-CN" } as const;
 
+/** Dashboard ve limit uyarılarındaki indirim kartı CTA'sı; indirim kapalıysa sade "Studio'ya geç". */
 export function UpgradeCta({ className, withNote = true, source = "upgrade_prompt" }: { className?: string; withNote?: boolean; source?: UpgradeSource }) {
   const { pick, lang } = usePreferences();
   const offer = useUpgradeOffer();
@@ -35,6 +37,8 @@ export function UpgradeCta({ className, withNote = true, source = "upgrade_promp
     <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
       <Link to={upgradeOrderPath(offer)} onClick={() => trackJourney(source, "attempted")} className={className ?? "nv-btn nv-btn-primary panel-btn-sm shrink-0"}>
         {on
+          ? pick({ tr: "İndirimli Studio'ya Geç →", en: "Get Studio with the discount →", de: "Studio mit Rabatt wählen →", fr: "Studio avec la réduction →", zh: "以折扣价升级 Studio →" })
+          : pick({ tr: "Studio'ya Geç →", en: "Upgrade to Studio →", de: "Auf Studio upgraden →", fr: "Passer à Studio →", zh: "升级至 Studio →" })}
       </Link>
       {on && withNote && (
         <p className="max-w-xs text-xs text-panel-muted sm:text-right">

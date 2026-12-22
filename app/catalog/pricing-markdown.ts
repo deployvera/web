@@ -10,6 +10,7 @@ const limits = (plan: ApiPlan) =>
   [
     plan.cpu_limit ? `${plan.cpu_limit} vCPU` : null,
     plan.memory_mb != null ? `${plan.memory_mb} MB RAM` : null,
+    plan.disk_gb != null ? `${plan.disk_gb} GB SSD` : null,
     `${plan.app_quota} application${plan.app_quota === 1 ? "" : "s"}`,
   ].filter(Boolean).join(", ");
 

@@ -1,5 +1,6 @@
 import { confirmAction, promptAction } from "../../components/confirmation-dialog";
 import { FREE_PLAN_ID, freePlanCopy } from "../../data/free-plan";
+import { UpgradeCta } from "../upgrade-link";
 import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Ban, Cpu, ExternalLink, HardDrive, MemoryStick, Pencil, Rocket, Trash2 } from "lucide-react";
@@ -275,6 +276,9 @@ export default function ServiceDetail() {
             <Grid cols={2}>
               {!internalMode && service.plan_id === FREE_PLAN_ID && (
                 <Panel tone="accent" className="dv-span-full" title={freePlanCopy(lang).permanent}>
+                  <p className="text-sm text-panel-muted">{`${service.cpu_limit == null ? "—" : formatPlanCpu(service.cpu_limit, lang)} vCPU · ${service.memory_mb == null ? "— GB" : formatPlanMemory(service.memory_mb, lang)} RAM · ${service.disk_gb ?? "—"} GB SSD · ${t("plans.appQuota", { count: service.app_quota })}`}</p>
+                  <p className="mt-2 text-sm text-panel-muted">{pick({ tr: "Kendi alan adı, otomatik yayın ve WebSocket ücretli paketlerde açılır.", en: "Your own domain, automatic deploys and WebSocket are on paid plans.", de: "Eigene Domain, Auto-Deploy und WebSocket gibt es in den kostenpflichtigen Tarifen.", fr: "Votre domaine, le déploiement automatique et WebSocket sont dans les forfaits payants.", zh: "自定义域名、自动部署和 WebSocket 需使用付费套餐。" })}</p>
+                  <UpgradeCta className="nv-btn nv-btn-primary panel-btn-sm mt-3" withNote={false} />
                 </Panel>
               )}
               {!internalMode && service.cancel_scheduled_at && (

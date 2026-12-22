@@ -47,6 +47,7 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera peut mieux convenir", tone: "fit", items: [
       "Votre application est une API ou une application web basée sur un Dockerfile, qui doit tourner en continu.",
+      "Vous voulez un prix mensuel en TRY, affiché d’emblée avec les limites de CPU, de RAM, de SSD et d’applications.",
       "Vous voulez publier un site statique ou une SPA avec l’offre gratuite, sans carte bancaire.",
       "Vous voulez PostgreSQL, MySQL, MongoDB ou Redis managés à côté de l’application.",
       "Vous voulez gérer vos déploiements depuis un agent IA comme Claude ou Cursor.",
@@ -269,6 +270,7 @@ const decision = {
     ["Puis-je exécuter mon docker-compose.yml tel quel ?", "Non. Les fichiers Compose ne sont pas exécutés tels quels. Vous découpez le projet en applications distinctes et en bases de données managées ; le guide de migration et le contrôle Compose gratuit, exécuté uniquement dans le navigateur, montrent à quoi correspond chaque service."],
     ["Quelles bases de données sont disponibles ?", "PostgreSQL, MySQL, MongoDB et Redis managés, avec un quota de bases de données distinct de celui des applications. La persistance de Redis sur disque n’est pas garantie : réservez-le au cache, aux sessions et aux files d’attente reconstructibles."],
     ["Comment fonctionnent les sauvegardes ?", "Pour PostgreSQL, MySQL et MongoDB, une sauvegarde automatique a lieu chaque jour et ne peut pas être désactivée (les 7 dernières sont conservées sur le serveur, sans copie hors serveur pour l’instant) ; PostgreSQL offre en plus le téléchargement instantané d’une sauvegarde et la restauration depuis un fichier. Toute sauvegarde planifiée peut être restaurée depuis le panneau."],
+    ["Quelle est la tarification de DeployVera ?", "Les forfaits sont des formules mensuelles fixes qui indiquent CPU, RAM, stockage SSD et limites d’applications. Les prix actuels figurent dans le catalogue en direct de la page des forfaits."],
   ],
 };
 
@@ -281,6 +283,7 @@ const list = {
     ["Railway", "Vous aimez la facturation à l’usage et une mise en place rapide d’un service avec sa base de données."],
     ["Fly.io", "Vous voulez un contrôle fin de vos conteneurs sur Machines, avec une facturation à l’usage."],
     ["Coolify (auto-hébergé)", "Vous êtes prêt à gérer votre propre serveur et voulez un panneau open source que vous hébergez vous-même."],
+    ["DeployVera", "Votre application Docker sur GitHub doit tourner en continu et vous voulez un forfait mensuel en TRY, des limites CPU/RAM/SSD visibles et des déploiements gérés depuis un agent. Ce n’est pas adapté si vous avez besoin de fonctionnalités de Next.js propres à Vercel."],
   ],
   tableCaption: "Modèle d’exécution et de facturation des alternatives à Vercel",
   columns: ["Plateforme", "Modèle de facturation et d’exécution (sourcé)", "Convient bien pour"],
@@ -290,6 +293,7 @@ const list = {
     { name: "Railway", model: "Crédit gratuit de 1 $/mois pour Free, Hobby à 5 $, Pro à 20 $ par espace de travail ; facturation à l’usage à la seconde. Prix en USD.", bestWhen: "Service et base de données facturés à l’usage", source: src.railwayPricing.url },
     { name: "Fly.io", model: "Pas de frais de plateforme mensuels, paiement à l’usage ; les Machines en cours d’exécution sont facturées à la seconde, pas de niveau gratuit.", bestWhen: "Contrôle fin sur Machines", source: src.flyPricing.url },
     { name: "Coolify", model: "Panneau open source sous licence Apache-2.0 que vous installez sur votre propre serveur ; seul un accès SSH à un serveur est nécessaire. L’exploitation du serveur vous incombe.", bestWhen: "Équipes capables d’exploiter leur propre serveur", source: src.coolify.url },
+    { name: "DeployVera", model: "Forfait mensuel en TRY ; limites de CPU, de RAM, de SSD et d’applications affichées avant l’achat. Offre gratuite sans carte bancaire ; forfaits payants dès le premier jour.", bestWhen: "Applications Docker toujours actives, prix en TRY", source: "https://deployvera.com/docker" },
   ] as ListRow[],
   sourcesLabel: "Sources",
   retrievedWord: "consulté le",

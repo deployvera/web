@@ -33,6 +33,7 @@ const benefits = [
   [GitBranch, "Connect your Git repository", "Select a GitHub or GitLab repository and branch."],
   [Container, "Build the container", "Use your Dockerfile or a supported automatic build flow."],
   [ScrollText, "Follow logs", "Inspect build progress and recent application logs from the panel."],
+  [ListChecks, "See the limits", "Review CPU, memory, SSD storage and deployment allowance before ordering."],
 ] as const;
 
 // English pages show the fixed USD prices from the catalog (api.plans falls back to TRY when no USD prices exist).
@@ -76,6 +77,7 @@ export default function DockerHostingEnglish() {
             <h2 className="text-3xl tracking-[-0.04em] text-fg sm:text-5xl">Current container plans</h2>
             <p className="mt-5 max-w-3xl leading-7 text-fg-muted">Prices and limits below come from the live public plan catalog.</p>
             <div className="mt-9 grid gap-4 md:grid-cols-3">
+              {plans.map((plan) => <article key={plan.id} className="rounded-2xl border border-line bg-surface p-6"><h3 className="text-xl font-semibold text-fg">{plan.name.en}</h3><p className="mt-3 text-3xl font-semibold text-fg">{formatPrice(Number(plan.monthly_price), "en", plan.currency)}<span className="text-sm font-normal text-fg-muted"> / month</span></p><ul className="mt-6 space-y-3 text-sm text-fg-muted"><li className="flex gap-2"><Check className="text-accent" size={17} />{formatPlanCpu(plan.cpu_limit ?? 0, "en")} vCPU</li><li className="flex gap-2"><Check className="text-accent" size={17} />{formatPlanMemory(plan.memory_mb ?? 0, "en")} RAM</li><li className="flex gap-2"><Check className="text-accent" size={17} />{plan.disk_gb} GB SSD storage</li><li className="flex gap-2"><Check className="text-accent" size={17} />{plan.app_quota} deployment{plan.app_quota === 1 ? "" : "s"}</li></ul></article>)}
             </div>
             <SetupPackages currency="USD" />
           </section>

@@ -71,6 +71,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         yearly: 39,
         specs: [
           L("1 web sitesi", "1 website", "1 个网站", "1 Website", "1 site Web"),
+          L("10 GB SSD", "10 GB SSD", "10 GB SSD", "10 GB SSD", "10 Go de SSD"),
           L("Ücretsiz SSL", "Free SSL", "免费 SSL", "Kostenlose SSL", "SSL gratuit"),
         ],
       },
@@ -82,6 +83,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         popular: true,
         specs: [
           L("10 web sitesi", "10 websites", "10 个网站", "10 Websites", "10 sites Web"),
+          L("50 GB SSD", "50 GB SSD", "50 GB SSD", "50 GB SSD", "50 Go de SSD"),
           L("Günlük yedek + CDN", "Daily backups + CDN", "每日备份 + CDN", "Tägliche Sicherungen + CDN", "Sauvegardes quotidiennes + CDN"),
         ],
       },
@@ -92,6 +94,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         yearly: 219,
         specs: [
           L("50 web sitesi", "50 websites", "50 个网站", "50 Websites", "50 sites Web"),
+          L("150 GB SSD", "150 GB SSD", "150 GB SSD", "150 GB SSD", "150 Go de SSD"),
           L("Redis + staging", "Redis + staging", "Redis + 预发布", "Ausgabe + Inszenierung", "Redis + mise en scène"),
         ],
       },
@@ -176,6 +179,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         yearly: 229,
         specs: [
           L("2 vCPU / 4 GB", "2 vCPU / 4 GB", "2 vCPU / 4 GB", "2 vCPU / 4 GB", "2 VCPU / 4 Go"),
+          L("80 GB SSD", "80 GB SSD", "80 GB SSD", "80 GB SSD", "80 Go de SSD"),
           L("Docker kurulu", "Docker pre-installed", "预装 Docker", "Docker vorinstalliert", "Docker pré-installé"),
         ],
       },
@@ -187,6 +191,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         popular: true,
         specs: [
           L("4 vCPU / 8 GB", "4 vCPU / 8 GB", "4 vCPU / 8 GB", "4 vCPU / 8 GB", "4 VCPU / 8 Go"),
+          L("160 GB SSD", "160 GB SSD", "160 GB SSD", "160 GB SSD", "160 Go de SSD"),
           L("Anlık görüntü + yedek", "Snapshots + backups", "快照 + 备份", "Snapshots + Backups", "Snapshots + sauvegardes"),
         ],
       },
@@ -197,6 +202,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         yearly: 869,
         specs: [
           L("8 vCPU / 16 GB", "8 vCPU / 16 GB", "8 vCPU / 16 GB", "8 vCPU / 16 GB", "8 VCPU / 16 Go"),
+          L("320 GB SSD", "320 GB SSD", "320 GB SSD", "320 GB SSD", "320 Go de SSD"),
           L("Özel IP havuzu", "Dedicated IP pool", "专用 IP 池", "Dedizierter IP-Pool", "Pool de PI dédié"),
         ],
       },
@@ -222,6 +228,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         yearly: 1990,
         specs: [
           L("6 çekirdek / 32 GB", "6 cores / 32 GB", "6 核 / 32 GB", "6 Kerne / 32 GB", "6 carottes / 32 Go"),
+          L("2 × 512 GB SSD", "2 × 512 GB SSD", "2 × 512 GB SSD", "2 × 512 GB SSD", "2 × 512 GB SSD"),
           L("Donanımsal RAID", "Hardware RAID", "硬件 RAID", "Hardware RAID", "Matériel RAID"),
         ],
       },
@@ -233,6 +240,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         popular: true,
         specs: [
           L("12 çekirdek / 64 GB", "12 cores / 64 GB", "12 核 / 64 GB", "12 Kerne / 64 GB", "12 carottes / 64 Go"),
+          L("2 × 1 TB SSD", "2 × 1 TB SSD", "2 × 1 TB SSD", "2 × 1 TB SSD", "2 × 1 TB SSD"),
           L("IPMI erişimi", "IPMI access", "IPMI 访问", "IPMI-Zugang", "Accès IPMI"),
         ],
       },
@@ -243,6 +251,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
         yearly: 6490,
         specs: [
           L("24 çekirdek / 128 GB", "24 cores / 128 GB", "24 核 / 128 GB", "24 Kerne / 128 GB", "24 carottes / 128 Go"),
+          L("4 × 2 TB SSD", "4 × 2 TB SSD", "4 × 2 TB SSD", "4 × 2 TB SSD", "4 × 2 TB SSD"),
           L("10 Gbit bağlantı", "10 Gbit uplink", "10 Gbit 上行", "10 Gbit Uplink", "10 Gbits de liaison ascendante"),
         ],
       },

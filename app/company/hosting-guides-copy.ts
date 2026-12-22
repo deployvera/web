@@ -309,6 +309,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
     author: "Yusuf Celal Çelik · DeployVera founder", reviewed: "Last reviewed", pricing: "See plans",
     blocks: [
       { heading: "What the Agency plan covers", tone: "fit", items: [
+        "A fixed monthly price. CPU, RAM, SSD storage and the number of applications are listed on the plans page and in the live catalog.",
         "Several applications in one service, for example one app per client or per bot. Applications and databases of a service share its resources.",
         "Always-on containers with no idle sleep, so webhooks and voice or WhatsApp bots answer at any hour.",
         "Managed PostgreSQL, MySQL, MongoDB and Redis next to the apps, with scheduled daily backups for PostgreSQL, MySQL and MongoDB.",
@@ -366,6 +367,7 @@ export const agencyCopy: { tr: GuideCopy; en: GuideCopy } = {
     author: "Yusuf Celal Çelik · DeployVera kurucusu", reviewed: "Son gözden geçirme", pricing: "Paketleri incele",
     blocks: [
       { heading: "Agency paketi neyi kapsar?", tone: "fit", items: [
+        "Sabit aylık fiyat. CPU, RAM, SSD disk ve uygulama sayısı paketler sayfasında ve canlı katalogda yazar.",
         "Bir hizmette birden çok uygulama, örneğin müşteri ya da bot başına bir uygulama. Bir hizmetin uygulamaları ve veritabanları kaynakları paylaşır.",
         "Boşta uykuya geçmeyen, sürekli çalışan konteynerler; webhook’lar ile ses ve WhatsApp botları her saat yanıt verir.",
         "Uygulamaların yanında yönetilen PostgreSQL, MySQL, MongoDB ve Redis; PostgreSQL, MySQL ve MongoDB için zamanlanmış günlük yedek.",

@@ -92,6 +92,7 @@ export default function DockerHostingLanding() {
           <h2 className="text-3xl font-semibold tracking-[-0.04em] text-fg sm:text-5xl">Kaynak ve TL fiyatı baştan belli.</h2>
           {catalog.loading && !catalog.data ? <p className="mt-8 text-fg-muted">Canlı paketler yükleniyor…</p> : catalog.error ? <p className="mt-8 text-fg-muted">Paketler şu anda alınamadı; güncel fiyatları Docker sayfasından kontrol edin.</p> : (
             <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {plans.map((plan) => <article key={plan.id} className="rounded-2xl border border-line bg-surface p-6"><h3 className="font-semibold text-fg">{plan.name.tr}</h3><p className="mt-4 text-3xl text-fg">{formatPrice(Number(plan.monthly_price), "tr")}<span className="text-sm text-fg-subtle"> / ay</span></p><p className="mt-3 text-sm text-fg-muted">{formatPlanCpu(plan.cpu_limit ?? 0, "tr")} vCPU · {formatPlanMemory(plan.memory_mb ?? 0, "tr")} RAM · {plan.disk_gb} GB SSD</p></article>)}
             </div>
           )}
           <SetupPackages currency="TRY" />

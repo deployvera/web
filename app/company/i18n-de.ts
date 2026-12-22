@@ -48,6 +48,7 @@ const netlify: GuideCopy = {
     ] },
     { heading: "DeployVera passt womöglich besser", tone: "fit", items: [
       "Ihre Anwendung ist eine Dockerfile-basierte API oder Web-App, die dauerhaft laufen muss.",
+      "Sie möchten den Monatspreis in TRY sehen, samt CPU-, RAM-, SSD- und Anwendungslimits vor dem Kauf.",
       "Sie möchten eine statische Website oder SPA im kostenlosen Tarif ohne Karte veröffentlichen.",
       "Sie möchten neben der Anwendung verwaltetes PostgreSQL, MySQL, MongoDB oder Redis nutzen.",
       "Sie möchten Bereitstellungen über einen KI-Agenten wie Claude oder Cursor steuern.",
@@ -270,6 +271,7 @@ const decision = {
     ["Kann ich meine docker-compose.yml unverändert ausführen?", "Nein. Compose-Dateien werden nicht unverändert ausgeführt. Sie teilen das Projekt in einzelne Anwendungen und verwaltete Datenbanken auf; die Migrationsanleitung und die kostenlose Compose-Prüfung im Browser zeigen, wie sich die einzelnen Dienste zuordnen lassen."],
     ["Welche Datenbanken gibt es?", "Verwaltetes PostgreSQL, MySQL, MongoDB und Redis, mit einem Datenbankkontingent getrennt von den Anwendungen. Die Persistenz von Redis auf der Festplatte ist nicht garantiert; nutzen Sie es für Cache, Sitzungen und wiederherstellbare Warteschlangen."],
     ["Wie funktionieren Backups?", "PostgreSQL, MySQL und MongoDB werden täglich automatisch gesichert; das lässt sich nicht abschalten (die letzten 7 Backups bleiben auf dem Server, eine externe Kopie gibt es noch nicht); für PostgreSQL gibt es zusätzlich einen sofortigen Backup-Download und die Wiederherstellung aus einer Datei. Jedes geplante Backup lässt sich im Panel wiederherstellen."],
+    ["Wie ist DeployVera bepreist?", "Die Tarife sind feste Monatspakete, die CPU, RAM, SSD-Speicher und Anwendungslimits ausweisen. Aktuelle Preise stehen im Live-Katalog auf der Tarifseite."],
   ],
 };
 
@@ -282,6 +284,7 @@ const list = {
     ["Railway", "Sie mögen nutzungsbasierte Abrechnung und eine schnelle Einrichtung von Dienst plus Datenbank."],
     ["Fly.io", "Sie möchten Container auf Machines mit feiner Kontrolle und nutzungsbasierter Abrechnung betreiben."],
     ["Coolify (selbst gehostet)", "Sie sind bereit, Ihren eigenen Server zu betreiben, und möchten ein quelloffenes Panel, das Sie selbst hosten."],
+    ["DeployVera", "Ihre Docker-App auf GitHub soll dauerhaft laufen und Sie möchten einen Monatstarif in TRY, sichtbare CPU-/RAM-/SSD-Limits und agentengesteuerte Deployments. Nicht geeignet, wenn Sie Next.js-Funktionen benötigen, die Vercel-spezifisch sind."],
   ],
   tableCaption: "Laufzeit- und Abrechnungsmodell von Vercel-Alternativen",
   columns: ["Plattform", "Abrechnungs- und Laufzeitmodell (mit Quelle)", "Geeignet für"],
@@ -291,6 +294,7 @@ const list = {
     { name: "Railway", model: "Free 1 $/Monat Guthaben, Hobby 5 $, Pro 20 $ pro Workspace; sekundengenaue Nutzungsabrechnung. Preise in USD.", bestWhen: "Nutzungsbasiert: Dienst plus Datenbank", source: src.railwayPricing.url },
     { name: "Fly.io", model: "Keine monatliche Plattformgebühr, Pay as you go; laufende Machines werden sekundengenau abgerechnet, kein kostenloser Tarif.", bestWhen: "Feine Kontrolle auf Machines", source: src.flyPricing.url },
     { name: "Coolify", model: "Quelloffenes Panel unter Apache-2.0, das Sie auf Ihrem eigenen Server installieren; erforderlich ist nur SSH-Zugriff auf einen Server. Der Serverbetrieb liegt bei Ihnen.", bestWhen: "Teams, die einen eigenen Server betreiben können", source: src.coolify.url },
+    { name: "DeployVera", model: "Monatstarif in TRY; CPU, RAM, SSD und Anwendungslimits sind vor dem Kauf sichtbar. Kostenloser Tarif ohne Karte; Bezahltarife ab dem ersten Tag.", bestWhen: "Dauerhaft laufende Docker-Apps, Preise in TRY", source: "https://deployvera.com/docker" },
   ] as ListRow[],
   sourcesLabel: "Quellen",
   retrievedWord: "abgerufen",

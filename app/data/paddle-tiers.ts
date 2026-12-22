@@ -18,6 +18,7 @@ export const PADDLE_TIERS: Tier[] = [
       zh: "适合小型应用、API 与个人项目的稳定起步方案。",
     },
     features: [
+      "2 vCPU · 2 GB RAM · 10 GB SSD",
       "3 app slots · managed databases",
       "Git push auto-deploy · free HTTPS",
     ],
@@ -34,6 +35,7 @@ export const PADDLE_TIERS: Tier[] = [
       zh: "适合生产环境 Web 应用、后台任务与成长型团队。",
     },
     features: [
+      "3 vCPU · 4 GB RAM · 20 GB SSD",
       "10 app slots · one project per client",
       "Docker Compose & build cache",
     ],

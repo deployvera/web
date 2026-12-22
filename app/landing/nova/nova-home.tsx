@@ -15,6 +15,7 @@ import { api } from "../../api/client";
 import { useApi } from "../../api/use-api";
 import { initialCatalog, type SsrPlanData } from "../../catalog/plan-catalog";
 import { motionCopy } from "../motion-copy";
+import PlanCompare from "../../catalog/plan-compare";
 import AiAgentsSection from "./ai-agents-section";
 import HeroLoop from "./hero-loop";
 import OrbitHero from "./orbit-hero";
@@ -176,6 +177,7 @@ export default function NovaHome() {
                   {!free && period === "yearly" && dealOf(plan).saved > 0 && <p className="nova-plan-save" data-testid="yearly-saving">{s.save(formatPrice(dealOf(plan).saved, lang, plan.currency))}</p>}
                   </div>
                   <ul>
+                    {[`${formatPlanCpu(plan.cpu_limit ?? 0, lang)} vCPU`, `${formatPlanMemory(plan.memory_mb ?? 0, lang)} RAM`, `${plan.disk_gb} GB SSD`, t(appQuotaPerPlanKey(plan.app_quota), { count: plan.app_quota })].map((spec) => (
                       <li key={spec}><Check size={16} />{spec}</li>
                     ))}
                   </ul>
@@ -192,6 +194,18 @@ export default function NovaHome() {
             })}
           </div>
         )}
+        {/* Same claims as the catalog cards: an uptime target (no SLA) and unmetered traffic under fair use. */}
+        <ul className="nova-infra" data-testid="infra-facts" aria-label={pick({ tr: "Altyapı", en: "Infrastructure", de: "Infrastruktur", fr: "Infrastructure", zh: "基础设施" })}>
+          {[
+            pick({ tr: "Hızlı sunucular", en: "Fast servers", de: "Schnelle Server", fr: "Serveurs rapides", zh: "高速服务器" }),
+            pick({ tr: "10 Gbit ağ bağlantısı", en: "10 Gbit network connection", de: "10-Gbit-Netzanbindung", fr: "Connexion réseau 10 Gbit", zh: "10 Gbit 网络连接" }),
+            pick({ tr: "Sınırsız trafik*", en: "Unmetered traffic*", de: "Unbegrenzter Datenverkehr*", fr: "Trafic non facturé au volume*", zh: "不限流量*" }),
+            pick({ tr: "%99,9 uptime hedefi", en: "99.9% uptime target", de: "Angestrebte Verfügbarkeit: 99,9 %", fr: "Objectif de disponibilité : 99,9 %", zh: "99.9% 可用性目标" }),
+            pick({ tr: "SSD disk", en: "SSD storage", de: "SSD-Speicher", fr: "Stockage SSD", zh: "SSD 存储" }),
+          ].map((fact) => <li key={fact}><Check size={15} aria-hidden="true" />{fact}</li>)}
+        </ul>
+        <p className="nova-infra-note">{pick({ tr: "* Adil kullanım koşulları geçerlidir; sabit bir GB kotası yoktur.", en: "* Fair use applies; there is no fixed GB quota.", de: "* Es gilt Fair Use; eine feste GB-Grenze gibt es nicht.", fr: "* Sous réserve d’un usage raisonnable ; aucun quota fixe en Go.", zh: "* 适用公平使用原则，不设固定流量上限。" })}</p>
+        {plans.data && <PlanCompare plans={plans.data.plans} />}
         <p className="nova-note nova-plan-foot" data-testid="plan-fineprint">
           {paid.length > 0 && <><span data-testid="auto-renew-notice">{autoRenewNotice(lang, period)}</span>{" · "}</>}
           {terms.taxNote}{" · "}

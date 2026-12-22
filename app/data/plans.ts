@@ -28,6 +28,7 @@ export const PLANS: Plan[] = [
     yearly: 39,
     highlights: [
       L("1 web sitesi", "1 website", "1 个网站", "1 Website", "1 site Web"),
+      L("10 GB SSD disk", "10 GB SSD storage", "10 GB SSD 存储", "10 GB SSD Speicher", "10 Go de stockage SSD"),
       L("Ücretsiz SSL sertifikası", "Free SSL certificate", "免费 SSL 证书", "Kostenloses SSL-Zertifikat", "Certificat SSL gratuit"),
       L("Haftalık otomatik yedek", "Weekly automatic backups", "每周自动备份", "Wöchentliche automatische Sicherungen", "Sauvegardes automatiques hebdomadaires"),
       L("5 e-posta hesabı", "5 email accounts", "5 个邮箱账户", "5 E-Mail-Konten", "5 comptes de messagerie"),
@@ -46,6 +47,7 @@ export const PLANS: Plan[] = [
     popular: true,
     highlights: [
       L("10 web sitesi", "10 websites", "10 个网站", "10 Websites", "10 sites Web"),
+      L("50 GB SSD disk", "50 GB SSD storage", "50 GB SSD 存储", "50 GB SSD Speicher", "Stockage SSD de 50 Go"),
       L("LiteSpeed + ücretsiz CDN", "LiteSpeed + free CDN", "LiteSpeed + 免费 CDN", "LiteSpeed + kostenloses CDN", "LiteSpeed + CDN gratuit"),
       L("Günlük otomatik yedek", "Daily automatic backups", "每日自动备份", "Tägliche automatische Sicherungen", "Sauvegardes automatiques quotidiennes"),
       L("Otomatik proje algılama", "Automatic project detection", "自动识别项目", "Automatische Projekterkennung", "Détection automatique du projet"),
@@ -63,6 +65,7 @@ export const PLANS: Plan[] = [
     yearly: 219,
     highlights: [
       L("50 web sitesi", "50 websites", "50 个网站", "50 Websites", "50 sites Web"),
+      L("150 GB SSD disk", "150 GB SSD storage", "150 GB SSD 存储", "150 GB SSD Speicher", "Stockage SSD de 150 GB"),
       L("Redis önbellek + staging", "Redis cache + staging", "Redis 缓存 + 预发布环境", "Cache + Staging wiederholen", "Redis cache + mise en scène"),
       L("Saatlik yedek", "Hourly backups", "每小时备份", "Stündliche Sicherungen", "Sauvegardes horaires"),
       L("Öncelikli destek", "Priority support", "优先支持", "Vorrangige Unterstützung", "Appui prioritaire"),
@@ -80,6 +83,7 @@ export const PLANS: Plan[] = [
     yearly: 499,
     highlights: [
       L("Sınırsız web sitesi", "Unlimited websites", "无限网站", "Unbegrenzte Websites", "Sites Web illimités"),
+      L("400 GB SSD disk", "400 GB SSD storage", "400 GB SSD 存储", "400 GB SSD Speicher", "Stockage SSD de 400 Go"),
       L("Ayrılmış CPU ve RAM", "Dedicated CPU and RAM", "独享 CPU 与内存", "Dedizierte CPU und RAM", "CPU et RAM dédiés"),
       L("%99,9 SLA taahhüdü", "99.9% SLA commitment", "99.9% SLA 承诺", "99,9% SLA-Verpflichtung", "Engagements au titre de l'ALS à 99,9 %"),
       L("Özel müşteri temsilcisi", "Dedicated account manager", "专属客户经理", "Dedizierter Kontomanager", "Gestionnaire de compte spécialisé"),
@@ -111,6 +115,7 @@ export const COMPARISON_GROUPS: ComparisonGroup[] = [
         values: [num("1"), num("10"), num("50"), UNLIMITED],
       },
       {
+        label: L("SSD disk alanı", "SSD storage", "SSD 存储空间", "SSD-Speicherung", "Stockage SSD"),
         values: [num("10 GB"), num("50 GB"), num("150 GB"), num("400 GB")],
       },
       {

@@ -402,6 +402,7 @@ export default function ErrorTrackingCard({ serviceId, active }: { serviceId: st
           {view === "free_plan" && (
             <div className="rounded-xl border border-panel-border bg-panel-bg p-4">
               <p className="text-sm leading-relaxed text-fg">{copy.freePlan}</p>
+              <UpgradeLink className="nv-btn nv-btn-primary panel-btn-sm mt-3 inline-flex">{copy.plans}</UpgradeLink>
             </div>
           )}
           {view === "trial_ended" && (
