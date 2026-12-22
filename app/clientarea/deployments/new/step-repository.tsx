@@ -1,4 +1,6 @@
 import { ArrowRight, GitBranch } from "lucide-react";
+import { Link } from "react-router";
+import { UpgradeLink } from "../../upgrade-link";
 import type { ApiService } from "../../../api/client";
 import { ApiErrorText } from "../../../api/error-text";
 import { usePreferences } from "../../../i18n/context";
@@ -66,6 +68,8 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
   const { values, update, chooseSource, formError, inspecting } = form;
   const { giteaConnectorAvailable, githubState, gitlabState } = form.connections;
   const zipSource = values.source === "zip";
+  const selected = usable.find((service) => service.id === selectedId);
+  const noSlot = Boolean(selected) && Number(selected?.deployment_count ?? 0) >= Number(selected?.app_quota);
   const ready = isSourceReady(values.source, values.repoUrl);
   const labels: Record<SourceKind, string> = {
     public: internalMode ? pick(INTERNAL_PUBLIC_LABEL) : t("dp.publicRepository"),
@@ -92,6 +96,15 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
             {usable.map((service) => <option key={service.id} value={service.id}>{serviceLabel(service, pick)}</option>)}
           </select>
         </Field>
+      )}
+
+      {noSlot && (
+        <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-warning">
+          <span>{t("dp.quotaFull")}</span>
+          {!internalMode && (selected?.plan_id === "container-free"
+            ? <UpgradeLink className="nv-btn nv-btn-ghost panel-btn-sm">{t("dp.domainCard.upgrade")}</UpgradeLink>
+            : <Link className="nv-btn nv-btn-ghost panel-btn-sm" to="/clientarea/order">{pick({ tr: "Yükselt", en: "Upgrade", de: "Upgrade", fr: "Mettre à niveau", zh: "升级" })}</Link>)}
+        </div>
       )}
 
       <Field label={t("dp.source")} hint={sourceHint}>

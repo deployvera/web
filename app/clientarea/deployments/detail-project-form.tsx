@@ -189,6 +189,9 @@ export function ProjectSettingsForm({
                 : movePoolState === "ERROR" ? t("dp.moveServicePoolErrorHint")
                 : t("dp.moveServiceHint")}
             </p>
+            {!internalMode && selected?.plan_id === "container-free" && item.plan_id !== "container-free" && (
+              <p role="note" className="text-xs leading-relaxed text-warning sm:col-span-2">{t("dp.moveFreeNote")}</p>
+            )}
           </div>
         )}
 
