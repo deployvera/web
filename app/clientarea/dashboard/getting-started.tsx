@@ -16,6 +16,9 @@ const INTERNAL_FIRST_STEP: Record<string, string> = {
 };
 import { ticketPrefillPath } from "../support/ticket-prefill";
 import { ORDER_PATH, gettingStartedState } from "./getting-started-state";
+import { SampleAppCard } from "../sample-app-card";
+import { isDeployable } from "../deployments/new/use-deployment-form";
+import { APP_TEMPLATES, APP_TEMPLATE_COPY, APP_TEMPLATES_ORDER_PATH } from "../../data/app-templates";
 export const gettingStartedCopy = {
   tr: {
     title: "İlk adımlar",
@@ -92,6 +95,7 @@ export default function GettingStarted({
   // Dahili kurulumda deneme/paket yoktur: sipariş sayfası kategorisiz açılır, ilk kurulum teklifi gösterilmez.
   const { step } = state;
   const paths = internalMode ? state.paths.map((path) => (path === ORDER_PATH ? "/clientarea/order" : path)) : state.paths;
+  const sampleTarget = step === 1 && !internalMode ? services.find(isDeployable) : undefined;
   const offersFirstSetup = state.offersFirstSetup && !internalMode;
   return (
     <Card className="getting-started p-5 sm:p-6">
@@ -133,6 +137,7 @@ export default function GettingStarted({
             </li>
           ))}
         </ol>
+        {sampleTarget && <div className="mt-3"><SampleAppCard serviceId={sampleTarget.id} /></div>}
         {offersFirstSetup && (
           <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-panel-muted">
             <span>{c.help}</span>
@@ -150,6 +155,7 @@ export default function GettingStarted({
         >
           <span>
             <strong className="block font-medium">{pick(APP_TEMPLATE_COPY.startFromTemplate)}</strong>
+            <span className="text-xs text-panel-muted">{APP_TEMPLATES.filter((item) => item.available).map((item) => item.name).join(" · ")}</span>
           </span>
           <ArrowRight size={15} />
         </Link>

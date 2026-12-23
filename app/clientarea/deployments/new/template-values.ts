@@ -6,6 +6,7 @@ export const installableTemplate = (templates: readonly AppTemplate[], id: strin
   templates.find((item) => item.id === id && item.available && item.repoUrl);
 
 /** Sihirbaz (`?template=`) ve tek tık Kur'un ortak payload kaynağı; korumalı şablonda önizleme parolası `password` olur. */
+export function templateValues(template: Pick<AppTemplate, "repoUrl" | "port" | "previewProtected">, password: string): Partial<FormValues> {
   return {
     source: "public",
     repoUrl: template.repoUrl!,

@@ -29,7 +29,9 @@ test("services that are not active send the customer to the service list", () =>
   assert.equal(gettingStartedState([service({ status: "SUSPENDED" })], []).paths[0], "/clientarea/services");
 });
 
+test("the first setup together is offered on every active service, the free plan included", () => {
   assert.equal(gettingStartedState([service({ is_trial: true })], []).offersFirstSetup, true);
   assert.equal(gettingStartedState([service({ unit_price: "29.00" })], []).offersFirstSetup, true);
+  assert.equal(gettingStartedState([service()], []).offersFirstSetup, true);
   assert.equal(gettingStartedState([service({ status: "SUSPENDED", is_trial: true })], []).offersFirstSetup, false);
 });
