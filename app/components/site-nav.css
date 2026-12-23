@@ -66,6 +66,7 @@
 }
 
 /* Centre links */
+.site-nav-links { display: none; align-items: center; gap: clamp(14px, 9vw - 78px, 30px); }
 @media (min-width: 1024px) { .site-nav-links { display: flex; } }
 .site-nav-link {
   position: relative;

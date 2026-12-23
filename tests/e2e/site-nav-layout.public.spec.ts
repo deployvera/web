@@ -16,6 +16,8 @@ for (const lang of LANGS) {
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${lang}`));
       await expect(page.locator('.site-nav-actions .site-nav-login')).toHaveCount(signedIn ? 0 : 1);
 
+      // Headless Chromium has overlay scrollbars; reserve the 15px a classic one takes from the bar.
+      await page.addStyleTag({ content: '.site-nav-bar { max-width: min(1280px, 100% - 15px) !important; }' });
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
         const m = await page.evaluate(() => {
@@ -38,6 +40,7 @@ for (const lang of LANGS) {
         expect.soft(m.theme, `${width}: theme switch keeps its three icons`).toBeGreaterThan(90);
         expect.soft(m.logoGap, `${width}: links clear the logo`).toBeGreaterThanOrEqual(12);
         expect.soft(m.actionsGap, `${width}: links clear the actions`).toBeGreaterThanOrEqual(12);
+        expect.soft(m.rightRoom, `${width}: actions keep the 32px bar padding`).toBeGreaterThanOrEqual(31.5);
       }
     });
   }
