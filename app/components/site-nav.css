@@ -56,6 +56,8 @@
   padding: 0 20px;
 }
 @media (min-width: 1024px) {
+  /* Side columns never go below their content, so the links leave the centre before anything is squeezed. */
+  .site-nav-bar { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); padding: 0 32px; }
 }
 
 .site-nav :focus-visible {
@@ -70,6 +72,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
+  white-space: nowrap;
   color: var(--color-fg-muted);
   transition: color var(--dur-fast) var(--ease-out);
 }
@@ -109,6 +112,7 @@
   padding: 0 10px;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--color-fg);
   text-decoration: underline transparent 2px;
   text-underline-offset: 8px;
