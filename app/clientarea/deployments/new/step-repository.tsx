@@ -10,6 +10,7 @@ import { SourcePanel } from "./source-panels";
 import type { DeploymentForm } from "./use-deployment-form";
 import { WizardNav } from "./wizard-nav";
 import { internalMode } from "../../../lib/internal-mode";
+import { SampleAppCard } from "../../sample-app-card";
 import { InspectionProgress } from "./inspection-progress";
 import { INTERNAL_PUBLIC_LABEL, sourceOptions } from "./source-options";
 
@@ -118,6 +119,7 @@ export function StepRepository({ form, usable, selectedId }: { form: DeploymentF
       </Field>
 
       <SourcePanel form={form} />
+      {!internalMode && selected && !ready && Number(selected.deployment_count ?? 0) === 0 && <SampleAppCard serviceId={selected.id} />}
       {!zipSource && <BranchField form={form} />}
 
       {formError && <p role="alert" className="text-sm text-danger"><ApiErrorText error={formError} /></p>}

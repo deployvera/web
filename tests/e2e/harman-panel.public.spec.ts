@@ -122,3 +122,30 @@ test("classic-view switch asks what was missing, is optional and always switches
   await expect(page.getByTestId("dashboard-priority")).toBeVisible();
   expect(sent).toHaveLength(1);
 });
+
+test("a free account without a project can install the sample app or ask for help", async ({ page, baseURL }) => {
+  const free = { ...service, plan_id: "container-free", unit_price: "0", app_quota: 1 };
+  await openPanel(page, baseURL!, { services: [free], deployments: [] });
+  const created: any[] = [];
+  await page.route((url) => url.pathname.endsWith("/services/svc/deployments"), (route) => {
+    created.push(route.request().postDataJSON());
+    return created.length === 1
+      ? route.fulfill({ status: 503, json: { code: "DEPLOY_ENGINE_UNAVAILABLE" } })
+      : route.fulfill({ json: { deployment: { id: "dep-sample" }, buildStarted: true } });
+  });
+  await page.goto("/clientarea");
+  await expect(page.getByRole("link", { name: "Yardım iste" })).toBeVisible();
+  const install = page.getByRole("button", { name: "Örnek uygulamayı kur" });
+  await install.click();
+  await expect(page.locator("main").getByRole("alert")).toBeVisible();
+  await install.click();
+  await expect(page).toHaveURL(/\/clientarea\/deployments\/dep-sample$/);
+  expect(created[1]).toMatchObject({ repoUrl: "https://github.com/deployvera/hello-deployvera", port: 3000 });
+});
+
+test("the sample app is not offered once there is a project", async ({ page, baseURL }) => {
+  await openPanel(page, baseURL!);
+  await page.goto("/clientarea");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("2 projen var.");
+  await expect(page.getByRole("button", { name: "Örnek uygulamayı kur" })).toHaveCount(0);
+});

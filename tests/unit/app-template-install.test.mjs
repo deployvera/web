@@ -6,6 +6,7 @@ import { buildDeploymentPayload, initialValues } from "../../app/clientarea/depl
 const previewCredentialIssue = (user, pw) => (/^[a-zA-Z0-9_.-]{3,40}$/.test(user) ? (pw.length < 12 ? "short" : new TextEncoder().encode(pw).length > 72 ? "long" : null) : "username");
 const installableTemplate = (id) => baseInstallable(APP_TEMPLATES, id);
 import { generatePreviewPassword } from "../../app/clientarea/deployments/preview-password.ts";
+import { APP_TEMPLATES, SAMPLE_APP, SAMPLE_APP_COPY } from "../../app/data/app-templates.ts";
 
 test("yalnız kurulabilir şablon kimlikleri kabul edilir", () => {
   assert.equal(installableTemplate("n8n")?.id, "n8n");
@@ -49,4 +50,14 @@ test("üretilen parolalar geçerli ve her çağrıda farklı", () => {
   assert.notEqual(a, b);
   assert.equal(previewCredentialIssue("preview", a), null);
   assert.ok(APP_TEMPLATES.every((x) => !x.available || x.repoUrl));
+});
+
+test("örnek uygulama ücretsiz pakette de geçerli, ayarsız bir istek üretir", () => {
+  const payload = buildDeploymentPayload(initialValues({ serviceId: "s1", name: SAMPLE_APP.id, ...templateValues(SAMPLE_APP, "") }), []);
+  assert.equal(payload.repoUrl, "https://github.com/deployvera/hello-deployvera");
+  assert.equal(payload.port, 3000);
+  // Ücretsiz paket önizleme parolasını ve otomatik dağıtımı reddeder.
+  assert.equal(payload.previewAuth, undefined);
+  assert.equal(payload.autoDeploy, undefined);
+  for (const text of Object.values(SAMPLE_APP_COPY)) for (const lang of ["tr", "en", "de", "fr", "zh"]) assert.ok(text[lang]);
 });

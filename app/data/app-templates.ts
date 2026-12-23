@@ -178,3 +178,19 @@ export const APP_TEMPLATE_COPY = {
 } as const;
 
 export const APP_TEMPLATES_ORDER_PATH = "/clientarea/order?category=apps";
+
+/** İlk kez gelen için en küçük kurulum: herkese açık, ayar istemeyen, ücretsiz pakete sığan depo. */
+export const SAMPLE_APP = { id: "hello-deployvera", repoUrl: "https://github.com/deployvera/hello-deployvera", port: "3000" } as const;
+
+export const SAMPLE_APP_COPY = {
+  title: L("Henüz hazır bir depon yok mu?", "No repository ready yet?", "还没有准备好的仓库？", "Noch kein Repository bereit?", "Pas encore de dépôt prêt ?"),
+  lead: L(
+    "Küçük bir Node.js uygulaması kurup yayında gör. Sonra proje ayarlarında depo adresini kendi projenle değiştirirsin.",
+    "Install a small Node.js app and see it live. Later, put your own repository address in the project settings.",
+    "先安装一个小型 Node.js 应用，看看它上线的样子。之后可在项目设置中换成你自己的仓库地址。",
+    "Installiere eine kleine Node.js-App und sieh sie live. Später trägst du in den Projekteinstellungen dein eigenes Repository ein.",
+    "Installez une petite application Node.js et voyez-la en ligne. Vous mettrez ensuite l’adresse de votre dépôt dans les paramètres du projet.",
+  ),
+  install: L("Örnek uygulamayı kur", "Install the sample app", "安装示例应用", "Beispiel-App installieren", "Installer l’application d’exemple"),
+  installing: L("Kuruluyor…", "Installing…", "安装中…", "Wird installiert…", "Installation…"),
+} as const;

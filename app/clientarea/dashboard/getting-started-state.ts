@@ -5,6 +5,7 @@ export type GettingStartedState = {
   step: 0 | 1 | 2;
   /** Link for each of the three steps. */
   paths: [string, string, string];
+  /** True once there is an active service, free plan included: most accounts that never deploy stop right here. */
   offersFirstSetup: boolean;
 };
 
@@ -26,5 +27,6 @@ export function gettingStartedState(services: ApiService[], deployments: ApiDepl
       active ? `/clientarea/deployments/new?service=${active.id}` : planPath,
       deployments[0] ? `/clientarea/deployments/${deployments[0].id}` : "/clientarea/deployments",
     ],
+    offersFirstSetup: Boolean(active),
   };
 }

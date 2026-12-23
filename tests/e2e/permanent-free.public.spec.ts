@@ -5,6 +5,7 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setIte
 test('permanent free activation needs no billing profile and never posts a paid order',async({page,baseURL})=>{
  const user={id:'fixture-free-user',email:'free@example.invalid',name:'Free',surname:'User',role:'user',status:'ACTIVE',email_verified:true,country:'TR',has_phone:false,has_address:false,has_identity_record:false};
  await page.context().addCookies([{name:'deployvera_user',value:encodeURIComponent(JSON.stringify(user)),url:baseURL!}]);await page.addInitScript(()=>{localStorage.setItem('deployvera:panel-tour:v3','done');localStorage.setItem('deployvera_measurement_consent','rejected')});
+ let activations=0,orders=0;const free={id:'free-service',plan_kind:'CONTAINER',plan_id:'container-free',plan_name:catalog.plans[0].name,label:null,status:'ACTIVE',unit_price:'0',currency:'TRY',billing_cycle:'MONTHLY',cpu_limit:1,memory_mb:2048,disk_gb:10,app_quota:1,is_trial:false,period_ends_at:null,started_at:'2026-10-28'};
  await page.route(u=>u.pathname.startsWith('/api/'),r=>{const path=new URL(r.request().url()).pathname;const method=r.request().method();
   if(path.endsWith('/refresh-token'))return r.fulfill({json:{user,token:'fixture-token',expiresInSeconds:3600}});
   if(path.endsWith('/me'))return r.fulfill({json:{user}});
@@ -19,6 +20,7 @@ test('permanent free activation needs no billing profile and never posts a paid 
  await page.goto('/clientarea/order?plan=container-free');
  const activate=page.getByRole('button',{name:'Ücretsiz etkinleştir',exact:true});await expect(activate).toBeDisabled();await page.locator('div[data-tour=order-plans] input[name=acceptedTerms]').first().check();await expect(activate).toBeEnabled();
  await expect(page.getByText('Süre sınırı yok. Kart ve fatura da yok.',{exact:true})).toBeVisible();await expect(page.getByText(/14 gün/)).toHaveCount(0);
+ await activate.click();await expect(page).toHaveURL(/\/clientarea\/deployments\/new\?service=free-service$/);await expect(page.getByRole('button',{name:'Örnek uygulamayı kur'})).toBeVisible();expect(activations).toBe(1);expect(orders).toBe(0);
 });
 test('registration carries the permanent free selection without trial or discount claims',async({page})=>{await page.route(u=>u.pathname.startsWith('/api/'),r=>r.fulfill({json:catalog}));await page.goto('/register?plan=container-free');await expect(page.getByText(/Süre sınırı yok/).first()).toBeVisible();await expect(page.getByText(/Deneme sonrası devam/)).toHaveCount(0);});
 

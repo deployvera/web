@@ -183,6 +183,7 @@ function PaidOrder() {
       if (planId === FREE_PLAN_ID) {
         const { service } = await api.activateFreePlan(legalAcceptance(acceptedPlans[planId]));
         trackJourney("service_creation", "completed");
+        navigate(`/clientarea/deployments/new?service=${service.id}`);
         return;
       }
       const response = await api.order({

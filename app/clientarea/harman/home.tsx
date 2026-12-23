@@ -11,6 +11,8 @@ import { fill, hc } from "./copy";
 import { QuickCreate } from "./quick-create";
 import { planName } from "./harman-shell";
 import { HomeExtras, PlanNotices } from "./home-extras";
+import { SampleAppCard } from "../sample-app-card";
+import { isDeployable } from "../deployments/new/use-deployment-form";
 import { gettingStartedState } from "../dashboard/getting-started-state";
 import { gettingStartedCopy } from "../dashboard/getting-started";
 import { ticketPrefillPath } from "../support/ticket-prefill";
@@ -54,6 +56,8 @@ export default function HarmanHome() {
   const live = list.filter((deployment) => deployment.status === "LIVE").length;
   const unpaid = (invoices.data ?? []).filter((invoice) => invoice.status === "UNPAID").length;
   const firstName = user?.name?.split(" ")[0] || user?.email?.split("@")[0] || "";
+  const sampleTarget = first && !internalMode ? services.data?.find(isDeployable) : undefined;
+  // Founder-assisted first deploy: every active service, as on the classic dashboard.
   const offersFirstSetup = !internalMode && gettingStartedState(services.data ?? [], list).offersFirstSetup;
   const reload = () => { void deployments.reload(); void services.reload(); };
 
@@ -116,6 +120,7 @@ export default function HarmanHome() {
         <QuickCreate services={services.data} onCreated={reload} />
       </section>
 
+      {sampleTarget && <div className="mt-3.5"><SampleAppCard serviceId={sampleTarget.id} /></div>}
       {first && offersFirstSetup && (
         <div className="hm-together">
           <p>{pick(hc.together)}<small>{pick(hc.togetherLead)}</small></p>

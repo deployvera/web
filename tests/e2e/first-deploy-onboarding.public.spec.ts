@@ -80,6 +80,7 @@ test("the profile page stays put without a returnTo and ignores targets outside 
   await expect(page.getByTestId("profile-return-notice")).toHaveCount(0);
 });
 
+test("a customer on a trial service is offered the first deployment together", async ({ page, baseURL }) => {
   await openPanel(page, baseURL!, { lang: "en", services: [trialService] });
   await page.goto("/clientarea");
   const help = page.getByRole("link", { name: "Ask for help" });
@@ -91,9 +92,20 @@ test("the profile page stays put without a returnTo and ignores targets outside 
   expect(target.searchParams.get("subject")).toBe("First deployment together");
 });
 
+test("the free plan gets the assisted setup offer and installs the sample app in one click", async ({ page, baseURL }) => {
   await openPanel(page, baseURL!, { lang: "en", services: [{ ...trialService, id: "svc-free", plan_id: "container-free", is_trial: false, unit_price: "0" }] });
   await page.goto("/clientarea?eski=1");
   await expect(page.getByText("Follow your next step here.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ask for help" })).toBeVisible();
+  const created: any[] = [];
+  await page.route((url) => url.pathname.endsWith("/services/svc-free/deployments"), (route) => {
+    created.push(route.request().postDataJSON());
+    return route.fulfill({ json: { deployment: { id: "dep-sample" }, buildStarted: true } });
+  });
+  await page.getByRole("button", { name: "Install the sample app" }).click();
+  await expect(page).toHaveURL(/\/clientarea\/deployments\/dep-sample$/);
+  expect(created).toHaveLength(1);
+  expect(created[0]).toMatchObject({ repoUrl: "https://github.com/deployvera/hello-deployvera", port: 3000 });
 });
 
 test("a customer with no service sees a primary call to action on the empty dashboard", async ({ page, baseURL }) => {
