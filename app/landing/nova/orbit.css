@@ -139,6 +139,7 @@
 
 .orbit-pill:focus-visible,
 .orbit-free-link:focus-visible,
+.orbit-btn:focus-visible { outline: 2px solid #4d9bff; outline-offset: 3px; }
 
 /* Scene animation: unfiltered small groups only */
 .orbit-twinkle { animation: orbit-twinkle 4s ease-in-out infinite; }
@@ -178,6 +179,8 @@
   justify-content: center;
   padding: 0 20px 56px;
   background:
+    radial-gradient(60% 50% at 50% 40%, rgba(198, 243, 92, 0.10), rgba(54, 69, 90, 0.14) 55%, transparent 80%),
+    linear-gradient(to bottom, transparent 0, #06080b 120px);
   background-color: transparent;
 }
 .orbit-showcase > * { width: 100%; max-width: 760px; }
@@ -185,9 +188,12 @@
   .orbit-showcase { --orbit-overlap: 120px; margin-top: calc(-1 * var(--orbit-overlap)); padding-bottom: 80px; }
   .orbit-showcase {
     background:
+      radial-gradient(60% 50% at 50% 55%, rgba(198, 243, 92, 0.10), rgba(54, 69, 90, 0.14) 55%, transparent 80%),
+      linear-gradient(to bottom, transparent 0, transparent 100px, #06080b 220px);
   }
 }
 @media (max-width: 1023px) {
+  .orbit-showcase { background-color: #06080b; background-image: radial-gradient(70% 55% at 50% 45%, rgba(198, 243, 92, 0.10), rgba(54, 69, 90, 0.16) 60%, transparent 85%); padding-top: 8px; }
 }
 
 /* Tablet */
@@ -238,9 +244,14 @@
   color: #f2f5f7;
 }
 
+/* Light theme: the hero above stays dark, but the showcase band under it is page canvas. The near-black #06080b wash made a dark slab with a light card on it and a ~2.5:1 caption; here only a soft glow is left (desktop: the card still straddles the hero edge). */
+:root[data-theme="light"] .orbit-showcase { background: radial-gradient(60% 50% at 50% 55%, rgba(198, 243, 92, 0.08), transparent 80%); }
 @media (max-width: 1023px) {
+  :root[data-theme="light"] .orbit-showcase { background-color: transparent; background-image: radial-gradient(70% 55% at 50% 45%, rgba(198, 243, 92, 0.08), transparent 85%); }
 }
 @media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .orbit-showcase { background: radial-gradient(60% 50% at 50% 55%, rgba(198, 243, 92, 0.08), transparent 80%); }
 }
 @media (prefers-color-scheme: light) and (max-width: 1023px) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .orbit-showcase { background-color: transparent; background-image: radial-gradient(70% 55% at 50% 45%, rgba(198, 243, 92, 0.08), transparent 85%); }
 }

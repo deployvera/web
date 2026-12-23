@@ -1,5 +1,6 @@
 /**
  * Original hero artwork: a cratered ringed planet in front of lime flame clouds,
+ * small moons, two server "satellites" and slate cumulus along the bottom.
  * Inline SVG only. Filtered cloud groups are static; only small unfiltered groups
  * (stars, moons, satellites) are animated through CSS in orbit.css.
  * All positions are deterministic so SSR and the client render the same markup.
@@ -78,6 +79,8 @@ const MOONS = [
 function Satellite() {
   return (
     <g>
+      <line x1="0" y1="-9" x2="0" y2="-19" stroke="#c6f35c" strokeWidth="1.4" />
+      <circle cx="0" cy="-20" r="2" fill="#c6f35c" />
       <rect x="-46" y="-6" width="30" height="12" rx="1.5" fill="#2a3a66" stroke="#4d9bff" strokeWidth="1" />
       <rect x="16" y="-6" width="30" height="12" rx="1.5" fill="#2a3a66" stroke="#4d9bff" strokeWidth="1" />
       <path d="M-31 -6V6M-21 -6V6M21 -6V6M31 -6V6" stroke="#4d9bff" strokeWidth=".8" opacity=".7" />
@@ -115,9 +118,14 @@ export default function OrbitScene() {
           <feGaussianBlur in="d" stdDeviation="13" />
         </filter>
         <linearGradient id="orbit-plume-a" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#8fbf3a" stopOpacity=".5" />
+          <stop offset="0.45" stopColor="#c6f35c" stopOpacity=".25" />
           <stop offset="1" stopColor="#c6f35c" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="orbit-plume-b" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#c6f35c" stopOpacity=".4" />
+          <stop offset="0.5" stopColor="#c6f35c" stopOpacity=".4" />
+          <stop offset="1" stopColor="#8fbf3a" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="orbit-planet" cx="0.38" cy="0.3" r="0.9">
           <stop offset="0" stopColor="#1f2a3b" />
@@ -130,8 +138,12 @@ export default function OrbitScene() {
         </radialGradient>
         <radialGradient id="orbit-glow" cx="0.5" cy="0.55" r="0.5">
           <stop offset="0" stopColor="#c6f35c" stopOpacity=".22" />
+          <stop offset="0.6" stopColor="#8fbf3a" stopOpacity=".08" />
+          <stop offset="1" stopColor="#8fbf3a" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="orbit-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#10161f" stopOpacity="0" />
+          <stop offset="1" stopColor="#06080b" stopOpacity="1" />
         </linearGradient>
         <clipPath id="orbit-planet-clip"><circle cx="0" cy="0" r="225" /></clipPath>
       </defs>
@@ -174,6 +186,7 @@ export default function OrbitScene() {
         <g transform="rotate(-14)">
           <path d="M-300 0A300 64 0 0 1 300 0" fill="none" stroke="#c6f35c" strokeOpacity=".55" strokeWidth="1.6" />
           <path d="M-316 0A316 70 0 0 1 316 0" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth=".7" />
+          <path d="M-270 0A270 56 0 0 1 270 0" fill="none" stroke="#c6f35c" strokeOpacity=".3" strokeWidth=".7" />
         </g>
         <circle r="150" fill="url(#orbit-planet)" />
         <g clipPath="url(#orbit-planet-clip)" transform="scale(.6667)">
@@ -194,6 +207,7 @@ export default function OrbitScene() {
         <g transform="rotate(-14)">
           <path d="M-300 0A300 64 0 0 0 300 0" fill="none" stroke="#c6f35c" strokeOpacity=".9" strokeWidth="1.8" />
           <path d="M-316 0A316 70 0 0 0 316 0" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth=".7" />
+          <path d="M-270 0A270 56 0 0 0 270 0" fill="none" stroke="#c6f35c" strokeOpacity=".5" strokeWidth=".7" />
         </g>
       </g>
 
@@ -201,11 +215,27 @@ export default function OrbitScene() {
       <g className="orbit-sat orbit-sat-a"><g transform="translate(0 0) scale(.9)"><Satellite /></g></g>
       <g className="orbit-sat orbit-sat-b"><g transform="scale(.65)"><Satellite /></g></g>
 
+      {/* Cumulus banks: static filtered groups, back to front, slate tops and near-black shadows. */}
       <g filter="url(#orbit-soft)" opacity=".9">
+        <Puffs puffs={CLOUD_BACK} fill="#10161f" dy={16} />
+        <Puffs puffs={CLOUD_BACK} fill="#3a4c66" dx={-6} dy={4} />
+        <Puffs puffs={CLOUD_BACK} fill="#182130" dy={-8} />
+        <Puffs puffs={CLOUD_BACK} fill="#212c3c" dx={-10} dy={-26} />
+        <Puffs puffs={CLOUD_BACK} fill="#2b394d" dx={-14} dy={-44} />
       </g>
       <g filter="url(#orbit-paint)">
+        <Puffs puffs={CLOUD_MID} fill="#10161f" dy={16} />
+        <Puffs puffs={CLOUD_MID} fill="#3a4c66" dx={-4} dy={4} />
+        <Puffs puffs={CLOUD_MID} fill="#182130" dy={-6} />
+        <Puffs puffs={CLOUD_MID} fill="#212c3c" dx={-10} dy={-22} />
+        <Puffs puffs={CLOUD_MID} fill="#2b394d" dx={-14} dy={-40} />
       </g>
       <g filter="url(#orbit-paint)">
+        <Puffs puffs={CLOUD_FRONT} fill="#10161f" dy={14} />
+        <Puffs puffs={CLOUD_FRONT} fill="#3a4c66" dy={2} />
+        <Puffs puffs={CLOUD_FRONT} fill="#182130" dy={-6} />
+        <Puffs puffs={CLOUD_FRONT} fill="#212c3c" dx={-10} dy={-24} />
+        <Puffs puffs={CLOUD_FRONT} fill="#2b394d" dx={-14} dy={-40} />
       </g>
 
       <rect x="0" y={H - 120} width={W} height="120" fill="url(#orbit-floor)" />
