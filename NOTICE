@@ -1,0 +1,13 @@
+DeployVera Web
+Copyright 2026 Yusuf Celal Çelik
+Licensed under the Functional Source License, Version 1.1, ALv2 Future License (see LICENSE).
+
+The DeployVera name and logo are trademarks and are not licensed.
+
+THIRD-PARTY FILES
+=================
+
+app/assets/fonts/ holds subsets of Inter (https://github.com/rsms/inter) and Playfair Display
+(https://github.com/clauseggers/Playfair-Display), both under the SIL Open Font License 1.1.
+
+Packages installed by npm keep their own licences.

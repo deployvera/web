@@ -1,0 +1,631 @@
+@import "tailwindcss";
+
+/* Self-hosted variable fonts; system text remains visible while they load. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: optional;
+  src: url(./assets/fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: optional;
+  src: url(./assets/fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: optional;
+  src: url(./assets/fonts/playfair-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: optional;
+  src: url(./assets/fonts/playfair-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Renkler anlamsal jetonlar üzerinden tanımlanır (fg / bg / line / elev).
+ * Böylece açık ve koyu tema aynı sınıflarla çalışır: yalnızca değişkenlerin
+ * değeri değişir. Varsayılan koyu temadır.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* DeployVera: ana eylemden açık vurguya uzanan tek yeşil renk ailesi. */
+  /* Nova: brand = eylem dolgusu (lime), brand-ink = dolgu üstündeki yazı,
+     accent = sayfa zemininde yazı/ikon/ince çizgi (açık temada koyu yeşil). */
+  --color-brand: #c6f35c;
+  --color-brand-dark: #b2e044;
+  --color-brand-ink: #0c1305;
+  --color-accent: #c6f35c;
+  --color-blue: #4d9bff;
+  --color-brand-light: #c6f35c;
+  --color-brand-accent: #e9f8c4;
+  --color-brand-warm: #4d9bff;
+  --color-brand-warm-ink: #1a5fc0;
+  --color-danger: #ef5b5b;
+  --color-warning: #f5a524;
+  --color-success: #3ecf8e;
+
+  /* Anlamsal jetonlar — :root altında temaya göre yeniden tanımlanır */
+  --color-bg: #06080b;
+  --color-bg-2: #0a0d12;
+  --color-surface: #0e1217;
+  --color-line: #1b2028;
+  --color-line-strong: #2e3541;
+  --color-fg: #f2f5f7;
+  --color-fg-muted: #8d98a5;
+  --color-fg-subtle: #7b8693;
+  --color-elev: rgba(255, 255, 255, 0.04);
+  --color-elev-2: rgba(255, 255, 255, 0.09);
+
+  /* Panel (clientarea) */
+  --color-panel-bg: #06080b;
+  --color-panel-sidebar: #0a0d12;
+  --color-panel-card: #0e1217;
+  --color-panel-hover: #151a21;
+  --color-panel-border: #1b2028;
+  --color-panel-muted: #8d98a5;
+  --color-panel-text: #f2f5f7;
+  --color-panel-active: #151a21;
+}
+
+/* Motion tokens. Entering/exiting = ease-out, things moving on screen = ease-in-out, drawers = ease-sheet.
+   Never ease-in for UI. Interactive motion stays <= 300ms; only landing reveals may reach --dur-reveal. */
+@theme static {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-ios: cubic-bezier(0.4, 0, 1, 1);
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-sheet: 320ms;
+  --dur-reveal: 520ms;
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Açık tema paleti */
+@layer base {
+  :root[data-theme="light"] {
+    --color-bg: #f3f4f0;
+    --color-bg-2: #eaece6;
+    --color-surface: #ffffff;
+    --color-line: #d6dad3;
+    --color-line-strong: #aeb4ab;
+    --color-fg: #0a0f15;
+    --color-fg-muted: #47515c;
+    --color-fg-subtle: #5f6a76;
+    --color-elev: rgba(10, 15, 21, 0.05);
+    --color-elev-2: rgba(10, 15, 21, 0.11);
+
+    --color-panel-bg: #eceee8;
+    --color-panel-sidebar: #f7f8f5;
+    --color-panel-card: #ffffff;
+    --color-panel-hover: #e4e7e0;
+    --color-panel-border: #d6dad3;
+    --color-panel-muted: #47515c;
+    --color-panel-text: #0a0f15;
+    --color-panel-active: #e4e7e0;
+    --color-brand: #b9f03a;
+    --color-brand-dark: #a6dc2c;
+    --color-accent: #4a6a00;
+    --color-blue: #1a5fc0;
+    --color-brand-light: #4a6a00;
+    --color-brand-accent: #eef9cc;
+    --color-brand-warm: #4a6a00;
+    --color-brand-warm-ink: #4a6a00;
+    --color-danger: #c0392b;
+    --color-warning: #b45309;
+    --color-success: #157f4f;
+
+    color-scheme: light;
+  }
+
+  /* Sistem modu: data-theme yokken işletim sistemi tercihi geçerli olur */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]):not([data-theme="light"]) {
+      --color-bg: #f3f4f0;
+      --color-bg-2: #eaece6;
+      --color-surface: #ffffff;
+      --color-line: #d6dad3;
+    --color-line-strong: #aeb4ab;
+      --color-fg: #0a0f15;
+      --color-fg-muted: #47515c;
+      --color-fg-subtle: #5f6a76;
+      --color-elev: rgba(10, 15, 21, 0.05);
+      --color-elev-2: rgba(10, 15, 21, 0.11);
+
+      --color-panel-bg: #eceee8;
+      --color-panel-sidebar: #f7f8f5;
+      --color-panel-card: #ffffff;
+      --color-panel-hover: #e4e7e0;
+      --color-panel-border: #d6dad3;
+      --color-panel-muted: #47515c;
+      --color-panel-text: #0a0f15;
+      --color-panel-active: #e4e7e0;
+      --color-brand: #b9f03a;
+      --color-brand-dark: #a6dc2c;
+      --color-accent: #4a6a00;
+      --color-blue: #1a5fc0;
+      --color-brand-light: #4a6a00;
+      --color-brand-accent: #eef9cc;
+      --color-brand-warm: #4a6a00;
+      --color-brand-warm-ink: #4a6a00;
+      --color-danger: #c0392b;
+      --color-warning: #b45309;
+      --color-success: #157f4f;
+
+      color-scheme: light;
+    }
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+/*
+ * Category hues (customer panel only). One foreground (text/icon) and one tinted
+ * background per hue, defined once with light-dark(): the first value is the light
+ * theme, the second the dark theme (:root sets color-scheme per theme above).
+ * Use them through data-hue (see client-panel.css); never hard-code hex in components.
+ *   projects = blue, deployments = lime, databases = violet,
+ *   domains = amber, services = teal, support = rose.
+ */
+:root {
+  --hue-blue: light-dark(#1a5fc0, #6cb2ff);
+  --hue-lime: light-dark(#3f6b0b, #c6f35c);
+  --hue-violet: light-dark(#6a3fd0, #b69cff);
+  --hue-amber: light-dark(#9a4a07, #f5b13d);
+  --hue-teal: light-dark(#0b6f66, #2fd4bd);
+  --hue-rose: light-dark(#b8133f, #ff8aa1);
+  --hue-blue-bg: light-dark(rgba(26, 95, 192, 0.1), rgba(108, 178, 255, 0.14));
+  --hue-lime-bg: light-dark(rgba(63, 107, 11, 0.11), rgba(198, 243, 92, 0.12));
+  --hue-violet-bg: light-dark(rgba(106, 63, 208, 0.1), rgba(182, 156, 255, 0.14));
+  --hue-amber-bg: light-dark(rgba(154, 74, 7, 0.11), rgba(245, 177, 61, 0.13));
+  --hue-teal-bg: light-dark(rgba(11, 111, 102, 0.1), rgba(47, 212, 189, 0.13));
+  --hue-rose-bg: light-dark(rgba(184, 19, 63, 0.09), rgba(255, 138, 161, 0.13));
+}
+
+/*
+ * Log colouring (clientarea/deployments/log-format.ts). The build rewrites light-dark() into
+ * variables resolved on the declaring element, so the tokens are redeclared on .panel-terminal:
+ * always-dark log surfaces then only need color-scheme: dark. All pairs are >= 4.5:1
+ * (tests/unit/log-format.test.mjs reads them from this file).
+ */
+:root, .panel-terminal {
+  --log-ansi-0: light-dark(#1f2630, #8a939f);
+  --log-ansi-1: light-dark(#b3261e, #ff7b72);
+  --log-ansi-2: light-dark(#146b33, #6fd36f);
+  --log-ansi-3: light-dark(#7a5200, #e5c15a);
+  --log-ansi-4: light-dark(#1a55b0, #79b8ff);
+  --log-ansi-5: light-dark(#8b2a9e, #d8a6ff);
+  --log-ansi-6: light-dark(#0b6470, #56d4dd);
+  --log-ansi-7: light-dark(#4a535e, #d7dde3);
+  --log-ansi-8: light-dark(#59626d, #9aa4b0);
+  --log-ansi-9: light-dark(#b81428, #ffa198);
+  --log-ansi-10: light-dark(#0f6b35, #8ee88e);
+  --log-ansi-11: light-dark(#805300, #ffdc7a);
+  --log-ansi-12: light-dark(#2450c4, #a5d0ff);
+  --log-ansi-13: light-dark(#8e1fa3, #ebc8ff);
+  --log-ansi-14: light-dark(#00636f, #8be9ef);
+  --log-ansi-15: light-dark(#2f3742, #ffffff);
+}
+.panel-terminal.log-dark, .client-glass-shell .panel-terminal { color-scheme: dark; }
+.log-key { color: var(--log-ansi-4); }
+.log-str, .log-ok { color: var(--log-ansi-2); }
+.log-num, .log-attr { color: var(--log-ansi-3); }
+.log-bool { color: var(--log-ansi-5); }
+.log-tag { color: var(--log-ansi-6); }
+.log-error { color: var(--log-ansi-1); }
+.log-warn { color: var(--log-ansi-3); }
+.log-info { color: var(--log-ansi-4); }
+.log-debug { color: var(--log-ansi-8); }
+.log-inverse { color: light-dark(#ffffff, #06080b); background-color: light-dark(#1f2630, #d7dde3); }
+
+/*
+ * Panel design system tokens (--dv-*): customer panel and admin share them; admin overrides
+ * only the density group inside .admin-workspace. Values are consumed in clientarea/shell.css.
+ * light-dark(): first value light theme, second dark theme.
+ */
+:root {
+  /* Type scale */
+  --dv-text-display: clamp(2rem, 1.35rem + 2vw, 2.75rem);
+  --dv-text-title: clamp(1.625rem, 1.25rem + 1.2vw, 2.125rem);
+  --dv-text-section: 1.25rem;
+  --dv-text-card: 0.96875rem;
+  --dv-text-body: 0.90625rem;
+  --dv-text-small: 0.8125rem;
+  --dv-text-micro: 0.75rem;
+  --dv-text-stat: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  --dv-tracking-tight: -0.035em;
+  /* Spacing (4px grid) */
+  --dv-space-1: 4px; --dv-space-2: 8px; --dv-space-3: 12px; --dv-space-4: 16px;
+  --dv-space-5: 24px; --dv-space-6: 32px; --dv-space-7: 48px; --dv-space-8: 64px;
+  /* Density (admin overrides) */
+  --dv-card-pad: 24px;
+  --dv-row-h: 64px;
+  --dv-gap: 20px;
+  --dv-section-gap: 48px;
+  /* Radii */
+  --dv-radius-xl: 24px; --dv-radius-lg: 18px; --dv-radius-md: 14px; --dv-radius-sm: 10px;
+  /* Layered surfaces */
+  --dv-canvas: var(--color-panel-bg);
+  --dv-surface: light-dark(rgba(255, 255, 255, 0.86), rgba(20, 25, 32, 0.62));
+  --dv-surface-solid: light-dark(#ffffff, #10151b);
+  --dv-surface-raised: light-dark(#ffffff, #161c24);
+  --dv-surface-sunken: light-dark(rgba(10, 15, 21, 0.035), rgba(255, 255, 255, 0.025));
+  --dv-hairline: light-dark(rgba(10, 15, 21, 0.08), rgba(255, 255, 255, 0.07));
+  --dv-hairline-strong: light-dark(rgba(10, 15, 21, 0.16), rgba(255, 255, 255, 0.14));
+  --dv-highlight: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06));
+  /* light-dark() only takes colours, so shadows are composed from tinted colours */
+  --dv-shadow-tint: light-dark(rgba(16, 24, 32, 0.07), rgba(0, 0, 0, 0.45));
+  --dv-shadow-depth: light-dark(rgba(16, 24, 32, 0.16), rgba(0, 0, 0, 0.7));
+  --dv-shadow-1: 0 1px 2px var(--dv-shadow-tint);
+  --dv-shadow-2: 0 1px 2px var(--dv-shadow-tint), 0 16px 36px -20px var(--dv-shadow-depth);
+  --dv-shadow-pop: 0 28px 70px -24px var(--dv-shadow-depth), 0 2px 6px var(--dv-shadow-tint);
+  /* Single accent: lime glow in dark, blue in light (never lime text on light) */
+  --dv-glow: light-dark(rgba(74, 106, 0, 0.07), rgba(198, 243, 92, 0.075));
+  --dv-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --dv-blur: 18px;
+  /* Motion */
+  --dv-dur: 180ms;
+  --dv-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --dv-lift: -2px;
+}
+
+/* Nova primitives: token-driven, shared by every area. Fill = brand, ink on fill = brand-ink, accent = text/icon/line. */
+.nv-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; }
+.nv-chip { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 9px; border: 1px solid var(--color-line-strong); border-radius: 3px; color: var(--color-fg-muted); font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }
+.nv-chip-accent { background: var(--color-brand); color: var(--color-brand-ink); border: 0; }
+.nv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 12px; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-press) var(--ease-out); }
+.nv-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.nv-btn-primary { background: var(--color-brand); color: var(--color-brand-ink); }
+.nv-btn-primary:hover { background: var(--color-brand-dark); }
+/* Yeni panel kabuğunda kapalı düğme de lime görünüyordu; client-panel.css ile aynı nötr görünüm. */
+.nv-btn:is(:disabled, [aria-disabled="true"]), .nv-btn:is(:disabled, [aria-disabled="true"]):hover { background: var(--color-elev-2); color: var(--color-fg-subtle); border-color: transparent; cursor: not-allowed; }
+.nv-btn-ghost { background: transparent; border-color: var(--color-line-strong); color: var(--color-fg); }
+.nv-btn-ghost:hover { border-color: var(--color-fg); }
+.nv-mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Selection, native controls and autofill follow the tokens (dark and light). */
+:root { accent-color: var(--color-accent); }
+::selection { background: color-mix(in srgb, var(--color-accent) 32%, transparent); color: var(--color-fg); }
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-fg);
+  caret-color: var(--color-fg);
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  transition: background-color 9999s linear;
+}
+
+/* Print: always white paper, dark text and the light-theme (dark green) accent, whatever theme is on screen. */
+@media print {
+  :root, :root[data-theme="dark"], :root[data-theme="light"] {
+    --color-bg: #ffffff; --color-bg-2: #ffffff; --color-surface: #ffffff;
+    --color-line: #d6dad3; --color-line-strong: #aeb4ab;
+    --color-fg: #0a0f15; --color-fg-muted: #47515c; --color-fg-subtle: #5f6a76;
+    --color-elev: rgba(10, 15, 21, 0.05); --color-elev-2: rgba(10, 15, 21, 0.11);
+    --color-panel-bg: #ffffff; --color-panel-sidebar: #ffffff; --color-panel-card: #ffffff;
+    --color-panel-hover: #ffffff; --color-panel-active: #ffffff; --color-panel-border: #d6dad3;
+    --color-panel-muted: #47515c; --color-panel-text: #0a0f15;
+    --color-accent: #4a6a00; --color-blue: #1a5fc0; --color-brand-light: #4a6a00;
+    --color-danger: #c0392b; --color-warning: #b45309; --color-success: #157f4f;
+    color-scheme: light;
+  }
+  html, body { background: #ffffff !important; color: #0a0f15 !important; }
+}
+
+html,
+body {
+  @apply bg-bg text-fg min-h-screen antialiased;
+  font-family: "Inter", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/*
+ * Tema geçişini yumuşat.
+ *
+ * `@layer base` içine alınmalı: Tailwind v4 katman sırası `theme, base,
+ * components, utilities` şeklindedir ve katmanlar arası öncelik özgüllükten
+ * ÖNCE gelir. Bu kural katmansız yazıldığında (önceki hâli) Tailwind'in
+ * `utilities` katmanındaki TÜM transition-* sınıflarını (transition-transform,
+ * transition-all, vb.) eziyordu — transition-property her zaman
+ * "background-color, border-color, color" olarak sabitleniyordu. Sonuç:
+ * aç/kapa anahtarlarının topu kaymıyor, SSS oku dönmüyor, hover:scale
+ * butonları animasyonsuz kalıyordu (transition-colors kazara etkilenmiyordu
+ * çünkü onun beklenen özellik listesi zaten bizimkiyle örtüşüyordu).
+ * `@layer base`'e taşımak, utilities katmanının (sırada sonra geldiği için)
+ * bu varsayılanı düzgünce ezmesini sağlıyor; artık ayrı bir
+ * `revert-layer` yamasına gerek yok.
+ */
+@layer base {
+  body {
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out);
+  }
+}
+
+/*
+ * Ücretsiz deneme vurgusu hem landing hem müşteri sipariş ekranında kullanılır.
+ * Kartın eski arka planı daima koyuydu fakat içindeki text-fg jetonları açık
+ * temada koyuya döndüğü için metin görünmez hale geliyordu. Yüzey ve metin
+ * renklerini birlikte tema değişkenlerinden yönetiyoruz.
+ */
+.trial-spotlight {
+  --trial-title: var(--color-fg);
+  --trial-copy: var(--color-fg-muted);
+  --trial-accent: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.trial-spotlight__title {
+  color: var(--trial-title);
+}
+
+.trial-spotlight__copy {
+  color: var(--trial-copy);
+}
+
+.trial-spotlight__accent {
+  color: var(--trial-accent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 9999px;
+  border: 2px solid var(--color-bg-2);
+}
+
+/* --- Hero giriş animasyonları --- */
+/* --- Scroll ile içeri giren bölümler --- */
+.reveal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+}
+.reveal.is-pending {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Doğrulama kodu kutuları: yanlış kodda hafif sarsıntı, dolan kutuda nabız */
+@keyframes otpShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.otp-shake {
+  animation: otpShake 320ms var(--ease-out);
+}
+
+@keyframes otpPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+.otp-filled {
+  animation: otpPop var(--dur-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .reveal.is-pending {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .otp-shake,
+  .otp-filled {
+    animation: none;
+  }
+}
+
+
+
+/* Common popup surfaces for confirmation, security and feedback flows. */
+.panel-modal-surface {border-radius:20px;border-color:color-mix(in srgb,var(--color-panel-text) 14%,transparent);background:var(--color-panel-card);box-shadow:inset 0 1px 0 #ffffff16,0 24px 80px #0004;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.panel-menu-surface {border-radius:14px;border-color:var(--color-line);box-shadow:inset 0 1px 0 #ffffff16,0 12px 40px #0002;}
+@media (prefers-reduced-transparency:reduce) {.panel-modal-surface {background:var(--color-panel-card);backdrop-filter:none;-webkit-backdrop-filter:none;}}
+
+/* 10 Kasım anma günü: tüm sayfa geçici olarak siyah-beyaz. Filtre html üzerinde olduğundan fixed öğeler bozulmaz. */
+html[data-memorial="true"]{filter:grayscale(1)}
+
+/* Public pages (PageShell main): Nova type and hairline surfaces over per-page utilities. */
+.public-main :is(h1, h2) { font-weight: 600; }
+.public-main h1 { letter-spacing: -0.05em; text-wrap: balance; }
+.public-main h2 { letter-spacing: -0.04em; }
+.public-main .rounded-3xl { border-radius: 20px; }
+.public-main [class*="shadow-"] { box-shadow: none; }
+
+
+/* ───────── Motion system ─────────
+   Rules: transform/opacity (+ small blur) only, ease-out for UI, <=300ms interactive, hover motion fine-pointer only.
+   Individual transform properties (scale, translate) are used so Tailwind transform utilities and the Nova tilt compose. */
+
+/* Tailwind `hover:` utilities apply for fine pointers only (`group-hover:` keeps Tailwind's `(hover: hover)` gate); touch devices never get sticky hover motion. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* Tailwind's `transition-colors` (unlayered so it wins over the utilities layer) also carries `scale`, so press feedback is smooth on release. */
+.transition-colors { transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, scale; }
+@layer base {
+  :where(button, [role="button"], [role="tab"], [role="radio"], [role="switch"], input[type="submit"]) {
+    transition: scale var(--dur-press) var(--ease-out);
+  }
+}
+
+/* Press feedback: every pressable control. Disabled controls do not scale. Kept under reduced motion (it is feedback, not travel). */
+:is(
+  button, [role="button"], [role="tab"], [role="radio"], [role="switch"], input[type="submit"],
+  .nv-btn, .nova-button, .site-nav-cta, .site-nav-ghost, .site-nav-toggle, .site-footer-cta,
+  .adm-btn, [class*="panel-btn"], a[class~="border"][class*="rounded-"]
+):not(:disabled, [aria-disabled="true"]):active { scale: var(--press-scale, .97); }
+a[class~="border"][class*="rounded-"]:active { --press-scale: .985; }
+
+/* Modal dialogs: backdrop fades, surface enters from scale(.97). Conditionally rendered, so entry only (exit is optional). */
+dialog:not(.memorial-dialog)[open]::backdrop { opacity: 1; transition: opacity var(--dur-base) var(--ease-out); }
+dialog:not(.memorial-dialog)[open] { opacity: 1; scale: 1; transform-origin: center; transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out); }
+.panel-modal-surface:not(dialog) { opacity: 1; scale: 1; transform-origin: center; transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out); }
+[role="dialog"][aria-modal="true"].fixed, .fixed.inset-0[class*="bg-black"], .absolute.inset-0[class*="bg-black"] { opacity: 1; transition: opacity var(--dur-base) var(--ease-out); }
+.fixed.inset-0[class*="bg-black"] > form { opacity: 1; scale: 1; transition: scale var(--dur-base) var(--ease-out); }
+@starting-style {
+  dialog:not(.memorial-dialog)[open]::backdrop { opacity: 0; }
+  dialog:not(.memorial-dialog)[open] { opacity: 0; scale: .97; }
+  .panel-modal-surface:not(dialog) { opacity: 0; scale: .97; }
+  [role="dialog"][aria-modal="true"].fixed, .fixed.inset-0[class*="bg-black"], .absolute.inset-0[class*="bg-black"] { opacity: 0; }
+  .fixed.inset-0[class*="bg-black"] > form { scale: .97; }
+}
+
+/* Popovers and menus: origin-aware (set --pop-origin inline), 160ms in. */
+.pop-menu { opacity: 1; scale: 1; transform-origin: var(--pop-origin, top right); transition: opacity var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out); }
+@starting-style { .pop-menu { opacity: 0; scale: .97; } }
+.pop-menu[data-state="closed"] { opacity: 0; scale: .97; pointer-events: none; transition-duration: 120ms; }
+
+/* Inline status messages and toasts rise 8px while fading in (transitions, so they never restart). */
+:where([role="status"], [role="alert"]):not(.sr-only, [class*="animate-"]) { opacity: 1; translate: 0 0; transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
+@starting-style { :where([role="status"], [role="alert"]):not(.sr-only, [class*="animate-"]) { opacity: 0; translate: 0 8px; } }
+
+/* Opt-in <details> height animation (Chromium ::details-content; other browsers toggle instantly). */
+:root { interpolate-size: allow-keywords; }
+@supports selector(::details-content) {
+  details.motion-details::details-content { block-size: 0; overflow: clip; transition: block-size 180ms var(--ease-out), content-visibility 180ms allow-discrete; }
+  details.motion-details[open]::details-content { block-size: auto; }
+}
+details.motion-details > summary svg { transition: rotate var(--dur-fast) var(--ease-out); }
+
+/* Collapsible region without animating height: grid-template-rows 0fr -> 1fr. */
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 180ms var(--ease-out), visibility 0s; }
+.fold[data-open="false"] { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 180ms var(--ease-out), visibility 0s linear 180ms; }
+.fold > .fold-inner { overflow: hidden; min-height: 0; }
+
+/* Anchored popover (deployment queue): open 240ms ease-out-ios, close 160ms ease-in-ios; rows stagger in 30ms apart (first 6). */
+.pop-panel { transform-origin: top center; opacity: 0; transform: translateY(-6px) scale(0.96); transition: opacity 160ms var(--ease-in-ios), transform 160ms var(--ease-in-ios); }
+@media (min-width: 40rem) { .pop-panel { transform-origin: top right; } }
+.pop-panel[data-state="open"] { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out-ios), transform 240ms var(--ease-out-ios); }
+.pop-chevron { transition: rotate 200ms var(--ease-out-ios); }
+@keyframes pop-row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pop-panel[data-state="open"] .pop-row { animation: pop-row-in 240ms var(--ease-out-ios) both; animation-delay: calc(var(--i, 0) * 30ms + 60ms); }
+@media (prefers-reduced-motion: reduce) {
+  .pop-panel, .pop-panel[data-state="open"] { transform: none; transition: opacity 100ms linear; }
+  .pop-chevron { transition: none; }
+  .pop-panel[data-state="open"] .pop-row { animation: none; }
+}
+
+/* Loading skeleton: 1.4s linear opacity pulse (replaces Tailwind's animate-pulse). */
+@keyframes skeleton-pulse { 50% { opacity: .55; } }
+[class*="animate-pulse"] { animation: skeleton-pulse 1.4s linear infinite; }
+
+/* Wizard inspection progress: indeterminate sweep bar; static half bar when motion is reduced. */
+@keyframes dw-sweep { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+.dw-sweep { width: 40%; animation: dw-sweep 1.5s cubic-bezier(.4, 0, .2, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .dw-sweep { animation: none; transform: translateX(75%); } }
+
+/* Domain search loading: scan ring around the globe, rows fade in 45ms apart, price placeholders shimmer. */
+@keyframes ds-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes ds-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes ds-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ds-dot { 0%, 100% { opacity: .35; } 50% { opacity: 1; border-color: var(--color-accent); } }
+.ds-ring { animation: ds-ring 1.6s var(--ease-out) infinite; }
+.ds-status { animation: ds-in 260ms var(--ease-out) both; }
+.ds-row { animation: ds-in 320ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.ds-row .ds-dot { animation: ds-dot 1.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 120ms); }
+.ds-shimmer { background: linear-gradient(90deg, color-mix(in srgb, var(--color-fg, #fff) 6%, transparent) 25%, color-mix(in srgb, var(--color-fg, #fff) 16%, transparent) 50%, color-mix(in srgb, var(--color-fg, #fff) 6%, transparent) 75%); background-size: 200% 100%; animation: ds-shimmer 1.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-ring, .ds-row, .ds-status, .ds-row .ds-dot, .ds-shimmer { animation: none; }
+  .ds-shimmer { background: color-mix(in srgb, var(--color-fg, #fff) 10%, transparent); }
+}
+
+/* Public page transitions (View Transitions API; React Router `viewTransition` on public links, theme switch). */
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(2px); } }
+::view-transition-old(root) { animation: vt-out 140ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in 180ms var(--ease-out) both; }
+.site-nav { view-transition-name: site-nav; }
+.site-footer { view-transition-name: site-footer; }
+::view-transition-group(site-nav), ::view-transition-group(site-footer) { animation: none; }
+::view-transition-old(site-nav), ::view-transition-old(site-footer) { display: none; }
+::view-transition-new(site-nav), ::view-transition-new(site-footer) { animation: none; }
+/* Theme switch: a plain 200ms cross-fade of the whole page, no travel. */
+@keyframes vt-fade { from { opacity: 0; } }
+html[data-vt="theme"]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html[data-vt="theme"]::view-transition-new(root) { animation: vt-fade 200ms var(--ease-out) both; mix-blend-mode: normal; }
+html[data-vt="theme"] * { transition: none !important; }
+html[data-vt="theme"] .site-nav, html[data-vt="theme"] .site-footer { view-transition-name: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  dialog:not(.memorial-dialog)[open], .panel-modal-surface:not(dialog), .pop-menu, .fixed.inset-0[class*="bg-black"] > form { scale: 1 !important; }
+  :where([role="status"], [role="alert"]) { translate: 0 0 !important; }
+  details.motion-details::details-content { transition: none; }
+  [class*="animate-pulse"] { animation: none; }
+}
+
+/* Reduced transparency / more contrast: translucent surfaces become solid, blur is dropped (backdrops stay dim). */
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"], dialog::backdrop, .panel-menu-surface { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .panel-modal-surface, .panel-menu-surface { background: var(--color-surface); }
+}
+@media (prefers-contrast: more) {
+  :root, :root[data-theme="light"], :root[data-theme="dark"] {
+    --color-line: color-mix(in srgb, var(--color-fg) 55%, var(--color-bg));
+    --color-line-strong: color-mix(in srgb, var(--color-fg) 70%, var(--color-bg));
+    --color-panel-border: color-mix(in srgb, var(--color-fg) 55%, var(--color-bg));
+    --color-fg-muted: var(--color-fg);
+    --color-fg-subtle: var(--color-fg);
+    --color-panel-muted: var(--color-fg);
+  }
+  :focus-visible { outline-width: 3px !important; }
+  [class*="backdrop-blur"], dialog::backdrop, .panel-menu-surface { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .panel-modal-surface, .panel-menu-surface { background: var(--color-surface); }
+}

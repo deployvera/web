@@ -1,0 +1,23 @@
+.DS_Store
+.env
+/.env.local
+/.env.*.local
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+/playwright-report/
+/test-results/
+
+.idea/
+
+# Local neural 3D authoring intermediates; only reviewed GLB exports belong in Git.
+/artifacts/veyra-3d/
+
+# BLA çıktıları
+.bla-hardened/
+.blarc
+
+# büyük ikili dosyalar GitHub sınırını (100 MB) aşar
+*.dmg
