@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine AS dependencies-env
+FROM node:26.15.1-alpine AS dependencies-env
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Güvenlik kapısı: izinsiz kritik/yüksek üretim açığı varsa build burada durur ve Coolify çalışan önceki sürümü olduğu gibi bırakır
@@ -23,7 +23,7 @@ ARG BLA_HARDEN
 ARG BLA_LANDING
 RUN --mount=type=cache,id=deployvera-web-bla,target=/root/.cache/bla,sharing=shared BLA_CACHE_DIR=/root/.cache/bla node scripts/harden-client.mjs
 
-FROM node:24.24.0-alpine
+FROM node:26.15.1-alpine
 RUN apk add --no-cache curl
 # Çalışma zamanında npm/corepack/yarn gerekmez (CMD doğrudan node çalıştırır). İmajla gelen gömülü npm bağımlılıkları
 # (tar, glob…) imaj taramalarında uyarı üretmesin ve saldırı yüzeyi olmasın diye kaldırılır; apk upgrade Alpine yamalarını alır.
