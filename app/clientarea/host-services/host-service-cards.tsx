@@ -6,6 +6,7 @@ import { useApi, usePolling } from "../../api/use-api";
 import { apiMessage } from "../../api/errors";
 import { confirmAction } from "../../components/confirmation-dialog";
 import { usePreferences } from "../../i18n/context";
+import { groupBlueGreen, type ColorGroup } from "../../shared/pm2-groups";
 import { Card } from "../ui";
 import {
   HOST_SERVICES_PATH, KIND_LABELS, STATUS_PILL, availableActions, formatCpu, formatMemory, UPTIME_UNITS, formatUptime, groupTone, hostServiceKey, isRunningStatus, needsConfirm,

@@ -9,6 +9,7 @@ register("data:text/javascript," + encodeURIComponent(`
     catch (error) { if (specifier.startsWith(".")) return next(specifier + ".ts", context); throw error; }
   }
 `));
+const { groupBlueGreen, groupOwnerValue, groupOwnersDiffer, primaryMember, splitColor } = await import("../../app/shared/pm2-groups.ts");
 
 const pm2 = (name, status = "online", owner = null) => ({ kind: "pm2", name, status, pmId: 0, cpu: 0, memoryBytes: 0, uptimeMs: 0, restarts: 0, mode: "fork", instances: 1, owner });
 const win = (name, status = "Running") => ({ kind: "winsvc", name, status, displayName: name, owner: null });

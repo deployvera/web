@@ -7,6 +7,7 @@ import { api } from "../../api/client";
 import { usePreferences } from "../../i18n/context";
 import { DateText, TimeAgo } from "../../components/datetime";
 import { internalMode } from "../../lib/internal-mode";
+import { EXISTING_RESOURCE_HINT, EXISTING_RESOURCE_LABEL } from "../../shared/existing-resource";
 import { OverflowMenu, RefreshButton, SummaryCard, type MenuItem } from "../ui";
 import { CommitFreshnessBadge } from "./commit-freshness-badge";
 import { DeployStatus, RuntimeNotice, isTransitional } from "./status";

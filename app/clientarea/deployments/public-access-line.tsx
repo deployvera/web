@@ -3,6 +3,7 @@ import { ExternalLink, Globe2 } from "lucide-react";
 import { usePreferences } from "../../i18n/context";
 import { safeExternalUrl } from "../../lib/safe-external-url";
 import { Card } from "../ui";
+import { publicAccessCopy as copy, publicUrlFromHost } from "../../shared/public-access";
 
 /**
  * Internal: kullanıcının gördüğü salt okunur dış ağ durumu. Kullanıcı dış ağa açamaz, alan adı bağlayamaz;

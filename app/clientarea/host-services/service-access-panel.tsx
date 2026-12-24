@@ -1,5 +1,7 @@
 // "Sunucu servislerim": yalnız yöneticiye görünen erişim haritası ve servis başına IP listesi.
 import { Map as MapIcon } from "lucide-react";
+import { AccessFlowDiagram } from "../../shared/access-flow";
+import { ACCESS_RANGES, countryName, formatCount, probableUserText, zoneLabel, type AccessConnections, type AccessRange } from "../../shared/access-map";
 import type { ApiMessage } from "../../api/errors";
 import { usePreferences } from "../../i18n/context";
 import { AdminUnlockHint } from "../admin-unlock-context";

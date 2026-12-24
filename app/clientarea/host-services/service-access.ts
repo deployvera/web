@@ -1,5 +1,6 @@
 // "Sunucu servislerim" sayfasında yalnız yöneticiye görünen erişim bilgisi: saf yardımcılar.
 // Veri: GET /admin/access/connections (servislere gelen TCP bağlantı örnekleri, 30 gün saklama).
+import type { AccessConnections, AccessFlow, AccessRemote } from "../../shared/access-map";
 
 export type ServiceAccess = { uniqueIps: number; connectedNow: number; remotes: AccessRemote[] };
 
