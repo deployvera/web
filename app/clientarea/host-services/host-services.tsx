@@ -7,6 +7,8 @@ import { confirmAction } from "../../components/confirmation-dialog";
 import { usePreferences } from "../../i18n/context";
 import { brandName } from "../../lib/brand";
 import { useAdminUnlock, useOnAdminUnlocked } from "../admin-unlock-context";
+import { groupBlueGreen, type ColorGroup } from "../../shared/pm2-groups";
+import { parseAccessRange, type AccessRange } from "../../shared/access-map";
 import { accessKey, indexConnections, mergeAccess, serviceFlows, type ServiceAccess } from "./service-access";
 import { AccessCell, AccessIpList, ServiceAccessMap, accessCopy } from "./service-access-panel";
 import { AsyncSection, Card, EmptyState, PageHeader, RefreshButton } from "../ui";

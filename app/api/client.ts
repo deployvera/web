@@ -3,6 +3,7 @@ import type { BillingCurrency } from "../data/currency";
 import { parseComposeIssues, type ComposeIssueDto } from "../clientarea/deployments/new/compose-issues";
 import type { LegalAcceptanceInput } from "../legal/consent";
 import type { ErrorTrackingState, IssueStatus, TrackingEvent, TrackingIssue } from "../clientarea/services/error-tracking";
+import type { AccessConnections, AccessProjectDetail, AccessRange, AccessSummary } from "../shared/access-map";
 /**
  * Hosting API istemcisi.
  *
@@ -28,6 +29,7 @@ import type { ErrorTrackingState, IssueStatus, TrackingEvent, TrackingIssue } fr
 
 import { cachedRead, clearReadCache, readCacheTtl } from "./read-cache";
 import { adminSecurity, type ReauthIntent } from "./admin-security";
+import type { AdminMcpApproval } from "../shared/admin-types";
 import { openReauthWindow, clearReauthWindow } from "./reauth-window";
 import { applyAccountReauthGrant, type AccountReauthGrant } from "./account-reauth-grant";
 import { publishDeploymentUpdates } from "./deployment-updates";
@@ -534,6 +536,8 @@ export type { ReauthIntent };
 
 export const syncAdminSecurityFromPeers = (waitMs = 180) => adminSecurity.syncFromPeers(waitMs);
 export const setAdminUnlock = (token: string | null, expiresInSeconds = 0) => adminSecurity.setUnlock(token, expiresInSeconds);
+/** VPN oturumunda sunucu kilit aramaz; panel de "kilitli" göstermez. */
+export const hasAdminUnlock = () => isTailnetSession() || adminSecurity.hasUnlock();
 export const subscribeAdminSecurity = (listener: Parameters<typeof adminSecurity.subscribe>[0]) => adminSecurity.subscribe(listener);
 export const adminUnlockMillisRemaining = () => adminSecurity.unlockMillisRemaining();
 /**
@@ -3706,6 +3710,7 @@ export const api = {
     const query = new URLSearchParams({ days: String(days) });
     if (path) query.set("path", path);
     if (device) query.set("device", device);
+    return request<{ enabled: boolean; report: VisitorBehaviorReport; measurement?: import("../shared/admin-types").MeasurementStatus | null; generatedAt?: string; refreshing?: boolean }>(`/admin/visitor-behavior?${query}`, { auth: true, unlock: true });
   },
 
   adminProductJourney: (days: 7 | 14 | 30 | 90) =>
@@ -3715,6 +3720,7 @@ export const api = {
     }),
 
   adminGrowth: (days: 7 | 14 | 30 | 90) =>
+    request<{ report: import("../shared/admin-types").GrowthReport; generatedAt?: string; refreshing?: boolean }>(`/admin/analytics/growth?days=${days}`, {
       auth: true,
       unlock: true,
     }),
@@ -3887,6 +3893,7 @@ export const api = {
     );
   },
 
+  adminVeyraStatus: () => request<import("../shared/admin-types").VeyraAdminStatus>("/admin/veyra", { auth: true, unlock: true }),
   // Salt okunur Veyra: açık yönetici kilidi yeter, ayrıca şifre+TOTP istenmez (API ile aynı kural).
   adminVeyraOpen: () => request<{ url: string; expiresAt: string }>("/admin/veyra/open", { method: "POST", body: {}, auth: true, unlock: true }),
 
@@ -4156,10 +4163,12 @@ export const api = {
 
   /** Kötüye kullanım sinyalleri (host-api db/173): liste, etiket, çözüm, allowlist. */
   adminActiveCustomers: (days: number, includePaid = false) =>
+    request<import("../shared/admin-types").ActiveCustomersResponse>(
       `/admin/active-customers?days=${days}&limit=50${includePaid ? "&includePaid=1" : ""}`,
       { auth: true, unlock: true },
     ),
   adminAbuseSignals: (status: "OPEN" | "RELEASED" | "DISMISSED" = "OPEN") =>
+    request<{ status: string; signals: import("../shared/admin-types").AbuseSignal[] }>(
       `/admin/abuse-signals?status=${status}&limit=200`, { auth: true, unlock: true }),
 
   adminClassifyAbuseSignal: (id: string, classification: string) =>
@@ -4171,6 +4180,7 @@ export const api = {
       { method: "POST", body: { action, allowlist }, auth: true, unlock: true }),
 
   adminAbuseAllowlist: () =>
+    request<{ status: string; allowlist: import("../shared/admin-types").AbuseAllowlistEntry[] }>(
       "/admin/abuse-signals/allowlist", { auth: true, unlock: true }),
 
   adminRemoveAbuseAllowlist: (id: string) =>

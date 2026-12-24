@@ -1,3 +1,4 @@
+import { type RouteConfig, type RouteConfigEntry, index, route } from "@react-router/dev/routes";
 import { loadEnv } from "vite";
 
 // Internal Workspace derlemesi yalnızca paneldir (internal-guard.ts izinli listesi). Herkese açık site, belgeler ve landing
@@ -12,6 +13,9 @@ const INTERNAL_ROUTE_PATHS = new Set([
 
 // Herkese açık rota eklerken API'deki site_page_group() listesini de (yeni migration) güncelleyin: yönetim kitle sayfasındaki
 // "gezilen sayfalar" tablosu yalnız o listedekileri gösterir (API src/lib/site-pages.smoke.mjs bu dosyayı okuyup denetler).
+// app/admin olmayan kopyada da derlensin: dosya yoksa glob boş döner.
+const adminRoutes = Object.values(import.meta.glob<RouteConfigEntry[]>("./admin/routes.ts", { eager: true, import: "default" })).flat();
+
 const allRoutes = [
   // Coolify ve dış gözlemciler için oturumsuz, hafif canlılık denetimi.
   route("api/health", "health.ts"),
@@ -154,6 +158,7 @@ const allRoutes = [
     route("settings/veyra-tokens", "clientarea/settings/veyra-tokens.tsx"),
     route("profile", "clientarea/profile/profile.tsx"),
   ]),
+  ...adminRoutes,
 ] satisfies RouteConfig;
 
 // Eşleşmeyen yollar da girişe gitsin: kök middleware yalnızca eşleşen bir rota varken çalışır.
