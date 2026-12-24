@@ -210,6 +210,7 @@ export default function Deployments() {
                   return <Card key={deployment.id} className="flex h-full flex-col p-5 transition-all hover:border-line-strong hover:shadow-lg sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <h2 className="min-w-0 flex-1 truncate text-lg font-medium tracking-[-0.02em] text-fg">{deployment.name}</h2>
+                      <DeployStatus status={deployment.status} lastError={deployment.last_error} blocked={deployment.quarantined_at ? "quarantine" : null} pendingCommitAt={deployment.pending_commit_at} />
                     </div>
                     <p className="mt-2 flex min-w-0 items-center gap-2 text-sm text-panel-muted">
                       <GitBranch size={14} className="shrink-0" />

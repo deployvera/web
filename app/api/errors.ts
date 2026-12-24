@@ -264,6 +264,10 @@ function translatedApiMessage(error: unknown): ApiMessage {
       return {key:"err.serviceStateChanged"};
     case "SERVICE_INACTIVE":
       return { key: "err.serviceInactive" };
+    case "DEPLOYMENT_QUARANTINED":
+      return { key: "err.deploymentQuarantined" };
+    case "DEPLOYMENT_POLICY_BLOCKED":
+      return { key: "err.deploymentPolicyBlocked" };
     case "SERVICE_SUSPENDED":
       return { key: "err.serviceSuspended" };
     case "TRIAL_PAYMENT_REQUIRED":

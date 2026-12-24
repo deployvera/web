@@ -10,6 +10,8 @@ import { internalMode } from "../../lib/internal-mode";
 import { OverflowMenu, RefreshButton, SummaryCard, type MenuItem } from "../ui";
 import { CommitFreshnessBadge } from "./commit-freshness-badge";
 import { DeployStatus, RuntimeNotice, isTransitional } from "./status";
+import { BlockNotice } from "./block-notice";
+import { isLocked } from "./block-reason";
 import { PreflightNotice } from "./preflight-notice";
 import { detailCopy } from "./detail-copy";
 import type { DetailCtx } from "./detail-context";
@@ -41,6 +43,7 @@ export function DetailSummary({
   const startStop = () => run(() => api.deploymentAction(item.id, item.status === "STOPPED" ? "start" : "stop"));
 
   const stopped = item.status === "STOPPED";
+  const startBlocked = busy || paymentBlocked || isLocked(item);
   const kind = live && projectUrl ? "open" : actionable ? (stopped ? "start" : "redeploy") : null;
   const primary =
     kind === "open" && projectUrl ? (
@@ -49,6 +52,7 @@ export function DetailSummary({
         {t("dp.openProject")}
       </a>
     ) : kind ? (
+      <button type="button" disabled={startBlocked} onClick={kind === "start" ? startStop : redeploy} className="nv-btn nv-btn-primary">
         {kind === "start" ? <Play size={14} aria-hidden="true" /> : <RotateCw size={14} aria-hidden="true" />}
         {t(kind === "start" ? "dp.start" : "dp.redeploy")}
       </button>
@@ -57,8 +61,11 @@ export function DetailSummary({
   // Ana düğmede olmayan eylemler menüde; tek lime düğme kuralı.
   const menu: MenuItem[] = actionable
     ? [
+        ...(kind !== "redeploy" ? [{ label: t("dp.redeploy"), onSelect: () => void redeploy(), disabled: startBlocked }] : []),
         ...(stopped
+          ? kind !== "start" ? [{ label: t("dp.start"), onSelect: () => void startStop(), disabled: startBlocked }] : []
           : [{ label: t("dp.stop"), onSelect: () => void startStop(), disabled: busy }]),
+        { label: t("dp.restart"), onSelect: () => void run(() => api.deploymentAction(item.id, "restart")), disabled: startBlocked },
       ]
     : [];
   const secondary = (
@@ -74,6 +81,7 @@ export function DetailSummary({
       title={item.name}
       status={
         <div className="flex min-w-0 max-w-full flex-col items-start gap-1">
+          <DeployStatus status={item.status} lastError={item.last_error} blocked={item.quarantined_at ? "quarantine" : null} pendingCommitAt={item.pending_commit_at} />
           <CommitFreshnessBadge deployment={item} />
         </div>
       }
@@ -112,6 +120,7 @@ export function DetailSummary({
       ]}
     >
       <div className="mt-4 grid gap-3">
+        <BlockNotice item={item} />
         <RuntimeNotice lastError={item.last_error} deploymentId={item.id} />
         {item.coolify_resource_kind !== "SERVICE" && <PreflightNotice deploymentId={item.id} />}
         {paymentBlocked && (
