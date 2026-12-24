@@ -300,6 +300,8 @@
 .nv-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .nv-btn-primary { background: var(--color-brand); color: var(--color-brand-ink); }
 .nv-btn-primary:hover { background: var(--color-brand-dark); }
+/* Yeni panel kabuğunda kapalı düğme de lime görünüyordu; client-panel.css ile aynı nötr görünüm. */
+.nv-btn:is(:disabled, [aria-disabled="true"]), .nv-btn:is(:disabled, [aria-disabled="true"]):hover { background: var(--color-elev-2); color: var(--color-fg-subtle); border-color: transparent; cursor: not-allowed; }
 .nv-btn-ghost { background: transparent; border-color: var(--color-line-strong); color: var(--color-fg); }
 .nv-btn-ghost:hover { border-color: var(--color-fg); }
 .nv-mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
