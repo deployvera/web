@@ -30,8 +30,11 @@ export function DatabaseReauthDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiMessage | null>(null);
   // Açık pencere içinde şifre sorulmaz; sunucu pencereyi kabul etmezse istek hata verir ve pencere düşer.
+  const [windowOpen] = useState(() => isTailnetSession() || (!prepareWindow && hasReauthWindowFor(intent)));
   useEffect(() => {
     if (!windowOpen) return;
+    const tab = prepareWindow?.() ?? null;
+    onAuthorized(REAUTH_WINDOW_TOKEN, tab).catch(() => tab?.close()).finally(onClose);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

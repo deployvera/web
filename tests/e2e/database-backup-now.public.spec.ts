@@ -18,6 +18,16 @@ test("a configured running database shows 'Şimdi yedekle' and calls the run end
   });
   await page.goto("/clientarea/databases");
   await page.getByText("Yedekler", { exact: true }).click();
+  // Yeni panel kabuğunda başlık stilsiz kalıyordu: rozet başlığa yapışıyor, odak çerçevesi açıklamanın üstüne biniyordu.
+  const summary = page.locator("summary").filter({ has: page.getByTestId("backup-badge") });
+  const [title, badge, head, desc] = await Promise.all([
+    summary.locator(".dv-section__title").boundingBox(), summary.getByTestId("backup-badge").boundingBox(),
+    summary.boundingBox(), page.locator("details:has([data-testid=backup-badge]) > .dv-section__desc").boundingBox(),
+  ]);
+  expect(badge!.x - (title!.x + title!.width)).toBeGreaterThanOrEqual(8);
+  expect(desc!.y).toBeGreaterThanOrEqual(head!.y + head!.height + 6);
+  await summary.press("Tab"); await page.keyboard.press("Shift+Tab");
+  await page.screenshot({ path: "test-results/yedek-basligi.png" });
   await page.getByTestId("backup-now").click();
   await expect(page.getByText("Yedek başlatıldı.")).toBeVisible();
   expect(runs).toBe(1);

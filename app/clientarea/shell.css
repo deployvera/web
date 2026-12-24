@@ -204,19 +204,30 @@
 .dv-section__desc { margin-top: 4px; font-size: var(--dv-text-small); color: var(--color-fg-muted); }
 .dv-section__actions { display: flex; gap: 8px; }
 
+/* Collapsible sections (details.calm-section, every shell — existing pages + <Section collapsible>) */
+details.calm-section {
   border: 1px solid var(--dv-hairline); border-radius: var(--dv-radius-lg);
   background: var(--dv-surface-sunken); padding: 0 var(--dv-card-pad);
 }
+details.calm-section > summary {
   display: flex; min-height: 56px; align-items: center; gap: 10px; cursor: pointer; list-style: none;
   font-weight: 500; color: var(--color-fg); border-radius: var(--dv-radius-md);
 }
+/* Çerçeve içe çizilir; dışa taşınca altındaki yazının üstüne biner. */
+details.calm-section > summary:focus-visible { outline-offset: -2px !important; }
+details.calm-section > summary::-webkit-details-marker { display: none; }
+details.calm-section:not(.dv-section--fold) > summary::after {
   content: ""; margin-left: auto; width: 7px; height: 7px; flex: none; translate: 0 -2px; rotate: 45deg;
   border-right: 1.5px solid var(--color-fg-subtle); border-bottom: 1.5px solid var(--color-fg-subtle);
   transition: rotate var(--dv-dur) var(--dv-ease), translate var(--dv-dur) var(--dv-ease);
 }
+details.calm-section[open]:not(.dv-section--fold) > summary::after { rotate: 225deg; translate: 0 2px; }
+details.calm-section[open] { padding-bottom: var(--dv-card-pad); background: var(--dv-surface); }
+details.calm-section[open] > summary { margin-bottom: 8px; }
 .dv-section--fold .dv-section__title { font-size: var(--dv-text-card); }
 .dv-section__chev { margin-left: auto; flex: none; color: var(--color-fg-subtle); transition: rotate var(--dv-dur) var(--dv-ease); }
 .dv-section--fold[open] .dv-section__chev { rotate: 180deg; }
+.dv-section--fold .dv-section__desc { margin: 0 0 12px; }
 
 /* StatCard */
 .dv-stat {
